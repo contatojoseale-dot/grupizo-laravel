@@ -22,7 +22,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`views-legiveis`) | 2026-11-18 15:51 | `claude/views-legiveis` | `resources/views/contacts/index.blade.php`, `resources/views/blacklist/index.blade.php`, `resources/views/groups/index.blade.php` e `resources/views/components/whatsapp-preview.blade.php` | Quebrar as linhas longas das views sem mudar o HTML que elas geram |
 
 ## Perguntas abertas
 
@@ -33,6 +32,29 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 16:01: Claude Code (branch `claude/views-legiveis`)
+
+- **Feito:** `26d0b4c` quebra as linhas longas das views que escrevi, sem mudar o HTML gerado:
+  - Grupos: de 3.143 para 288 caracteres;
+  - Contatos: de 2.478 para 268;
+  - Lista de Bloqueio: de 900 para 181;
+  - `x-whatsapp-preview`: só uma linha quebrada.
+- **Como as quebras foram escolhidas:** só onde o navegador não desenha o espaço:
+  - entre elementos de bloco;
+  - entre filhos de contêineres `flex`/`grid` confirmados no CSS do painel (`public/assets/css`);
+  - entre atributos dentro de uma tag;
+  - dentro de `<svg>`.
+
+  Nunca entre texto e tag, nunca dentro de `textarea` nem entre a abertura e o fechamento de um elemento vazio.
+- **Testado:**
+  - O HTML renderizado antes e depois, em 6 situações (com e sem dados, filtros, paginação, mensagens e grupos
+    conectados e desconectados), foi comparado nó a nó e saiu idêntico.
+  - Uma prova ao contrário confirmou que o comparador acusa um espaço visível inserido de propósito.
+  - A suíte PHPUnit segue igual: erram só os 2 testes de PDF que precisam de Python.
+- **Para quem for escrever views:** a marcação copiada do original vem em linhas enormes. Vale quebrar desde o início,
+  respeitando as mesmas regras: entre botões ou spans fora de contêiner `flex`/`grid`, a quebra vira espaço visível.
+- **Pendências:** nenhuma.
 
 ### 2026-11-18 15:15: Claude Code (branch `claude/etapa-6-grupos`, Etapa 6 assumida do Gemini)
 
