@@ -20,6 +20,8 @@
     <php>
         <env name="APP_NAME" value="Grupizo"/>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_LOCALE" value="pt_BR"/>
+        <env name="APP_FALLBACK_LOCALE" value="pt_BR"/>
         <env name="APP_KEY" value="base64:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI="/>
         <env name="PERSONAL_DATA_KEY" value="base64:YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->encryptCookies(except: [
+            'grupizo_device',
+            'grupizo_2fa_trust',
+        ]);
+
         $middleware->web(append: [
             ResolvePreferences::class,
             SecurityHeaders::class,

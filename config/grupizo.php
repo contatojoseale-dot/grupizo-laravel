@@ -7,6 +7,10 @@ return [
     'support_email' => env('SUPPORT_EMAIL', ''),
     'personal_data_key' => env('PERSONAL_DATA_KEY', env('DATA_ENCRYPTION_KEY', '')),
     'trust_cloudflare_headers' => (bool) env('TRUST_CLOUDFLARE_HEADERS', false),
+    'redis_throttles' => (bool) env(
+        'GRUPIZO_REDIS_THROTTLES',
+        env('CACHE_STORE') === 'redis' || env('SESSION_DRIVER') === 'redis'
+    ),
 
     'passwords' => [
         'pwned_enabled' => (bool) env('PWNED_PASSWORDS_ENABLED', true),
