@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\EnforceActiveSession;
+use App\Http\Middleware\RequireOrganizationOwner;
 use App\Http\Middleware\ResolvePreferences;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -19,6 +21,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: [
             'grupizo_device',
             'grupizo_2fa_trust',
+        ]);
+
+        $middleware->alias([
+            'grupizo.auth' => EnforceActiveSession::class,
+            'grupizo.owner' => RequireOrganizationOwner::class,
         ]);
 
         $middleware->web(append: [
