@@ -1,0 +1,137 @@
+name: grupizo-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-grupizo}
+      POSTGRES_USER: ${DB_USERNAME:-grupizo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-grupizo_secret}
+      TZ: UTC
+      PGTZ: UTC
+    expose: ["5432"]
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    expose: ["6379"]
+    volumes:
+      - redis_dev_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    image: grupizo-laravel-app:dev
+    command: ["php", "artisan", "migrate", "--force"]
+    restart: "no"
+    environment:
+      APP_NAME: ${APP_NAME:-Grupizo}
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-grupizo}
+      DB_USERNAME: ${DB_USERNAME:-grupizo}
+      DB_PASSWORD: ${DB_PASSWORD:-grupizo_secret}
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      REDIS_CLIENT: predis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - grupizo_dev_storage:/var/www/grupizo/storage
+
+  app:
+    image: grupizo-laravel-app:dev
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: ${APP_NAME:-Grupizo}
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-grupizo}
+      DB_USERNAME: ${DB_USERNAME:-grupizo}
+      DB_PASSWORD: ${DB_PASSWORD:-grupizo_secret}
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      REDIS_CLIENT: predis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      WHATSAPP_CONNECTOR_URL: http://whatsapp:3333
+      WHATSAPP_CONNECTOR_API_TOKEN: ${WHATSAPP_CONNECTOR_API_TOKEN:-local-dev-connector-api-token-32chars}
+      WHATSAPP_CONNECTOR_CALLBACK_TOKEN: ${WHATSAPP_CONNECTOR_CALLBACK_TOKEN:-local-dev-callback-token-32chars}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - grupizo_dev_storage:/var/www/grupizo/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  whatsapp:
+    build:
+      context: .
+      dockerfile: docker/whatsapp/Dockerfile
+    image: grupizo-laravel-whatsapp:dev
+    restart: unless-stopped
+    init: true
+    environment:
+      REDIS_URL: redis://redis:6379
+      REDIS_PREFIX: "grupizo:"
+      WHATSAPP_CONNECTOR_HOST: 0.0.0.0
+      WHATSAPP_CONNECTOR_PORT: 3333
+      WHATSAPP_CONNECTOR_API_TOKEN: ${WHATSAPP_CONNECTOR_API_TOKEN:-local-dev-connector-api-token-32chars}
+      WHATSAPP_CONNECTOR_CALLBACK_TOKEN: ${WHATSAPP_CONNECTOR_CALLBACK_TOKEN:-local-dev-callback-token-32chars}
+      WHATSAPP_AUTH_DIR: ../storage/whatsapp-auth
+      WHATSAPP_APP_STORAGE_ROOT: /app/storage
+      WHATSAPP_REQUIRE_REDIS_LOCKS: "true"
+      WORKER_ID: whatsapp-dev-01
+    expose: ["3333"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - grupizo_dev_storage:/app/storage
+
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+  grupizo_dev_storage:

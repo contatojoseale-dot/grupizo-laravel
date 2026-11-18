@@ -1,0 +1,54 @@
+#!/bin/sh
+set -eu
+
+storage_root=/var/www/grupizo/storage
+cache_root=/var/www/grupizo/bootstrap/cache
+
+mkdir -p \
+    "$cache_root" \
+    "$storage_root/app/private" \
+    "$storage_root/app/public" \
+    "$storage_root/framework/cache/data" \
+    "$storage_root/framework/cache/locks" \
+    "$storage_root/framework/sessions" \
+    "$storage_root/framework/testing" \
+    "$storage_root/framework/views" \
+    "$storage_root/logs" \
+    "$storage_root/automation-webhooks" \
+    "$storage_root/campaign-community-uploads" \
+    "$storage_root/campaign-group-uploads" \
+    "$storage_root/campaign-images" \
+    "$storage_root/campaign-message-uploads" \
+    "$storage_root/campaign-voice-note-uploads" \
+    "$storage_root/mail" \
+    "$storage_root/profile-images" \
+    "$storage_root/reports" \
+    "$storage_root/runtime" \
+    "$storage_root/security" \
+    "$storage_root/whatsapp-auth" \
+    "$storage_root/whatsapp-broadcasts" \
+    "$storage_root/whatsapp-profile-cache" \
+    "$storage_root/whatsapp-profile-uploads"
+
+chown -R www-data:grupizo "$storage_root" "$cache_root"
+chmod -R ug+rwX "$storage_root" "$cache_root"
+find "$storage_root" "$cache_root" -type d -exec chmod g+s {} \;
+
+# OAuth signing keys belong solely to PHP/www-data, never to the shared GID 1000 (whatsapp).
+mkdir -p "$storage_root/mcp-oauth"
+chown -R www-data:www-data "$storage_root/mcp-oauth"
+chmod 0700 "$storage_root/mcp-oauth"
+if [ -f "$storage_root/mcp-oauth/private.pem" ]; then
+    chmod 0600 "$storage_root/mcp-oauth/private.pem"
+fi
+
+if [ "${1:-}" = "apache2-foreground" ]; then
+    php /var/www/grupizo/artisan grupizo:render-apache-host > /etc/apache2/conf-enabled/grupizo-host.conf
+    exec "$@"
+fi
+
+if [ "${1:-}" = "php" ] || [ "${1:-}" = "sh" ]; then
+    exec su -s /bin/sh www-data -c 'exec "$@"' -- sh "$@"
+fi
+
+exec "$@"
