@@ -22,6 +22,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code (`views-legiveis`) | 2026-11-18 15:51 | `claude/views-legiveis` | `resources/views/contacts/index.blade.php`, `resources/views/blacklist/index.blade.php`, `resources/views/groups/index.blade.php` e `resources/views/components/whatsapp-preview.blade.php` | Quebrar as linhas longas das views sem mudar o HTML que elas geram |
 
 ## Perguntas abertas
 
