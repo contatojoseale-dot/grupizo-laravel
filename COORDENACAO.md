@@ -6,9 +6,9 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers está no PR `claude/etapa-5-workers`. Integrados também os domínios da 5
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers e as APIs do worker externo (PR `claude/etapa-5-worker-api`) completam a etapa 5. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
-- **Próximo passo:** APIs do worker externo da etapa 5 (`/api/worker/*`), telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
+- **Próximo passo:** telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
@@ -36,6 +36,24 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 19:05: Claude Code (branch `claude/etapa-5-worker-api`)
+
+- **Feito:** `810df88` porta `public/api/worker/*.php` em `ExternalWorkerController`, nos **mesmos caminhos**
+  (`/api/worker/pair.php`, `heartbeat.php`, `claim.php`, `result.php`, `tunnel-auth.php`, `tunnel-policy.php`), porque o
+  `grupizo-worker.py` instalado e o conector (`whatsapp-connector/src/infrastructure/worker-tunnel.mjs`) usam esses
+  endereços.
+- **Novo arquivo de rotas:** `routes/api.php`, registrado em `bootstrap/app.php` (`api:`). O grupo `api` do Laravel não
+  tem sessão, cookies nem CSRF. Quem precisar de outras rotas chamadas por máquinas (webhooks, callbacks do conector)
+  pode usar esse arquivo.
+- **Config nova:** `grupizo.workers.claim_wait_seconds` (`GRUPIZO_WORKER_CLAIM_WAIT_SECONDS`, padrão 20): espera do long
+  poll do `claim.php`. Os testes usam 0.
+- **Testado:** 10 testes Feature (`tests/Feature/Workers/ExternalWorkerApiTest.php`): pareamento único, limite de
+  tentativas, JSON inválido, token ausente ou revogado, métricas, fila (claim → result com lease certo e errado) e
+  assinatura HMAC das rotas internas. Suíte completa: erram só os 2 de PDF que precisam de Python; Larastan e CS Fixer
+  limpos.
+- **Etapa 5 completa** com este PR (Números, Contas, Workers e APIs do worker).
+- **Pendências:** nenhuma desta tarefa.
 
 ### 2026-11-18 18:37: Claude Code (branch `claude/etapa-5-workers`)
 
