@@ -92,7 +92,7 @@ jobs:
         run: |
           mkdir -p storage/coverage
           php -d pcov.enabled=1 -d pcov.directory="$PWD/app" vendor/bin/phpunit --coverage-clover storage/coverage/clover.xml
-          php tests/check-coverage.php storage/coverage/clover.xml 60
+          php tests/check-coverage.php storage/coverage/clover.xml 70
 
   node:
     name: WhatsApp connector, browser scripts & external worker

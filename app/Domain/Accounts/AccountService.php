@@ -6,6 +6,7 @@ namespace App\Domain\Accounts;
 
 use App\Domain\Auth\UserAccountTokens;
 use App\Domain\Security\PasswordPolicy;
+use App\Domain\Security\PersonalData;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -17,6 +18,7 @@ final class AccountService
     public function __construct(
         private readonly PasswordPolicy $passwords,
         private readonly UserAccountTokens $userTokens,
+        private readonly PersonalData $personalData,
     ) {
     }
 
@@ -593,6 +595,200 @@ final class AccountService
 
             return $userId;
         });
+    }
+
+    /**
+     * @return array{
+     *     id: int,
+     *     email: string,
+     *     password_hash: string,
+     *     first_name: string,
+     *     last_name: string,
+     *     company_name: ?string,
+     *     phone: ?string,
+     *     timezone: string,
+     *     language: string,
+     *     profile_image_path: ?string,
+     *     totp_enabled_at: ?string,
+     *     totp_secret_ciphertext: ?string,
+     *     session_version: int
+     * }
+     */
+    public function profile(int $userId): array
+    {
+        $row = DB::table('users')
+            ->leftJoin('user_settings', 'user_settings.user_id', '=', 'users.id')
+            ->where('users.id', $userId)
+            ->first([
+                'users.id',
+                'users.email',
+                'users.password_hash',
+                'users.first_name',
+                'users.last_name',
+                'users.company_name',
+                'users.totp_enabled_at',
+                'users.totp_secret_ciphertext',
+                'users.session_version',
+                'user_settings.phone',
+                'user_settings.timezone',
+                'user_settings.language',
+                'user_settings.profile_image_path',
+            ]);
+
+        if ($row === null) {
+            throw new RuntimeException('Usuário não encontrado.');
+        }
+
+        return [
+            'id' => (int) $row->id,
+            'email' => (string) $row->email,
+            'password_hash' => (string) $row->password_hash,
+            'first_name' => (string) ($row->first_name ?? ''),
+            'last_name' => (string) ($row->last_name ?? ''),
+            'company_name' => $row->company_name !== null ? (string) $row->company_name : null,
+            'phone' => $row->phone !== null ? (string) $row->phone : null,
+            'timezone' => is_string($row->timezone) && $row->timezone !== '' ? $row->timezone : 'America/Sao_Paulo',
+            'language' => is_string($row->language) && $row->language !== '' ? $row->language : 'pt-BR',
+            'profile_image_path' => $row->profile_image_path !== null ? (string) $row->profile_image_path : null,
+            'totp_enabled_at' => $row->totp_enabled_at !== null ? (string) $row->totp_enabled_at : null,
+            'totp_secret_ciphertext' => $row->totp_secret_ciphertext !== null ? (string) $row->totp_secret_ciphertext : null,
+            'session_version' => (int) $row->session_version,
+        ];
+    }
+
+    /**
+     * Updates the personal account profile and returns true if the login email changed.
+     */
+    public function updateProfile(
+        int $userId,
+        string $firstName,
+        string $lastName,
+        string $email,
+        ?string $phone,
+        string $timezone,
+        ?string $imagePath,
+    ): bool {
+        return DB::transaction(function () use ($userId, $firstName, $lastName, $email, $phone, $timezone, $imagePath): bool {
+            $normalizedEmail = $this->passwords->normalizeEmail($email);
+            $currentRaw = DB::table('users')->where('id', $userId)->value('email');
+            $currentEmail = $this->passwords->normalizeEmail($currentRaw ?? '');
+            $emailChanged = $currentEmail !== '' && $currentEmail !== $normalizedEmail;
+            $now = gmdate('Y-m-d H:i:s');
+
+            $userPayload = [
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $normalizedEmail,
+                'updated_at' => $now,
+            ];
+            if ($emailChanged) {
+                $userPayload['session_version'] = DB::raw('session_version + 1');
+            }
+
+            DB::table('users')->where('id', $userId)->update($userPayload);
+            $this->upsertUserSettings($userId, $phone, $timezone, $imagePath);
+
+            DB::table('organization_members')
+                ->where('user_id', $userId)
+                ->update([
+                    'invited_name' => trim($firstName . ' ' . $lastName),
+                    'email' => $normalizedEmail,
+                    'updated_at' => $now,
+                ]);
+
+            return $emailChanged;
+        });
+    }
+
+    /**
+     * @return array{
+     *     id: int,
+     *     owner_user_id: int,
+     *     name: string,
+     *     legal_name: ?string,
+     *     document_hash: ?string,
+     *     document_encrypted: ?string,
+     *     admin_email: ?string,
+     *     phone: ?string,
+     *     logo_path: ?string
+     * }
+     */
+    public function company(int $organizationId): array
+    {
+        $row = DB::table('organizations')->where('id', $organizationId)->first();
+        if ($row === null) {
+            throw new RuntimeException('Empresa não encontrada.');
+        }
+
+        return [
+            'id' => (int) $row->id,
+            'owner_user_id' => (int) $row->owner_user_id,
+            'name' => (string) $row->name,
+            'legal_name' => $row->legal_name !== null ? (string) $row->legal_name : null,
+            'document_hash' => $row->document_hash !== null ? (string) $row->document_hash : null,
+            'document_encrypted' => $row->document_encrypted !== null ? (string) $row->document_encrypted : null,
+            'admin_email' => $row->admin_email !== null ? (string) $row->admin_email : null,
+            'phone' => $row->phone !== null ? (string) $row->phone : null,
+            'logo_path' => $row->logo_path !== null ? (string) $row->logo_path : null,
+        ];
+    }
+
+    public function updateCompany(
+        int $organizationId,
+        string $name,
+        ?string $legalName,
+        ?string $document,
+        string $adminEmail,
+        ?string $phone,
+        ?string $logoPath,
+    ): void {
+        $payload = [
+            'name' => $name,
+            'legal_name' => $legalName,
+            'admin_email' => $adminEmail,
+            'phone' => $phone,
+            'document_hash' => $document !== null
+                ? $this->personalData->documentHash(strlen($document) === 14 ? 'pj' : 'pf', $document)
+                : null,
+            'document_encrypted' => $document !== null
+                ? $this->personalData->encrypt($document)
+                : null,
+            'updated_at' => gmdate('Y-m-d H:i:s'),
+        ];
+
+        if ($logoPath !== null) {
+            $payload['logo_path'] = $logoPath;
+        }
+
+        DB::table('organizations')->where('id', $organizationId)->update($payload);
+    }
+
+    private function upsertUserSettings(int $userId, ?string $phone, string $timezone, ?string $imagePath): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $exists = DB::table('user_settings')->where('user_id', $userId)->exists();
+        if ($exists) {
+            $payload = [
+                'phone' => $phone,
+                'timezone' => $timezone,
+                'updated_at' => $now,
+            ];
+            if ($imagePath !== null) {
+                $payload['profile_image_path'] = $imagePath;
+            }
+            DB::table('user_settings')->where('user_id', $userId)->update($payload);
+
+            return;
+        }
+
+        DB::table('user_settings')->insert([
+            'user_id' => $userId,
+            'phone' => $phone,
+            'timezone' => $timezone,
+            'profile_image_path' => $imagePath,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
     }
 
     /**

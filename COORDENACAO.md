@@ -5,14 +5,14 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 2 de 11 concluída (Login, conta e equipe); domínios das etapas 4 e 5 integrados na `main`.
-- **Próximo passo:** etapa 3 (Configurações e clientes), telas da etapa 4 e domínio da etapa 10 em andamento paralelo;
-  domínio da etapa 6 com PR aberto.
+- **Etapa:** 3 de 11 concluída (Configurações e clientes); domínios das etapas 4 e 5 integrados na `main`.
+- **Próximo passo:** telas da etapa 4, telas da etapa 5 e domínio da etapa 10 em andamento paralelo; domínio da etapa 6
+  com PR aberto.
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
   - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
-  - 130 testes PHPUnit (1.060 asserções) cobrindo **89,46%** das linhas de `app/` (4506/5037; piso mínimo do CI em
-    **60%**).
+  - 138 testes PHPUnit (1.189 asserções) cobrindo **87,45%** das linhas de `app/` (5610/6415; piso mínimo do CI elevado
+    de **60%** para **70%**).
   - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
   - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
@@ -24,7 +24,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Gemini (`etapa-3-settings-clients`) | 2026-11-18 03:52 | `gemini/etapa-3-settings-clients` | Etapa 3 (`app/Domain/Media/`, `app/Domain/Security/AuditRetention*`, `app/Domain/Domains/`, `app/Domain/Accounts/`, `app/Http/Controllers/Settings/`, `resources/views/settings/`, `app/Console/Commands/PurgeAuditLogs*` e `tests/`) | Implementar a Etapa 3 (telas de configuração: conta, empresa, domínios, instalação, integrações, mídia autenticada de perfil/logo, retenção de auditoria e suíte de testes) |
 | Claude Code (`etapa-4-telas`) | 2026-11-18 04:10 | `claude/etapa-4-telas` | Telas da Etapa 4 (`app/Http/Controllers/Contacts/`, `app/Http/Controllers/Blacklist/`, `app/Http/Requests/Contacts/`, `app/Http/Requests/Blacklist/`, `resources/views/contacts/`, `resources/views/blacklist/`, `tests/Feature/Contacts/*Screen*`, `tests/Feature/Blacklist/*Screen*`, rotas de contatos e lista de bloqueio em `routes/web.php`) e `config/session.php` | Telas de Contatos (lista, busca, filtros, tags, importação CSV e exportação) e de Lista de Bloqueio iguais ao original, com testes; cookie de sessão `Secure` em produção (achado nº 1 da auditoria) |
 | Gemini (`etapa-10-reports-domain`) | 2026-11-18 04:20 | `gemini/etapa-10-reports-domain` | Domínio de Relatórios e PDF da Etapa 10 (`app/Domain/Reports/`, `resources/views/reports/partials/report-document.blade.php`, `bin/render-report-pdf.py`, `tests/Unit/Reports/` e `tests/Feature/Reports/`) | Portar o domínio completo de relatórios de performance, cálculo de métricas comparativas, renderização HTML/SVG compartilhada e geração segura de PDF via WeasyPrint com isolamento por cliente/empresa e suíte de testes |
 
@@ -38,7 +37,7 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
-### 2026-11-18 04:27: Gemini (`etapa-6-groups-domain`, branch `gemini/etapa-6-groups-domain`)
+### 2026-11-18 04:32: Gemini (`etapa-6-groups-domain`, branch `gemini/etapa-6-groups-domain`)
 
 - **Feito (Merge do PR #3 e Camada de Domínio da Etapa 6 — Catálogo e Operações de Grupos e Comunidades):**
   - `e5a6866` (na `main`): a pedido da pessoa, realizado o merge do PR `#3` (domínio da Etapa 4) na `main` com CI 100%
@@ -70,33 +69,72 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
       `group_repository_smoke.php` e `groups_i18n_smoke.php` com as 39 chaves seletivas exigidas por
       `public/assets/js/groups.js`, além de isolamento cruzado entre clientes/membros restritos e rollback com
       `SAVEPOINT`) e `tests/Feature/Groups/GroupOperationGuardTest.php`.
-  - `8893bf2`: após sincronizar `origin/main` (`86c124a`, já com o domínio da Etapa 5 integrado), implementada
-    `App\Domain\WhatsApp\Contracts\CommunityPermissionGuardInterface` em `GroupOperationGuard` e validado em teste que
-    `WhatsAppConnector::updateCommunitySettings()` bloqueia alterações quando há operação MCP ativa em
-    `mcp_community_permission_edits`.
+  - `8893bf2`: implementada `App\Domain\WhatsApp\Contracts\CommunityPermissionGuardInterface` em `GroupOperationGuard`
+    e validado em teste que `WhatsAppConnector::updateCommunitySettings()` bloqueia alterações quando há operação MCP
+    ativa em `mcp_community_permission_edits`.
 - **Onde parou:** camada de domínio independente da Etapa 6 (`app/Domain/Groups/`) concluída, sincronizada com
-  `origin/main` (`86c124a`) sem conflitos e com PR aberto em `gemini/etapa-6-groups-domain`.
+  `origin/main` (`9cebf04`, já com a Etapa 3 integrada) e com PR `#7` aberto em `gemini/etapa-6-groups-domain`.
 - **Próximo passo:**
-  1. Quando a Etapa 3 (`ManagedMedia`) estiver integrada na `main`, implementar a camada HTTP/Blade de `/groups`
-     (`GroupController`, `FormRequest`s, view `resources/views/groups/index.blade.php` idêntica a `public/groups.php` e
-     endpoints `/api/campaign-available-groups`, `/api/campaign-available-communities`, `/api/community-invite` e
-     `/api/community-members`) e registrar `CommunityPermissionGuardInterface => GroupOperationGuard` em
-     `AppServiceProvider`.
+  1. Implementar a camada HTTP/Blade de `/groups` (`GroupController`, `FormRequest`s, view
+     `resources/views/groups/index.blade.php` idêntica a `public/groups.php` e endpoints
+     `/api/campaign-available-groups`, `/api/campaign-available-communities`, `/api/community-invite` e
+     `/api/community-members`, agora desbloqueada por `ManagedMedia` da Etapa 3 e `WhatsAppConnector` da Etapa 5) e
+     registrar `CommunityPermissionGuardInterface => GroupOperationGuard` em `AppServiceProvider`.
   2. Portar os workflows de grupo/comunidade acoplados a campanhas (`CampaignGroupProvisionWorkflow`,
      `CampaignCommunityCreationWorkflow`, `CampaignCommunityImportWorkflow`,
      `CampaignCommunityConfigurationWorkflow` e `OperationProgress`) na Etapa 7 junto com `CampaignRepository`,
      `CampaignWhatsAppAccountRepository` e `CampaignWelcomeService`.
 - **Testado e resultado:**
-  - PHP CS Fixer (`@PSR12`): `0` desvios em 179 arquivos.
+  - PHP CS Fixer (`@PSR12`): `0` desvios.
   - Larastan nível 6 (sem baseline): `0` erros.
-  - PHPUnit 12.5 contra PostgreSQL 15 + Redis: **140 testes, 1.195 asserções (`OK`)**.
-- **Commits e branch:** branch `gemini/etapa-6-groups-domain` (`b0207ed`, `98f17c3`, `c881b60`, `8893bf2`).
+  - PHPUnit 12.5 contra PostgreSQL + Redis e GitHub Actions CI run `44259329201`: **100% verde**.
+- **Commits e branch:** branch `gemini/etapa-6-groups-domain` (`b0207ed`, `98f17c3`, `c881b60`, `8893bf2`, `80cbbf4`).
 - **Pendências:**
-  - Camada HTTP/rotas/views Blade da Etapa 6 (`/groups` e `/api/{community-*,campaign-available-*}`), dependente de
-    `ManagedMedia` (Etapa 3, em andamento).
-  - Binding `CommunityPermissionGuardInterface => GroupOperationGuard` no `AppServiceProvider` (mantido intocado aqui
-    para evitar conflito com as branches paralelas das Etapas 3, 4 e 10).
+  - Camada HTTP/rotas/views Blade da Etapa 6 (`/groups` e `/api/{community-*,campaign-available-*}`).
+  - Binding `CommunityPermissionGuardInterface => GroupOperationGuard` no `AppServiceProvider`.
   - Workflows de provisionamento e comunidade acoplados a `CampaignRepository` (Etapa 7).
+
+### 2026-11-18 04:27: Gemini (`etapa-3-settings-clients`, branch `gemini/etapa-3-settings-clients`)
+
+- **Feito (Etapa 3 completa — Configurações, Mídia Privada, Domínios Customizados, Instalação SMTP e Retenção de Auditoria):**
+  - `e21fb9a`: portados `IdentityDocumentValidator` (CPF, CNPJ e telefone), `ManagedMedia` (validação real de MIME via
+    `finfo`, limites de dimensões/bytes, nomes aleatórios `48-hex` fora de `public/` e proteção `realpath` contra
+    path traversal), `PrivateImageResponder` (`ETag`, `Last-Modified`, `Cache-Control: private`, `Vary: Cookie` e `304`)
+    e métodos `profile()`, `updateProfile()`, `company()` e `updateCompany()` em `AccountService` (com criptografia
+    `PersonalData` + `documentHash` para CPF/CNPJ e invalidação de `session_version` na troca de e-mail).
+  - `1472274`: portados `CustomDomainRepository`, `CustomDomainService` e `CloudflareCustomHostnameProvider` via
+    `CustomHostnameProviderInterface` (fluxo de domínio primário + substituto por cliente, migração automática de
+    `campaign_smart_links` na ativação e fallback ao remover), `AuditRetentionService` + comando
+    `php artisan grupizo:prune-audit-logs` (respeitando `legal_hold = false` em `security_audit_log` e janelas de
+    retenção de `automation_executions`/`automation_events`), `InstallationEmailSettingsService` +
+    `SocketSmtpConnectionTester` (`SmtpConnectionTesterInterface`, idempotência em `installation_configuration_writes` e
+    histórico criptografado em `email_setting_versions`) e middleware `RequireInstallationAdministrator` (`grupizo.admin`).
+  - `d1e7008`: implementadas todas as telas e rotas restantes da Etapa 3 com markup e classes CSS idênticos ao original:
+    - `GET /settings` (`303` → `/settings/account`), `GET/POST /settings/account` + `GET /settings/profile-image`;
+    - `GET/POST /settings/company` + `GET /settings/company-logo` (`grupizo.owner`);
+    - `GET/POST /settings/domains` (`grupizo.owner`);
+    - `GET/POST /settings/installation` (`grupizo.admin`);
+    - `GET /settings/integrations` (contagem de conexões Google Workspace escopada ao cliente ativo);
+    - navegação completa em `x-settings-nav` e avatar autenticado + link de instalação na `x-sidebar`.
+  - Elevado o piso mínimo de cobertura do CI em `.github/workflows/ci.yml` de **60%** para **70%** e atualizada a
+    correspondência da Etapa 3 em `docs/plano-de-migracao.md`.
+- **Onde parou:** Etapa 3 concluída e integrada na `main`.
+- **Próximo passo:** conclusão das telas da Etapa 4 (em andamento com `Claude Code`) e telas da Etapa 5 (`/accounts`,
+  `/numbers`, `/settings/workers` e rotas `/api/worker/*` + callbacks do conector).
+- **Testado e resultado:**
+  - GitHub Actions CI run `44258665410` **100% verde** em PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22: **138 testes**
+    PHPUnit (**1.189 asserções**, incluindo casos `403` para membro/não-administrador, isolamento cross-tenant `404`/negação
+    em logo e domínios, `304 Not Modified` em mídia autenticada e troca de e-mail protegida por senha + 2FA), cobertura
+    de linhas de `app/` em **87,45%** (`5610/6415`), Larastan nível 6 `0` erros e PHP CS Fixer `0` desvios.
+- **Pendências explícitas para etapas seguintes:**
+  - **Etapa 5 (telas):** conectar `WhatsAppAccountRepository` + `WhatsAppConnector::deleteConnection()` na ação `delete`
+    de `ClientContextController` quando os bindings de `EgressGateway`/`WorkerRuntime` forem registrados para HTTP, e
+    exibir a aba `/settings/workers` em `x-settings-nav`.
+  - **Etapas 5 e 7 (`DashboardController`):** adicionar `DashboardOverview` (seção `account-status` com métricas reais de
+    números conectados e campanhas; achado nº 3 da auditoria).
+  - **Etapa 8:** aba `/settings/mcp` em `x-settings-nav`.
+  - **Etapa 9:** endpoints `/integrations/google/connect` e `/integrations/google/callback` acionados pela tela
+    `/settings/integrations`.
 
 ### 2026-11-18 04:09: Gemini (`etapa-5-whatsapp-workers-domain`, branch `gemini/etapa-5-whatsapp-workers-domain`)
 
