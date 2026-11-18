@@ -6,9 +6,9 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Integrados também os domínios da 5
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está no PR `claude/etapa-5-numeros`. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
-- **Próximo passo:** telas da etapa 5 (Números e Workers), telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
+- **Próximo passo:** telas da etapa 5 (lista de Contas e Workers), telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`etapa-5-numeros`) | 2026-11-18 16:10 | `claude/etapa-5-numeros` | Tela de Números da Etapa 5 (`app/Http/Controllers/Numbers/`, `app/Http/Requests/Numbers/`, `resources/views/numbers/`, rotas de números, foto de perfil e status de conexão em `routes/web.php`, `tests/Feature/Numbers/`) | Tela de Números igual ao original (`public/numbers.php`, `whatsapp-profile-image.php` e `api/whatsapp-connection-status.php`), com testes |
+| Nenhuma | | | | |
 
 ## Perguntas abertas
 
@@ -36,6 +36,28 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 17:15: Claude Code (branch `claude/etapa-5-numeros`)
+
+- **Feito:** `8074174` porta a tela de Números do original (`public/numbers.php`, `api/whatsapp-connection-status.php`
+  e `whatsapp-profile-image.php`), com a mesma marcação, classes, diálogos e textos:
+  - `GET/POST /numbers` (`NumbersController` + `NumberActionRequest`, um POST com campo `action`): cadastrar, renomear,
+    editar, conectar por QR, renovar QR, configurar perfil (nome e foto, também em lote até 50), desconectar e remover;
+  - `GET /numbers/connection-status` (`NumberConnectionController::status`), consultado pelo `accounts.js`;
+  - `GET /whatsapp/profile-image` (rota `whatsapp.profile-image`), só do próprio usuário.
+- **Mudanças fora da minha área:**
+  - `public/assets/js/accounts.js` linha 143: o endereço do status vem do atributo `data-connection-status-endpoint`
+    da página (fallback `/numbers/connection-status`).
+  - `tests/Unit/WhatsApp/WhatsAppProfilePictureCacheTest.php` (teste do Gemini): ele registrava uma rota falsa
+    `whatsapp.profile-image`; como a rota real agora existe, o teste passou a conferir a rota real.
+  - Sidebar: o link "Contas" leva a `numbers.index` até a lista de Contas (`public/accounts.php`) ser portada.
+- **Testado:** 18 testes Feature novos (conector simulado com `Http::fake`); suíte completa com 221 testes, erram só
+  os 2 de PDF que precisam de Python; Larastan e CS Fixer limpos; HTML renderizado conferido nó a nó contra a versão
+  sem quebra de linhas, e classes e atributos `data-*` batem com o original.
+- **Onde parou / próximo passo:** PR para a `main` aberto, aguardando a pessoa aprovar a integração. Depois: lista de
+  Contas e tela de Workers da etapa 5.
+- **Pendências:** sem cliente ativo, `/numbers` volta ao painel com `accounts.errors.client_missing` (o original
+  mandava para `accounts.php`, que ainda não existe aqui).
 
 ### 2026-11-18 16:01: Claude Code (branch `claude/views-legiveis`)
 
