@@ -16,7 +16,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| — | — | — | — | Nada em andamento |
+| Gemini | 2026-11-18 01:55 | `gemini/etapa-1-base-ci` | Etapa 1 completa (`LICENSE` MIT, projeto Laravel, `docker/` + `compose.vps.yaml`, `database/migrations/`, `lang/{pt_BR,en_US,es_ES}`, `resources/views/` + `public/assets/`, `whatsapp-connector/` e `.github/workflows/ci.yml`) | Implementar a Etapa 1 (Base e CI) do plano de migração com licença MIT |
 
 ## Perguntas abertas
 
