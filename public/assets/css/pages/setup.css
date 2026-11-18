@@ -1,0 +1,42 @@
+/* Installer-only additions to the existing authentication design system. */
+.setup-body [hidden]{display:none!important}
+.setup-body .auth-backdrop{background:var(--bg)}
+.setup-body .orb,.setup-body .grid-glow,.setup-body .auth-backdrop::before{display:none}
+.setup-body .auth-layout{width:min(1180px,calc(100% - 64px));grid-template-columns:minmax(0,1fr) minmax(440px,520px);gap:62px;min-height:100svh;align-items:center}
+.setup-body .brand-panel{padding:38px 0;min-height:680px;align-self:stretch}
+.setup-body .brand-copy h1{font-size:clamp(38px,4vw,56px);letter-spacing:-.052em}
+.setup-body .brand-copy p{max-width:380px}
+.setup-brand-footnote{color:#8391a8;font-size:12px;line-height:1.7}.setup-brand-footnote strong{font-weight:500;color:#bec9d8}
+.setup-body .form-panel{padding:35px 0}.setup-body .form-panel-inner{padding:32px}
+.setup-body .form-heading{margin-bottom:22px}.setup-body .form-heading h2{font-size:27px;font-weight:650}.setup-body .form-heading>p{line-height:1.65;font-size:13px;margin-top:10px}
+.setup-body .registration-progress{margin-bottom:26px}.setup-body .registration-progress small{font-size:10px;white-space:nowrap}
+.setup-body .registration-progress .is-complete>span{background:#173863;color:#9bc2ff;border-color:#2b5894}
+.setup-body .auth-form{gap:16px}.setup-body .field input{font-family:inherit;font-size:13px}.setup-body .field small{font-size:11px;line-height:1.6}
+.setup-body .password-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.setup-body .button{transition:background-color .15s,border-color .15s,transform .1s}.setup-body .button:active:not(:disabled){transform:scale(.99)}
+.setup-body .button-primary{background:var(--blue);border-color:var(--blue)}.setup-body .button-primary:hover{background:#2c6cf0}
+.setup-body .button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}.setup-body .button-secondary{font-size:12px}
+.setup-status{margin:0 0 16px;border:1px solid #32455f;background:#162338;border-radius:9px;padding:11px 13px;font-size:12px;line-height:1.6;color:#b9cce8}
+.auth-form .setup-status{margin:0}.setup-status.is-error{border-color:#61434b;background:#2a1b23;color:#edb5bb}.setup-status.is-success{border-color:#345c50;background:#162a25;color:#a8dbc7}
+.setup-field-error{color:#edb5bb!important}.setup-body .field input[aria-invalid=true]{border-color:#b66f7b}
+.setup-security{padding:16px;border:1px solid #354154;border-radius:12px;background:rgba(58,123,255,.035);font-size:12px;line-height:1.65;color:var(--soft)}
+.setup-security header,.setup-security-help{display:flex;gap:10px;align-items:flex-start}
+.setup-security svg{flex:0 0 19px;width:19px;height:19px;fill:none;stroke:#80b0ff;stroke-width:1.7;margin-top:2px}
+.setup-security h3{margin:0;color:var(--text);font-size:13px;font-weight:600}.setup-security header small{display:block;color:var(--muted);font-size:11px}
+.setup-security p{margin:12px 0}.setup-security-help p{margin:0}.setup-security>a{display:inline-block;margin-top:12px;font-weight:600}
+[data-setup-progress] progress{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:#253044;accent-color:var(--blue)}
+[data-setup-progress] progress::-webkit-progress-bar{background:#253044}[data-setup-progress] progress::-webkit-progress-value{background:var(--blue)}[data-setup-progress] progress::-moz-progress-bar{background:var(--blue)}
+.setup-current{display:flex;align-items:center;gap:10px;margin:0 0 15px;color:#d3dfed;font-size:13px}.setup-count{color:#8e9db4;font-size:11px;line-height:1.6;margin:10px 0 22px}
+.setup-operations{padding:0;margin:0;list-style:none}.setup-operations li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px;line-height:1.5;color:#aab8ca}.setup-operations li span:last-child{flex-shrink:0;color:#72839a}.setup-operations .is-done span:last-child{color:#a8dbc7}.setup-operations .is-running span:last-child{color:#9bbfff}
+.setup-details{margin:18px 0;color:var(--muted);font-size:11px;line-height:1.7}.setup-details summary{cursor:pointer}.setup-details ol{padding-left:18px;max-height:180px;overflow:auto}
+.setup-success-mark{width:48px;height:48px;color:#65cba4;margin:0 auto 18px}.setup-success-mark svg{height:100%;width:100%;fill:none;stroke:currentColor;stroke-width:1.7}
+.setup-success-title{font-size:23px;line-height:1.3;letter-spacing:-.035em;margin:0 auto 12px;text-align:center;text-wrap:balance;max-width:340px}
+.setup-success-address{font-size:12px;color:#a6b6cc;line-height:1.7;overflow-wrap:anywhere;text-align:center}.setup-success-address a{color:#9bbfff}
+[data-setup-health]{padding:16px 0;margin:18px 0;display:grid;grid-template-columns:1fr auto;gap:13px;font-size:11px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}[data-setup-health] dt{color:#a1b0c4}[data-setup-health] dd{margin:0;color:#899ab1}.setup-access{width:100%}
+.setup-footnote{margin:20px 0 0;color:#8391a8;font-size:10px;line-height:1.65;text-align:center}
+.setup-busy::before{content:'';display:inline-block;flex:0 0 13px;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:setup-spin .8s linear infinite}
+@keyframes setup-spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.setup-body .auth-layout{gap:32px;width:calc(100% - 48px)}}
+@media(max-width:760px){.setup-body .auth-layout{display:block;width:min(520px,calc(100% - 32px))}.setup-body .brand-panel{min-height:auto;padding:26px 6px}.setup-body .brand-copy,.setup-brand-footnote{display:none}.setup-body .form-panel{padding:0 0 25px}.setup-body .form-panel-inner{padding:27px 24px}}
+@media(max-width:420px){.setup-body .auth-layout{width:calc(100% - 20px)}.setup-body .form-panel-inner{padding:25px 20px}.setup-body .registration-progress small{font-size:9px}.setup-body .step-actions{flex-direction:column-reverse;align-items:stretch}.setup-body .step-actions .button{width:100%}}
+@media(prefers-reduced-motion:reduce){.setup-body .button{transition:none;transform:none}.setup-busy::before{animation:none;border-style:dotted}}

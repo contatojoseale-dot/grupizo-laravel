@@ -1,0 +1,19 @@
+<svg data-project-icon="block-list" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- caderneta -->
+    <rect x="5" y="3.5" width="12" height="17" rx="2.5"></rect>
+
+    <!-- lombada -->
+    <path d="M8 3.5V20.5"></path>
+
+    <!-- lista -->
+    <path d="M11 8H14"></path>
+    <path d="M11 11.5H14"></path>
+    <path d="M11 15H13"></path>
+
+    <!-- bloqueio -->
+    <circle cx="17" cy="17" r="4" fill="var(--sidebar-bg, #20242c)"></circle>
+    <circle cx="17" cy="17" r="3.25"></circle>
+    <path d="M14.7 19.3L19.3 14.7"></path>
+  </g>
+</svg>

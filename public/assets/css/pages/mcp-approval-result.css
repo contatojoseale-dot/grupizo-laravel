@@ -1,0 +1,33 @@
+/* Result of an MCP operation approval: approved, denied or unavailable. */
+.settings-main.mcp-result-main{display:flex;align-items:center;justify-content:center;grid-template-columns:none;min-height:100vh;padding:clamp(20px,4vw,48px) clamp(16px,4vw,48px)}
+.mcp-result-card{--mcp-accent:var(--accent-primary,#2f70e9);box-sizing:border-box;width:100%;max-width:460px;padding:clamp(24px,4vw,34px) clamp(20px,4vw,32px) clamp(22px,3vw,28px);border:1px solid #283446;border-radius:20px;background:#101721;box-shadow:0 24px 70px rgba(0,0,0,.28);text-align:center}
+.mcp-result-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 18px;border-radius:50%}
+.mcp-result-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mcp-result-card.is-approved .mcp-result-icon{background:rgba(40,190,120,.14);color:#4ade80}
+.mcp-result-card.is-denied .mcp-result-icon{background:rgba(239,90,104,.14);color:#f87171}
+.mcp-result-card.is-unavailable .mcp-result-icon{background:rgba(240,190,70,.14);color:#fbbf24}
+.mcp-result-card h1{margin:0 0 10px;color:#eef5ff;font:700 22px/1.25 Sora,sans-serif}
+.mcp-result-text{margin:0 0 22px;color:#9aabc0;font-size:14px;line-height:1.55}
+.mcp-result-details{display:grid;gap:12px;margin:0 0 22px;padding:16px 18px;border:1px solid #273242;border-radius:14px;background:#0b121b;text-align:left}
+.mcp-result-details div{display:grid;gap:3px}
+.mcp-result-details dt{color:#7487a0;font-size:11px;font-weight:700}
+.mcp-result-details dd{margin:0;color:#eef5ff;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.mcp-result-countdown{display:grid;gap:9px;margin:0 0 18px;color:#9aabc0;font-size:12px;text-align:left}
+.mcp-result-countdown[hidden]{display:none}
+.mcp-result-progress{height:5px;overflow:hidden;border-radius:999px;background:#222c3a}
+.mcp-result-progress i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--mcp-accent);transform-origin:left center}
+.mcp-result-actions{display:grid;gap:10px}
+.mcp-result-primary,.mcp-result-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1px solid;border-radius:12px;font:800 13px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.mcp-result-primary{border-color:var(--mcp-accent);background:var(--mcp-accent);color:#fff;box-shadow:0 10px 24px rgba(47,112,233,.22)}
+.mcp-result-primary:hover{filter:brightness(1.08)}
+.mcp-result-secondary{border-color:#344154;background:#17202b;color:#d5e0ee}
+.mcp-result-secondary:hover{border-color:#46566c}
+:root[data-theme="sky"] .mcp-result-card{border-color:#d6e2f2;background:#fff;box-shadow:0 24px 60px rgba(30,60,110,.12)}
+:root[data-theme="sky"] .mcp-result-card h1,:root[data-theme="sky"] .mcp-result-details dd{color:#0f1c2e}
+:root[data-theme="sky"] .mcp-result-text,:root[data-theme="sky"] .mcp-result-countdown{color:#52627a}
+:root[data-theme="sky"] .mcp-result-details{border-color:#dbe5f2;background:#f5f8fc}
+:root[data-theme="sky"] .mcp-result-progress{background:#e3eaf4}
+:root[data-theme="sky"] .mcp-result-secondary{border-color:#cfdbea;background:#f3f6fb;color:#1e2d42}
+@media (max-width:760px){.settings-main.mcp-result-main{align-items:flex-start;min-height:calc(100vh - 64px);padding-top:28px}.mcp-result-card h1{font-size:20px}.mcp-result-text{font-size:13px}}
+@media (max-height:640px) and (min-width:761px){.settings-main.mcp-result-main{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.mcp-result-progress i{transition:none!important}}

@@ -1,0 +1,120 @@
+@props([
+    'pageTitle' => null,
+    'pageDescription' => null,
+    'authExtraStyles' => [],
+    'pageTranslationKeys' => [],
+    'authHideLocale' => false,
+])
+@php
+    $appName = (string) config('app.name', 'Grupizo');
+    $resolvedTitle = is_string($pageTitle) && $pageTitle !== '' ? $pageTitle : $appName;
+    $resolvedDescription = is_string($pageDescription) && $pageDescription !== '' ? $pageDescription : __('auth.meta.description');
+    $currentUiLocale = isset($uiLocale) && is_string($uiLocale) ? $uiLocale : \App\Domain\I18n\LocaleResolver::DEFAULT_UI_LOCALE;
+    $nonce = isset($cspNonce) && is_string($cspNonce) ? $cspNonce : '';
+
+    /** @var list<string> $allStylesheets */
+    $allStylesheets = array_merge(
+        ['base.css', 'components/forms.css', 'components/brand.css', 'components/toasts.css', 'pages/auth.css', 'components/locale-selector.css'],
+        array_values($authExtraStyles)
+    );
+
+    /** @var list<string> $allTranslationKeys */
+    $allTranslationKeys = array_merge($pageTranslationKeys, [
+        'auth.password_show',
+        'auth.password_hide',
+        'auth.validation.document',
+        'auth.password.errors.mismatch',
+        'auth.password.empty',
+        'auth.password.weak',
+        'auth.password.fair',
+        'auth.password.good',
+        'auth.password.strong',
+        'auth.password.unchecked',
+        'auth.password.confirm_check',
+        'auth.password.require_strong',
+        'auth.password.checking',
+        'auth.password.safe',
+        'auth.password.breached_error',
+        'auth.password.breached',
+        'auth.password.security_unavailable',
+        'auth.password.check_unavailable',
+        'common.language.save_failed',
+    ]);
+
+    $authLocaleLabels = [
+        'pt-BR' => 'Português (BR)',
+        'en-US' => 'English (US)',
+        'es-ES' => 'Español (ES)',
+    ];
+    $authLocaleShortLabels = [
+        'pt-BR' => 'PT-BR',
+        'en-US' => 'EN-US',
+        'es-ES' => 'ES-ES',
+    ];
+@endphp
+<!doctype html>
+<html lang="{{ $currentUiLocale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ $resolvedDescription }}">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-64.png">
+    <title>{{ $resolvedTitle }} · {{ $appName }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+    <x-stylesheets :files="$allStylesheets" />
+    <x-client-translations :keys="$allTranslationKeys" />
+    <script src="{{ \App\Support\AssetVersion::scriptUrl('locale-selector.js') }}" defer></script>
+</head>
+<body class="auth-body">
+<div class="auth-backdrop" aria-hidden="true">
+    <span class="orb orb-cyan"></span>
+    <span class="orb orb-violet"></span>
+    <span class="grid-glow"></span>
+</div>
+<main class="auth-layout">
+    <section class="brand-panel" aria-label="{{ $appName }}">
+        <a class="brand" href="{{ route('home') }}" aria-label="{{ __('auth.brand.login_label', ['app' => $appName]) }}">
+            <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/app-icon.svg" alt="" width="42" height="42" decoding="async"></span>
+            <span>{{ $appName }}</span>
+        </a>
+        <div class="brand-copy">
+            <h1>{{ __('auth.brand.lead') }}<br><em>{{ __('auth.brand.emphasis') }}</em></h1>
+            <p>{{ __('auth.brand.description') }}</p>
+        </div>
+    </section>
+    <section class="form-panel">
+        @if (!$authHideLocale)
+            <div class="auth-language" data-auth-language>
+                <button class="auth-language-trigger" type="button" popovertarget="auth-language-menu" data-auth-locale-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="auth-language-menu" aria-label="{{ __('common.language.title') . ': ' . ($authLocaleLabels[$currentUiLocale] ?? $currentUiLocale) }}">
+                    <svg class="auth-language-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"></path></svg>
+                    <span class="auth-language-current"><span class="auth-language-full">{{ $authLocaleLabels[$currentUiLocale] ?? $currentUiLocale }}</span><span class="auth-language-short">{{ $authLocaleShortLabels[$currentUiLocale] ?? $currentUiLocale }}</span></span>
+                    <svg class="auth-language-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div id="auth-language-menu" class="auth-language-menu" popover="auto" role="menu" aria-label="{{ __('common.language.title') }}">
+                    <form method="post" action="{{ route('preferences.locale') }}" data-locale-form>
+                        @csrf
+                        @foreach ($authLocaleLabels as $value => $label)
+                            <button type="submit" name="locale" value="{{ $value }}" role="menuitemradio" aria-checked="{{ $currentUiLocale === $value ? 'true' : 'false' }}">
+                                <span>{{ $label }}</span>
+                                <svg viewBox="0 0 24 24" aria-hidden="true" @if ($currentUiLocale !== $value) hidden @endif><path d="m5 12 4 4L19 6"></path></svg>
+                            </button>
+                        @endforeach
+                    </form>
+                    <p data-locale-error role="alert" hidden></p>
+                </div>
+            </div>
+        @endif
+        <div class="form-panel-inner">
+            {{ $slot }}
+        </div>
+        <p class="auth-footer">{{ __('auth.footer', ['year' => date('Y'), 'app' => $appName]) }}</p>
+    </section>
+</main>
+<script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('toasts.js') }}" defer></script>
+<script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('auth.js') }}" defer></script>
+@stack('scripts')
+</body>
+</html>

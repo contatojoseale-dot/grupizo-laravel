@@ -1,0 +1,45 @@
+/* Lista de bloqueio global da conta: composição exclusiva desta página. */
+.blacklist-main { box-sizing: border-box; width: min(100%, 1450px); min-width: 0; margin: 0 auto; padding: 48px clamp(28px,4vw,72px) 80px; color: var(--dashboard-text); }
+.blacklist-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.blacklist-header h1 { margin: 7px 0 8px; font-family: Sora,sans-serif; font-size: clamp(34px,4vw,54px); font-weight: 600; letter-spacing: -.065em; }
+.blacklist-header p:last-child { max-width: 760px; margin: 0; color: var(--dashboard-muted); font-size: 14px; line-height: 1.65; }
+.blacklist-header p strong { color: #e2e8f0; }
+.blacklist-header .client-add-button { min-width: 168px; }
+.blacklist-protection { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; align-items: center; gap: 15px; padding: 18px 20px; border: 1px solid rgba(58,123,255,.22); border-radius: 15px; background: linear-gradient(100deg,rgba(58,123,255,.085),rgba(19,24,33,.72) 45%); }
+.blacklist-protection-icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(58,123,255,.32); border-radius: 13px; color: #8db6ff; background: rgba(58,123,255,.1); }
+.blacklist-protection-icon svg { width: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.blacklist-protection strong { color: #eef4fb; font-size: 13px; }
+.blacklist-protection p { margin: 4px 0 0; color: #8290a3; font-size: 11px; line-height: 1.5; }
+.blacklist-protection > span { padding: 7px 10px; border: 1px solid rgba(148,163,184,.15); border-radius: 999px; color: #aab7c7; font-size: 10px; font-weight: 700; }
+.blacklist-search { display: flex; align-items: center; gap: 9px; margin: 22px 0 12px; }
+.blacklist-search label { --floating-field-cutout: #11161f; --floating-field-padding-inline: 13px; display: flex; flex: 1; align-items: center; gap: 10px; height: 44px; padding: 0 13px; border: 1px solid var(--dashboard-line); border-radius: 10px; background: rgba(10,14,21,.74); }
+.blacklist-search label:focus-within { border-color: rgba(58,123,255,.48); box-shadow: 0 0 0 3px rgba(58,123,255,.09); }
+.blacklist-search svg { width: 17px; fill: none; stroke: #718096; stroke-width: 1.8; }
+.blacklist-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #e6edf6; background: transparent; }
+.blacklist-search button,.blacklist-search a { display: grid; place-items: center; height: 44px; padding: 0 17px; border: 1px solid var(--dashboard-line); border-radius: 10px; color: #cbd5e1; background: rgba(255,255,255,.03); font-size: 11px; font-weight: 750; }
+.blacklist-card { overflow: hidden; border: 1px solid var(--dashboard-line); border-radius: 16px; background: rgba(18,23,32,.74); }
+.blacklist-card > header,.blacklist-card li { display: grid; grid-template-columns: minmax(260px,1.3fr) minmax(230px,1fr) 170px 90px; align-items: center; gap: 20px; }
+.blacklist-card > header { min-height: 46px; padding: 0 20px; border-bottom: 1px solid var(--dashboard-line); color: #748195; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.blacklist-card ol { margin: 0; padding: 0; list-style: none; }
+.blacklist-card li { min-height: 78px; padding: 13px 20px; border-bottom: 1px solid rgba(230,232,236,.065); transition: background .16s ease; }
+.blacklist-card li:last-child { border-bottom: 0; }
+.blacklist-card li:hover { background: rgba(58,123,255,.035); }
+.blacklist-person { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.blacklist-person > span { display: grid; flex: 0 0 39px; place-items: center; width: 39px; height: 39px; border: 1px solid rgba(58,123,255,.22); border-radius: 12px; color: #dbeafe; background: rgba(58,123,255,.1); font-family: Sora,sans-serif; font-weight: 700; }
+.blacklist-person div { display: grid; min-width: 0; gap: 4px; }
+.blacklist-person strong { overflow: hidden; color: #edf2f7; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.blacklist-person small,.blacklist-card time { color: #8794a6; font-size: 11px; }
+.blacklist-card li > p { overflow: hidden; margin: 0; color: #9aa7b7; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.blacklist-remove { min-height: 35px; border: 1px solid rgba(248,113,113,.22); border-radius: 9px; color: #fda4af; background: rgba(248,113,113,.055); font-size: 10px; font-weight: 800; cursor: pointer; transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease; }
+.blacklist-remove:focus-visible { outline: 2px solid var(--action-primary-bg, #2563eb); outline-offset: 2px; }
+.blacklist-empty { display: grid; place-items: center; min-height: 320px; padding: 44px; text-align: center; }
+.blacklist-empty > span { display: grid; place-items: center; width: 47px; height: 47px; border: 1px solid rgba(58,123,255,.22); border-radius: 14px; color: #8eb6ff; background: rgba(58,123,255,.07); font-size: 19px; }
+.blacklist-empty h2 { margin: 15px 0 3px; font: 600 18px Sora,sans-serif; }
+.blacklist-empty p { margin: 0; color: var(--dashboard-muted); font-size: 12px; }
+.blacklist-dialog { width: min(100% - 32px,540px); }
+.blacklist-dialog textarea { min-height: 92px; resize: none; padding: 13px; border: 1px solid rgba(148,163,184,.22); border-radius: 10px; outline: none; color: var(--dashboard-text); background: rgba(2,6,23,.48); }
+.blacklist-dialog .field small { color: #68778b; font-size: 9px; font-weight: 600; }
+.blacklist-global-note { display: grid; gap: 3px; padding: 12px 14px; border-left: 2px solid #3a7bff; border-radius: 0 9px 9px 0; color: #dbeafe; background: rgba(58,123,255,.065); }
+.blacklist-global-note strong { font-size: 11px; }.blacklist-global-note span { color: #8796a9; font-size: 10px; }
+@media(max-width:800px){.blacklist-main{padding:34px 20px 60px}.blacklist-header{align-items:flex-start;flex-direction:column}.blacklist-protection{grid-template-columns:48px 1fr}.blacklist-protection>span{grid-column:1/-1;width:max-content}.blacklist-card>header{display:none}.blacklist-card{border:0;background:transparent}.blacklist-card ol{display:grid;gap:10px}.blacklist-card li{grid-template-columns:1fr auto;gap:12px;padding:17px;border:1px solid var(--dashboard-line);border-radius:13px;background:rgba(18,23,32,.74)}.blacklist-person,.blacklist-card li>p{grid-column:1/-1}.blacklist-remove{min-width:90px}}
+@media(max-width:520px){.blacklist-search{align-items:stretch;flex-wrap:wrap}.blacklist-search label{flex-basis:100%}.blacklist-search button,.blacklist-search a{flex:1}.blacklist-card li{grid-template-columns:1fr}.blacklist-remove{width:100%}}

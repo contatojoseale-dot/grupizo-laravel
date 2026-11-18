@@ -1,0 +1,40 @@
+/* Avisos globais publicados pelo Admin e segmentados por empresa ou plano. */
+.system-announcement-stack {
+    position: fixed;
+    top: 14px;
+    right: 18px;
+    z-index: 46;
+    display: grid;
+    width: min(440px, calc(100vw - 32px));
+    gap: 8px;
+    pointer-events: none;
+}
+.system-announcement {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 11px;
+    padding: 13px 14px;
+    border: 1px solid rgba(73, 138, 226, .35);
+    border-radius: 12px;
+    color: #eaf3ff;
+    background: rgba(10, 21, 36, .97);
+    box-shadow: 0 14px 42px rgba(0, 0, 0, .34);
+    backdrop-filter: blur(14px);
+    pointer-events: auto;
+}
+.system-announcement[hidden] { display: none; }
+.system-announcement-indicator { width: 9px; height: 9px; margin-top: 4px; border-radius: 50%; background: #42a5ff; box-shadow: 0 0 12px rgba(66, 165, 255, .7); }
+.system-announcement strong { display: block; font-size: 12px; }
+.system-announcement p { margin: 4px 0 0; color: #9fb0c6; font-size: 10px; line-height: 1.5; }
+.system-announcement button { width: 25px; height: 25px; padding: 0; border: 0; border-radius: 7px; color: #8fa2ba; background: rgba(255, 255, 255, .04); font-size: 17px; cursor: pointer; }
+.system-announcement button:hover { color: #fff; background: rgba(255, 255, 255, .09); }
+.system-announcement.is-warning { border-color: rgba(251, 191, 36, .4); }
+.system-announcement.is-warning .system-announcement-indicator { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, .65); }
+.system-announcement.is-maintenance { border-color: rgba(167, 139, 250, .43); }
+.system-announcement.is-maintenance .system-announcement-indicator { background: #a78bfa; box-shadow: 0 0 12px rgba(167, 139, 250, .68); }
+
+@media (max-width: 700px) {
+    .system-announcement-stack { top: 10px; right: 10px; width: calc(100vw - 20px); }
+    .system-announcement { padding: 11px 12px; }
+}

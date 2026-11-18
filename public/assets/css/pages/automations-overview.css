@@ -1,0 +1,332 @@
+/*
+ * Overview de Automações
+ * Métricas, consumo do plano, pastas e biblioteca. O editor visual continua
+ * isolado em automation-graph.css e os modais-base em automations.css.
+ */
+
+.automations-main { width: min(1540px, calc(100% - 56px)); padding: 38px 0 80px; }
+.automations-hero { align-items: flex-end; margin-bottom: 25px; }
+.automations-hero h1 { margin: 7px 0; font-size: clamp(34px, 3.2vw, 48px); }
+.automation-new-button { min-height: 44px; border-radius: 10px; }
+
+/* Métricas compactas no padrão de um painel operacional. */
+.automation-summary {
+  grid-template-columns: repeat(4, minmax(145px, .72fr)) minmax(250px, 1.35fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(15, 20, 29, .86);
+}
+.automation-summary > article {
+  min-height: 124px;
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  padding: 21px 23px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.automation-summary > article:last-child { border-right: 0; }
+.automation-summary article > span { color: #dfe6f0; font-size: 12px; font-weight: 700; }
+.automation-summary article > strong { font: 700 26px/1.1 Sora, sans-serif; letter-spacing: -.035em; }
+.automation-summary article > small { color: #78869b; font-size: 10px; line-height: 1.35; }
+.automation-usage-card { display: grid !important; grid-template-columns: 1fr; gap: 10px !important; }
+.automation-usage-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.automation-usage-heading > span { color: #dfe6f0; font-size: 12px; font-weight: 700; }
+.automation-usage-heading > strong { color: #72e0bd; font-size: 11px; white-space: nowrap; }
+.automation-usage-track { width: 100%; height: 8px; overflow: hidden; border: 0; border-radius: 99px; direction: ltr; appearance: none; background: rgba(255, 255, 255, .07); }
+.automation-usage-track::-webkit-progress-bar { border-radius: inherit; background: rgba(255, 255, 255, .07); }
+.automation-usage-track::-webkit-progress-value { border-radius: inherit; background: linear-gradient(90deg, #3979f5, #42d7bd); }
+.automation-usage-track::-moz-progress-bar { border-radius: inherit; background: linear-gradient(90deg, #3979f5, #42d7bd); }
+
+/* Biblioteca e navegação por pastas. */
+.automation-library { padding: 0; overflow: visible; }
+.automation-library-heading {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.automation-library-heading h2 { margin: 0 0 4px; font: 700 19px/1.2 Sora, sans-serif; }
+.automation-library-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+.automation-workspace { display: grid; grid-template-columns: 225px minmax(0, 1fr); min-height: 420px; }
+.automation-folders { min-width: 0; padding: 16px 12px; border-right: 1px solid var(--line); background: rgba(10, 14, 21, .34); }
+.automation-folders-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 7px 10px; }
+.automation-folders-heading strong { color: #8e9aae; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+.automation-folders-heading button,
+.automation-folder-create { border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .025); color: #aab6c8; }
+.automation-folders-heading button { width: 28px; height: 28px; font-size: 17px; }
+.automation-folders-heading button:hover,
+.automation-folder-create:hover { border-color: rgba(58, 123, 255, .45); background: rgba(58, 123, 255, .08); color: #e5eeff; }
+.automation-folders nav { display: grid; gap: 3px; }
+.automation-folder-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; border-radius: 8px; }
+.automation-folder-row.is-current { background: rgba(58, 123, 255, .11); }
+.automation-folder-link { min-width: 0; min-height: 39px; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0 9px; border-radius: 8px; color: #aab5c5; font-size: 11px; font-weight: 700; }
+.automation-folder-link:hover,
+.automation-folder-link.is-current { background: rgba(58, 123, 255, .09); color: #edf3ff; }
+.automation-folder-link svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.automation-folder-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.automation-folder-link small { color: #6f7d91; font-size: 9px; }
+.automation-folder-row .automation-folder-link { padding-right: 3px; }
+.automation-folder-more { width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: #758299; font-size: 16px; }
+.automation-folder-more:hover { background: rgba(255, 255, 255, .055); color: #fff; }
+.automation-folder-create { width: 100%; min-height: 37px; margin-top: 11px; font-size: 10px; font-weight: 800; }
+.automation-folder-create span { margin-right: 6px; font-size: 15px; }
+.automation-library-content { min-width: 0; padding: 17px; }
+
+/* Busca, filtros e ordenação. */
+.automation-toolbar { grid-template-columns: minmax(190px, 1fr) 170px 205px auto auto; gap: 8px; margin: 0 0 15px; }
+.automation-toolbar label,
+.automation-toolbar select { min-height: 42px; border-radius: 9px; background: #0b1018; }
+.automation-toolbar select { min-width: 0; padding: 0 11px; color: var(--text); font-size: 11px; }
+.automation-toolbar button,
+.automation-toolbar a { min-height: 42px; padding: 0 15px; border-radius: 9px; font-size: 10px; }
+
+/* Linhas compactas, mantendo todas as ações atuais. */
+.automation-list { gap: 8px; }
+.automation-card { min-height: 102px; padding: 13px 14px; border-radius: 11px; }
+.automation-card-main { grid-template-columns: 42px minmax(185px, .9fr) minmax(350px, 1.25fr); gap: 13px; }
+.automation-card-mark { width: 40px; height: 40px; border-radius: 10px; }
+.automation-card-mark svg { width: 19px; }
+.automation-card-title { gap: 4px; }
+.automation-card-title > strong { font-size: 13px; }
+.automation-card-title > small { font-size: 10px; }
+.automation-card-title > em { overflow: hidden; color: #69778c; font-size: 8px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.automation-status { font-size: 8px; }
+.automation-card-facts { grid-template-columns: minmax(115px, 1.25fr) repeat(3, minmax(68px, .7fr)); }
+.automation-card-facts > span { min-height: 39px; padding: 0 12px; }
+.automation-card-facts small { font-size: 8px; }
+.automation-card-facts strong { font-size: 10px; }
+.automation-card-actions { gap: 6px; }
+.automation-card-actions > a,
+.automation-card-actions button { min-height: 34px; padding: 0 10px; border-radius: 8px; font-size: 9px; }
+.automation-card-actions .automation-list-toggle { min-width: 72px; }
+.automation-more { width: 34px; }
+.automation-move-form select { width: 112px; min-height: 34px; padding: 0 25px 0 9px; border: 1px solid var(--line); border-radius: 8px; outline: 0; background: #111722; color: #aeb9c9; font-size: 9px; font-weight: 700; }
+
+/* Dez workflows por página, sem carregar a biblioteca inteira no navegador. */
+.automation-pagination {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 8px;
+  padding: 14px 2px 2px;
+  border-top: 1px solid rgba(123, 142, 172, .16);
+}
+.automation-pagination p { margin: 0; color: #748298; font-size: 10px; }
+.automation-pagination p strong { color: #c4cfdf; font-weight: 800; }
+.automation-pagination-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.automation-pagination-links a {
+  min-width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .025);
+  color: #aeb9ca;
+  font-size: 10px;
+  font-weight: 800;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.automation-pagination-links a:hover { border-color: rgba(58, 123, 255, .46); background: rgba(58, 123, 255, .08); color: #fff; }
+.automation-pagination-links a.is-current { border-color: #397cf8; background: #3175ef; color: #fff; box-shadow: 0 7px 18px rgba(42, 112, 240, .2); }
+.automation-pagination-links svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.automation-pagination-ellipsis { min-width: 20px; color: #647187; text-align: center; }
+
+/* O mesmo menu serve para fluxos e pastas. */
+.automation-folder-menu { top: 34px; right: 0; }
+.automation-folder-menu button { min-height: 34px; display: flex; align-items: center; padding: 0 10px; border-radius: 7px; background: transparent; color: #bdc7d5; font-size: 10px; font-weight: 700; }
+.automation-folder-menu button:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+
+/* Modais exclusivos das pastas. */
+.automation-folder-dialog { width: min(500px, calc(100vw - 30px)); padding: 0; border: 1px solid rgba(99, 143, 235, .32); border-radius: 18px; background: #181e28; color: var(--text); box-shadow: 0 35px 100px rgba(0, 0, 0, .6); }
+.automation-folder-dialog::backdrop { background: rgba(2, 7, 15, .78); backdrop-filter: blur(8px); }
+.automation-folder-dialog > form { position: relative; padding: 32px; }
+.automation-folder-dialog h2 { margin: 8px 0; font: 700 26px/1.15 Sora, sans-serif; letter-spacing: -.04em; }
+.automation-folder-dialog > form > p:not(.dashboard-kicker) { margin: 0 0 22px; color: var(--muted); }
+.automation-folder-dialog .field { margin-top: 14px; }
+.automation-folder-dialog .field input { width: 100%; min-height: 46px; }
+.automation-folder-dialog .dialog-actions { margin-top: 24px; }
+.automation-create-dialog .field select { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: #0d131c; color: var(--text); }
+
+@media (max-width: 1380px) {
+  .automation-summary { grid-template-columns: repeat(4, 1fr); }
+  .automation-summary > article:nth-child(4) { border-right: 0; }
+  .automation-usage-card { grid-column: 1 / -1; border-top: 1px solid var(--line) !important; }
+  .automation-card { grid-template-columns: 1fr; }
+  .automation-card-actions { justify-content: flex-end; }
+}
+
+@media (max-width: 1080px) {
+  .automation-workspace { grid-template-columns: 190px minmax(0, 1fr); }
+  .automation-toolbar { grid-template-columns: 1fr 1fr; }
+  .automation-toolbar label { grid-column: 1 / -1; }
+  .automation-card-main { grid-template-columns: 42px minmax(0, 1fr); }
+  .automation-card-facts { grid-column: 1 / -1; margin-left: 55px; }
+}
+
+@media (max-width: 780px) {
+  .automations-main { width: calc(100% - 26px); padding-top: 26px; }
+  .automations-hero { align-items: flex-start; }
+  .automation-summary { grid-template-columns: 1fr 1fr; }
+  .automation-summary > article { border-bottom: 1px solid var(--line); }
+  .automation-summary > article:nth-child(2n) { border-right: 0; }
+  .automation-workspace { grid-template-columns: 1fr; }
+  .automation-folders { border-right: 0; border-bottom: 1px solid var(--line); }
+  .automation-folders nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .automation-folder-create { max-width: 180px; }
+  .automation-card-actions { justify-content: flex-start; flex-wrap: wrap; }
+}
+
+@media (max-width: 520px) {
+  .automation-summary { grid-template-columns: 1fr; }
+  .automation-summary > article { border-right: 0; }
+  .automation-folders nav { grid-template-columns: 1fr; }
+  .automation-toolbar { grid-template-columns: 1fr; }
+  .automation-toolbar label { grid-column: auto; }
+  .automation-card-facts { grid-template-columns: 1fr 1fr; margin-left: 0; }
+  .automation-card-facts > span:nth-child(odd) { border-left: 0; }
+  .automation-move-form { width: 100%; }
+  .automation-move-form select { width: 100%; }
+  .automation-pagination { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .automation-pagination-links { width: 100%; justify-content: flex-start; }
+  .automation-pagination-direction span { display: none; }
+  .automation-pagination-links a { padding: 0 9px; }
+  .automation-folder-dialog > form { padding: 26px 18px; }
+}
+
+/*
+ * Pastas em linha, no mesmo plano visual dos workflows.
+ * Esta composição substitui a navegação lateral e também define os estados
+ * usados pelo drag and drop progressivo do overview.
+ */
+.automations-hero-actions { display: flex; align-items: center; gap: 9px; }
+.automation-folder-top-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .025);
+  color: #c4cedc;
+  font-size: 11px;
+  font-weight: 800;
+}
+.automation-folder-top-button:hover { border-color: rgba(58, 123, 255, .44); background: rgba(58, 123, 255, .075); color: #fff; }
+.automation-folder-top-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.automation-library-content { padding: 17px; }
+.automation-folder-back {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid rgba(58, 123, 255, .28);
+  border-radius: 9px;
+  background: rgba(58, 123, 255, .07);
+  color: #a9c5ff;
+  font-size: 10px;
+  font-weight: 800;
+}
+.automation-folder-back svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.automation-folder-back:hover { border-color: rgba(58, 123, 255, .5); background: rgba(58, 123, 255, .12); color: #d8e6ff; }
+.automation-inline-list { display: grid; gap: 8px; }
+.automation-list-label { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 5px 2px 1px; color: #7e8ba0; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.automation-list-label small { color: #5f6d82; font-size: 8px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.automation-workflows-label { margin-top: 14px; }
+.automation-inline-list > .automation-workflows-label:first-child { margin-top: 2px; }
+
+.automation-folder-entry {
+  position: relative;
+  min-height: 66px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: linear-gradient(125deg, rgba(25, 31, 41, .86), rgba(17, 21, 29, .9));
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.automation-folder-entry > a { min-width: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 13px; color: inherit; }
+.automation-folder-entry > a > span:last-child { min-width: 0; display: grid; gap: 5px; }
+.automation-folder-entry strong { overflow: hidden; color: #e0e7f1; font: 700 12px/1.25 Sora, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.automation-folder-entry small { overflow: hidden; color: #758297; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.automation-folder-entry:hover,
+.automation-folder-entry.is-current { border-color: rgba(77, 132, 244, .34); background: linear-gradient(125deg, rgba(29, 38, 54, .9), rgba(17, 23, 34, .94)); }
+.automation-folder-icon { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(68, 129, 252, .32); border-radius: 9px; background: rgba(58, 123, 255, .075); color: #76a7ff; }
+.automation-folder-icon svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.automation-folder-actions { position: relative; }
+.automation-folder-more { width: 34px; height: 34px; }
+.automation-folder-menu { top: calc(100% + 6px); }
+
+/* O destaque azul deixa claro qual pasta receberá o workflow. */
+body.is-dragging-workflow .automation-folder-entry { border-style: dashed; }
+.automation-folder-entry.is-drop-target {
+  z-index: 2;
+  transform: translateY(-1px);
+  border-color: #42cfe8;
+  background: linear-gradient(125deg, rgba(24, 66, 82, .72), rgba(18, 37, 51, .92));
+  box-shadow: 0 0 0 3px rgba(66, 207, 232, .1), 0 10px 28px rgba(0, 0, 0, .22);
+}
+.automation-folder-entry.is-drop-target .automation-folder-icon { border-color: rgba(66, 207, 232, .65); color: #70e5f5; background: rgba(66, 207, 232, .12); }
+.automation-card.is-dragging { opacity: .46; border-color: rgba(66, 207, 232, .48); }
+.automation-drag-form { display: none; }
+
+/* Workflows são linhas tipográficas: somente as pastas carregam ícone. */
+.automation-card { cursor: default; }
+.automation-card-main { grid-template-columns: minmax(230px, .9fr) minmax(390px, 1.35fr); gap: 18px; cursor: grab; }
+.automation-card-main:active { cursor: grabbing; }
+.automation-card-facts { grid-column: auto; margin-left: 0; }
+.automation-card-actions {
+  min-width: 260px;
+  display: grid;
+  grid-template-columns: 82px 78px 48px 34px;
+  justify-content: end;
+  gap: 6px;
+}
+.automation-card-actions > form,
+.automation-card-actions > a,
+.automation-card-actions > button,
+.automation-run-slot,
+.automation-card-actions > form > button,
+.automation-run-slot > button { width: 100%; }
+.automation-run-placeholder { min-height: 34px; visibility: hidden; pointer-events: none; }
+.automation-menu > button,
+.automation-menu > form > button { min-height: 34px; }
+.automation-folder-dialog .field select { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: #0d131c; color: var(--text); }
+
+@media (max-width: 1080px) {
+  .automation-card-main { grid-template-columns: minmax(0, 1fr); }
+  .automation-card-facts { grid-column: auto; margin-left: 0; }
+}
+
+@media (max-width: 780px) {
+  .automations-main { width: auto; min-width: 0; flex: 1 1 auto; margin: 0 13px; }
+  .automations-hero-actions { width: 100%; }
+  .automations-hero-actions > button { flex: 1; }
+  .automation-list-label small { display: none; }
+  .automation-folder-entry { min-height: 62px; }
+  .automation-card-actions { min-width: 260px; }
+}
+
+@media (max-width: 520px) {
+  .automations-hero-actions { align-items: stretch; flex-direction: column; }
+  .automation-card-facts { grid-template-columns: 1fr 1fr; }
+  .automation-card-actions { width: 100%; min-width: 0; grid-template-columns: 82px 78px 48px 34px; }
+}

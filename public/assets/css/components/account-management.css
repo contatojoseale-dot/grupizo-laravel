@@ -1,0 +1,63 @@
+/*
+ * Grupizo - Account management patterns
+ * Shared by the client list and the WhatsApp number management page.
+ *
+ * Contains plan counters, empty states, QR connection surfaces and the small
+ * connection indicators. Page-specific cards remain in pages/accounts.css or
+ * pages/numbers.css.
+ */
+
+.client-limit { display: grid; flex: 0 0 auto; gap: 4px; min-width: 132px; padding: 12px 14px; border: 1px solid rgba(0,212,255,.16); border-radius: 12px; background: rgba(58,123,255,.045); }
+.client-limit span { color: #8393a6; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.client-limit strong { color: #dff8ff; font-family: Sora, sans-serif; font-size: 12px; font-weight: 600; }
+
+.whatsapp-connect-panel { display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: center; gap: 36px; max-width: 1180px; margin: 0 auto 24px; padding: 28px 30px; border: 1px solid var(--connection-panel-border, #466486); border-radius: 18px; background: var(--connection-panel-bg, #202e42); }
+.whatsapp-connect-panel h2 { margin: 0; color: var(--dashboard-text); font-family: Sora, sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -.055em; }
+.whatsapp-connect-panel > div > p:not(.dashboard-kicker):not(.connection-state) { margin: 12px 0 0; color: var(--text-secondary, #abb5c4); font-size: 12px; line-height: 1.7; }
+.whatsapp-connect-panel .dashboard-kicker { color: var(--connection-info-text, #c3dcff); }
+.connection-state { display: inline-flex; margin: 18px 0 0; padding: 6px 9px; border: 1px solid var(--connection-info-border, #5379a7); border-radius: 999px; color: var(--connection-info-text, #c3dcff); background: var(--connection-info-bg, #263e5c); font-size: 10px; font-weight: 800; }
+.connection-state[data-status="connected"] { border-color: var(--numbers-connected-border, #397254); color: var(--numbers-connected-text, #a8e4c4); background: var(--numbers-connected-bg, #1c3429); }
+.connection-state[data-status="disconnected"] { border-color: var(--border-color, #363d47); color: var(--text-secondary, #abb5c4); background: var(--surface-secondary, #292e37); }
+.connection-state[data-status="unavailable"] { border-color: var(--numbers-disconnect-hover-border, #b65c69); color: var(--numbers-disconnect-hover-text, #ff9aa5); background: var(--numbers-disconnect-hover-bg, #3a252b); }
+
+.qr-column { display: grid; justify-items: center; width: 230px; }
+.qr-expiry { min-height: 15px; margin: 0 0 9px !important; color: var(--text-secondary, #abb5c4) !important; font-size: 10px !important; font-weight: 800; text-align: center; }
+.refresh-qr-form { margin-top: 12px; }
+.refresh-qr-button { min-height: 35px; padding: 0 11px; border: 1px solid var(--connection-refresh-border, #6184af); border-radius: 9px; color: var(--connection-refresh-text, #c4dcff); background: var(--connection-refresh-bg, #263a55); font: inherit; font-size: 10px; font-weight: 800; transition: border-color .18s ease, color .18s ease, background-color .18s ease; }
+.refresh-qr-button:hover, .refresh-qr-button:focus-visible { border-color: var(--accent-primary, #2563eb); color: var(--connection-refresh-text, #c4dcff); background: var(--connection-refresh-hover-bg, #304a69); }
+.qr-frame { display: grid; place-items: center; min-height: 180px; padding: 12px; border: 1px dashed var(--connection-frame-border, #567497); border-radius: 14px; background: var(--connection-frame-bg, #24364c); }
+.qr-frame[data-status="connected"] { border-color: var(--numbers-connected-border, #397254); border-style: solid; background: var(--connection-frame-bg, #24364c); }
+.qr-frame img { width: min(100%, 178px); height: auto; padding: 8px; border-radius: 10px; background: white; }
+.qr-frame span { max-width: 130px; color: var(--text-secondary, #abb5c4); font-size: 10px; line-height: 1.5; text-align: center; }
+
+.clients-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1180px; margin: 0 auto 18px; }
+.clients-toolbar h2 { margin: 0; color: #e7edf5; font-family: Sora, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -.045em; }
+.clients-toolbar p { margin: 7px 0 0; color: #8794a6; font-size: 11px; }
+.numbers-toolbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+
+.clients-empty { display: grid; justify-items: center; max-width: 1180px; margin: 0 auto; padding: 66px 24px; border: 1px dashed rgba(148,163,184,.2); border-radius: 18px; color: var(--dashboard-muted); text-align: center; }
+.clients-empty > span { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 15px; border: 1px solid rgba(0,212,255,.32); border-radius: 13px; color: #8ee6fc; background: rgba(58,123,255,.1); font-size: 24px; font-weight: 300; }
+.clients-empty h2 { margin: 0; color: #e8eef6; font-family: Sora, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -.045em; }
+.clients-empty p { max-width: 400px; margin: 11px 0 23px; font-size: 12px; line-height: 1.7; }
+
+.account-dot { width: 7px; height: 7px; border-radius: 50%; background: #7c899b; }
+.account-dot.is-registered { background: #94a3b8; }
+.account-dot.is-connected { background: #00d4ff; box-shadow: 0 0 0 3px rgba(0,212,255,.1); }
+.account-dot.is-awaiting_qr, .account-dot.is-connecting { background: #8eb6ff; box-shadow: 0 0 0 3px rgba(0,212,255,.1); }
+.account-dot.is-disconnected { background: #f87171; }
+
+@media (max-width: 760px) {
+  .whatsapp-connect-panel { grid-template-columns: minmax(0, 1fr) 190px; }
+  .qr-column { width: 190px; }
+}
+
+@media (max-width: 480px) {
+  .clients-toolbar { align-items: flex-start; flex-direction: column; }
+  .whatsapp-connect-panel { grid-template-columns: 1fr; padding: 24px; }
+  .qr-column { width: min(100%, 220px); }
+  .qr-frame { width: min(100%, 220px); min-height: 190px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh-qr-button { transition: none; }
+}

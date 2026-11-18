@@ -1,0 +1,116 @@
+/*
+ * Grupizo - Campaign listing
+ * Campaign search, filters, cards and pagination.
+ *
+ * Keep selectors here only when they belong to this responsibility.
+ * See ../README.md (or ../../README.md inside components/pages).
+ */
+
+.campaigns-main { flex: 1; min-width: 0; padding: 54px 52px; }
+.campaigns-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; max-width: 1180px; margin: 0 auto 30px; }
+.campaigns-header h1 { max-width: 760px; margin: 0; color: var(--dashboard-text); font-family: Sora, sans-serif; font-size: clamp(30px, 4vw, 46px); font-weight: 600; letter-spacing: -.07em; line-height: 1.13; }
+.campaigns-header > div > p:last-child { max-width: 720px; margin: 16px 0 0; color: var(--dashboard-muted); font-size: 13px; line-height: 1.7; }
+.campaign-plan-card { display: grid; flex: 0 0 auto; gap: 4px; min-width: 140px; padding: 12px 14px; border: 1px solid rgba(123,92,255,.23); border-radius: 12px; background: linear-gradient(135deg, rgba(123,92,255,.09), rgba(58,123,255,.045)); }
+.campaign-plan-card span { color: #a9a0ca; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.campaign-plan-card strong { color: #eeeaff; font-family: Sora, sans-serif; font-size: 12px; font-weight: 600; }
+.campaigns-main > .alert { max-width: 1180px; margin: -13px auto 24px; }
+.campaign-local-note { max-width: 1180px; margin: -15px auto 24px; padding: 10px 12px; border: 1px solid rgba(245,158,11,.2); border-radius: 10px; color: #d9b978; background: rgba(245,158,11,.055); font-size: 10px; font-weight: 700; line-height: 1.5; }
+.campaign-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1180px; margin: 0 auto 18px; }
+.campaign-toolbar h2 { margin: 0; color: #e7edf5; font-family: Sora, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -.045em; }
+.campaign-toolbar p { margin: 7px 0 0; color: #8794a6; font-size: 11px; }
+.campaign-create-button { min-width: 152px; }
+.campaign-empty { display: grid; justify-items: center; max-width: 1180px; margin: 0 auto; padding: 70px 24px; border: 1px dashed rgba(123,92,255,.24); border-radius: 18px; color: var(--dashboard-muted); background: linear-gradient(135deg, rgba(123,92,255,.04), rgba(58,123,255,.018)); text-align: center; }
+.campaign-empty > span { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 15px; border: 1px solid rgba(123,92,255,.32); border-radius: 13px; color: #d7ceff; background: rgba(123,92,255,.1); font-size: 21px; }
+.campaign-empty h2 { margin: 0; color: #e8eef6; font-family: Sora, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: -.05em; }
+.campaign-empty p { max-width: 490px; margin: 10px 0 20px; color: #8795a8; font-size: 12px; line-height: 1.65; }
+.campaign-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1180px; margin: 0 auto; }
+.campaign-card { display: flex; flex-direction: column; min-height: 0; padding: 22px; border: 1px solid rgba(148,163,184,.15); border-radius: 19px; background: linear-gradient(145deg, rgba(255,255,255,.041), rgba(255,255,255,.018)); box-shadow: inset 0 1px rgba(255,255,255,.04), 0 16px 38px rgba(0,0,0,.08); transition: border-color .18s ease, transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.campaign-card:hover { border-color: rgba(0,212,255,.32); background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(58,123,255,.035)); box-shadow: inset 0 1px rgba(255,255,255,.05), 0 20px 42px rgba(0,0,0,.14); transform: translateY(-3px); }
+.campaign-card > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 25px; }
+.campaign-card time { color: #7590aa; font-size: 9px; font-weight: 800; letter-spacing: .03em; }
+.campaign-card h2 { margin: 18px 0 13px; overflow: hidden; color: #f0f5fa; font-family: Sora, sans-serif; font-size: 18px; font-weight: 600; letter-spacing: -.055em; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-card-image { display: block; width: 100%; height: 128px; margin: 16px 0 0; border: 1px solid rgba(255,255,255,.1); border-radius: 13px; object-fit: cover; background: rgba(255,255,255,.04); box-shadow: 0 8px 18px rgba(0,0,0,.16); }
+
+/* Operational metrics replace descriptive text with information useful at a glance. */
+.campaign-card-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 17px; }
+.campaign-card-metrics > article { display: flex; min-width: 0; min-height: 57px; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid rgba(148,163,184,.13); border-radius: 11px; background: rgba(6,12,21,.3); transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.campaign-card:hover .campaign-card-metrics > article { border-color: rgba(89,154,255,.18); background: rgba(8,18,31,.45); }
+.campaign-card-metrics > article:hover { border-color: rgba(0,212,255,.3); transform: translateY(-1px); }
+.campaign-card-metrics > article > span { display: grid; flex: 0 0 auto; width: 29px; height: 29px; place-items: center; border: 1px solid rgba(58,123,255,.25); border-radius: 9px; color: #74cfff; background: rgba(58,123,255,.09); }
+.campaign-card-metrics svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.campaign-card-metrics > article:first-child svg { fill: currentColor; stroke: none; }
+.campaign-card-metrics div { display: grid; min-width: 0; gap: 2px; }
+.campaign-card-metrics strong { overflow: hidden; color: #eaf3fb; font-family: Sora, sans-serif; font-size: 14px; font-weight: 600; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-card-metrics small { overflow: hidden; color: #77899e; font-size: 8px; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.campaign-card footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; margin-top: auto; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.08); }
+.campaign-card footer .profile-number-button, .campaign-card footer .campaign-delete-button { display: inline-flex; width: 100%; min-height: 39px; align-items: center; justify-content: center; padding: 0 7px; text-align: center; }
+.campaign-edit-button { border-color: rgba(58,123,255,.25); color: #cbe9ff; background: rgba(58,123,255,.065); }
+.campaign-edit-button:hover { border-color: rgba(58,123,255,.5); background: rgba(58,123,255,.13); }
+.campaign-card footer > span { color: #738298; font-size: 9px; font-weight: 700; }
+.campaign-delete-button { min-width: 86px; }
+.campaign-dialog { width: min(100% - 32px, 560px); }
+
+/* Edit dialog is shared by every card; only its selected campaign data changes. */
+.campaign-edit-dialog { width: min(100% - 32px, 590px); }
+.campaign-edit-dialog form { gap: 20px; padding: 34px; }
+.campaign-edit-dialog .field { gap: 8px; }
+.campaign-edit-dialog .profile-upload-dropzone { min-height: 78px; }
+.campaign-edit-remove-image { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border: 1px solid rgba(251,113,133,.19); border-radius: 11px; color: #ced8e4; background: rgba(127,29,29,.055); cursor: pointer; }
+.campaign-edit-remove-image[hidden] { display: none; }
+.campaign-edit-remove-image input { flex: 0 0 auto; width: 16px; height: 16px; accent-color: #fb7185; }
+.campaign-edit-remove-image span { display: grid; gap: 2px; }
+.campaign-edit-remove-image strong { font-size: 10px; font-weight: 800; }
+.campaign-edit-remove-image small { color: #8190a2; font-size: 9px; line-height: 1.4; }
+.campaign-filter-form { display: grid; grid-template-columns: minmax(250px, 1.55fr) repeat(4, minmax(122px, .62fr)) auto; align-items: end; gap: 10px; max-width: 1180px; margin: -3px auto 13px; padding: 13px; border: 1px solid rgba(148,163,184,.14); border-radius: 17px; background: linear-gradient(135deg, rgba(255,255,255,.038), rgba(255,255,255,.012)); box-shadow: inset 0 1px rgba(255,255,255,.035), 0 12px 34px rgba(0,0,0,.09); }
+.campaign-search-field, .campaign-filter-select { display: grid; min-width: 0; gap: 6px; }
+.campaign-search-field.floating-field { --floating-field-height: 40px; --floating-field-cutout: #121823; font-size: 11px; }
+.campaign-search-field input, .campaign-filter-select select { width: 100%; min-width: 0; height: 40px; border: 1px solid rgba(148,163,184,.22); border-radius: 11px; outline: none; color: #dce7f1; background: rgba(7,12,21,.62); font: inherit; font-size: 11px; font-weight: 600; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+.campaign-search-field input { padding: 5px var(--floating-field-padding-inline) 0; }
+.campaign-filter-select select { padding: 0 25px 0 10px; }
+.campaign-search-field input:focus, .campaign-filter-select select:focus { border-color: rgba(58,123,255,.68); background: rgba(10,23,38,.78); box-shadow: 0 0 0 3px rgba(58,123,255,.1); }
+.campaign-filter-select > span { overflow: hidden; color: #8190a3; font-size: 8px; font-weight: 800; letter-spacing: .075em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.campaign-filter-actions { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.campaign-filter-actions .profile-number-button { min-height: 40px; padding: 0 14px; border-color: rgba(58,123,255,.36); color: #d7f3ff; background: rgba(58,123,255,.12); white-space: nowrap; }
+.campaign-filter-actions .profile-number-button:hover { border-color: rgba(58,123,255,.65); background: rgba(58,123,255,.2); }
+.campaign-filter-actions a { color: #8496a9; font-size: 10px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.campaign-filter-actions a:hover { color: #c9d9e7; }
+.campaign-results-summary { max-width: 1180px; margin: 0 auto 20px; color: #718095; font-size: 10px; font-weight: 600; }
+.campaign-filter-empty { padding-block: 52px; }
+.campaign-pagination { display: flex; align-items: center; justify-content: space-between; gap: 15px; max-width: 1180px; margin: 25px auto 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.07); }
+.campaign-page-numbers { display: flex; align-items: center; gap: 6px; }
+.campaign-page-control, .campaign-page-number { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; border: 1px solid rgba(148,163,184,.2); border-radius: 9px; color: #aebed0; background: rgba(255,255,255,.025); font-size: 10px; font-weight: 800; text-decoration: none; transition: border-color .18s ease, color .18s ease, background .18s ease; }
+.campaign-page-control { min-width: 86px; padding: 0 10px; }
+.campaign-page-number { width: 34px; }
+.campaign-page-control:hover, .campaign-page-number:hover { border-color: rgba(58,123,255,.44); color: #e5f4ff; background: rgba(58,123,255,.08); }
+.campaign-page-number.is-current { border-color: rgba(58,123,255,.52); color: #c8efff; background: rgba(58,123,255,.14); }
+.campaign-page-control.is-disabled { opacity: .38; cursor: not-allowed; }
+.campaign-page-ellipsis { width: 18px; color: #758398; font-size: 13px; font-weight: 800; text-align: center; }
+
+
+@media (max-width: 800px) {
+  .campaign-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campaign-search-field { grid-column: 1 / -1; }
+  .campaign-filter-actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 520px) {
+  .campaign-filter-form { grid-template-columns: 1fr; }
+  .campaign-filter-actions { justify-content: space-between; }
+  .campaign-pagination { align-items: stretch; flex-direction: column; }
+  .campaign-page-numbers { justify-content: center; }
+  .campaign-page-control { width: 100%; }
+}
+
+@media (max-width: 760px) {
+  .campaigns-main { padding: 48px 24px; }
+  .campaigns-header { align-items: flex-start; flex-direction: column; }
+  .campaign-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .campaigns-main { padding: 34px 16px; }
+  .campaign-toolbar { align-items: flex-start; flex-direction: column; }
+  .campaign-grid { grid-template-columns: 1fr; }
+  .campaign-card footer { grid-template-columns: 1fr; }
+  .campaign-edit-dialog form { padding: 26px 20px; }
+}
