@@ -6,7 +6,7 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas no PR `claude/etapa-5-contas`. Integrados também os domínios da 5
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
 - **Próximo passo:** tela de Workers da etapa 5, telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`etapa-5-workers`) | 2026-11-18 17:50 | `claude/etapa-5-workers` | Tela de Workers da Etapa 5 (`app/Http/Controllers/Settings/WorkersSettingsController.php`, `app/Http/Requests/Settings/` de workers, `resources/views/settings/workers*`, rotas de workers em `routes/web.php`, `tests/Feature/Settings/Workers*`) | Tela de Workers igual ao original (`public/settings-workers.php`, `api/workers-status.php`), com testes |
 
 ## Perguntas abertas
 
