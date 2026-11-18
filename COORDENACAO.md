@@ -5,8 +5,11 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 3 de 11 concluída (Configurações e clientes); domínios das etapas 4, 5 e 10 (Relatórios e PDF) integrados.
-- **Próximo passo:** telas da etapa 4, telas da etapa 5, domínio da etapa 6 e telas da etapa 10.
+- **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Integrados também os domínios da 5
+  (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
+- **Próximo passo:** telas da etapa 5 (Números e Workers), telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
+  8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
   - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
@@ -22,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code (`etapa-5-numeros`) | 2026-11-18 16:10 | `claude/etapa-5-numeros` | Tela de Números da Etapa 5 (`app/Http/Controllers/Numbers/`, `app/Http/Requests/Numbers/`, `resources/views/numbers/`, rotas de números, foto de perfil e status de conexão em `routes/web.php`, `tests/Feature/Numbers/`) | Tela de Números igual ao original (`public/numbers.php`, `whatsapp-profile-image.php` e `api/whatsapp-connection-status.php`), com testes |
 
 ## Perguntas abertas
 
