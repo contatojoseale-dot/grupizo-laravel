@@ -22,7 +22,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`etapa-6-grupos`, assumida do Gemini a pedido da pessoa) | 2026-11-18 15:02 | `claude/etapa-6-grupos` (a partir de `gemini/etapa-6-groups-domain`) | Etapa 6: domínio do Gemini (`app/Domain/Groups/`) mais a camada HTTP (`app/Http/Controllers/Groups/`, `app/Http/Requests/Groups/`, `resources/views/groups/`, rotas de grupos e das APIs `campaign-available-*` e `community-*` em `routes/web.php`, `tests/Feature/Groups/`) e o registro do `GroupOperationGuard` no `AppServiceProvider` | Integrar o domínio da Etapa 6 e entregar a tela de Grupos e as APIs, iguais ao original |
 
 ## Perguntas abertas
 
@@ -34,12 +33,107 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-18 15:15: Claude Code (branch `claude/etapa-6-grupos`, Etapa 6 assumida do Gemini)
+
+- **Feito:**
+  - **Auditoria do domínio do Gemini** (`app/Domain/Groups/`):
+    - O `GroupRepository` tem os mesmos 11 métodos públicos e toca as mesmas tabelas do original.
+    - O `GroupOperationGuard`, que não existe no original, reúne com as mesmas consultas as quatro checagens que
+      `public/groups.php` fazia antes de editar ou sair:
+      - `McpGroupMetadataTools`;
+      - `CampaignGroupProvisionWorkflow`;
+      - `McpGroupPhotoTools`;
+      - `McpCommunityPermissionTools`.
+    - Resultado: base fiel, sem mudanças.
+  - **Integração:** a branch do Gemini (PR #7) foi mesclada com a `main` atual. O conflito foi só no quadro, e a
+    entrada de 04:32 do Gemini foi preservada.
+  - **`513fa08` (camada HTTP),** com a mesma marcação, classes, diálogos e textos do original:
+    - **`/groups`:** catálogo do cliente ativo, filtros, paginação e sincronização; editar nome, descrição e foto;
+      enviar mensagem com imagem; sair do grupo ou da comunidade.
+    - **Saída:** o item fica no catálogo como `removed`/`LEFT_BY_USER`, como no original.
+    - **Bloqueios:** editar e sair ficam bloqueados enquanto houver edição do MCP ou provisionamento em andamento, e só
+      com o número conectado no momento.
+    - **`/groups/invite`:** convite em JSON para o botão de renovar ou redirecionamento para o convite, com os mesmos
+      códigos de erro de `open-whatsapp-invite.php`.
+    - **Componente `x-whatsapp-preview`:** antes `includes/whatsapp-preview.php`, e a Etapa 7 reutiliza nos diálogos
+      de campanha.
+    - **Registro:** `CommunityPermissionGuardInterface => GroupOperationGuard` no `AppServiceProvider`.
+    - **Sidebar:** o link Grupos aponta para a rota nova.
+- **Testado:**
+  - PHPUnit: 203 testes; erram só os 2 de PDF que precisam de Python, que existe no CI. Os 14 novos de Grupos passam.
+  - Larastan nível 6 sem erros e PHP CS Fixer limpo.
+  - As classes CSS e os atributos `data-*` conferem com `public/groups.php`, sem nenhum atributo novo ou faltando.
+- **Onde parou:** Etapa 6 completa nesta branch, aguardando o CI e a integração. O PR novo inclui os commits do Gemini e
+  substitui o PR #7.
+- **Pendências para a Etapa 7:**
+  - APIs que dependem do `CampaignRepository`: `campaign-available-communities`, `campaign-available-groups`,
+    `community-invite` e `community-members`.
+  - Workflows de campanha (provisionamento, criação, importação e configuração de comunidades).
+  - O link "campanha vinculada" do card de grupo aponta para `#` até existir a rota `campaigns.show`.
+
 ### 2026-11-18 15:02: Claude Code (reivindicação da Etapa 6)
 
 - **Feito:** a pedido da pessoa, assumi a Etapa 6 do Gemini. O domínio dele (PR #7, branch
   `gemini/etapa-6-groups-domain`) segue como base, e o trabalho continua na branch `claude/etapa-6-grupos`.
 - **Próximo passo:** auditar o domínio portado, integrar com a `main` e entregar as pendências que o Gemini registrou
   (tela `/groups`, APIs `campaign-available-*` e `community-*` e registro do `GroupOperationGuard`).
+
+### 2026-11-18 04:32: Gemini (`etapa-6-groups-domain`, branch `gemini/etapa-6-groups-domain`)
+
+- **Feito (Merge do PR #3 e Camada de Domínio da Etapa 6 — Catálogo e Operações de Grupos e Comunidades):**
+  - `e5a6866` (na `main`): a pedido da pessoa, realizado o merge do PR `#3` (domínio da Etapa 4) na `main` com CI 100%
+    verde; em seguida `Claude Code (etapa-4-telas)` reivindicou as telas da Etapa 4 e iniciamos o domínio isolado da
+    Etapa 6 conforme combinado com a pessoa.
+  - `b0207ed`: portados em `App\Domain\Groups\` os serviços de orquestração idempotente sobre os ledgers do conector
+    Node da branch congelada `codex/selfhost-phase2-installer`:
+    - `CommunityCreationService` (port de `CampaignCommunityCreationService`): criação retomável de comunidade +
+      subgrupos sobre o ledger `community-workflows`, com normalização de erros amigáveis traduzíveis para `RATE_LIMIT`
+      (`HTTP 429` / `retry_after_ms`) e falhas definitivas vs retomáveis, coberto por
+      `tests/Unit/Groups/CommunityCreationServiceTest.php` (`campaign_community_creation_service_smoke.php`).
+    - `CommunityImportService` (port de `CampaignCommunityImportService`): importação idempotente de grupos vinculados a
+      uma comunidade sobre o ledger `community-imports`, com validação de JIDs `@g.us`, capacidades dos grupos existentes
+      e progresso parcial retomável, coberto por `tests/Unit/Groups/CommunityImportServiceTest.php`
+      (`campaign_community_import_service_smoke.php`).
+  - `98f17c3`: portados `App\Domain\Groups\GroupRepository` e `App\Domain\Groups\GroupOperationGuard`:
+    - `GroupRepository`: todos os 11 métodos públicos (`synchronizeAccount`, `paginateForClient`, `filterOptions`,
+      `lastSynchronizedAtForClient`, `lastSynchronizedAtForAccount`, `findOwned`, `updateSnapshot`,
+      `updatePhotoSnapshot`, `updateInviteSnapshot`, `markUnavailable` e `removeAfterLeave`) com injeção de
+      `Illuminate\Database\DatabaseManager`, `connection()->transaction()` compatível com `SAVEPOINT` no PostgreSQL,
+      `PDO::FETCH_ASSOC`, tratamento de padding `CHAR(32)` em `whatsapp_accounts.connection_id`, validação estrita de URL
+      de avatar (`https://*.whatsapp.net`) e link de convite (`https://chat.whatsapp.com/...`), preservação de snapshot
+      quando o conector retorna capacidades parciais e isolamento completo via `effective_client_access`.
+    - `GroupOperationGuard`: barreiras de consulta ativa contra corridas com edições MCP de metadados
+      (`mcp_group_metadata_edits`), foto (`mcp_group_photo_edits`), permissões de comunidade
+      (`mcp_community_permission_edits`) e provisionamento de grupos de campanha
+      (`campaign_group_provision_operations`).
+    - Testes Feature PostgreSQL em `tests/Feature/Groups/GroupRepositoryTest.php` (portando integralmente
+      `group_repository_smoke.php` e `groups_i18n_smoke.php` com as 39 chaves seletivas exigidas por
+      `public/assets/js/groups.js`, além de isolamento cruzado entre clientes/membros restritos e rollback com
+      `SAVEPOINT`) e `tests/Feature/Groups/GroupOperationGuardTest.php`.
+  - `8893bf2`: implementada `App\Domain\WhatsApp\Contracts\CommunityPermissionGuardInterface` em `GroupOperationGuard`
+    e validado em teste que `WhatsAppConnector::updateCommunitySettings()` bloqueia alterações quando há operação MCP
+    ativa em `mcp_community_permission_edits`.
+- **Onde parou:** camada de domínio independente da Etapa 6 (`app/Domain/Groups/`) concluída, sincronizada com
+  `origin/main` (`9cebf04`, já com a Etapa 3 integrada) e com PR `#7` aberto em `gemini/etapa-6-groups-domain`.
+- **Próximo passo:**
+  1. Implementar a camada HTTP/Blade de `/groups` (`GroupController`, `FormRequest`s, view
+     `resources/views/groups/index.blade.php` idêntica a `public/groups.php` e endpoints
+     `/api/campaign-available-groups`, `/api/campaign-available-communities`, `/api/community-invite` e
+     `/api/community-members`, agora desbloqueada por `ManagedMedia` da Etapa 3 e `WhatsAppConnector` da Etapa 5) e
+     registrar `CommunityPermissionGuardInterface => GroupOperationGuard` em `AppServiceProvider`.
+  2. Portar os workflows de grupo/comunidade acoplados a campanhas (`CampaignGroupProvisionWorkflow`,
+     `CampaignCommunityCreationWorkflow`, `CampaignCommunityImportWorkflow`,
+     `CampaignCommunityConfigurationWorkflow` e `OperationProgress`) na Etapa 7 junto com `CampaignRepository`,
+     `CampaignWhatsAppAccountRepository` e `CampaignWelcomeService`.
+- **Testado e resultado:**
+  - PHP CS Fixer (`@PSR12`): `0` desvios.
+  - Larastan nível 6 (sem baseline): `0` erros.
+  - PHPUnit 12.5 contra PostgreSQL + Redis e GitHub Actions CI run `44259329201`: **100% verde**.
+- **Commits e branch:** branch `gemini/etapa-6-groups-domain` (`b0207ed`, `98f17c3`, `c881b60`, `8893bf2`, `80cbbf4`).
+- **Pendências:**
+  - Camada HTTP/rotas/views Blade da Etapa 6 (`/groups` e `/api/{community-*,campaign-available-*}`).
+  - Binding `CommunityPermissionGuardInterface => GroupOperationGuard` no `AppServiceProvider`.
+  - Workflows de provisionamento e comunidade acoplados a `CampaignRepository` (Etapa 7).
 
 ### 2026-11-18 04:26: Claude Code (branch `claude/etapa-4-telas`)
 

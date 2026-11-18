@@ -29,7 +29,7 @@
     $navigation = [
         [route('dashboard'), 'Dashboard', 'dashboard', 'sidebar.navigation.dashboard'],
         ['#', 'Contas', 'accounts', 'sidebar.navigation.accounts'],
-        ['#', 'Grupos', 'groups', 'sidebar.navigation.groups'],
+        [route('groups.index'), 'Grupos', 'groups', 'sidebar.navigation.groups'],
         ['#', 'Campanhas', 'campaigns', 'sidebar.navigation.campaigns'],
         [route('contacts.index'), 'Contatos', 'contacts', 'sidebar.navigation.contacts'],
     ];
