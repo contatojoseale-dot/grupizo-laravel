@@ -8,7 +8,7 @@ use LogicException;
 
 /**
  * Disparo de uma mensagem para contatos escolhidos na tela de Contatos, por um número do WhatsApp conectado do cliente.
- * A implementação real chega com o conector (etapa 5); até lá vale UnavailableContactBroadcastSender.
+ * Implementação: WhatsAppContactBroadcastSender. A interface permite trocar o envio nos testes.
  */
 interface ContactBroadcastSender
 {

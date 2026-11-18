@@ -8,8 +8,10 @@ use App\Domain\Clients\ClientContext;
 use App\Domain\Contacts\ContactRepository;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
@@ -187,20 +189,63 @@ final class ContactsScreenTest extends TestCase
             ->assertSessionHasErrors(['action' => __('contacts.errors.select_contact')]);
     }
 
-    public function testBroadcastIsUnavailableUntilTheConnectorArrives(): void
+    public function testBroadcastIsQueuedOnTheConnectorThroughAConnectedNumber(): void
     {
         $workspace = $this->workspace();
         $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $accountId = $this->connectNumber($workspace['alpha'], 'Atendimento');
+        $this->fakeConnector(['id' => 'lote-1', 'status' => 'queued']);
+
+        $this->asOwnerOf($workspace, 'alpha')->get(route('contacts.index'))->assertOk()->assertSee('Atendimento');
+
+        $this->post(route('contacts.update'), [
+            'action' => 'contact_broadcast',
+            'contact_ids' => [$this->contactId($workspace, 'alpha')],
+            'whatsapp_account_id' => $accountId,
+            'message' => 'Olá',
+        ])->assertSessionHas('success', trans_choice('contacts.success.broadcast_queued', 1, ['count' => '1']));
+
+        Http::assertSent(static fn (HttpRequest $request): bool => str_ends_with($request->url(), '/direct-broadcasts/queue')
+            && $request['recipients'] === ['5511999990001']
+            && $request['message'] === 'Olá'
+            && is_string($request['operationId']) && strlen($request['operationId']) === 32);
+    }
+
+    public function testBroadcastWhenTheConnectorDoesNotConfirm(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $accountId = $this->connectNumber($workspace['alpha'], 'Atendimento');
+        $this->fakeConnector(null);
 
         $this->asOwnerOf($workspace, 'alpha')
             ->from(route('contacts.index'))
             ->post(route('contacts.update'), [
                 'action' => 'contact_broadcast',
                 'contact_ids' => [$this->contactId($workspace, 'alpha')],
-                'whatsapp_account_id' => 1,
+                'whatsapp_account_id' => $accountId,
+                'message' => 'Olá',
+            ])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.connector_unconfirmed')]);
+    }
+
+    public function testBroadcastFromAnotherClientsNumberIsRefused(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $betaAccount = $this->connectNumber($workspace['beta'], 'Número Beta');
+        $this->fakeConnector(['id' => 'lote-1']);
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), [
+                'action' => 'contact_broadcast',
+                'contact_ids' => [$this->contactId($workspace, 'alpha')],
+                'whatsapp_account_id' => $betaAccount,
                 'message' => 'Olá',
             ])
             ->assertSessionHasErrors(['action' => __('contacts.errors.account_unavailable')]);
+        Http::assertNotSent(static fn (HttpRequest $request): bool => str_ends_with($request->url(), '/direct-broadcasts/queue'));
     }
 
     public function testBroadcastWithoutMessageShowsTheOriginalMessage(): void
@@ -290,5 +335,31 @@ final class ContactsScreenTest extends TestCase
     private function contactId(array $workspace, string $client): int
     {
         return (int) DB::table('contacts')->where('client_id', $workspace[$client])->orderBy('id')->value('id');
+    }
+
+    private function connectNumber(int $clientId, string $displayName): int
+    {
+        return (int) DB::table('whatsapp_accounts')->insertGetId([
+            'client_id' => $clientId, 'connection_id' => substr(md5($displayName), 0, 32), 'display_name' => $displayName,
+            'phone_number' => '55119' . random_int(10000000, 99999999), 'connection_status' => 'connected',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Conector simulado: a fila de disparo responde com $queueResponse (ou falha quando null) e as demais chamadas
+     * falham, o que mantém o status dos números como está no banco.
+     *
+     * @param array<string, mixed>|null $queueResponse
+     */
+    private function fakeConnector(?array $queueResponse): void
+    {
+        config(['grupizo.whatsapp.connector_url' => 'http://conector.test', 'grupizo.whatsapp.api_token' => str_repeat('t', 40)]);
+        Http::fake([
+            'conector.test/connections/*/direct-broadcasts/queue' => $queueResponse === null
+                ? Http::response(['error' => 'indisponível'], 503)
+                : Http::response($queueResponse, 202),
+            '*' => Http::response(['error' => 'indisponível'], 503),
+        ]);
     }
 }

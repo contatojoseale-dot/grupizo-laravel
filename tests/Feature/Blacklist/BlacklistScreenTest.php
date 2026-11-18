@@ -7,7 +7,9 @@ namespace Tests\Feature\Blacklist;
 use App\Domain\Blacklist\BlacklistEnforcementQueue;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
@@ -52,14 +54,36 @@ final class BlacklistScreenTest extends TestCase
         $this->get(route('blacklist.index'))->assertOk()->assertSee('Pessoa')->assertSee('Spam');
     }
 
-    public function testAddingWithConnectedNumbersWhileTheConnectorIsPending(): void
+    public function testAddingWhenTheConnectorDoesNotConfirm(): void
     {
         $workspace = $this->workspace();
         $this->connectNumber($workspace['alpha']);
+        config(['grupizo.whatsapp.connector_url' => 'http://conector.test', 'grupizo.whatsapp.api_token' => str_repeat('t', 40)]);
+        Http::fake(['*' => Http::response(['error' => 'indisponível'], 503)]);
 
         $this->actingAs($workspace['owner'])
             ->post(route('blacklist.update'), ['action' => 'add', 'phone' => '11999990001'])
             ->assertSessionHas('success', __('blacklist.success.added_rule_active'));
+        self::assertSame(1, DB::table('user_blacklist')->count(), 'A regra fica gravada mesmo sem confirmação do conector.');
+    }
+
+    public function testTheConnectorReceivesTheEnforcementRequest(): void
+    {
+        $workspace = $this->workspace();
+        $connectionId = $this->connectNumber($workspace['alpha']);
+        config(['grupizo.whatsapp.connector_url' => 'http://conector.test', 'grupizo.whatsapp.api_token' => str_repeat('t', 40)]);
+        Http::fake([
+            'conector.test/blacklist/enforcements' => Http::response(['id' => 'operacao-1', 'status' => 'queued'], 202),
+            '*' => Http::response(['error' => 'indisponível'], 503),
+        ]);
+
+        $this->actingAs($workspace['owner'])
+            ->post(route('blacklist.update'), ['action' => 'add', 'phone' => '11999990001'])
+            ->assertSessionHas('success', __('blacklist.success.added_queued'));
+
+        Http::assertSent(static fn (HttpRequest $request): bool => str_ends_with($request->url(), '/blacklist/enforcements')
+            && $request['connectionIds'] === [$connectionId]
+            && $request['participantJid'] === '5511999990001@s.whatsapp.net');
     }
 
     public function testAddingQueuesEnforcementOnEveryConnectedNumber(): void
