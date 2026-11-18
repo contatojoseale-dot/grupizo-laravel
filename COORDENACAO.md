@@ -5,13 +5,13 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 2 de 11 concluída (Login, conta e equipe); domínios das etapas 4 e 5 integrados na `main`.
-- **Próximo passo:** etapa 3 (Configurações e clientes), telas da etapa 4 e domínio da etapa 6 em andamento paralelo.
+- **Etapa:** 3 de 11 concluída (Configurações e clientes); domínios das etapas 4 e 5 integrados na `main`.
+- **Próximo passo:** telas da etapa 4, telas da etapa 5 e domínios das etapas 6 e 10 em andamento paralelo.
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
   - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
-  - 130 testes PHPUnit (1.060 asserções) cobrindo **89,46%** das linhas de `app/` (4506/5037; piso mínimo do CI em
-    **60%**).
+  - 138 testes PHPUnit (1.189 asserções) cobrindo **87,45%** das linhas de `app/` (5610/6415; piso mínimo do CI elevado
+    de **60%** para **70%**).
   - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
   - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
@@ -23,7 +23,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Gemini (`etapa-3-settings-clients`) | 2026-11-18 03:52 | `gemini/etapa-3-settings-clients` | Etapa 3 (`app/Domain/Media/`, `app/Domain/Security/AuditRetention*`, `app/Domain/Domains/`, `app/Domain/Accounts/`, `app/Http/Controllers/Settings/`, `resources/views/settings/`, `app/Console/Commands/PurgeAuditLogs*` e `tests/`) | Implementar a Etapa 3 (telas de configuração: conta, empresa, domínios, instalação, integrações, mídia autenticada de perfil/logo, retenção de auditoria e suíte de testes) |
 | Claude Code (`etapa-4-telas`) | 2026-11-18 04:10 | `claude/etapa-4-telas` | Telas da Etapa 4 (`app/Http/Controllers/Contacts/`, `app/Http/Controllers/Blacklist/`, `app/Http/Requests/Contacts/`, `app/Http/Requests/Blacklist/`, `resources/views/contacts/`, `resources/views/blacklist/`, `tests/Feature/Contacts/*Screen*`, `tests/Feature/Blacklist/*Screen*`, rotas de contatos e lista de bloqueio em `routes/web.php`) e `config/session.php` | Telas de Contatos (lista, busca, filtros, tags, importação CSV e exportação) e de Lista de Bloqueio iguais ao original, com testes; cookie de sessão `Secure` em produção (achado nº 1 da auditoria) |
 | Gemini (`etapa-6-groups-domain`) | 2026-11-18 04:12 | `gemini/etapa-6-groups-domain` | Domínio da Etapa 6 (`app/Domain/Groups/`, `tests/Unit/Groups/` e `tests/Feature/Groups/`) | Portar o domínio do catálogo e operações de grupos e comunidades (`GroupRepository`, barreiras de bloqueio operacional `GroupOperationGuard` e serviços idempotentes `CommunityCreationService` e `CommunityImportService`) com isolamento por cliente/empresa e suíte de testes |
 | Gemini (`etapa-10-reports-domain`) | 2026-11-18 04:20 | `gemini/etapa-10-reports-domain` | Domínio de Relatórios e PDF da Etapa 10 (`app/Domain/Reports/`, `resources/views/reports/partials/report-document.blade.php`, `bin/render-report-pdf.py`, `tests/Unit/Reports/` e `tests/Feature/Reports/`) | Portar o domínio completo de relatórios de performance, cálculo de métricas comparativas, renderização HTML/SVG compartilhada e geração segura de PDF via WeasyPrint com isolamento por cliente/empresa e suíte de testes |
@@ -37,6 +36,48 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 04:27: Gemini (`etapa-3-settings-clients`, branch `gemini/etapa-3-settings-clients`)
+
+- **Feito (Etapa 3 completa — Configurações, Mídia Privada, Domínios Customizados, Instalação SMTP e Retenção de Auditoria):**
+  - `e21fb9a`: portados `IdentityDocumentValidator` (CPF, CNPJ e telefone), `ManagedMedia` (validação real de MIME via
+    `finfo`, limites de dimensões/bytes, nomes aleatórios `48-hex` fora de `public/` e proteção `realpath` contra
+    path traversal), `PrivateImageResponder` (`ETag`, `Last-Modified`, `Cache-Control: private`, `Vary: Cookie` e `304`)
+    e métodos `profile()`, `updateProfile()`, `company()` e `updateCompany()` em `AccountService` (com criptografia
+    `PersonalData` + `documentHash` para CPF/CNPJ e invalidação de `session_version` na troca de e-mail).
+  - `1472274`: portados `CustomDomainRepository`, `CustomDomainService` e `CloudflareCustomHostnameProvider` via
+    `CustomHostnameProviderInterface` (fluxo de domínio primário + substituto por cliente, migração automática de
+    `campaign_smart_links` na ativação e fallback ao remover), `AuditRetentionService` + comando
+    `php artisan grupizo:prune-audit-logs` (respeitando `legal_hold = false` em `security_audit_log` e janelas de
+    retenção de `automation_executions`/`automation_events`), `InstallationEmailSettingsService` +
+    `SocketSmtpConnectionTester` (`SmtpConnectionTesterInterface`, idempotência em `installation_configuration_writes` e
+    histórico criptografado em `email_setting_versions`) e middleware `RequireInstallationAdministrator` (`grupizo.admin`).
+  - `d1e7008`: implementadas todas as telas e rotas restantes da Etapa 3 com markup e classes CSS idênticos ao original:
+    - `GET /settings` (`303` → `/settings/account`), `GET/POST /settings/account` + `GET /settings/profile-image`;
+    - `GET/POST /settings/company` + `GET /settings/company-logo` (`grupizo.owner`);
+    - `GET/POST /settings/domains` (`grupizo.owner`);
+    - `GET/POST /settings/installation` (`grupizo.admin`);
+    - `GET /settings/integrations` (contagem de conexões Google Workspace escopada ao cliente ativo);
+    - navegação completa em `x-settings-nav` e avatar autenticado + link de instalação na `x-sidebar`.
+  - Elevado o piso mínimo de cobertura do CI em `.github/workflows/ci.yml` de **60%** para **70%** e atualizada a
+    correspondência da Etapa 3 em `docs/plano-de-migracao.md`.
+- **Onde parou:** Etapa 3 concluída e integrada na `main`.
+- **Próximo passo:** conclusão das telas da Etapa 4 (em andamento com `Claude Code`) e telas da Etapa 5 (`/accounts`,
+  `/numbers`, `/settings/workers` e rotas `/api/worker/*` + callbacks do conector).
+- **Testado e resultado:**
+  - GitHub Actions CI run `44258665410` **100% verde** em PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22: **138 testes**
+    PHPUnit (**1.189 asserções**, incluindo casos `403` para membro/não-administrador, isolamento cross-tenant `404`/negação
+    em logo e domínios, `304 Not Modified` em mídia autenticada e troca de e-mail protegida por senha + 2FA), cobertura
+    de linhas de `app/` em **87,45%** (`5610/6415`), Larastan nível 6 `0` erros e PHP CS Fixer `0` desvios.
+- **Pendências explícitas para etapas seguintes:**
+  - **Etapa 5 (telas):** conectar `WhatsAppAccountRepository` + `WhatsAppConnector::deleteConnection()` na ação `delete`
+    de `ClientContextController` quando os bindings de `EgressGateway`/`WorkerRuntime` forem registrados para HTTP, e
+    exibir a aba `/settings/workers` em `x-settings-nav`.
+  - **Etapas 5 e 7 (`DashboardController`):** adicionar `DashboardOverview` (seção `account-status` com métricas reais de
+    números conectados e campanhas; achado nº 3 da auditoria).
+  - **Etapa 8:** aba `/settings/mcp` em `x-settings-nav`.
+  - **Etapa 9:** endpoints `/integrations/google/connect` e `/integrations/google/callback` acionados pela tela
+    `/settings/integrations`.
 
 ### 2026-11-18 04:09: Gemini (`etapa-5-whatsapp-workers-domain`, branch `gemini/etapa-5-whatsapp-workers-domain`)
 
