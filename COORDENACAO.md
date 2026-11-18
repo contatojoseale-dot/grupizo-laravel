@@ -6,7 +6,7 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers e as APIs do worker externo (PR `claude/etapa-5-worker-api`) completam a etapa 5. Integrados também os domínios da 5
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers e as APIs do worker externo completam a etapa 5. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
 - **Próximo passo:** telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`etapa-10-telas`) | 2026-11-18 19:15 | `claude/etapa-10-telas` | Telas de Relatórios (`app/Http/Controllers/Reports/`, `resources/views/reports/index` e `show`, rotas de relatórios em `routes/web.php`, link da sidebar, `ReportRepository::campaignsForClientOwned`, `tests/Feature/Reports/ReportsScreenTest.php`) | Portar `reports.php`, `report.php`, `report-pdf.php` e `report-print.php` |
 
 ## Perguntas abertas
 
