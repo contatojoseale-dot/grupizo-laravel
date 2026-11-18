@@ -5,13 +5,12 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 3 de 11 concluída (Configurações e clientes); domínios das etapas 4 e 5 integrados na `main`.
-- **Próximo passo:** telas da etapa 4, telas da etapa 5 e domínios das etapas 6 e 10 em andamento paralelo.
+- **Etapa:** 3 de 11 concluída (Configurações e clientes); domínios das etapas 4, 5 e 10 (Relatórios e PDF) integrados.
+- **Próximo passo:** telas da etapa 4, telas da etapa 5, domínio da etapa 6 e telas da etapa 10.
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
   - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
-  - 138 testes PHPUnit (1.189 asserções) cobrindo **87,45%** das linhas de `app/` (5610/6415; piso mínimo do CI elevado
-    de **60%** para **70%**).
+  - 147 testes PHPUnit (1.836 asserções) cobrindo **88,66%** das linhas de `app/` (6455/7281; piso mínimo do CI em **70%**).
   - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
   - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
@@ -25,7 +24,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | Claude Code (`etapa-4-telas`) | 2026-11-18 04:10 | `claude/etapa-4-telas` | Telas da Etapa 4 (`app/Http/Controllers/Contacts/`, `app/Http/Controllers/Blacklist/`, `app/Http/Requests/Contacts/`, `app/Http/Requests/Blacklist/`, `resources/views/contacts/`, `resources/views/blacklist/`, `tests/Feature/Contacts/*Screen*`, `tests/Feature/Blacklist/*Screen*`, rotas de contatos e lista de bloqueio em `routes/web.php`) e `config/session.php` | Telas de Contatos (lista, busca, filtros, tags, importação CSV e exportação) e de Lista de Bloqueio iguais ao original, com testes; cookie de sessão `Secure` em produção (achado nº 1 da auditoria) |
 | Gemini (`etapa-6-groups-domain`) | 2026-11-18 04:12 | `gemini/etapa-6-groups-domain` | Domínio da Etapa 6 (`app/Domain/Groups/`, `tests/Unit/Groups/` e `tests/Feature/Groups/`) | Portar o domínio do catálogo e operações de grupos e comunidades (`GroupRepository`, barreiras de bloqueio operacional `GroupOperationGuard` e serviços idempotentes `CommunityCreationService` e `CommunityImportService`) com isolamento por cliente/empresa e suíte de testes |
-| Gemini (`etapa-10-reports-domain`) | 2026-11-18 04:20 | `gemini/etapa-10-reports-domain` | Domínio de Relatórios e PDF da Etapa 10 (`app/Domain/Reports/`, `resources/views/reports/partials/report-document.blade.php`, `bin/render-report-pdf.py`, `tests/Unit/Reports/` e `tests/Feature/Reports/`) | Portar o domínio completo de relatórios de performance, cálculo de métricas comparativas, renderização HTML/SVG compartilhada e geração segura de PDF via WeasyPrint com isolamento por cliente/empresa e suíte de testes |
 
 ## Perguntas abertas
 
@@ -36,6 +34,57 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 04:40: Gemini (`etapa-10-reports-domain`, branch `gemini/etapa-10-reports-domain`)
+
+- **Feito (Camada de Domínio, Template Compartilhado e Motor PDF da Etapa 10 — Relatórios de Performance):**
+  - `994aea7`: portados integralmente a partir da referência congelada (`codex/selfhost-phase2-installer`) os componentes de
+    relatórios de performance e geração de PDF sem sobreposição com as tarefas em andamento das Etapas 4 e 6:
+    - `App\Domain\Reports\ReportRepository`: criação validada com `ClientService::findAccessible()` e checagem de vínculo da
+      campanha ao cliente, normalização das 10 seções (`SECTIONS`), listagens `allForUser()`, `allForClientOwned()` (omitindo
+      relatórios consolidados sem campanha no hub comercial, idêntico ao original) e `paginateForCampaignOwned()`, leitura
+      isolada por `effective_client_access` em `findOwned()`, leitura restrita a `status = 'completed'` em
+      `findForSignedRender()` e transições `markCompleted()` / `markFailed()`.
+    - `App\Domain\Reports\ReportService`: resolução e validação de períodos (`today`, `yesterday`, `last_7_days`,
+      `last_30_days`, `this_month`, `previous_month` e `custom`, com limite de 731 dias e bloqueio de datas futuras) no fuso
+      local da operação (`America/Sao_Paulo` quando `config('app.timezone')` é `UTC`), janelas comparativas UTC vs. período
+      anterior de mesma duração e consolidação isolada por `client_id` + `campaign_id` de `summary`, `analysis`, `growth`,
+      `communities` (top crescimento, top contatos, ocupação média, vagas disponíveis, alerta `>= 90%` e `hidden_count`),
+      `contacts` (novos, existentes e origens), `broadcasts` (confirmados, falhas, sem confirmação e série diária),
+      `automations` (em relatórios consolidados do cliente), `health` (score `0..100` e indicadores via `trans_choice()`),
+      `incidents` (até 6 ocorrências relevantes) e `insights`.
+    - `App\Domain\Reports\ReportRenderer` + `resources/views/reports/partials/report-document.blade.php`: renderização
+      compartilhada entre prévia autenticada (`renderDocument`) e impressão/PDF (`renderStandalone` com `csp_nonce`,
+      `AssetVersion::stylesheetUrls(['pages/reports.css'])` e `LocaleResolver::toUiLocale()`), gráficos SVG compatíveis com
+      CSP e WeasyPrint (`lineChart`, `donut`, `meter`, `bars`, `change`) e paridade 1:1 de DOM, classes CSS e chaves de
+      tradução (`pt-BR`, `en-US`, `es-ES`) sem texto visível hardcoded fora da marca `Grupizo`.
+    - `App\Domain\Reports\ReportPdfService` + `bin/render-report-pdf.py`: URLs temporárias assinadas por HMAC-SHA256 com
+      `AppKeyResolver::appKey()` (`signedRenderUrl` / `verifyRenderToken`, suportando rota nomeada `reports.print` quando
+      registrada), geração de PDF temporário em `storage/reports` via `proc_open` (`bypass_shell => true`) com timeout,
+      rejeição/limpeza de arquivos `< 1000` bytes, sanitização ASCII em `downloadFilename()` e bloqueio estrito de SSRF e
+      path traversal em `LocalAssetsFetcher` (permitindo apenas `data:` e `https://grupizo.invalid/assets/...` dentro de
+      `public/assets`).
+    - Suíte de testes em `tests/Unit/Reports/ReportRendererAndPdfServiceTest.php` e
+      `tests/Feature/Reports/ReportServiceAndRepositoryTest.php` cobrindo todos os contratos de `report_service_smoke.php`,
+      `reports_i18n_smoke.php`, validação de tokens assinados, isolamento multi-tenant/cross-campaign e execução real de
+      subprocesso Python (`ok`, arquivo truncado/erro em `stderr` e `timeout`).
+- **Onde parou:** domínio completo de Relatórios e PDF da Etapa 10 concluído, mesclado com `origin/main` (`9cebf04`, já com
+  Etapa 3 integrada e piso de cobertura em `70%`) e pronto para integração.
+- **Próximo passo:** telas e endpoints HTTP da Etapa 10 (`/reports`, `/reports/{report}`, `/reports/{report}/pdf`,
+  `/reports/print` nomeada `reports.print` e `/mcp/report-pdf` quando o domínio MCP da Etapa 8 estiver disponível), além das
+  telas da Etapa 5 (`/whatsapp`, `/settings/workers`, `/api/worker/*` e callbacks do conector).
+- **Testado e resultado:**
+  - `python3 -m py_compile bin/render-report-pdf.py`: `OK`.
+  - PHP CS Fixer (`@PSR12`): `0` desvios em 200 arquivos.
+  - Larastan nível 6 (sem baseline): `0` erros.
+  - PHPUnit 12.5 contra PostgreSQL 15 + Redis + PCOV (somando `origin/main` + domínio da Etapa 10): **147 testes, 1.836
+    asserções (`OK`)**, elevando a cobertura de linhas de `app/` de `87,45%` para **88,66%** (`6455/7281`; mínimo exigido
+    pelo CI: `70%`).
+- **Commits e branch:** branch `gemini/etapa-10-reports-domain` (`994aea7`).
+- **Pendências:**
+  - Controllers, `FormRequest`s, rotas (`reports.*`) e views Blade das páginas `/reports` e `/reports/{report}` da Etapa 10
+    (dependem também da listagem de campanhas da Etapa 7 no diálogo de geração de relatório) e endpoint `/mcp/report-pdf`
+    (dependente dos tokens Bearer MCP da Etapa 8).
 
 ### 2026-11-18 04:27: Gemini (`etapa-3-settings-clients`, branch `gemini/etapa-3-settings-clients`)
 
