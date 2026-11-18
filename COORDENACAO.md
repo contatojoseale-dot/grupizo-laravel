@@ -23,6 +23,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Gemini | 2026-11-18 02:44 | `gemini/etapa-2-auth-account-team` | Etapa 2 completa (`app/Domain/Auth/`, `app/Domain/Security/`, `app/Domain/Accounts/`, `app/Domain/Clients/`, `app/Http/Controllers/Auth/`, `app/Http/Middleware/`, `app/Console/Commands/`, `resources/views/auth/` e `tests/`) | Implementar a Etapa 2 (Login, 2FA, bloqueio progressivo, conta, sessões, equipe, cliente ativo e comandos de instalação/2FA) |
+| Gemini (`etapa-4-contacts-domain`) | 2026-11-18 02:58 | `gemini/etapa-4-contacts-domain` | Domínio da Etapa 4 (`app/Domain/Phone/`, `app/Domain/Contacts/`, `app/Domain/Blacklist/`, `tests/Unit/Phone/`, `tests/Unit/Contacts/`, `tests/Feature/Contacts/` e `tests/Feature/Blacklist/`) | Portar o domínio completo de telefonia, contatos (filtros, tags, CSV, lotes de sincronização e captura) e lista de bloqueio com isolamento por cliente/empresa e suíte de testes |
 
 ## Perguntas abertas
 
