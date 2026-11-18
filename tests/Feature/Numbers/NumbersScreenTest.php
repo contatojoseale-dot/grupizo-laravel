@@ -28,13 +28,35 @@ final class NumbersScreenTest extends TestCase
         $this->get(route('numbers.connection-status', ['connection' => self::ALPHA]))->assertRedirect(route('login'));
     }
 
-    public function testWithoutAnActiveClientTheDashboardExplainsWhy(): void
+    public function testWithoutAnActiveClientTheAccountsCenterOpens(): void
     {
         $workspace = $this->workspace();
 
-        $this->actingAs($workspace['owner'])->get(route('numbers.index'))
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('error', __('accounts.errors.client_missing'));
+        $this->actingAs($workspace['owner'])->get(route('numbers.index'))->assertRedirect(route('accounts.index'));
+        $this->actingAs($workspace['owner'])->post(route('numbers.update'), ['action' => 'register_number'])
+            ->assertRedirect(route('accounts.index'));
+    }
+
+    public function testClientParameterSelectsAnAccessibleClient(): void
+    {
+        $workspace = $this->workspace();
+        $this->fakeConnector();
+
+        $this->actingAs($workspace['owner'])->get(route('numbers.index', ['client' => $workspace['beta']]))
+            ->assertOk()
+            ->assertSee('Número Beta')
+            ->assertSessionHas(ClientContext::SESSION_KEY, $workspace['beta']);
+    }
+
+    public function testClientParameterIgnoresAnInaccessibleClient(): void
+    {
+        $workspace = $this->workspace();
+        $stranger = User::factory()->create(['email' => 'outro-numeros@example.test']);
+        $foreign = (int) DB::table('clients')->insertGetId(['user_id' => $stranger->id, 'name' => 'Cliente Alheio', 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->actingAs($workspace['owner'])->get(route('numbers.index', ['client' => $foreign]))
+            ->assertRedirect(route('accounts.index'))
+            ->assertSessionMissing(ClientContext::SESSION_KEY);
     }
 
     public function testListShowsTheActiveClientsNumbersAndTheQrPanel(): void
