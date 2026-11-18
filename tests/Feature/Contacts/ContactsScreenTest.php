@@ -1,0 +1,294 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Contacts;
+
+use App\Domain\Clients\ClientContext;
+use App\Domain\Contacts\ContactRepository;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Tela de Contatos (antes public/contacts.php): listagem, filtros, ações e isolamento entre clientes.
+ */
+final class ContactsScreenTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function testGuestsAreSentToLogin(): void
+    {
+        $this->get(route('contacts.index'))->assertRedirect(route('login'));
+        $this->get(route('contacts.details', ['contact' => 1]))->assertRedirect(route('login'));
+    }
+
+    public function testWithoutAnActiveClientTheDashboardIsShown(): void
+    {
+        $workspace = $this->workspace();
+
+        // O dono tem dois clientes e nenhum selecionado: o original volta para o dashboard.
+        $this->actingAs($workspace['owner'])->get(route('contacts.index'))->assertRedirect(route('dashboard'));
+    }
+
+    public function testListShowsOnlyTheActiveClientsContactsWithTheOriginalMarkup(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana Alpha', 'phone' => '11999990001']]);
+        $this->importContacts($workspace, 'beta', [['name' => 'Bruno Beta', 'phone' => '11999990002']]);
+
+        $response = $this->actingAs($workspace['owner'])
+            ->withSession([ClientContext::SESSION_KEY => $workspace['alpha']])
+            ->get(route('contacts.index'));
+
+        $response->assertOk()
+            ->assertSee('class="contacts-main"', false)
+            ->assertSee('class="contacts-table"', false)
+            ->assertSee('data-contacts-bulk-form', false)
+            ->assertSee('id="contact-import-dialog"', false)
+            ->assertSee('data-contact-details-url="' . route('contacts.details') . '"', false)
+            ->assertSee('Ana Alpha')
+            ->assertSee('Cliente Alpha')
+            ->assertDontSee('Bruno Beta');
+    }
+
+    public function testScopedMemberSeesTheirOnlyClientAutomatically(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana Alpha', 'phone' => '11999990001']]);
+
+        // Com um único cliente acessível, o cliente ativo é escolhido sozinho (ClientContext::current).
+        $this->actingAs($workspace['member'])->get(route('contacts.index'))->assertOk()->assertSee('Ana Alpha');
+    }
+
+    public function testSearchingByNameDoesNotReturnEveryContact(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [
+            ['name' => 'Ana Alpha', 'phone' => '11999990001'],
+            ['name' => 'Carla Alpha', 'phone' => '11999990003'],
+        ]);
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->get(route('contacts.index', ['q' => 'Carla']))
+            ->assertOk()
+            ->assertSee('Carla Alpha')
+            ->assertDontSee('Ana Alpha');
+    }
+
+    public function testRenamingAContact(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $contactId = $this->contactId($workspace, 'alpha');
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->post(route('contacts.update'), ['action' => 'update_contact_name', 'contact_id' => $contactId, 'contact_name' => 'Ana Souza'])
+            ->assertRedirect(route('contacts.index'))
+            ->assertSessionHas('success', __('contacts.success.name_updated'));
+
+        self::assertSame('Ana Souza', DB::table('contacts')->where('id', $contactId)->value('name'));
+    }
+
+    public function testAnotherClientsContactCannotBeRenamed(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'beta', [['name' => 'Bruno', 'phone' => '11999990002']]);
+        $betaContact = $this->contactId($workspace, 'beta');
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'update_contact_name', 'contact_id' => $betaContact, 'contact_name' => 'Invasor'])
+            ->assertRedirect(route('contacts.index'))
+            ->assertSessionHasErrors(['action' => __('contacts.errors.not_found')]);
+
+        self::assertSame('Bruno', DB::table('contacts')->where('id', $betaContact)->value('name'));
+    }
+
+    public function testImportingACsvWithANewTag(): void
+    {
+        $workspace = $this->workspace();
+        $csv = UploadedFile::fake()->createWithContent('contatos.csv', "nome,telefone\nAna,11999990001\nBruno,11999990002\n");
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->post(route('contacts.update'), ['action' => 'import_contacts', 'contacts_csv' => $csv, 'new_tag_name' => 'Live'])
+            ->assertRedirect(route('contacts.index'))
+            ->assertSessionHas('success');
+
+        self::assertSame(2, DB::table('contacts')->where('client_id', $workspace['alpha'])->count());
+        $tagId = DB::table('contact_tags')->where('client_id', $workspace['alpha'])->where('name', 'Live')->value('id');
+        self::assertNotNull($tagId);
+        self::assertSame(2, DB::table('contact_tag_assignments')->where('tag_id', $tagId)->count());
+    }
+
+    public function testImportWithoutAFileShowsTheOriginalMessage(): void
+    {
+        $workspace = $this->workspace();
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'import_contacts'])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.csv_required')]);
+    }
+
+    public function testAddingAndRemovingATagInBulk(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $contactId = $this->contactId($workspace, 'alpha');
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->post(route('contacts.update'), ['action' => 'bulk_add_tag', 'contact_ids' => [$contactId], 'new_tag_name' => 'VIP'])
+            ->assertSessionHas('success', __('contacts.success.tag_added'));
+        $tagId = (int) DB::table('contact_tags')->where('name', 'VIP')->value('id');
+        self::assertTrue(DB::table('contact_tag_assignments')->where(['contact_id' => $contactId, 'tag_id' => $tagId])->exists());
+
+        $this->post(route('contacts.update'), ['action' => 'bulk_remove_tag', 'contact_ids' => [$contactId], 'tag_id' => $tagId])
+            ->assertSessionHas('success', __('contacts.success.tag_removed'));
+        self::assertFalse(DB::table('contact_tag_assignments')->where(['contact_id' => $contactId, 'tag_id' => $tagId])->exists());
+    }
+
+    public function testBulkTagWithoutATagIsRefused(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'bulk_add_tag', 'contact_ids' => [$this->contactId($workspace, 'alpha')]])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.select_tag')]);
+    }
+
+    public function testBulkDeleteNeverReachesAnotherClient(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $this->importContacts($workspace, 'beta', [['name' => 'Bruno', 'phone' => '11999990002']]);
+        $alphaContact = $this->contactId($workspace, 'alpha');
+        $betaContact = $this->contactId($workspace, 'beta');
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->post(route('contacts.update'), ['action' => 'bulk_delete', 'contact_ids' => [$alphaContact, $betaContact]])
+            ->assertSessionHas('success', trans_choice('contacts.success.deleted', 1));
+
+        self::assertFalse(DB::table('contacts')->where('id', $alphaContact)->exists());
+        self::assertTrue(DB::table('contacts')->where('id', $betaContact)->exists());
+    }
+
+    public function testBulkDeleteWithoutSelectionIsRefused(): void
+    {
+        $workspace = $this->workspace();
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'bulk_delete'])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.select_contact')]);
+    }
+
+    public function testBroadcastIsUnavailableUntilTheConnectorArrives(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), [
+                'action' => 'contact_broadcast',
+                'contact_ids' => [$this->contactId($workspace, 'alpha')],
+                'whatsapp_account_id' => 1,
+                'message' => 'Olá',
+            ])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.account_unavailable')]);
+    }
+
+    public function testBroadcastWithoutMessageShowsTheOriginalMessage(): void
+    {
+        $workspace = $this->workspace();
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'contact_broadcast', 'contact_ids' => [1], 'whatsapp_account_id' => 1, 'message' => ''])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.broadcast_invalid')]);
+    }
+
+    public function testUnknownActionIsRefused(): void
+    {
+        $workspace = $this->workspace();
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'drop_everything'])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.unknown_action')]);
+    }
+
+    public function testDetailsOfOwnContactAndNotFoundForAnotherClient(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana Alpha', 'phone' => '11999990001']]);
+        $this->importContacts($workspace, 'beta', [['name' => 'Bruno Beta', 'phone' => '11999990002']]);
+
+        $own = $this->asOwnerOf($workspace, 'alpha')->getJson(route('contacts.details', ['contact' => $this->contactId($workspace, 'alpha')]));
+        $own->assertOk()->assertJsonPath('contact.name', 'Ana Alpha');
+        self::assertStringContainsString('no-store', (string) $own->headers->get('Cache-Control'));
+
+        $this->getJson(route('contacts.details', ['contact' => $this->contactId($workspace, 'beta')]))
+            ->assertNotFound()
+            ->assertExactJson(['error' => 'not_found']);
+        $this->getJson(route('contacts.details', ['contact' => 'abc']))->assertNotFound();
+    }
+
+    /**
+     * @return array{owner: User, member: User, alpha: int, beta: int}
+     */
+    private function workspace(): array
+    {
+        $owner = User::factory()->create(['email' => 'dono-contatos@example.test']);
+        $member = User::factory()->create(['email' => 'membro-contatos@example.test']);
+        $organizationId = (int) DB::table('organizations')->insertGetId([
+            'owner_user_id' => $owner->id, 'name' => 'Empresa Contatos', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $alpha = (int) DB::table('clients')->insertGetId(['user_id' => $owner->id, 'name' => 'Cliente Alpha', 'created_at' => now(), 'updated_at' => now()]);
+        $beta = (int) DB::table('clients')->insertGetId(['user_id' => $owner->id, 'name' => 'Cliente Beta', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('organization_members')->insert([
+            'organization_id' => $organizationId, 'user_id' => $owner->id, 'invited_name' => 'Dono', 'email' => $owner->email,
+            'role' => 'owner', 'all_clients' => true, 'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $memberRow = (int) DB::table('organization_members')->insertGetId([
+            'organization_id' => $organizationId, 'user_id' => $member->id, 'invited_name' => 'Membro', 'email' => $member->email,
+            'role' => 'member', 'all_clients' => false, 'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('member_client_access')->insert(['organization_member_id' => $memberRow, 'client_id' => $alpha, 'created_at' => now()]);
+
+        return ['owner' => $owner, 'member' => $member, 'alpha' => $alpha, 'beta' => $beta];
+    }
+
+    /**
+     * @param array{owner: User, member: User, alpha: int, beta: int} $workspace
+     * @param 'alpha'|'beta' $client
+     */
+    private function asOwnerOf(array $workspace, string $client): self
+    {
+        return $this->actingAs($workspace['owner'])->withSession([ClientContext::SESSION_KEY => $workspace[$client]]);
+    }
+
+    /**
+     * @param array{owner: User, member: User, alpha: int, beta: int} $workspace
+     * @param 'alpha'|'beta' $client
+     * @param list<array{name: ?string, phone: string}> $rows
+     */
+    private function importContacts(array $workspace, string $client, array $rows): void
+    {
+        $this->app->make(ContactRepository::class)->importForClient($workspace[$client], (int) $workspace['owner']->id, $rows, null);
+    }
+
+    /**
+     * @param array{owner: User, member: User, alpha: int, beta: int} $workspace
+     * @param 'alpha'|'beta' $client
+     */
+    private function contactId(array $workspace, string $client): int
+    {
+        return (int) DB::table('contacts')->where('client_id', $workspace[$client])->orderBy('id')->value('id');
+    }
+}

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Blacklist\BlacklistController;
+use App\Http\Controllers\Contacts\ContactsController;
 use App\Http\Controllers\Auth\AcceptInviteController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
@@ -44,6 +46,13 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::post('/theme', [ThemeController::class, 'update'])->name('preferences.theme');
     Route::post('/client-context', [ClientContextController::class, 'update'])->name('client-context.update');
 
+    Route::get('/contacts', [ContactsController::class, 'index'])->name('contacts.index');
+    Route::post('/contacts', [ContactsController::class, 'update'])->name('contacts.update');
+    Route::get('/contacts/details', [ContactsController::class, 'details'])->name('contacts.details');
+    Route::middleware('grupizo.full-access')->group(function (): void {
+        Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist.index');
+        Route::post('/blacklist', [BlacklistController::class, 'update'])->name('blacklist.update');
+    });
     Route::get('/settings/account', static fn (): RedirectResponse => redirect()->route('settings.security'))->name('settings.account');
     Route::get('/settings/security', [SecuritySettingsController::class, 'show'])->name('settings.security');
     Route::post('/settings/security', [SecuritySettingsController::class, 'update'])->name('settings.security.update');

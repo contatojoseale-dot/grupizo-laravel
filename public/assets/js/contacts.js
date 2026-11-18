@@ -177,7 +177,7 @@
             drawerContent.textContent = GrupizoI18n.t('contacts.detail.loading');
             drawer.showModal();
             try {
-                const response = await fetch(`/api/contact.php?contact=${encodeURIComponent(button.dataset.contactId || '')}`, {
+                const response = await fetch(`${drawer?.dataset.contactDetailsUrl || '/contacts/details'}?contact=${encodeURIComponent(button.dataset.contactId || '')}`, {
                     headers: { Accept: 'application/json' },
                     credentials: 'same-origin',
                 });
