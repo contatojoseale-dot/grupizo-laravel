@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`etapa-8-dominio`) | 2026-11-18 21:20 | `claude/etapa-8-dominio` | Domínio de Automações (`app/Domain/Automations/`, `app/Support/LegacyDb.php` e `LegacyConfig.php`, `config/grupizo.php` (`legacy_env`), `tests/Feature/Automations/`) | Portar `app/Automation*.php` e `app/Automation/` do original |
 
 ## Perguntas abertas
 
