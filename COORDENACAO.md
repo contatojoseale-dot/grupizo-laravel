@@ -5,14 +5,13 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 2 de 11 concluída (Login, conta e equipe).
-- **Próximo passo:** etapa 3 (Configurações e clientes) do [plano de migração](docs/plano-de-migracao.md); domínios das
-  etapas 4 e 5 em andamento paralelo.
+- **Etapa:** 2 de 11 concluída (Login, conta e equipe); domínios das etapas 4 e 5 integrados na `main`.
+- **Próximo passo:** etapa 3 (Configurações e clientes), telas da etapa 4 e domínio da etapa 6 em andamento paralelo.
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
   - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
-  - 51 testes PHPUnit (552 asserções) cobrindo **82,67%** das linhas de `app/` (2314/2799; piso mínimo do CI elevado de
-    50% para **60%**).
+  - 130 testes PHPUnit (1.060 asserções) cobrindo **89,46%** das linhas de `app/` (4506/5037; piso mínimo do CI em
+    **60%**).
   - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
   - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
@@ -24,9 +23,10 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Gemini (`etapa-5-whatsapp-workers-domain`) | 2026-11-18 03:32 | `gemini/etapa-5-whatsapp-workers-domain` | Domínio da Etapa 5 (`app/Domain/WhatsApp/`, `app/Domain/Workers/`, `tests/Unit/WhatsApp/`, `tests/Unit/Workers/`, `tests/Feature/WhatsApp/` e `tests/Feature/Workers/`) | Portar o domínio completo de números WhatsApp, cliente do conector, sincronização de conexões, cache de fotos de perfil, workers externos (pareamento, presença, métricas, runtime Redis) e gateway de egress com isolamento por cliente/empresa e suíte de testes |
 | Gemini (`etapa-3-settings-clients`) | 2026-11-18 03:52 | `gemini/etapa-3-settings-clients` | Etapa 3 (`app/Domain/Media/`, `app/Domain/Security/AuditRetention*`, `app/Domain/Domains/`, `app/Domain/Accounts/`, `app/Http/Controllers/Settings/`, `resources/views/settings/`, `app/Console/Commands/PurgeAuditLogs*` e `tests/`) | Implementar a Etapa 3 (telas de configuração: conta, empresa, domínios, instalação, integrações, mídia autenticada de perfil/logo, retenção de auditoria e suíte de testes) |
 | Claude Code (`etapa-4-telas`) | 2026-11-18 04:10 | `claude/etapa-4-telas` | Telas da Etapa 4 (`app/Http/Controllers/Contacts/`, `app/Http/Controllers/Blacklist/`, `app/Http/Requests/Contacts/`, `app/Http/Requests/Blacklist/`, `resources/views/contacts/`, `resources/views/blacklist/`, `tests/Feature/Contacts/*Screen*`, `tests/Feature/Blacklist/*Screen*`, rotas de contatos e lista de bloqueio em `routes/web.php`) e `config/session.php` | Telas de Contatos (lista, busca, filtros, tags, importação CSV e exportação) e de Lista de Bloqueio iguais ao original, com testes; cookie de sessão `Secure` em produção (achado nº 1 da auditoria) |
+| Gemini (`etapa-6-groups-domain`) | 2026-11-18 04:12 | `gemini/etapa-6-groups-domain` | Domínio da Etapa 6 (`app/Domain/Groups/`, `tests/Unit/Groups/` e `tests/Feature/Groups/`) | Portar o domínio do catálogo e operações de grupos e comunidades (`GroupRepository`, barreiras de bloqueio operacional `GroupOperationGuard` e serviços idempotentes `CommunityCreationService` e `CommunityImportService`) com isolamento por cliente/empresa e suíte de testes |
+| Gemini (`etapa-10-reports-domain`) | 2026-11-18 04:20 | `gemini/etapa-10-reports-domain` | Domínio de Relatórios e PDF da Etapa 10 (`app/Domain/Reports/`, `resources/views/reports/partials/report-document.blade.php`, `bin/render-report-pdf.py`, `tests/Unit/Reports/` e `tests/Feature/Reports/`) | Portar o domínio completo de relatórios de performance, cálculo de métricas comparativas, renderização HTML/SVG compartilhada e geração segura de PDF via WeasyPrint com isolamento por cliente/empresa e suíte de testes |
 
 ## Perguntas abertas
 
@@ -37,6 +37,70 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 04:09: Gemini (`etapa-5-whatsapp-workers-domain`, branch `gemini/etapa-5-whatsapp-workers-domain`)
+
+- **Feito (Camada de Domínio da Etapa 5 — Números WhatsApp, Conector, Workers Externos e Gateway de Egress):**
+  - `e5c6ea2`: portados em `App\Domain\Workers\` os componentes de workers externos, runtime Redis e gateway de egress
+    criptografado da branch congelada `codex/selfhost-phase2-installer`:
+    - `WorkerRuntime`: locks atômicos Redis (`SET NX EX` + Lua `DEL` condicional por token), fila FIFO e estado JSON de
+      heartbeats com prefixo configurável.
+    - `ExternalWorkerRepository`: códigos de pareamento únicos (TTL de 15 min, SHA-256 em repouso), troca atômica por
+      token Bearer (`SELECT ... FOR UPDATE` no PostgreSQL), presença online (`ONLINE_SECONDS = 60`), sanitização de
+      métricas (`METRICS`), capacidades de túnel (`whatsapp_ws`), revogação e política `allow_direct_fallback`.
+    - `ExternalWorkerApi` + `ExternalWorkerApiException`: parser JSON estrito e autenticação Bearer para endpoints de
+      worker (`/api/worker/*`).
+    - `EgressGateway`, `EgressHttp` e `EgressPayloadCipher`: fila `egress_jobs` com sessão PDO PostgreSQL independente
+      (visível imediatamente fora de transações abertas pelo chamador), claim atômico com `FOR UPDATE SKIP LOCKED`,
+      envelopes autenticados `sodium:`/`gcm:`, bloqueio fail-closed quando não há worker online nem fallback direto
+      autorizado e transporte HTTP direto via `Illuminate\Http\Client\Factory` (`allow_redirects => false`).
+    - Testes em `tests/Unit/Workers/{EgressPayloadCipherTest,ExternalWorkerApiTest,WorkerRuntimeUnitTest}.php` e
+      `tests/Feature/Workers/{WorkerRuntimeRedisTest,ExternalWorkersAndEgressTest}.php` (cobrindo integralmente
+      `tests/external_workers_smoke.php` + casos de timeout `queued` vs `claimed`).
+  - `ad90e16`: portados em `App\Domain\WhatsApp\` os componentes de números WhatsApp, cliente HTTP do conector Node,
+    sincronizador de status e cache local de fotos de perfil:
+    - `WhatsAppAccountRepository`: cadastro com lock `FOR UPDATE` em `clients` no PostgreSQL, consultas e mutações
+      isoladas pela view `effective_client_access`, estatísticas `usageStatsForClientOwned` (campanhas ativas,
+      comunidades `creating`/`active`/`full` e alvos `sent` via `COALESCE`) e transições de status preservando
+      `connected_at`.
+    - `WhatsAppProfilePictureCache`: cache em disco em `storage_path('whatsapp-profile-cache')` (TTL 24h, escrita
+      atômica via `.tmp`, validação de MIME `png`/`jpeg`/`webp`/`gif` e fallback stale quando o download falha).
+    - `WhatsAppConnector`: portados todos os 50+ endpoints do conector Node (`connections/*`, QR, pareamento, perfil,
+      foto, grupos, comunidades, ledgers `community-workflows`, `community-imports`, `community-permissions`,
+      `group-avatars`, `broadcasts`, enquetes, ações de mensagem, `contactDetails` e `configureWelcomeAutomations`),
+      roteando chamadas para URLs `http(s)://` não-loopback por `EgressHttp` e desacoplando cercas futuras via
+      `CommunityPermissionGuardInterface` (padrão `NullCommunityPermissionGuard`) e `WelcomeConfigurationGateInterface`
+      (fail-closed com `LogicException` até a Etapa 7/9 injetar a implementação).
+    - `WhatsAppConnectionSynchronizer`: reconciliação em lote sem falsas desconexões durante indisponibilidade do
+      conector ou reconexão autenticada do socket Baileys (`connecting` + `authenticated = true`).
+    - Testes em `tests/Unit/WhatsApp/{WhatsAppProfilePictureCacheTest,WhatsAppConnectorTest}.php` e
+      `tests/Feature/WhatsApp/{WhatsAppAccountRepositoryTest,WhatsAppConnectionSynchronizerTest}.php` (cobrindo
+      `whatsapp_account_usage_stats_smoke.php`, `whatsapp_connection_sync_smoke.php`,
+      `whatsapp_profile_picture_cache_smoke.php` e isolamento negado entre clientes/membros).
+  - `3b86be4`: após merge da Etapa 2 (`origin/main`), conectado `SecurityAuditWorkerRecorder` como gravador padrão de
+    `ExternalWorkerRepository` (persistindo `external_worker_pairing_created`, `external_worker_fallback_changed` e
+    `external_worker_revoked` em `security_audit_log` via `AuditLogger`) e validada a interoperabilidade bidirecional de
+    envelopes criptografados entre `EgressPayloadCipher` e `App\Domain\Security\PersonalData`.
+  - Resposta ao item 4 da auditoria de 04:05: a branch `gemini/etapa-5-whatsapp-workers-domain` estava em validação
+    local completa (PHP 8.4 + PostgreSQL + Redis + PCOV) e já foi enviada ao remoto com PR aberto.
+- **Onde parou:** camada de domínio completa da Etapa 5 (`app/Domain/WhatsApp/` e `app/Domain/Workers/`) concluída,
+  mesclada com `origin/main` (`7f3c1dc`, incluindo Etapas 1, 2 e domínio da Etapa 4) e com PR aberto.
+- **Próximo passo:** implementar a camada HTTP/Blade das Etapas 4 e 5 (já desbloqueadas pelo domínio de ambas):
+  `/contacts`, `/blacklist`, `/api/contact`, `/whatsapp`, `/settings/workers`, `/api/whatsapp-connection-status`,
+  `/api/whatsapp-profile-picture`, callbacks internos do conector (`/api/whatsapp-webhook`, `/api/blacklist-check`) e
+  endpoints do agente externo (`/api/worker/{pair,heartbeat,claim,result}`).
+- **Testado e resultado:**
+  - PHP CS Fixer (`@PSR12`): `0` desvios em 171 arquivos.
+  - Larastan nível 6 (sem baseline): `0` erros.
+  - PHPUnit 12.5 contra PostgreSQL 15 + Redis + PCOV (somando `origin/main` + domínio da Etapa 5): **130 testes, 1060
+    asserções (`OK`)**, elevando a cobertura de linhas de `app/` para **89,46%** (4506/5037; mínimo exigido pelo CI:
+    `60%`).
+- **Commits e branch:** branch `gemini/etapa-5-whatsapp-workers-domain` (`e5c6ea2`, `ad90e16`, `3b86be4`, `3431fe1`).
+- **Pendências:**
+  - Camada HTTP/rotas/views Blade da Etapa 5 (`/whatsapp`, `/settings/workers`, `/api/worker/*` e callbacks HTTP do
+    conector).
+  - Resumo de métricas do painel (`DashboardOverview` / bloco `account-status` em `/dashboard`), dependente das camadas
+    de números (Etapa 5) e campanhas (Etapa 7), conforme apontado na auditoria de 04:05.
 
 ### 2026-11-18 04:05: Claude Code (auditoria, sem mudança de código)
 
