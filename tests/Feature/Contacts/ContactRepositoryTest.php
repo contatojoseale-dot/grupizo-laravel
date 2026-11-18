@@ -340,6 +340,17 @@ final class ContactRepositoryTest extends TestCase
         self::assertSame(1, $page['total']);
         self::assertSame('Clientes VIP||Leads', $page['items'][0]['tag_names']);
 
+        $nameSearch = $this->contacts->paginateForClient($alphaId, $scopedId, ['search' => 'Bruno']);
+        self::assertSame(1, $nameSearch['total']);
+        self::assertSame($brunoId, (int) $nameSearch['items'][0]['id']);
+
+        $digitSearch = $this->contacts->paginateForClient($alphaId, $scopedId, ['search' => '(21) 98888']);
+        self::assertSame(1, $digitSearch['total']);
+        self::assertSame($brunoId, (int) $digitSearch['items'][0]['id']);
+
+        $wildcardSearch = $this->contacts->paginateForClient($alphaId, $scopedId, ['search' => '%']);
+        self::assertSame(0, $wildcardSearch['total']);
+
         // Denied access returns 0 rows and false details without leaking another client's data.
         self::assertSame(0, $this->contacts->paginateForClient($betaId, $scopedId, [])['total']);
         self::assertSame(0, $this->contacts->paginateForClient($alphaId, $outsiderId, [])['total']);

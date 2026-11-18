@@ -514,9 +514,14 @@ final class ContactRepository
         $parameters = ['client_id' => $clientId, 'user_id' => $userId];
         $search = trim((string) ($filters['search'] ?? ''));
         if ($search !== '') {
-            $where[] = '(contacts.name LIKE :search OR contacts.phone_normalized LIKE :phone_search)';
-            $parameters['search'] = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%';
-            $parameters['phone_search'] = '%' . (preg_replace('/\D+/', '', $search) ?? '') . '%';
+            $digits = preg_replace('/\D+/', '', $search) ?? '';
+            $where[] = "(contacts.name LIKE :search ESCAPE '\\'"
+                . ($digits !== '' ? ' OR contacts.phone_normalized LIKE :phone_search' : '')
+                . ')';
+            $parameters['search'] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+            if ($digits !== '') {
+                $parameters['phone_search'] = '%' . $digits . '%';
+            }
         }
 
         foreach ([
