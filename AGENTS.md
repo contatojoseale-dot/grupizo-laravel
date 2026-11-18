@@ -4,6 +4,61 @@ Mais de uma IA (Claude Code, Codex e outras) trabalha neste projeto, às vezes a
 [COORDENACAO.md](COORDENACAO.md) é o quadro compartilhado: é por ele que uma sabe o que a outra fez, onde parou e o
 que está em andamento. Estas regras valem para todas.
 
+## Base: o repositório atual é a referência
+
+Este projeto reescreve a Grupizo em Laravel. O repositório atual (`contatojoseale-dot/grupizo`, pasta
+`D:\codigo\grupizo-selfhost-phase2-installer`) é a referência para tudo o que o sistema faz e para a aparência dele.
+Antes de construir qualquer tela ou função, leia como ela funciona lá.
+
+- **Design idêntico.** Use o mesmo CSS (`public/assets/css`), o mesmo JavaScript (`public/assets/js`), os mesmos
+  ícones, cores, espaçamentos, componentes (campos flutuantes, diálogos, sidebar, tabelas) e os mesmos textos e
+  traduções (`resources/locales`). A tela nova deve ficar visualmente igual à antiga. Melhorias visuais só com pedido da
+  pessoa.
+- **Mesmas funções e regras.** Cada tela, ação, validação, permissão, mensagem de erro e caso de borda que existe lá
+  precisa existir aqui, com o mesmo comportamento. Os testes do repositório atual (`tests/suite.txt`, `tests/Unit`,
+  `whatsapp-connector/scripts`) descrevem esse comportamento: cada um precisa ter um teste correspondente aqui.
+- **Lógica difícil copiada, não reinventada.** Workflows de comunidade, disparos, ledgers do conector, MCP, automações,
+  2FA, bloqueio de login, reserva de vagas do link de campanha: copie a classe, adapte ao Laravel (namespace, injeção de
+  dependências, `config()`, `DB`) e traga os testes. Mudanças de comportamento só depois de o teste da versão copiada
+  passar, e com registro no Diário.
+- **Na dúvida, o repositório atual decide.** Se a função existe lá, faça igual. Se não existe, pergunte à pessoa antes
+  de inventar.
+- **O repositório atual não é alterado** por quem trabalha aqui. Ele só é lido.
+
+## Boas práticas obrigatórias
+
+**Laravel e arquitetura**
+
+- Convenções do Laravel: rotas nomeadas, controllers finos, validação em `FormRequest`, autorização em `Policy` ou
+  `Gate`, views Blade com componentes, configuração só via `config()` (nunca `env()` fora de `config/`).
+- Regras de negócio em classes de domínio (`app/Domain/<Área>`), não em controllers nem em views.
+- Uma responsabilidade por classe e por método. Dependências recebidas por injeção, não instanciadas no meio do código.
+- Nomes claros em inglês no código (classes, métodos, variáveis); textos para o usuário sempre via traduções.
+
+**Código**
+
+- `declare(strict_types=1)`, tipos em todos os parâmetros, retornos e propriedades, e PHPDoc com o tipo dos arrays.
+- Sem código morto, sem duplicação e sem comentário que só repete o código. Comentários explicam o porquê.
+- Erros tratados de propósito: exceções específicas, nada de `catch` vazio, nada de esconder falha do usuário.
+- Banco: transações onde houver mais de uma escrita relacionada, consultas parametrizadas (nunca concatenar entrada do
+  usuário em SQL), índices para as consultas novas e nada de N+1.
+
+**Segurança**
+
+- Toda rota do painel exige login e confere que o recurso pertence ao cliente e à empresa do usuário. O isolamento
+  entre clientes é inegociável.
+- CSRF em todo formulário, saída escapada no Blade (`{{ }}`; `{!! !!}` só com HTML já sanitizado), limites de taxa em
+  login e endpoints públicos, uploads validados por tipo real e tamanho.
+- Segredos só no `.env`, nunca no código, no log ou no `COORDENACAO.md`. Logs sem dados pessoais.
+
+**Testes e qualidade**
+
+- Toda funcionalidade nova ou portada chega com teste: unitário para regra de negócio, Feature para rotas e permissões,
+  incluindo o caso de acesso negado.
+- Antes de cada commit, devem passar: testes, Larastan (nível 6, sem baseline), PHP CS Fixer (PSR-12) e a cobertura
+  mínima do CI. Nunca desligue uma checagem, rebaixe um nível ou adicione exceção para fazer o CI passar.
+- Commits pequenos, com mensagem que explica o que e por quê. Um assunto por commit.
+
 ## Ao começar
 
 1. Leia o `COORDENACAO.md` inteiro antes de qualquer outra coisa: o **Estado atual**, o que está **Em andamento**, as

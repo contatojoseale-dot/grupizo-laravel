@@ -28,6 +28,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-18 01:35: Claude Code (branch `main`)
+
+- **Feito:** a pedido da pessoa, o `AGENTS.md` ganhou duas seções obrigatórias:
+  - **"Base: o repositório atual é a referência":** design idêntico e mesmas funções e regras do `grupizo`, com a lógica
+    difícil copiada e não reinventada;
+  - **"Boas práticas obrigatórias":** Laravel e arquitetura, código, segurança, testes e qualidade.
+- **Onde parou:** nenhum código ainda.
+- **Próximo passo:** etapa 1 do plano, seguindo essas seções.
+
 ### 2026-11-18 01:25: Claude Code (branch `main`)
 
 - **Feito:**
