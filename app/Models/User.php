@@ -52,7 +52,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'totp_enabled_at' => 'datetime',
-            'password_hash' => 'hashed',
             'session_version' => 'integer',
             'totp_last_step' => 'integer',
         ];
