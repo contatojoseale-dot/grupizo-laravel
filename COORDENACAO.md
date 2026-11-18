@@ -6,7 +6,7 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está no PR `claude/etapa-5-numeros`. Integrados também os domínios da 5
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main`. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
 - **Próximo passo:** telas da etapa 5 (lista de Contas e Workers), telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`etapa-5-contas`) | 2026-11-18 17:40 | `claude/etapa-5-contas` | Lista de Contas da Etapa 5 (`app/Http/Controllers/Accounts/`, `app/Http/Requests/Accounts/`, `resources/views/accounts/`, rotas de contas em `routes/web.php`, link Contas da sidebar, `tests/Feature/Accounts/`) | Lista de Contas igual ao original (`public/accounts.php`), com testes |
 
 ## Perguntas abertas
 
