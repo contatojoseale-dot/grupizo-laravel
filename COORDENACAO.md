@@ -8,7 +8,7 @@ tudo antes de começar e atualize ao parar.
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
   Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers e as APIs do worker externo completam a etapa 5. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF); as telas da 10 também.
-- **Próximo passo:** as etapas 7 (Campanhas),
+- **Próximo passo:** telas da etapa 7 (Campanhas; o domínio já está na `main`),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`etapa-7-dominio`) | 2026-11-18 20:30 | `claude/etapa-7-dominio` | Domínio de Campanhas (`app/Domain/Campaigns/`, binding do `WelcomeConfigurationGateInterface`, `tests/Unit/Campaigns/`, `tests/Feature/Campaigns/`) | Portar `app/Campaign*.php` e `WelcomeConfigurationGate.php` do original |
+| Nenhuma | | | | |
 
 ## Perguntas abertas
 
@@ -36,6 +36,34 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 20:35: Claude Code (branch `claude/etapa-7-dominio`)
+
+- **Feito:** domínio de Campanhas portado em `app/Domain/Campaigns/` (todos os `app/Campaign*.php` e
+  `WelcomeConfigurationGate.php` do original, cerca de 9 mil linhas):
+  - repositórios e utilitários estáticos viraram classes de instância (chamadas entre eles via `app(Classe::class)`);
+  - os fluxos montados com closures (`CampaignCommunityCreationWorkflow`, `CampaignModelWorkflow`,
+    `CampaignWelcomeService` etc.) mantêm o desenho original, com fábricas `production()`;
+  - `Support\CampaignDb`: o `Database` do original (PDO direto, linhas associativas) sobre a conexão do Laravel;
+  - `Support\McpCampaignGate`: as leituras do MCP que as campanhas fazem. **A Etapa 9 pode trocar** por sua própria
+    implementação (`requireClient`, `hasBlockingScheduleIntent`);
+  - `WelcomeConfigurationGate` implementa `WelcomeConfigurationGateInterface` (binding no `AppServiceProvider`).
+- **Achado no original:** várias consultas `UPDATE ... INNER JOIN` (sintaxe MySQL) eram preparadas e logo
+  substituídas pela versão portável; eram código morto, removido aqui.
+- **Testes:**
+  - `tests/Support/TruncatesDatabase`: o domínio abre transações próprias, então esses testes não usam
+    `RefreshDatabase`. As tabelas são esvaziadas antes e depois, e as linhas padrão de `egress_settings` e
+    `email_settings` são recolocadas (o `TRUNCATE ... CASCADE` do PostgreSQL apaga `email_settings`).
+  - `tests/Support/CampaignFixtures`: workspace de campanhas, organizações para donos inseridos com IDs fixos e gatilhos
+    de falha no PostgreSQL.
+  - 14 testes smoke do original convertidos (excluídos do Larastan por falsos positivos com closures por referência)
+    e 2 testes novos. Cobertura do CI: 73,81% (o domínio de campanhas está em ~52%).
+- **Incidente corrigido:** o commit `aa1c1e4` levou por engano 174 arquivos do repositório antigo (`app/*.php`) para a
+  branch; foi revertido em `03c02ee` (árvore idêntica ao commit anterior).
+- **Dica para quem rodar testes:** o `phpunit.xml` usa SQLite em memória; o CI usa PostgreSQL. O domínio de
+  campanhas só funciona de verdade no PostgreSQL.
+- **Próximo passo:** telas de Campanhas (`campaigns.php`, `campaign.php`, APIs `campaign-*` e `community-*`,
+  `join.php`, `open-whatsapp-invite.php`, exportações e mídias).
 
 ### 2026-11-18 19:55: Claude Code (branch `claude/etapa-10-telas`)
 
