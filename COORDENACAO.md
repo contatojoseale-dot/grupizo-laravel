@@ -5,14 +5,13 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 2 de 11 concluída (Login, conta e equipe).
-- **Próximo passo:** etapa 3 (Configurações e clientes) do [plano de migração](docs/plano-de-migracao.md); domínios das
-  etapas 4 e 5 em andamento paralelo.
+- **Etapa:** 2 de 11 concluída (Login, conta e equipe); domínios das etapas 4 e 5 integrados na `main`.
+- **Próximo passo:** etapa 3 (Configurações e clientes), telas da etapa 4 e domínio da etapa 6 em andamento paralelo.
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
   - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
-  - 51 testes PHPUnit (552 asserções) cobrindo **82,67%** das linhas de `app/` (2314/2799; piso mínimo do CI elevado de
-    50% para **60%**).
+  - 130 testes PHPUnit (1.060 asserções) cobrindo **89,46%** das linhas de `app/` (4506/5037; piso mínimo do CI em
+    **60%**).
   - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
   - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
@@ -27,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Gemini (`etapa-3-settings-clients`) | 2026-11-18 03:52 | `gemini/etapa-3-settings-clients` | Etapa 3 (`app/Domain/Media/`, `app/Domain/Security/AuditRetention*`, `app/Domain/Domains/`, `app/Domain/Accounts/`, `app/Http/Controllers/Settings/`, `resources/views/settings/`, `app/Console/Commands/PurgeAuditLogs*` e `tests/`) | Implementar a Etapa 3 (telas de configuração: conta, empresa, domínios, instalação, integrações, mídia autenticada de perfil/logo, retenção de auditoria e suíte de testes) |
 | Claude Code (`etapa-4-telas`) | 2026-11-18 04:10 | `claude/etapa-4-telas` | Telas da Etapa 4 (`app/Http/Controllers/Contacts/`, `app/Http/Controllers/Blacklist/`, `app/Http/Requests/Contacts/`, `app/Http/Requests/Blacklist/`, `resources/views/contacts/`, `resources/views/blacklist/`, `tests/Feature/Contacts/*Screen*`, `tests/Feature/Blacklist/*Screen*`, rotas de contatos e lista de bloqueio em `routes/web.php`) e `config/session.php` | Telas de Contatos (lista, busca, filtros, tags, importação CSV e exportação) e de Lista de Bloqueio iguais ao original, com testes; cookie de sessão `Secure` em produção (achado nº 1 da auditoria) |
 | Gemini (`etapa-6-groups-domain`) | 2026-11-18 04:12 | `gemini/etapa-6-groups-domain` | Domínio da Etapa 6 (`app/Domain/Groups/`, `tests/Unit/Groups/` e `tests/Feature/Groups/`) | Portar o domínio do catálogo e operações de grupos e comunidades (`GroupRepository`, barreiras de bloqueio operacional `GroupOperationGuard` e serviços idempotentes `CommunityCreationService` e `CommunityImportService`) com isolamento por cliente/empresa e suíte de testes |
+| Gemini (`etapa-10-reports-domain`) | 2026-11-18 04:20 | `gemini/etapa-10-reports-domain` | Domínio de Relatórios e PDF da Etapa 10 (`app/Domain/Reports/`, `resources/views/reports/partials/report-document.blade.php`, `bin/render-report-pdf.py`, `tests/Unit/Reports/` e `tests/Feature/Reports/`) | Portar o domínio completo de relatórios de performance, cálculo de métricas comparativas, renderização HTML/SVG compartilhada e geração segura de PDF via WeasyPrint com isolamento por cliente/empresa e suíte de testes |
 
 ## Perguntas abertas
 
