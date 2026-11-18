@@ -30,6 +30,7 @@ use App\Http\Controllers\Settings\IntegrationsSettingsController;
 use App\Http\Controllers\Settings\ProfileImageController;
 use App\Http\Controllers\Settings\SecuritySettingsController;
 use App\Http\Controllers\Settings\TeamSettingsController;
+use App\Http\Controllers\Settings\WorkersSettingsController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -97,5 +98,8 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::middleware('grupizo.admin')->group(function (): void {
         Route::get('/settings/installation', [InstallationSettingsController::class, 'show'])->name('settings.installation');
         Route::post('/settings/installation', [InstallationSettingsController::class, 'update'])->name('settings.installation.update');
+        Route::get('/settings/workers', [WorkersSettingsController::class, 'show'])->name('settings.workers');
+        Route::post('/settings/workers', [WorkersSettingsController::class, 'update'])->name('settings.workers.update');
+        Route::get('/settings/workers/status', [WorkersSettingsController::class, 'status'])->name('settings.workers.status');
     });
 });

@@ -5,6 +5,7 @@
     'pageTranslationKeys' => [],
     'activePage' => '',
     'bodyClass' => 'dashboard-body',
+    'bodyAttributes' => [],
 ])
 @php
     $appName = (string) config('app.name', 'Grupizo');
@@ -63,7 +64,7 @@
     <script src="{{ \App\Support\AssetVersion::scriptUrl('theme-selector.js') }}" defer></script>
     <script src="{{ \App\Support\AssetVersion::scriptUrl('toasts.js') }}" defer></script>
 </head>
-<body class="{{ $bodyClass }}">
+<body class="{{ $bodyClass }}"@foreach ($bodyAttributes as $bodyAttribute => $bodyAttributeValue) {{ $bodyAttribute }}="{{ $bodyAttributeValue }}"@endforeach>
 <x-sidebar :active-page="$activePage" />
 {{ $slot }}
 <script src="{{ \App\Support\AssetVersion::scriptUrl('dashboard.js') }}" defer></script>

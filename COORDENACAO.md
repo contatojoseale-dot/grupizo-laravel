@@ -6,9 +6,9 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas no PR `claude/etapa-5-contas`. Integrados também os domínios da 5
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers está no PR `claude/etapa-5-workers`. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
-- **Próximo passo:** tela de Workers da etapa 5, telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
+- **Próximo passo:** APIs do worker externo da etapa 5 (`/api/worker/*`), telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
@@ -36,6 +36,31 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 18:37: Claude Code (branch `claude/etapa-5-workers`)
+
+- **Feito:** `0497ad5` porta a tela de Workers do original (`public/settings-workers.php` e `api/workers-status.php`), com
+  a mesma marcação, classes e textos, só para administradores da instalação (middleware `grupizo.admin`):
+  - `GET/POST /settings/workers` (`WorkersSettingsController`, um POST com campo `action`): `create` (código de
+    pareamento; o comando de instalação aparece uma vez, via flash `worker_pairing`, e só se `APP_URL` for HTTPS sem
+    caminho), `revoke`, `assign_whatsapp` (conector `POST /worker-tunnels/assignments`) e `fallback`;
+  - `GET /settings/workers/status` (rota `settings.workers.status`): JSON da atualização automática do
+    `settings-workers.js`, lido de `data-workers-status-url`.
+- **Mudanças fora da minha área:**
+  - `resources/views/components/layouts/dashboard.blade.php`: nova prop opcional `body-attributes` (lista de atributos
+    do `<body>`). O botão copiar do `settings-mcp.js` lê `data-mcp-copy-success`/`-error` do `<body>`, como no original.
+    As outras views não mudam.
+  - `resources/views/components/settings-nav.blade.php`: a aba Workers aponta para `settings.workers` (era `#`).
+  - `app/Support/HumanBytes.php`: substitui o `workerBytes()` do original.
+- **Testado:** 14 testes Feature (`tests/Feature/Settings/WorkersSettingsScreenTest.php`) e 1 unitário
+  (`tests/Unit/Support/HumanBytesTest.php`); suíte completa: erram só os 2 de PDF que precisam de Python; Larastan e
+  CS Fixer limpos.
+- **Pendência importante (próxima tarefa):** as APIs que o worker chama ainda **não** existem aqui:
+  `/api/worker/pair.php`, `heartbeat.php`, `claim.php`, `result.php`, `tunnel-auth.php` e `tunnel-policy.php`
+  (no original, em `public/api/worker/`). O `public/worker/install.sh` e o `grupizo-worker.py` já foram copiados e
+  usam esses caminhos. O domínio (`ExternalWorkerRepository::pair/authenticate/storeMetrics`, `EgressGateway::claim/
+  complete`, `ExternalWorkerApi`) já está pronto. Sem elas, a tela gera o código, mas o worker não consegue parear.
+- **Onde parou / próximo passo:** PR para a `main` aberto, aguardando a pessoa aprovar.
 
 ### 2026-11-18 17:33: Claude Code (branch `claude/etapa-5-contas`)
 

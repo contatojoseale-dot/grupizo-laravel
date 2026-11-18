@@ -47,7 +47,7 @@
         ],
         'installation' => [
             ['installation', route('settings.installation'), __('installation.general')],
-            ['workers', '#', __('installation.workers_title')],
+            ['workers', route('settings.workers'), __('installation.workers_title')],
         ],
         default => [],
     };
