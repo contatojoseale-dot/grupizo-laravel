@@ -22,7 +22,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| — | — | — | — | Nada em andamento |
+| Gemini | 2026-11-18 02:44 | `gemini/etapa-2-auth-account-team` | Etapa 2 completa (`app/Domain/Auth/`, `app/Domain/Security/`, `app/Domain/Accounts/`, `app/Domain/Clients/`, `app/Http/Controllers/Auth/`, `app/Http/Middleware/`, `app/Console/Commands/`, `resources/views/auth/` e `tests/`) | Implementar a Etapa 2 (Login, 2FA, bloqueio progressivo, conta, sessões, equipe, cliente ativo e comandos de instalação/2FA) |
 
 ## Perguntas abertas
 
