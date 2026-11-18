@@ -21,6 +21,7 @@ use App\Http\Controllers\Numbers\NumberConnectionController;
 use App\Http\Controllers\Numbers\NumbersController;
 use App\Http\Controllers\Preferences\LocaleController;
 use App\Http\Controllers\Preferences\ThemeController;
+use App\Http\Controllers\Reports\ReportsController;
 use App\Http\Controllers\Settings\AccountSettingsController;
 use App\Http\Controllers\Settings\CompanyLogoController;
 use App\Http\Controllers\Settings\CompanySettingsController;
@@ -54,6 +55,9 @@ Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('preferences.locale');
 
+// Aberta pelo WeasyPrint ao gerar o PDF: sem login, protegida por assinatura curta (ReportPdfService::signedRenderUrl).
+Route::get('/reports/print', [ReportsController::class, 'print'])->name('reports.print');
+
 Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/theme', [ThemeController::class, 'update'])->name('preferences.theme');
@@ -68,6 +72,10 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::post('/numbers', [NumbersController::class, 'update'])->name('numbers.update');
     Route::get('/numbers/connection-status', [NumberConnectionController::class, 'status'])->name('numbers.connection-status');
     Route::get('/whatsapp/profile-image', [NumberConnectionController::class, 'profileImage'])->name('whatsapp.profile-image');
+    Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+    Route::post('/reports', [ReportsController::class, 'store'])->name('reports.store');
+    Route::get('/reports/view', [ReportsController::class, 'show'])->name('reports.show');
+    Route::get('/reports/pdf', [ReportsController::class, 'pdf'])->name('reports.pdf');
     Route::get('/groups', [GroupsController::class, 'index'])->name('groups.index');
     Route::post('/groups', [GroupsController::class, 'update'])->name('groups.update');
     Route::get('/groups/invite', [GroupInviteController::class, 'show'])->name('groups.invite');

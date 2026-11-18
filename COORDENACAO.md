@@ -6,9 +6,9 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers e as APIs do worker externo (PR `claude/etapa-5-worker-api`) completam a etapa 5. Integrados também os domínios da 5
-  (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
-- **Próximo passo:** telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers e as APIs do worker externo completam a etapa 5. Integrados também os domínios da 5
+  (WhatsApp, conector e workers) e da 10 (Relatórios e PDF); as telas da 10 estão no PR `claude/etapa-10-telas`.
+- **Próximo passo:** as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
@@ -36,6 +36,25 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 19:55: Claude Code (branch `claude/etapa-10-telas`)
+
+- **Feito:** `9cb17c1` porta as telas de Relatórios (`reports.php`, `report.php`, `report-pdf.php`, `report-print.php`) em
+  `ReportsController`:
+  - `GET/POST /reports` (`reports.index`/`reports.store`): biblioteca do cliente ativo e geração; sem cliente ativo vai
+    ao painel, como no original;
+  - `GET /reports/view?report=` (`reports.show`), `GET /reports/pdf?report=` (`reports.pdf`);
+  - `GET /reports/print` (`reports.print`), **fora do grupo auth**: o WeasyPrint abre com a assinatura curta do
+    `ReportPdfService::signedRenderUrl`.
+- **Domínio:** `ReportRepository::campaignsForClientOwned()` (campanhas não excluídas do cliente, mais novas primeiro).
+  Quando a etapa 7 portar o `CampaignRepository`, dá para trocar por ele.
+- **Mudança em teste do Gemini:** `tests/Unit/Reports/ReportRendererAndPdfServiceTest.php` registrava uma rota falsa
+  `reports.print`; agora confere a rota real.
+- **Testado:** 10 testes Feature (`tests/Feature/Reports/ReportsScreenTest.php`): geração completa, título padrão,
+  validações na ordem do original, relatórios alheios ou não concluídos, página assinada. O download em PDF real não
+  é testado aqui (precisa de Python/WeasyPrint; o teste do Gemini cobre o serviço no CI). Suíte completa: erram só os 2
+  de PDF que precisam de Python; Larastan e CS Fixer limpos.
+- **Pendências:** links "Relatório" a partir das campanhas (`?campaign=`) virão com a etapa 7.
 
 ### 2026-11-18 19:05: Claude Code (branch `claude/etapa-5-worker-api`)
 

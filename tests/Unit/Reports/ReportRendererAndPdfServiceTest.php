@@ -210,10 +210,10 @@ final class ReportRendererAndPdfServiceTest extends TestCase
         self::assertFalse($pdfService->verifyRenderToken($reportId, time() + 601, $signature, $locale));
         self::assertFalse($pdfService->verifyRenderToken($reportId, $expires, 'not-hex', $locale));
 
-        Route::get('/custom-print', static fn (): string => 'ok')->name('reports.print');
-        Route::getRoutes()->refreshNameLookups();
+        // A rota nomeada reports.print (tela de Relatórios) é a que gera o endereço assinado.
+        self::assertTrue(Route::has('reports.print'));
         $namedUrl = $pdfService->signedRenderUrl(77, 999);
-        self::assertStringContainsString('/custom-print?', $namedUrl);
+        self::assertStringStartsWith(route('reports.print') . '?', $namedUrl);
 
         self::assertSame(
             'relatorio-jose-acao-lancamento-vip-2026-08-01-2026-08-31.pdf',
