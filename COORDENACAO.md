@@ -39,7 +39,7 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
 ### 2026-11-18 17:33: Claude Code (branch `claude/etapa-5-contas`)
 
-- **Feito:** `dc60b5a` porta a central de contas do original (`public/accounts.php`), com a mesma marcação, classes,
+- **Feito:** `d41e99d` porta a central de contas do original (`public/accounts.php`), com a mesma marcação, classes,
   diálogos e textos:
   - `GET/POST /accounts` (`AccountsController` + `AccountActionRequest`, um POST com campo `action`): cartões dos
     clientes com os números; ações `create_client`, `delete_client`, `register_number` e `connect_whatsapp`;
