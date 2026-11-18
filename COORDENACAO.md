@@ -5,12 +5,14 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 1 de 11 concluída (Base, licença MIT e CI).
-- **Próximo passo:** etapa 2 (Login, conta e equipe) do [plano de migração](docs/plano-de-migracao.md).
+- **Etapa:** 2 de 11 concluída (Login, conta e equipe).
+- **Próximo passo:** etapa 3 (Configurações e clientes) do [plano de migração](docs/plano-de-migracao.md); domínios das
+  etapas 4 e 5 em andamento paralelo.
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
   - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
-  - 21 testes PHPUnit (223 asserções) cobrindo **95,18%** das linhas de `app/` (piso inicial do CI em 50%).
+  - 51 testes PHPUnit (552 asserções) cobrindo **82,67%** das linhas de `app/` (2314/2799; piso mínimo do CI elevado de
+    50% para **60%**).
   - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
   - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
@@ -22,7 +24,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Gemini | 2026-11-18 02:44 | `gemini/etapa-2-auth-account-team` | Etapa 2 completa (`app/Domain/Auth/`, `app/Domain/Security/`, `app/Domain/Accounts/`, `app/Domain/Clients/`, `app/Http/Controllers/Auth/`, `app/Http/Middleware/`, `app/Console/Commands/`, `resources/views/auth/` e `tests/`) | Implementar a Etapa 2 (Login, 2FA, bloqueio progressivo, conta, sessões, equipe, cliente ativo e comandos de instalação/2FA) |
 | Gemini (`etapa-4-contacts-domain`) | 2026-11-18 02:58 | `gemini/etapa-4-contacts-domain` | Domínio da Etapa 4 (`app/Domain/Phone/`, `app/Domain/Contacts/`, `app/Domain/Blacklist/`, `tests/Unit/Phone/`, `tests/Unit/Contacts/`, `tests/Feature/Contacts/` e `tests/Feature/Blacklist/`) | Portar o domínio completo de telefonia, contatos (filtros, tags, CSV, lotes de sincronização e captura) e lista de bloqueio com isolamento por cliente/empresa e suíte de testes |
 | Gemini (`etapa-5-whatsapp-workers-domain`) | 2026-11-18 03:32 | `gemini/etapa-5-whatsapp-workers-domain` | Domínio da Etapa 5 (`app/Domain/WhatsApp/`, `app/Domain/Workers/`, `tests/Unit/WhatsApp/`, `tests/Unit/Workers/`, `tests/Feature/WhatsApp/` e `tests/Feature/Workers/`) | Portar o domínio completo de números WhatsApp, cliente do conector, sincronização de conexões, cache de fotos de perfil, workers externos (pareamento, presença, métricas, runtime Redis) e gateway de egress com isolamento por cliente/empresa e suíte de testes |
 
@@ -35,6 +36,50 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 03:42: Gemini (branch `gemini/etapa-2-auth-account-team` → `main`)
+
+- **Feito (Etapa 2 — Login, conta e equipe):**
+  - `787f578`: adicionado `bacon/bacon-qr-code: ^3.0` (SVG puro sem GD/imagick) e portadas as primitivas de segurança em
+    `App\Domain\Security\`: `AppKeyResolver`, `RequestFingerprint`, `PersonalData` (libsodium + AES-256-GCM +
+    `documentHash`), `PasswordPolicy` (complexidade, sequências, Argon2id/Bcrypt e rehash transparente),
+    `PasswordBreachCheck` (HIBP k-anonymity via `Http::`), `AuditCatalog`, `AuditLogger` (`security_audit_log` com
+    redação de segredos e resolução de `organization_id`) e `CaptchaService` (Cloudflare Turnstile e Google reCAPTCHA v2).
+  - `e317324`: portados `App\Domain\Auth\RateLimiter`, `App\Domain\Auth\LoginThrottle` (bloqueio progressivo inteligente
+    por Conta+IP, Conta em navegador desconhecido poupando o `grupizo_device` assinado do dono, e IP contra password
+    spraying) e `App\Domain\Auth\TwoFactorService` (TOTP RFC 6238 SHA-1 de uso único via `totp_last_step`, QR SVG inline,
+    10 códigos de recuperação de uso único e navegador confiável por 30 dias via `grupizo_2fa_trust`).
+  - `ae92634`: portados `UserAccountTokens` (`email_verifications` e `password_resets`), `UserSessionService`
+    (`user_sessions` com hash HMAC de token por sessão, listagem de sessões ativas e revogação individual/outras/atual),
+    `AuthenticatedSessionService` + middlewares `EnforceActiveSession` (`grupizo.auth`, validando e-mail confirmado,
+    fingerprint de User-Agent, `session_version`, `user_sessions` e status ativo na organização) e
+    `RequireOrganizationOwner` (`grupizo.owner` com tela `errors/403.blade.php`), `AccountService` + `AccountContext`,
+    `InstallationPolicy` + `InstallationAdministration`, `ClientService` + `ClientContext` + `ClientOnboarding`
+    (sempre revalidando contra a view `effective_client_access`), além dos comandos Artisan
+    `php artisan grupizo:create-owner` e `php artisan grupizo:disable-two-factor {email}`.
+  - `18b7765`: implementados controllers, rotas nomeadas e views Blade com o mesmo visual, CSS, JS e traduções do
+    repositório atual: `GET /` (redireciona para `/dashboard` ou `/login`), `GET/POST /login`,
+    `GET/POST /login/two-factor` (exibindo o comando `grupizo:disable-two-factor` no bloco "Não tenho o código"),
+    `POST /logout`, `GET /verify-email`, `GET/POST /forgot-password`, `GET/POST /reset-password` (removendo o token da
+    URL antes de renderizar), `GET/POST /accept-invite` (`Referrer-Policy: no-referrer` + preview via fragmento `#token=`),
+    `GET /dashboard`, `POST /client-context` (selecionar, criar, editar e excluir clientes pelo seletor da sidebar),
+    `GET/POST /settings/security` (troca de senha, ativação/renovação/desativação de 2FA e desconexão de sessões) e
+    `GET/POST /settings/team` (convite com acesso a todos os clientes ou clientes específicos, edição, ativação,
+    desativação, remoção, reenvio e revogação de convites).
+  - Elevado o piso mínimo de cobertura do CI em `.github/workflows/ci.yml` de `50%` para `60%` e registrada a tabela de
+    correspondência da Etapa 2 em `docs/plano-de-migracao.md`.
+- **Onde parou:** Etapa 2 completa e integrada na `main`.
+- **Próximo passo:** Etapa 3 (Configurações e clientes — concluir as telas restantes de configuração: conta pessoal com
+  upload seguro de foto de perfil `ManagedMedia`, dados da empresa, domínios, instalação, integrações e consulta/retenção
+  de auditoria; notar que `/settings/account` atualmente redireciona temporariamente para `/settings/security` até a
+  Etapa 3 implementar o formulário completo de perfil).
+- **Testado e resultado:**
+  - GitHub Actions CI run `44253474075` **100% verde** nos 2 jobs (`PHP` e `WhatsApp connector`): Larastan nível 6 `0`
+    erros, PHP CS Fixer `0` desvios, 51 testes PHPUnit (552 asserções) no PostgreSQL 17 cobrindo **82,67%** das linhas de
+    `app/` (2314/2799), incluindo o fluxo ponta a ponta completo (criar dono pela CLI, entrar com 2FA e código de
+    recuperação, criar 2 clientes, convidar membro restrito a 1 cliente e confirmar acesso negado ao segundo cliente e
+    `403` em `/settings/team`).
+- **Pendências:** nenhuma para a Etapa 2.
 
 ### 2026-11-18 02:38: Gemini (branch `gemini/etapa-1-base-ci` → `main`)
 

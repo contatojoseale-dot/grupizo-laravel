@@ -11,6 +11,7 @@
         "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-sodium": "*",
+        "bacon/bacon-qr-code": "^3.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "predis/predis": "^2.3"
