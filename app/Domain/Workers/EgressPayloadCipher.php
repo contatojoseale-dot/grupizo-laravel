@@ -76,6 +76,8 @@ final class EgressPayloadCipher implements EgressPayloadCipherInterface
             if (is_string($decoded) && strlen($decoded) === 32) {
                 return $decoded;
             }
+        } elseif (strlen($raw) === 32) {
+            return $raw;
         }
 
         $isProduction = $this->production ?? (strtolower((string) config('app.env', 'local')) === 'production');

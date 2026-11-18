@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workers;
 
+use App\Domain\Security\PersonalData;
 use App\Domain\Workers\Contracts\WorkerAuditRecorderInterface;
 use App\Domain\Workers\EgressGateway;
 use App\Domain\Workers\EgressHttp;
@@ -11,6 +12,7 @@ use App\Domain\Workers\EgressPayloadCipher;
 use App\Domain\Workers\Exceptions\ExternalWorkerApiException;
 use App\Domain\Workers\ExternalWorkerApi;
 use App\Domain\Workers\ExternalWorkerRepository;
+use App\Domain\Workers\NullWorkerAuditRecorder;
 use App\Models\User;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -403,5 +405,45 @@ final class ExternalWorkersAndEgressTest extends TestCase
         } finally {
             $independent->prepare('DELETE FROM egress_jobs WHERE id = :id')->execute(['id' => $jobId]);
         }
+    }
+
+    public function testDefaultAuditRecorderPersistsSecurityAuditLogAndCipherInteroperatesWithPersonalData(): void
+    {
+        $owner = User::factory()->create(['email' => 'audit-owner@example.test']);
+        DB::table('organizations')->insert([
+            'owner_user_id' => $owner->id,
+            'name' => 'Audit Org',
+        ]);
+
+        $repository = $this->app->make(ExternalWorkerRepository::class);
+        $pairing = $repository->createPairing('Worker Auditado', $owner->id);
+        $repository->setAllowDirectFallback(true, $owner->id);
+        $repository->revoke($pairing['id'], $owner->id);
+
+        $events = DB::table('security_audit_log')
+            ->where('user_id', $owner->id)
+            ->orderBy('id')
+            ->pluck('event_name')
+            ->all();
+
+        self::assertSame([
+            'external_worker_pairing_created',
+            'external_worker_fallback_changed',
+            'external_worker_revoked',
+        ], $events);
+
+        $nullRecorder = new NullWorkerAuditRecorder();
+        $nullRecorder->record('ignored_event', $owner->id);
+
+        $rawKey = str_repeat('k', 32);
+        config(['grupizo.personal_data_key' => $rawKey]);
+        $personalData = $this->app->make(PersonalData::class);
+        $egressCipher = new EgressPayloadCipher();
+
+        $fromEgress = $egressCipher->encrypt('{"secret":"value"}');
+        self::assertSame('{"secret":"value"}', $personalData->decrypt($fromEgress));
+
+        $fromPersonalData = $personalData->encrypt('{"token":"abc"}');
+        self::assertSame('{"token":"abc"}', $egressCipher->decrypt($fromPersonalData));
     }
 }

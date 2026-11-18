@@ -39,7 +39,7 @@ final class ExternalWorkerRepository
 
     public function __construct(
         private readonly DatabaseManager $db,
-        private readonly WorkerAuditRecorderInterface $audit = new NullWorkerAuditRecorder(),
+        private readonly WorkerAuditRecorderInterface $audit = new SecurityAuditWorkerRecorder(),
     ) {
     }
 
