@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
+use App\Support\LegacyDb;
 use DateTimeImmutable;
 use DateTimeZone;
 use LogicException;
@@ -50,7 +50,7 @@ final class CampaignScheduleDate
 
     public function campaignScheduleStorageDate(DateTimeImmutable $value, ?bool $postgreSql = null): string
     {
-        $postgreSql ??= CampaignDb::isPostgreSql();
+        $postgreSql ??= LegacyDb::isPostgreSql();
 
         return $postgreSql
             ? $value->setTimezone(new DateTimeZone('UTC'))->format(DATE_ATOM)

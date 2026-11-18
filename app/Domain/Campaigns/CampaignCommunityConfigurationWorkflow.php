@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Campaigns;
 
 use App\Domain\Accounts\InstallationPolicy;
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Campaigns\Support\McpCampaignGate;
 use App\Domain\Groups\GroupOperationGuard;
 use App\Domain\Security\AuditLogger;
 use App\Domain\WhatsApp\WhatsAppConnector;
 use App\Domain\Workers\WorkerRuntime;
+use App\Support\LegacyDb;
 use Closure;
 use DomainException;
 use Illuminate\Support\Facades\Log;
@@ -55,7 +55,7 @@ final class CampaignCommunityConfigurationWorkflow
         if (!is_array($current)) {
             throw new DomainException('Campanha não autorizada.');
         }
-        $q = CampaignDb::connection()->prepare('SELECT plan_code FROM users WHERE id=?');
+        $q = LegacyDb::connection()->prepare('SELECT plan_code FROM users WHERE id=?');
         $q->execute([$user]);
         if (!InstallationPolicy::allows('campaigns')) {
             throw new DomainException('Esta configuração exige Plus.');
@@ -64,7 +64,7 @@ final class CampaignCommunityConfigurationWorkflow
         if ($connection === '') {
             throw new DomainException('Conexão não configurada.');
         }
-        $q = CampaignDb::connection()->prepare('SELECT connection_status,client_id FROM whatsapp_accounts WHERE connection_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT connection_status,client_id FROM whatsapp_accounts WHERE connection_id=?');
         $q->execute([$connection]);
         $account = $q->fetch();
         if (!is_array($account) || (int)$account['client_id'] !== (int)$current['client_id']) {
@@ -86,7 +86,7 @@ final class CampaignCommunityConfigurationWorkflow
             $targets[$jid] = ['instance_id' => (int)$instance['id'],'entity_jid' => $jid,'connection_id' => $connection];
         }
         ksort($targets);
-        $pending = CampaignDb::connection()->prepare('SELECT operation_id FROM campaign_community_configurations WHERE active_campaign_id=?');
+        $pending = LegacyDb::connection()->prepare('SELECT operation_id FROM campaign_community_configurations WHERE active_campaign_id=?');
         $pending->execute([$campaign]);
         $active = $pending->fetchColumn();
         return ['campaign_id' => $campaign,'client_id' => (int)$current['client_id'],'connection_id' => $connection,
@@ -140,7 +140,7 @@ final class CampaignCommunityConfigurationWorkflow
     {
         $this->identity($id);
         $hash = $this->hash($prepared);
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $owns = !$pdo->inTransaction();
         if ($owns) {
             $pdo->beginTransaction();
@@ -239,7 +239,7 @@ final class CampaignCommunityConfigurationWorkflow
     /** @return array<mixed> */
     public function pending(int $limit = 10): array
     {
-        return CampaignDb::connection()->query("SELECT operation_id FROM campaign_community_configurations WHERE status NOT IN ('completed','rejected') ORDER BY updated_at LIMIT ".max(1, min(100, $limit)))->fetchAll(PDO::FETCH_COLUMN);
+        return LegacyDb::connection()->query("SELECT operation_id FROM campaign_community_configurations WHERE status NOT IN ('completed','rejected') ORDER BY updated_at LIMIT ".max(1, min(100, $limit)))->fetchAll(PDO::FETCH_COLUMN);
     }
 
     /** Narrow recovery: abandon an unapplied transition whose first transport returned uncertain.
@@ -351,12 +351,12 @@ final class CampaignCommunityConfigurationWorkflow
                 throw new DomainException('Estado mudou após a barreira de recuperação.');
             }
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             app(CampaignOperationalState::class)->requireOperational($pdo, (int)$fresh['campaign_id']);
             app(WelcomeConfigurationGate::class)->lockConnection($pdo, $fresh['snapshot']['connection_id']);
-            $query = $pdo->prepare('SELECT * FROM campaign_community_configurations WHERE operation_id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $query = $pdo->prepare('SELECT * FROM campaign_community_configurations WHERE operation_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $query->execute([$id]);
             $row = $query->fetch();
             if (!is_array($row) || $row['status'] !== 'applying' || $row['active_campaign_id'] === null
@@ -392,13 +392,13 @@ final class CampaignCommunityConfigurationWorkflow
         if (!is_array($row)) {
             throw new DomainException('Operação não encontrada.');
         }
-        $q = CampaignDb::connection()->prepare('SELECT user_id FROM clients WHERE id=?');
+        $q = LegacyDb::connection()->prepare('SELECT user_id FROM clients WHERE id=?');
         $q->execute([$row['client_id']]);
         if ((int)$q->fetchColumn() !== $user) {
             throw new DomainException('Somente o proprietário pode aceitar efeitos parciais.');
         }
         if ($row['status'] === 'rejected') {
-            $q = CampaignDb::connection()->prepare("SELECT context_json FROM security_audit_log WHERE event_name='community_configuration_partial_owner_decision' AND user_id=?");
+            $q = LegacyDb::connection()->prepare("SELECT context_json FROM security_audit_log WHERE event_name='community_configuration_partial_owner_decision' AND user_id=?");
             $q->execute([$user]);
             foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $json) {
                 $context = json_decode($json, true);
@@ -425,7 +425,7 @@ final class CampaignCommunityConfigurationWorkflow
         if (!is_array(app(CampaignRepository::class)->forUser($campaign, $user))) {
             return false;
         }
-        $q = CampaignDb::connection()->prepare('SELECT operation_id FROM campaign_community_configurations WHERE active_campaign_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT operation_id FROM campaign_community_configurations WHERE active_campaign_id=?');
         $q->execute([$campaign]);
         $id = $q->fetchColumn();
         return is_string($id) ? $this->result($id) : false;
@@ -466,7 +466,7 @@ final class CampaignCommunityConfigurationWorkflow
                 && ($remote['operationKey'] ?? '') === $target['target_id']
                 && ($remote['entityId'] ?? '') === $target['entity_jid']
                 && ($remote['payloadSha256'] ?? '') === $target['params_sha256']) {
-                CampaignDb::connection()->prepare("UPDATE campaign_community_configuration_targets SET status='conflict',updated_at=CURRENT_TIMESTAMP WHERE target_id=? AND status IN ('dispatching','uncertain')")
+                LegacyDb::connection()->prepare("UPDATE campaign_community_configuration_targets SET status='conflict',updated_at=CURRENT_TIMESTAMP WHERE target_id=? AND status IN ('dispatching','uncertain')")
                     ->execute([$target['target_id']]);
                 continue;
             }
@@ -521,7 +521,7 @@ final class CampaignCommunityConfigurationWorkflow
         if (!$this->authorized($row)) {
             return $this->result($id);
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         if (in_array($row['status'], ['queued','applying'], true)
             && !$this->sameLocalSnapshot($this->snapshot((int)$row['campaign_id'], (int)$row['user_id']), json_decode($row['snapshot_json'], true, 32, JSON_THROW_ON_ERROR))) {
             throw new DomainException('Configuração divergente; nenhum novo efeito pode iniciar.');
@@ -648,7 +648,7 @@ final class CampaignCommunityConfigurationWorkflow
 
     public function dispatchAllowed(string $connection, string $targetId): bool
     {
-        $q = CampaignDb::connection()->prepare('SELECT p.*,t.status AS target_status FROM campaign_community_configurations p JOIN campaign_community_configuration_targets t ON t.operation_id=p.operation_id WHERE t.target_id=? AND t.connection_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT p.*,t.status AS target_status FROM campaign_community_configurations p JOIN campaign_community_configuration_targets t ON t.operation_id=p.operation_id WHERE t.target_id=? AND t.connection_id=?');
         $q->execute([$targetId,$connection]);
         $row = $q->fetch();
         return is_array($row) && $row['target_status'] === 'dispatching' && $row['status'] === 'applying'
@@ -665,13 +665,13 @@ final class CampaignCommunityConfigurationWorkflow
         if (!is_array($current) || (int)$current['client_id'] !== (int)$row['client_id'] || rtrim((string)$current['whatsapp_connection_id']) !== $row['connection_id']) {
             return false;
         }
-        $q = CampaignDb::connection()->prepare('SELECT client_id,connection_status FROM whatsapp_accounts WHERE connection_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT client_id,connection_status FROM whatsapp_accounts WHERE connection_id=?');
         $q->execute([$row['connection_id']]);
         $account = $q->fetch();
         if (!is_array($account) || (int)$account['client_id'] !== (int)$row['client_id'] || $account['connection_status'] !== 'connected') {
             return false;
         }
-        $q = CampaignDb::connection()->prepare('SELECT plan_code FROM users WHERE id=?');
+        $q = LegacyDb::connection()->prepare('SELECT plan_code FROM users WHERE id=?');
         $q->execute([$row['user_id']]);
         if (!InstallationPolicy::allows('campaigns')) {
             return false;
@@ -716,7 +716,7 @@ final class CampaignCommunityConfigurationWorkflow
 
     public function hasBlockingJid(string $jid): bool
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         if (!$this->tableExists($pdo)) {
             return false;
         }
@@ -727,7 +727,7 @@ final class CampaignCommunityConfigurationWorkflow
 
     private function tableExists(PDO $pdo): bool
     {
-        if (CampaignDb::isSqlite()) {
+        if (LegacyDb::isSqlite()) {
             return $pdo->query("SELECT 1 FROM sqlite_master WHERE name='campaign_community_configurations'")->fetchColumn() !== false;
         }
         $sql = "SELECT 1 FROM information_schema.tables WHERE table_schema=current_schema() AND table_name='campaign_community_configurations'";
@@ -794,7 +794,7 @@ final class CampaignCommunityConfigurationWorkflow
                 return false;
             }
             if ($row['authorization_id'] !== null) {
-                $q = CampaignDb::connection()->prepare('SELECT params_sha256 FROM mcp_operation_approvals WHERE id=? AND authorization_id=? AND user_id=? AND client_id=? AND scope=? AND tool_name=?');
+                $q = LegacyDb::connection()->prepare('SELECT params_sha256 FROM mcp_operation_approvals WHERE id=? AND authorization_id=? AND user_id=? AND client_id=? AND scope=? AND tool_name=?');
                 $q->execute([$row['operation_id'],$row['authorization_id'],$row['user_id'],$row['client_id'],McpCampaignGate::SCOPE_CONFIGURE_COMMUNITIES,'grupizo_campaign_community_configuration_update']);
                 $approved = $q->fetchColumn();
                 if (!is_string($approved) || !hash_equals($approved, hash('sha256', json_encode(app(WelcomeConfigurationGate::class)->canonical($prepared), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)))) {
@@ -816,7 +816,7 @@ final class CampaignCommunityConfigurationWorkflow
     public function row(string $id): array|false
     {
         $this->identity($id);
-        $q = CampaignDb::connection()->prepare('SELECT * FROM campaign_community_configurations WHERE operation_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT * FROM campaign_community_configurations WHERE operation_id=?');
         $q->execute([$id]);
         return $q->fetch();
     }
@@ -829,7 +829,7 @@ final class CampaignCommunityConfigurationWorkflow
     /** @return array<mixed> */
     private function targets(string $id): array
     {
-        $q = CampaignDb::connection()->prepare('SELECT * FROM campaign_community_configuration_targets WHERE operation_id=? ORDER BY entity_jid');
+        $q = LegacyDb::connection()->prepare('SELECT * FROM campaign_community_configuration_targets WHERE operation_id=? ORDER BY entity_jid');
         $q->execute([$id]);
         return $q->fetchAll();
     }
@@ -847,10 +847,10 @@ final class CampaignCommunityConfigurationWorkflow
      */
     private function completeTarget(array $row, array $target): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
-            $parent = $pdo->prepare('SELECT status,active_campaign_id FROM campaign_community_configurations WHERE operation_id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $parent = $pdo->prepare('SELECT status,active_campaign_id FROM campaign_community_configurations WHERE operation_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $parent->execute([$row['operation_id']]);
             $fresh = $parent->fetch();
             if (!is_array($fresh) || $fresh['active_campaign_id'] === null || in_array($fresh['status'], ['completed','rejected'], true)) {
@@ -870,7 +870,7 @@ final class CampaignCommunityConfigurationWorkflow
     }
     private function finish(string $id): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $row = $this->row($id);

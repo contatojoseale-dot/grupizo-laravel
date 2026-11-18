@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Campaigns;
 
 use App\Domain\Accounts\AccountService;
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Domains\CustomDomainRepository;
 use App\Domain\Security\AuditLogger;
+use App\Support\LegacyDb;
 use LogicException;
 use Throwable;
 
@@ -66,14 +66,14 @@ final class CampaignSmartLinkRepository
     /** @return array<string,mixed>|false */
     public function primaryForCampaign(int $campaignId): array|false
     {
-        $statement = CampaignDb::connection()->prepare("SELECT * FROM campaign_smart_links WHERE campaign_id = :campaign_id AND is_primary = TRUE AND status <> 'retired' LIMIT 1");
+        $statement = LegacyDb::connection()->prepare("SELECT * FROM campaign_smart_links WHERE campaign_id = :campaign_id AND is_primary = TRUE AND status <> 'retired' LIMIT 1");
         $statement->execute(['campaign_id' => $campaignId]);
         return $statement->fetch();
     }
 
     public function isAvailable(string $hostname, string $slug, ?int $campaignId = null): bool
     {
-        $statement = CampaignDb::connection()->prepare("SELECT campaign_id, is_primary FROM campaign_smart_links WHERE hostname = :hostname AND slug = :slug AND status <> 'retired' LIMIT 1");
+        $statement = LegacyDb::connection()->prepare("SELECT campaign_id, is_primary FROM campaign_smart_links WHERE hostname = :hostname AND slug = :slug AND status <> 'retired' LIMIT 1");
         $statement->execute(['hostname' => $hostname, 'slug' => $slug]);
         $existing = $statement->fetch();
         return !is_array($existing)
@@ -100,13 +100,13 @@ final class CampaignSmartLinkRepository
         if (!is_array($access) || (int) $access['client_id'] !== $clientId) {
             throw new LogicException('Campanha não encontrada.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
         }
         try {
-            $lock = $pdo->prepare('SELECT id FROM campaigns WHERE id = :campaign_id' . (CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $lock = $pdo->prepare('SELECT id FROM campaigns WHERE id = :campaign_id' . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['campaign_id' => $campaignId]);
             if ($lock->fetchColumn() === false) {
                 throw new LogicException('Campanha não encontrada.');
@@ -138,7 +138,7 @@ final class CampaignSmartLinkRepository
                 'slug' => $slug,
                 'created_by' => $userId,
             ]);
-            $id = CampaignDb::lastInsertId($pdo);
+            $id = LegacyDb::lastInsertId($pdo);
             if ($ownsTransaction) {
                 $pdo->commit();
             }
@@ -146,7 +146,7 @@ final class CampaignSmartLinkRepository
             if ($ownsTransaction && $pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if (CampaignDb::isUniqueViolation($exception)) {
+            if (LegacyDb::isUniqueViolation($exception)) {
                 throw new LogicException('Este link já está em uso. Escolha outro final.');
             }
             throw $exception;
@@ -172,7 +172,7 @@ final class CampaignSmartLinkRepository
         $domainCondition = $hostname === $defaultHost
             ? ''
             : " AND EXISTS (SELECT 1 FROM client_custom_domains WHERE hostname = :domain_hostname AND status = 'active' AND is_primary = TRUE AND deleted_at IS NULL)";
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_smart_links.*, campaigns.status AS campaign_status, campaigns.structure_type, campaigns.group_capacity '
             . 'FROM campaign_smart_links LEFT JOIN campaigns ON campaigns.id = campaign_smart_links.campaign_id AND '.app(CampaignOperationalState::class)->sqlPredicate().' '
             . "WHERE campaign_smart_links.hostname = :hostname AND campaign_smart_links.slug = :slug AND campaign_smart_links.status <> 'retired'" . $domainCondition . ' LIMIT 1'
@@ -192,14 +192,14 @@ final class CampaignSmartLinkRepository
 
         $kind = ($link['structure_type'] ?? '') === 'community' ? 'community' : 'group';
         if ($kind === 'community') {
-            $target = CampaignDb::connection()->prepare(
+            $target = LegacyDb::connection()->prepare(
                 'SELECT campaign_community_instances.id, campaign_community_instances.invite_url, campaign_community_instances.member_count, campaign_community_instances.community_sequence '
                 . 'FROM campaign_community_instances WHERE campaign_id = :campaign_id AND status = :status '
                 . 'AND entries_paused = FALSE '
                 . 'AND member_count < :capacity AND invite_url IS NOT NULL ORDER BY community_sequence ASC LIMIT ' . 50
             );
         } else {
-            $target = CampaignDb::connection()->prepare(
+            $target = LegacyDb::connection()->prepare(
                 'SELECT campaign_group_instances.id, campaign_group_instances.invite_url, campaign_group_instances.member_count, campaign_group_instances.group_sequence '
                 . 'FROM campaign_group_instances WHERE campaign_id = :campaign_id AND status = :status '
                 . 'AND member_count < :capacity AND invite_url IS NOT NULL ORDER BY group_sequence ASC LIMIT ' . 50

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Contacts\ContactRepository;
 use App\Domain\Phone\PhoneIdentity;
+use App\Support\LegacyDb;
 use DateTimeImmutable;
 use DateTimeZone;
 use LogicException;
@@ -54,7 +54,7 @@ final class CampaignEngagementRepository
         bool $active,
         string $occurredAt,
     ): void {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcast_targets.id, campaign_broadcast_targets.community_instance_id, campaign_broadcasts.campaign_id, '
             . 'campaign_broadcasts.poll_options_json, campaign_broadcast_targets.destination_jid, campaign_broadcast_targets.community_jid, '
             . 'whatsapp_accounts.phone_number AS sender_phone '
@@ -78,7 +78,7 @@ final class CampaignEngagementRepository
     /** @return array<string,mixed>|null */
     private function targetForMessage(string $connectionId, string $messageId, string $destinationJid): ?array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcast_targets.id, campaign_broadcast_targets.community_instance_id, campaign_broadcasts.campaign_id, '
             . 'campaign_broadcasts.poll_options_json, campaign_broadcast_targets.destination_jid, campaign_broadcast_targets.community_jid, '
             . 'whatsapp_accounts.phone_number AS sender_phone '
@@ -133,20 +133,20 @@ final class CampaignEngagementRepository
             return $type === 'snapshot';
         }
 
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             // Serializa somente a Comunidade afetada. Sem este lock, dois
             // callbacks simultâneos poderiam gravar um agregado parcial por
             // terem calculado a média antes do commit um do outro.
-            if (CampaignDb::driver() !== 'sqlite') {
+            if (LegacyDb::driver() !== 'sqlite') {
                 $communityLock = $pdo->prepare('SELECT id FROM campaign_community_instances WHERE id=:community_id FOR UPDATE');
                 $communityLock->execute(['community_id' => $communityId]);
             }
             $pollLiteral = $target['poll_options_json'] !== null
-                ? (CampaignDb::isPostgreSql() ? 'TRUE' : '1')
-                : (CampaignDb::isPostgreSql() ? 'FALSE' : '0');
-            $insertSql = match (CampaignDb::driver()) {
+                ? (LegacyDb::isPostgreSql() ? 'TRUE' : '1')
+                : (LegacyDb::isPostgreSql() ? 'FALSE' : '0');
+            $insertSql = match (LegacyDb::driver()) {
                 default => 'INSERT INTO campaign_engagement_opportunities '
                     . '(broadcast_target_id, campaign_id, community_instance_id, participant_identity, participant_jid, participant_phone, participant_name, subgroup_jid, subgroup_name, is_poll) '
                     . 'VALUES (:target_id, :campaign_id, :community_id, :identity, :jid, :phone, :name, :subgroup_jid, :subgroup_name, ' . $pollLiteral . ') '
@@ -175,7 +175,7 @@ final class CampaignEngagementRepository
                     'updated_at = CURRENT_TIMESTAMP',
                 ];
                 if ($isPoll) {
-                    $sets[] = 'is_poll = ' . (CampaignDb::isPostgreSql() ? 'TRUE' : '1');
+                    $sets[] = 'is_poll = ' . (LegacyDb::isPostgreSql() ? 'TRUE' : '1');
                 }
                 $parameters = [
                     'jid' => $participant['jid'], 'phone' => $participant['phone'], 'name' => $participant['name'],
@@ -264,7 +264,7 @@ final class CampaignEngagementRepository
 
     private function rebuildMember(PDO $pdo, int $campaignId, int $communityId, string $identity): void
     {
-        $pollPredicate = CampaignDb::isPostgreSql() ? 'is_poll = TRUE' : 'is_poll = 1';
+        $pollPredicate = LegacyDb::isPostgreSql() ? 'is_poll = TRUE' : 'is_poll = 1';
         $statement = $pdo->prepare(
             'SELECT COUNT(*) AS read_opportunities, '
             . 'SUM(CASE WHEN opportunity.read_at IS NOT NULL THEN 1 ELSE 0 END) AS read_count, '
@@ -378,7 +378,7 @@ final class CampaignEngagementRepository
             $params['classification'] = $classification;
         }
         $whereSql = implode(' AND ', $where);
-        $summary = CampaignDb::connection()->prepare(
+        $summary = LegacyDb::connection()->prepare(
             'SELECT COUNT(*) AS participant_count, COALESCE(AVG(engagement_score),0) AS average_score, '
             . "SUM(CASE WHEN engagement_classification='high' THEN 1 ELSE 0 END) AS high_count, "
             . "SUM(CASE WHEN engagement_classification='medium' THEN 1 ELSE 0 END) AS medium_count, "
@@ -391,14 +391,14 @@ final class CampaignEngagementRepository
         $total = (int) ($summaryRow['participant_count'] ?? 0);
         $pages = max(1, (int) ceil($total / $perPage));
         $page = min($page, $pages);
-        $list = CampaignDb::connection()->prepare(
+        $list = LegacyDb::connection()->prepare(
             'SELECT campaign_engagement_member_aggregates.*, campaign_community_instances.community_name, contacts.id AS contact_id, contacts.name AS contact_name '
             . 'FROM campaign_engagement_member_aggregates INNER JOIN campaign_community_instances ON campaign_community_instances.id=campaign_engagement_member_aggregates.community_instance_id '
             . 'LEFT JOIN contacts ON contacts.client_id=:client_id AND contacts.phone_normalized=campaign_engagement_member_aggregates.participant_phone '
             . 'WHERE ' . $whereSql . ' ORDER BY engagement_score DESC, participant_name ASC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage)
         );
         $list->execute(['client_id' => (int) $campaign['client_id'], ...$params]);
-        $communities = CampaignDb::connection()->prepare('SELECT id, community_name FROM campaign_community_instances WHERE campaign_id=:campaign_id ORDER BY community_sequence');
+        $communities = LegacyDb::connection()->prepare('SELECT id, community_name FROM campaign_community_instances WHERE campaign_id=:campaign_id ORDER BY community_sequence');
         $communities->execute(['campaign_id' => $campaignId]);
         return [
             'summary' => $this->formatSummary($summaryRow), 'items' => $list->fetchAll(), 'communities' => $communities->fetchAll(),
@@ -423,7 +423,7 @@ final class CampaignEngagementRepository
             $where[] = 'aggregate.engagement_classification=:classification';
             $params['classification'] = $classification;
         }
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT aggregate.*, community.community_name, contacts.name AS contact_name FROM campaign_engagement_member_aggregates aggregate '
             . 'INNER JOIN campaign_community_instances community ON community.id=aggregate.community_instance_id '
             . 'LEFT JOIN contacts ON contacts.client_id=:client_id AND contacts.phone_normalized=aggregate.participant_phone '
@@ -445,7 +445,7 @@ final class CampaignEngagementRepository
             throw new LogicException('Selecione ao menos um participante.');
         }
         $placeholders = implode(',', array_fill(0, count($aggregateIds), '?'));
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT aggregate.id, aggregate.participant_phone, aggregate.participant_name, aggregate.community_instance_id '
             . 'FROM campaign_engagement_member_aggregates aggregate WHERE aggregate.campaign_id=? AND aggregate.id IN (' . $placeholders . ')'
         );

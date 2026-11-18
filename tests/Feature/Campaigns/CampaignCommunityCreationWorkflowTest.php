@@ -7,8 +7,8 @@ namespace Tests\Feature\Campaigns;
 use App\Domain\Campaigns\CampaignCommunityCreationService;
 use App\Domain\Campaigns\CampaignCommunityCreationWorkflow;
 use App\Domain\Campaigns\CampaignRepository;
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Media\ManagedMedia;
+use App\Support\LegacyDb;
 use DomainException;
 use LogicException;
 use PDOException;
@@ -30,7 +30,7 @@ final class CampaignCommunityCreationWorkflowTest extends TestCase
 
 
 
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->exec("INSERT INTO users (id,email,password_hash,email_verified_at,plan_code) VALUES (1,'owner@example.test','x',CURRENT_TIMESTAMP,'plus')");
         $pdo->exec("INSERT INTO clients (id,user_id,name) VALUES (10,1,'Permitido')");
         $this->legacyOrganizations();
@@ -58,7 +58,7 @@ final class CampaignCommunityCreationWorkflowTest extends TestCase
             static function (array $row, int $userId): void {
                 $campaignId = (int) $row['campaign_id'];
                 if ($row['operation_kind'] === 'initial') {
-                    $status = CampaignDb::connection()->query('SELECT status FROM campaigns WHERE id = 300')->fetchColumn();
+                    $status = LegacyDb::connection()->query('SELECT status FROM campaigns WHERE id = 300')->fetchColumn();
                     if ($status === 'active') {
                         return;
                     }

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Campaigns;
 
 use App\Domain\Accounts\InstallationPolicy;
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Campaigns\Support\McpCampaignGate;
 use App\Domain\Media\ManagedMedia;
 use App\Domain\Security\AuditLogger;
 use App\Domain\WhatsApp\WhatsAppAccountRepository;
 use App\Domain\WhatsApp\WhatsAppConnector;
 use App\Domain\Workers\WorkerRuntime;
+use App\Support\LegacyDb;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -48,7 +48,7 @@ final class CampaignModelWorkflow
     {
         app(CampaignCommunityConfigurationWorkflow::class)->assertCampaignAvailable($pdo, $campaignId, $configurationOperationId);
         // Lightweight SQLite fixtures for legacy repository methods have no workflow tables.
-        if (CampaignDb::isSqlite() && !$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='campaign_model_transitions'")->fetchColumn()) {
+        if (LegacyDb::isSqlite() && !$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='campaign_model_transitions'")->fetchColumn()) {
             return;
         }
         $q = $pdo->prepare('SELECT operation_id FROM campaign_model_transitions WHERE active_campaign_id=?');
@@ -64,8 +64,8 @@ final class CampaignModelWorkflow
         if (app(CampaignCommunityConfigurationWorkflow::class)->hasBlockingJid($jid)) {
             return true;
         }
-        $pdo = CampaignDb::connection();
-        if (CampaignDb::isSqlite() && !$pdo->query("SELECT 1 FROM sqlite_master WHERE name='campaign_model_transitions'")->fetchColumn()) {
+        $pdo = LegacyDb::connection();
+        if (LegacyDb::isSqlite() && !$pdo->query("SELECT 1 FROM sqlite_master WHERE name='campaign_model_transitions'")->fetchColumn()) {
             return false;
         }
         $q = $pdo->prepare('SELECT 1 FROM campaign_model_transitions t JOIN campaign_community_instances i ON i.campaign_id=t.active_campaign_id WHERE i.community_jid=?');
@@ -84,7 +84,7 @@ final class CampaignModelWorkflow
         if (!is_array($campaign)) {
             throw new DomainException('Campanha não autorizada.');
         }
-        $q = CampaignDb::connection()->prepare('SELECT plan_code FROM users WHERE id=?');
+        $q = LegacyDb::connection()->prepare('SELECT plan_code FROM users WHERE id=?');
         $q->execute([$userId]);
         if (!InstallationPolicy::allows('campaigns')) {
             throw new DomainException('O modelo de comunidade exige o plano Plus.');
@@ -197,13 +197,13 @@ final class CampaignModelWorkflow
      */
     public static function submit(int $campaignId, int $userId, array $input, string $operationId, ?array $expected = null, ?array $authorization = null): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $own = !$pdo->inTransaction();
         if ($own) {
             $pdo->beginTransaction();
         }
         try {
-            $q = $pdo->prepare('SELECT id FROM campaigns WHERE id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $q = $pdo->prepare('SELECT id FROM campaigns WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $q->execute([$campaignId]);
             $replay = $pdo->prepare('SELECT snapshot_json FROM campaign_model_transitions WHERE operation_id=? AND campaign_id=? AND user_id=?');
             $replay->execute([$operationId,$campaignId,$userId]);
@@ -234,7 +234,7 @@ final class CampaignModelWorkflow
             self::assertAvailable($pdo, $campaignId);
             foreach ($snapshot['targets'] as $target) {
                 // Share the catalog lock with metadata/photo intent creation.
-                $catalog = $pdo->prepare('SELECT id FROM whatsapp_group_catalog WHERE group_jid=? ORDER BY id'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+                $catalog = $pdo->prepare('SELECT id FROM whatsapp_group_catalog WHERE group_jid=? ORDER BY id'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
                 $catalog->execute([$target['communityId']]);
                 foreach ($catalog->fetchAll(PDO::FETCH_COLUMN) as $catalogId) {
                     $pending = $pdo->prepare("SELECT 1 FROM mcp_group_metadata_edits WHERE catalog_id=? AND status IN ('pending','dispatching','uncertain')");
@@ -286,7 +286,7 @@ final class CampaignModelWorkflow
     /** @return array<mixed> */
     public static function pending(): array
     {
-        return CampaignDb::connection()->query("SELECT operation_id FROM campaign_model_transitions WHERE stage<>'completed' OR new_job_id IS NOT NULL ORDER BY updated_at,operation_id LIMIT 20")->fetchAll(PDO::FETCH_COLUMN);
+        return LegacyDb::connection()->query("SELECT operation_id FROM campaign_model_transitions WHERE stage<>'completed' OR new_job_id IS NOT NULL ORDER BY updated_at,operation_id LIMIT 20")->fetchAll(PDO::FETCH_COLUMN);
     }
 
     public static function hasPendingForUser(int $campaignId, int $userId): bool
@@ -294,7 +294,7 @@ final class CampaignModelWorkflow
         if (!is_array(app(CampaignRepository::class)->forUser($campaignId, $userId))) {
             return false;
         }
-        $q = CampaignDb::connection()->prepare('SELECT 1 FROM campaign_model_transitions WHERE active_campaign_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT 1 FROM campaign_model_transitions WHERE active_campaign_id=?');
         $q->execute([$campaignId]);
         return $q->fetchColumn() !== false;
     }
@@ -313,10 +313,10 @@ final class CampaignModelWorkflow
                 } else {
                     app(CampaignRepository::class)->synchronizeCommunityTemplateUpdateFromConnectorJob($s['connection_id'], $receipt);
                 }
-                CampaignDb::connection()->prepare('UPDATE campaign_model_transitions SET receipt_json=? WHERE operation_id=?')->execute([json_encode($receipt, JSON_THROW_ON_ERROR),$operationId]);
+                LegacyDb::connection()->prepare('UPDATE campaign_model_transitions SET receipt_json=? WHERE operation_id=?')->execute([json_encode($receipt, JSON_THROW_ON_ERROR),$operationId]);
             }
         }
-        CampaignDb::connection()->prepare('UPDATE campaign_model_transitions SET updated_at=CURRENT_TIMESTAMP WHERE operation_id=?')->execute([$operationId]);
+        LegacyDb::connection()->prepare('UPDATE campaign_model_transitions SET updated_at=CURRENT_TIMESTAMP WHERE operation_id=?')->execute([$operationId]);
         return self::publicStatus($operationId, (int)$row['campaign_id'], (int)$row['user_id']);
     }
 
@@ -346,7 +346,7 @@ final class CampaignModelWorkflow
     public function protocol(): CampaignModelTransition
     {
         return new CampaignModelTransition(
-            CampaignDb::connection(),
+            LegacyDb::connection(),
             $this->cancel ?? static fn ($job) => app(WhatsAppConnector::class)->cancelCommunityModelUpdate($job['connection_id'], $job['job_id']),
             $this->inspectJob ?? static fn ($job) => app(WhatsAppConnector::class)->communityModelUpdateStatus($job['connection_id'], $job['job_id']),
             $this->create ?? static function ($row) {
@@ -371,7 +371,7 @@ final class CampaignModelWorkflow
         $s = json_decode($row['snapshot_json'], true);
         $id = (int)$row['campaign_id'];
         $uid = (int)$row['user_id'];
-        $q = $pdo->prepare('SELECT * FROM campaigns WHERE id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+        $q = $pdo->prepare('SELECT * FROM campaigns WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
         $q->execute([$id]);
         $campaign = $q->fetch();
         if (!is_array($campaign) || (int)$campaign['community_template_revision'] !== $s['revision'] || self::settings($campaign) != $s['previous_settings'] || (int)$campaign['group_capacity'] !== $s['previous_capacity']) {
@@ -422,10 +422,10 @@ final class CampaignModelWorkflow
         if (($receipt['status'] ?? null) !== 'completed' || count($confirmed) !== 1) {
             return;
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
-            $q = $pdo->prepare('SELECT active_campaign_id FROM campaign_model_transitions WHERE operation_id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $q = $pdo->prepare('SELECT active_campaign_id FROM campaign_model_transitions WHERE operation_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $q->execute([$row['operation_id']]);
             if ($q->fetchColumn() !== null) {
                 if (!app(CampaignRepository::class)->updateCommunityInstance(
@@ -455,7 +455,7 @@ final class CampaignModelWorkflow
         if (!is_array(app(CampaignRepository::class)->forUser($campaignId, $userId))) {
             throw new DomainException('Campanha não autorizada.');
         }
-        $q = CampaignDb::connection()->prepare('SELECT stage,new_job_id,receipt_json FROM campaign_model_transitions WHERE operation_id=? AND campaign_id=? AND user_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT stage,new_job_id,receipt_json FROM campaign_model_transitions WHERE operation_id=? AND campaign_id=? AND user_id=?');
         $q->execute([$operationId,$campaignId,$userId]);
         $r = $q->fetch();
         if (!is_array($r)) {
@@ -470,10 +470,10 @@ final class CampaignModelWorkflow
     /** Guard is consulted before every external model step; missing local association denies. */
     public static function dispatchAllowed(string $connection, string $job, ?string $operation): bool
     {
-        if (CampaignDb::isSqlite() && !CampaignDb::connection()->query("SELECT 1 FROM sqlite_master WHERE name='campaign_model_transitions'")->fetchColumn()) {
+        if (LegacyDb::isSqlite() && !LegacyDb::connection()->query("SELECT 1 FROM sqlite_master WHERE name='campaign_model_transitions'")->fetchColumn()) {
             return true;
         }
-        $q = CampaignDb::connection()->query("SELECT * FROM campaign_model_transitions WHERE active_campaign_id IS NOT NULL");
+        $q = LegacyDb::connection()->query("SELECT * FROM campaign_model_transitions WHERE active_campaign_id IS NOT NULL");
         foreach ($q->fetchAll() as $r) {
             foreach (json_decode($r['previous_jobs_json'], true) as $old) {
                 if ($old['connection_id'] === $connection && $old['job_id'] === $job) {
@@ -484,7 +484,7 @@ final class CampaignModelWorkflow
         if (!is_string($operation) || preg_match('/^[a-f0-9]{48}$/D', $operation) !== 1) {
             return true;
         }
-        $q = CampaignDb::connection()->prepare('SELECT * FROM campaign_model_transitions WHERE operation_id=?');
+        $q = LegacyDb::connection()->prepare('SELECT * FROM campaign_model_transitions WHERE operation_id=?');
         $q->execute([$operation]);
         $r = $q->fetch();
         if (!is_array($r)) {

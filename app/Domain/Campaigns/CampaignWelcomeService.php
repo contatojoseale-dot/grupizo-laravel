@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Security\AuditLogger;
 use App\Domain\WhatsApp\WhatsAppConnector;
+use App\Support\LegacyDb;
 use Closure;
 use LogicException;
 
@@ -41,7 +41,7 @@ final class CampaignWelcomeService
             static fn (int $campaignId, int $userId): array => app(CampaignRepository::class)->communityInstancesForUser($campaignId, $userId),
             static fn (string $connectionId): array => app(CampaignRepository::class)->welcomeAutomationsForConnection($connectionId),
             static function (string $connectionId, array $automations): ?array {
-                app(CampaignWhatsAppAccountRepository::class)->assertWelcomeConfigurationAvailable(CampaignDb::connection(), $connectionId);
+                app(CampaignWhatsAppAccountRepository::class)->assertWelcomeConfigurationAvailable(LegacyDb::connection(), $connectionId);
                 return app(WhatsAppConnector::class)->configureWelcomeAutomations($connectionId, $automations);
             },
             static function (string $action, int $userId, array $metadata): void {
