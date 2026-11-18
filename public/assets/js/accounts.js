@@ -140,7 +140,7 @@ const fetchWhatsAppConnection = (connectionId) => {
   const pendingRequest = whatsappConnectionRequests.get(normalizedConnectionId);
   if (pendingRequest) return pendingRequest;
 
-  const request = fetch(`/api/whatsapp-connection-status.php?connection=${encodeURIComponent(normalizedConnectionId)}`, { credentials: 'same-origin', cache: 'no-store' })
+  const request = fetch(`${document.querySelector('[data-connection-status-endpoint]')?.dataset.connectionStatusEndpoint || '/numbers/connection-status'}?connection=${encodeURIComponent(normalizedConnectionId)}`, { credentials: 'same-origin', cache: 'no-store' })
     .then(async (response) => {
       const connection = await response.json();
       if (!response.ok) throw new Error('Unable to load WhatsApp connection.');

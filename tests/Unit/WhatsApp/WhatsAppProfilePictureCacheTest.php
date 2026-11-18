@@ -45,12 +45,12 @@ final class WhatsAppProfilePictureCacheTest extends TestCase
             self::assertStringContainsString($connectionId, $url);
             self::assertStringContainsString($newerVersion, $url);
 
-            // Named route resolution when registered.
-            Route::get('/whatsapp-avatar', static fn (): string => 'ok')->name('whatsapp.profile-image');
-            Route::getRoutes()->refreshNameLookups();
-            $namedUrl = $cache->publicUrl($connectionId);
-            self::assertIsString($namedUrl);
-            self::assertStringStartsWith('/whatsapp-avatar?', $namedUrl);
+            // A rota nomeada whatsapp.profile-image (tela de Números) é a que gera o endereço público.
+            self::assertTrue(Route::has('whatsapp.profile-image'));
+            self::assertSame(
+                route('whatsapp.profile-image', ['connection' => $connectionId, 'v' => $cached['version']], false),
+                $url,
+            );
 
             // Untrusted / traversal identifiers are rejected before touching filesystem.
             self::assertNull($cache->find('../invalid'));
