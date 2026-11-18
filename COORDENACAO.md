@@ -7,7 +7,7 @@ tudo antes de começar e atualize ao parar.
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
   Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas também; a tela de Workers e as APIs do worker externo completam a etapa 5. Integrados também os domínios da 5
-  (WhatsApp, conector e workers) e da 10 (Relatórios e PDF); as telas da 10 estão no PR `claude/etapa-10-telas`.
+  (WhatsApp, conector e workers) e da 10 (Relatórios e PDF); as telas da 10 também.
 - **Próximo passo:** as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`etapa-7-dominio`) | 2026-11-18 20:30 | `claude/etapa-7-dominio` | Domínio de Campanhas (`app/Domain/Campaigns/`, binding do `WelcomeConfigurationGateInterface`, `tests/Unit/Campaigns/`, `tests/Feature/Campaigns/`) | Portar `app/Campaign*.php` e `WelcomeConfigurationGate.php` do original |
 
 ## Perguntas abertas
 
