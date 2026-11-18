@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`etapa-5-worker-api`) | 2026-11-18 18:50 | `claude/etapa-5-worker-api` | APIs do worker externo (`app/Http/Controllers/Workers/`, `routes/api.php`, `bootstrap/app.php` (registro das rotas de API), `tests/Feature/Workers/`) | Portar `public/api/worker/*.php` do original (pair, heartbeat, claim, result, tunnel-auth, tunnel-policy) |
 
 ## Perguntas abertas
 
