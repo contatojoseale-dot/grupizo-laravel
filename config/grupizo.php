@@ -61,4 +61,18 @@ return [
     'pdf' => [
         'python_binary' => env('REPORT_PDF_PYTHON', PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3'),
     ],
+
+    'media' => [
+        'storage_root' => env('GRUPIZO_MEDIA_STORAGE_ROOT', storage_path('app/managed-media')),
+        'ffmpeg_binary' => env('FFMPEG_BINARY', 'ffmpeg'),
+    ],
+
+    'domains' => [
+        'app_domain' => env('APP_DOMAIN', ''),
+        'cloudflare_api_token' => env('CLOUDFLARE_API_TOKEN', ''),
+        'cloudflare_zone_id' => env('CLOUDFLARE_ZONE_ID', ''),
+        'cloudflare_saas_fallback_origin' => env('CLOUDFLARE_SAAS_FALLBACK_ORIGIN', ''),
+        'campaign_cname_target' => env('CAMPAIGN_CNAME_TARGET', ''),
+        'campaign_default_host' => env('CAMPAIGN_DEFAULT_HOST', ''),
+    ],
 ];

@@ -75,6 +75,15 @@
         $userInitials = 'G';
     }
 
+    $sidebarProfileImageUrl = null;
+    if ($authUser instanceof \App\Models\User) {
+        $sidebarProfile = app(\App\Domain\Accounts\AccountService::class)->profile((int) $authUser->id);
+        $resolvedAvatar = app(\App\Domain\Media\ManagedMedia::class)->resolveStoredPath($sidebarProfile['profile_image_path'], 'profile-images');
+        if ($resolvedAvatar !== null) {
+            $sidebarProfileImageUrl = route('settings.profile-image', ['v' => (int) filemtime($resolvedAvatar)]);
+        }
+    }
+
     $rawSupportEmail = trim((string) config('grupizo.support_email', ''));
     $supportEmail = filter_var($rawSupportEmail, FILTER_VALIDATE_EMAIL) !== false ? $rawSupportEmail : '';
     [$deleteBeforeName, $deleteAfterName] = array_pad(explode(':name', __('sidebar.clients.delete_description'), 2), 2, '');
@@ -108,7 +117,7 @@
     </div>
     <footer class="sidebar-footer">
         <button class="sidebar-profile-trigger" type="button" data-sidebar-profile-trigger data-sidebar-tooltip="{{ __('sidebar.profile.tooltip', ['name' => $userName]) }}" aria-haspopup="menu" aria-expanded="false" aria-controls="sidebar-profile-menu" aria-label="{{ __('sidebar.profile.open', ['name' => $userName]) }}" title="{{ $userName }}">
-            <span class="sidebar-profile-avatar" aria-hidden="true">{{ $userInitials }}</span>
+            <span class="sidebar-profile-avatar" aria-hidden="true">@if ($sidebarProfileImageUrl !== null)<img src="{{ $sidebarProfileImageUrl }}" alt="">@else{{ $userInitials }}@endif</span>
             <span class="sidebar-profile-copy"><strong>{{ $userName }}</strong><small>{{ __('installation.independent') }}</small></span>
             <svg class="sidebar-profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"></path></svg>
         </button>
@@ -117,7 +126,7 @@
 
 <div class="sidebar-profile-menu" id="sidebar-profile-menu" data-sidebar-profile-menu popover="manual" role="menu" aria-label="{{ __('sidebar.profile.menu') }}">
     <header class="sidebar-profile-menu-header">
-        <span class="sidebar-profile-avatar" aria-hidden="true">{{ $userInitials }}</span>
+        <span class="sidebar-profile-avatar" aria-hidden="true">@if ($sidebarProfileImageUrl !== null)<img src="{{ $sidebarProfileImageUrl }}" alt="">@else{{ $userInitials }}@endif</span>
         <span><strong>{{ $userName }}</strong><small>{{ __('installation.independent') }}</small></span>
     </header>
     <div class="sidebar-profile-menu-list">
@@ -127,7 +136,7 @@
         @endauth
         <x-locale-selector />
         @if ($isAdministrator)
-            <a href="#" role="menuitem">{{ __('installation.title') }}</a>
+            <a href="{{ route('settings.installation') }}" role="menuitem">{{ __('installation.title') }}</a>
         @endif
         @if ($supportEmail !== '')
             <a href="mailto:{{ $supportEmail }}" role="menuitem"><span class="sidebar-profile-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-3"></path><path d="M4 13v4a2 2 0 0 0 2 2h1v-7H4M20 13v4a2 2 0 0 1-2 2h-1v-7h3"></path></svg></span>{{ __('sidebar.profile.help') }}</a>
