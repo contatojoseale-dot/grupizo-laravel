@@ -1,0 +1,37 @@
+{
+  "name": "@grupizo/whatsapp-connector",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.mjs",
+    "dev": "node --env-file=.env --watch src/server.mjs",
+    "check": "node --check src/server.mjs && node --check src/connector/blacklist.mjs && node --check src/connector/broadcast-schedule.mjs && node --check src/connector/broadcast-send.mjs && node --check src/connector/broadcast-validation.mjs && node --check src/connector/communities.mjs && node --check src/connector/config.mjs && node --check src/connector/connection.mjs && node --check src/connector/engagement.mjs && node --check src/connector/groups.mjs && node --check src/connector/incoming.mjs && node --check src/connector/media.mjs && node --check src/connector/members.mjs && node --check src/connector/model-updates.mjs && node --check src/connector/participants.mjs && node --check src/connector/polls.mjs && node --check src/connector/sessions.mjs && node --check src/connector/state.mjs && node --check src/connector/util.mjs && node --check src/connector/welcome.mjs && node --check src/infrastructure/redis-runtime.mjs && node --check src/infrastructure/worker-tunnel.mjs && node --check src/http/request-handler.mjs && node --check src/infrastructure/safe-logger.mjs && node --check src/infrastructure/whatsapp-operation-queue.mjs && node --check src/infrastructure/persistent-direct-send-ledger.mjs && node --check src/infrastructure/persistent-community-creation-ledger.mjs && node --check src/infrastructure/persistent-community-import-ledger.mjs && node --check src/services/whatsapp/broadcast-delivery-policy.mjs && node --check src/services/whatsapp/broadcast-operation-identity.mjs && node --check src/services/whatsapp/broadcast-routing.mjs && node --check src/services/whatsapp/brazilian-phone-resolver.mjs && node --check src/services/whatsapp/campaign-participant-identity.mjs && node --check src/services/whatsapp/campaign-participant-provisioning.mjs && node --check src/services/whatsapp/campaign-participant-status.mjs && node --check src/services/whatsapp/profile-picture-cache.mjs && node --check src/services/whatsapp/community/send-community-announcement.mjs",
+    "test:unit": "node scripts/run-unit-tests.mjs",
+    "test:direct-send-ledger": "node scripts/test-persistent-direct-send-ledger.mjs",
+    "test:community-creation-ledger": "node tests/whatsapp_community_creation_ledger.mjs",
+    "test:community-import-ledger": "node tests/whatsapp_community_import_ledger.mjs",
+    "test:campaign-participant-status": "node tests/whatsapp_campaign_participant_status.mjs",
+    "test:scheduled-dispatch-guard": "node scripts/test-scheduled-dispatch-guard.mjs",
+    "test:community-permissions": "node scripts/test-community-group-permissions.mjs",
+    "test:community-announcement": "node scripts/test-community-announcement.mjs",
+    "diagnose:community-announcement": "node --env-file=.env scripts/diagnose-community-announcement.mjs",
+    "patch:baileys": "node scripts/patch-baileys-community-general.mjs",
+    "postinstall": "node scripts/patch-baileys-community-general.mjs"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pino": "^9.6.0",
+    "playwright-core": "^1.62.1",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5",
+    "ws": "8.21.1"
+  },
+  "overrides": {
+    "music-metadata": "^11.16.0"
+  }
+}

@@ -5,8 +5,14 @@ tudo antes de começar e atualize ao parar.
 
 ## Estado atual
 
-- **Etapa:** 0 de 11. Só o plano existe; nenhum código ainda.
-- **Próximo passo:** etapa 1 (base e CI) do [plano de migração](docs/plano-de-migracao.md).
+- **Etapa:** 1 de 11 concluída (Base, licença MIT e CI).
+- **Próximo passo:** etapa 2 (Login, conta e equipe) do [plano de migração](docs/plano-de-migracao.md).
+- **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
+  - Larastan nível 6 sem baseline (`0` erros).
+  - PHP CS Fixer PSR-12 (`0` desvios em `app`, `bootstrap`, `config`, `database`, `lang`, `routes` e `tests`).
+  - 21 testes PHPUnit (223 asserções) cobrindo **95,18%** das linhas de `app/` (piso inicial do CI em 50%).
+  - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
+  - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
   branch `codex/selfhost-phase2-installer`). Continua rodando na VPS até a troca. Fica congelado: só recebe correções.
 
@@ -16,7 +22,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Gemini | 2026-11-18 01:55 | `gemini/etapa-1-base-ci` | Etapa 1 completa (`LICENSE` MIT, projeto Laravel, `docker/` + `compose.vps.yaml`, `database/migrations/`, `lang/{pt_BR,en_US,es_ES}`, `resources/views/` + `public/assets/`, `whatsapp-connector/` e `.github/workflows/ci.yml`) | Implementar a Etapa 1 (Base e CI) do plano de migração com licença MIT |
+| — | — | — | — | Nada em andamento |
 
 ## Perguntas abertas
 
@@ -27,6 +33,43 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 02:38: Gemini (branch `gemini/etapa-1-base-ci` → `main`)
+
+- **Feito (Etapa 1 — Base, licença MIT e CI):**
+  - `67e8a34`: adicionados `LICENSE` (MIT, pedido pela pessoa) e `.gitattributes` forçando `LF` em código e configs.
+  - `2b2eb25`: instalado **Laravel 13** (`php: ^8.4`, plataforma travada em `8.4.6` no Composer) com `larastan/larastan`
+    nível 6 sem baseline (`phpstan.neon`), `friendsofphp/php-cs-fixer` (`@PSR12`), `phpunit/phpunit` 12.5, `predis/predis`,
+    `config/grupizo.php` (sem `env()` fora de `config/`) e modelo `App\Models\User` mapeado para `password_hash`.
+  - `2e8d147`: criadas 5 migrations consolidadas em `database/migrations/` a partir das 83 migrations PostgreSQL do
+    repositório de referência (excluindo tabelas legadas de `/admin` e billing SaaS removidas no self-host), incluindo a
+    view `effective_client_access`, triggers `grupizo_touch_updated_at()`, triggers de barreira operacional
+    `campaign_operational_intent_guard()` e índices parciais PostgreSQL, com testes de isolamento em
+    `tests/Feature/DatabaseSchemaTest.php`.
+  - `55c6238`: portados os 42 catálogos para `lang/pt_BR`, `lang/en_US` e `lang/es_ES`, completadas chaves faltantes em
+    `es_ES/{campaigns,settings}.php`, criados `App\Domain\I18n\{LocaleResolver,GrupizoTranslator,ClientTranslations}`
+    (suportando tanto folhas `.one`/`.other` do JS atual quanto `trans_choice()`) e `LocaleCatalogueParityTest`
+    garantindo paridade tripla entre os 3 idiomas.
+  - `33f6fc4`: copiados todos os assets (`public/assets/{brand,css,icons,images,js}`), criados os layouts e componentes
+    Blade (`x-layouts.dashboard`, `x-layouts.auth`, `x-sidebar`, `x-theme-selector`, `x-locale-selector`,
+    `x-stylesheets`, `x-client-translations`), middlewares `ResolvePreferences` e `SecurityHeaders` (CSP com nonce por
+    requisição) e endpoints funcionais `POST /locale` e `POST /theme`.
+  - `40a4fd4`: copiados `whatsapp-connector/` (modularizado + correções de segurança), os 17 testes unitários em
+    `whatsapp-connector/tests/` (`npm run test:unit`) e `public/worker/{grupizo-worker.py,install.sh}`.
+  - `b0a40b5`: adicionados `docker/php/*` (PHP 8.4 + Apache prefork + WeasyPrint + `artisan grupizo:render-apache-host`),
+    `docker/whatsapp/Dockerfile`, `docker/caddy/Caddyfile`, `compose.yaml` (dev local em `http://localhost:8080`),
+    `compose.vps.yaml` e `.github/workflows/ci.yml` + `tests/check-coverage.php`.
+- **Onde parou:** Etapa 1 completa e integrada na `main`.
+- **Próximo passo:** Etapa 2 (Login, conta e equipe — login, verificação de e-mail, esqueci a senha, convites, 2FA TOTP
+  + códigos de recuperação + navegador confiável, `LoginThrottle`, sessões ativas, `effective_client_access` + cliente
+  ativo e comandos `artisan` de dono da instalação e desativação de 2FA).
+- **Testado e resultado:**
+  - GitHub Actions CI run `44245286936` **100% verde** nos 2 jobs (`PHP` em 49s e `WhatsApp connector` em 38s):
+    `migrate:fresh` + `migrate:rollback` + `migrate` no PostgreSQL 17, 21 testes PHPUnit (223 asserções), cobertura de
+    linhas de `app/` em **95,18%** (217/228), Larastan nível 6 `0` erros, PHP CS Fixer `0` erros, 17 testes unitários e
+    14 scripts isolados (`unshare --net`) do conector WhatsApp, `node --check`, `py_compile` e `bash -n`.
+  - `docker compose config` validado em `compose.yaml` e `compose.vps.yaml`.
+- **Pendências:** nenhuma para a Etapa 1.
 
 ### 2026-11-18 01:35: Claude Code (branch `main`)
 

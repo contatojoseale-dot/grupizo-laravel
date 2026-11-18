@@ -1,0 +1,75 @@
+/* Small, interruptible icon motion. The interactive parent is the trigger. */
+[data-icon-motion] svg :is(path, rect, circle),
+[data-icon-motion="gear"] .sidebar-settings-icon,
+[data-whatsapp-profile-open] .number-settings-icon,
+:is([data-copy-campaign-link], [data-copy-community-link], [data-group-copy-invite]) svg rect,
+:is([data-refresh-community-link], [data-group-refresh-invite]) svg,
+:is([data-group-remove], [data-delete-number-open]) svg path:first-child,
+[data-icon-motion="link"] svg path,
+[data-number-card-menu-trigger] svg circle,
+.profile-upload-dropzone .profile-upload-icon {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(.77,0,.175,1), opacity 180ms ease;
+}
+
+[data-number-card-menu-trigger] { padding-bottom: 0; }
+[data-number-card-menu-trigger] svg { width: 18px; height: 18px; fill: currentColor; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sidebar nav a:hover [data-icon-motion="dashboard"] svg rect:nth-of-type(1),
+  .sidebar nav a:hover [data-icon-motion="dashboard"] svg rect:nth-of-type(4) { transform: translateY(-1.5px); }
+  .sidebar nav a:hover [data-icon-motion="dashboard"] svg rect:nth-of-type(2),
+  .sidebar nav a:hover [data-icon-motion="dashboard"] svg rect:nth-of-type(3) { transform: translateY(1.5px); }
+  .sidebar nav a:hover [data-icon-motion="accounts"] svg circle { transform: translateY(-1px) scale(1.05); }
+  .sidebar nav a:hover [data-icon-motion="accounts"] svg path { transform: translateY(1px); }
+  .sidebar nav a:hover [data-icon-motion="groups"] svg circle:nth-of-type(1) { transform: translate(-1px, -1px); }
+  .sidebar nav a:hover [data-icon-motion="groups"] svg circle:nth-of-type(2) { transform: translate(1px, -1px); }
+  .sidebar nav a:hover [data-icon-motion="groups"] svg path { transform: translateY(1px); }
+  .sidebar nav a:hover [data-icon-motion="campaigns"] svg path:last-child { transform: translateX(2px); }
+  .sidebar nav a:hover [data-icon-motion="contacts"] svg path { transform: translateX(1px); }
+  .sidebar nav a:hover [data-icon-motion="blacklist"] svg g > path:nth-of-type(2),
+  .sidebar nav a:hover [data-icon-motion="blacklist"] svg g > path:nth-of-type(3),
+  .sidebar nav a:hover [data-icon-motion="blacklist"] svg g > path:nth-of-type(4) { transform: translateX(1px); }
+  .sidebar nav a:hover [data-icon-motion="automations"] svg g > circle:nth-of-type(1) { transform: translateX(1px); }
+  .sidebar nav a:hover [data-icon-motion="automations"] svg g > circle:nth-of-type(2),
+  .sidebar nav a:hover [data-icon-motion="automations"] svg g > circle:nth-of-type(3) { transform: translateX(1px); }
+  .sidebar nav a:hover [data-icon-motion="reports"] svg path:nth-of-type(2) { transform: translateY(-1px); }
+  .sidebar nav a:hover [data-icon-motion="reports"] svg path:nth-of-type(3) { transform: translateY(1px); }
+  .sidebar nav a:hover [data-icon-motion="reports"] svg path:nth-of-type(4) { transform: translateY(-2px); }
+  .sidebar-client-switcher:hover [data-icon-motion="stack"] svg path:first-child { transform: translateY(-2px); }
+  .sidebar-client-switcher:hover [data-icon-motion="stack"] svg path:nth-child(2) { transform: translateY(-1px); }
+  .sidebar-profile-menu a:hover [data-icon-motion="gear"] .sidebar-settings-icon { transform: rotate(45deg); }
+  [data-whatsapp-profile-open]:hover .number-settings-icon { transform: rotate(45deg); }
+  .sidebar-profile-menu button:hover [data-icon-motion="logout"] svg path:last-child { transform: translateX(2px); }
+  :is([data-copy-campaign-link], [data-copy-community-link], [data-group-copy-invite]):not(:disabled):hover svg rect { transform: translate(1px, 1px); }
+  .community-smart-link-card:hover [data-icon-motion="link"] svg path:first-child { transform: translate(1px, -1px); }
+  .community-smart-link-card:hover [data-icon-motion="link"] svg path:last-child { transform: translate(-1px, 1px); }
+  :is([data-refresh-community-link], [data-group-refresh-invite]):not(:disabled):not(.is-loading):hover svg { transform: rotate(180deg); }
+  :is([data-group-remove], [data-delete-number-open]):not(:disabled):hover svg path:first-child { transform: translateY(-2px) rotate(-9deg); }
+  [data-number-card-menu-trigger]:hover svg circle:nth-child(1) { transform: translateX(-1px) scale(1.1); }
+  [data-number-card-menu-trigger]:hover svg circle:nth-child(2) { transform: scale(1.2); }
+  [data-number-card-menu-trigger]:hover svg circle:nth-child(3) { transform: translateX(1px) scale(1.1); }
+  .profile-upload-dropzone:not(.is-disabled):hover .profile-upload-icon { transform: translateY(-2px); }
+}
+
+.sidebar nav a:focus-visible [data-icon-motion="dashboard"] svg rect:nth-of-type(1),
+.sidebar-client-switcher:focus-visible [data-icon-motion="stack"] svg path:first-child { transform: translateY(-2px); }
+.sidebar-profile-menu a:focus-visible [data-icon-motion="gear"] .sidebar-settings-icon { transform: rotate(45deg); }
+[data-whatsapp-profile-open]:focus-visible .number-settings-icon { transform: rotate(45deg); }
+.sidebar-profile-menu button:focus-visible [data-icon-motion="logout"] svg path:last-child { transform: translateX(2px); }
+:is([data-copy-campaign-link], [data-copy-community-link], [data-group-copy-invite]):not(:disabled):focus-visible svg rect { transform: translate(1px, 1px); }
+:is([data-refresh-community-link], [data-group-refresh-invite]):not(:disabled):not(.is-loading):focus-visible svg { transform: rotate(180deg); }
+:is([data-group-remove], [data-delete-number-open]):not(:disabled):focus-visible svg path:first-child { transform: translateY(-2px) rotate(-9deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-icon-motion] svg :is(path, rect, circle),
+  [data-icon-motion="gear"] .sidebar-settings-icon,
+  [data-whatsapp-profile-open] .number-settings-icon,
+  :is([data-copy-campaign-link], [data-copy-community-link], [data-group-copy-invite]) svg rect,
+  :is([data-refresh-community-link], [data-group-refresh-invite]) svg,
+  :is([data-group-remove], [data-delete-number-open]) svg path:first-child,
+  [data-icon-motion="link"] svg path,
+  [data-number-card-menu-trigger] svg circle,
+  .profile-upload-dropzone .profile-upload-icon { transition: none !important; transform: none !important; }
+}

@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP (Larastan, PSR-12, PostgreSQL tests & coverage)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: grupizo_test
+          POSTGRES_USER: grupizo
+          POSTGRES_PASSWORD: grupizo_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U grupizo -d grupizo_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pcntl, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, sodium, zip
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Syntax check
+        run: find app bootstrap config database lang routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Code style (PSR-12)
+        run: vendor/bin/php-cs-fixer check --no-interaction --show-progress=none
+
+      - name: Static analysis (Larastan level 6, zero baseline)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Verify consolidated migrations on PostgreSQL 17
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_DATABASE: grupizo_test
+          DB_USERNAME: grupizo
+          DB_PASSWORD: grupizo_test_password
+        run: |
+          php artisan migrate:fresh --force
+          php artisan migrate:rollback --step=5 --force
+          php artisan migrate --force
+
+      - name: PHPUnit suite with PostgreSQL 17, Redis 7 and line coverage gate
+        env:
+          APP_NAME: Grupizo
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_DATABASE: grupizo_test
+          DB_USERNAME: grupizo
+          DB_PASSWORD: grupizo_test_password
+          REDIS_CLIENT: predis
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: '6379'
+        run: |
+          mkdir -p storage/coverage
+          php -d pcov.enabled=1 -d pcov.directory="$PWD/app" vendor/bin/phpunit --coverage-clover storage/coverage/clover.xml
+          php tests/check-coverage.php storage/coverage/clover.xml 50
+
+  node:
+    name: WhatsApp connector, browser scripts & external worker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: whatsapp-connector/package-lock.json
+
+      - name: Install connector dependencies
+        working-directory: whatsapp-connector
+        run: npm ci
+
+      - name: Connector syntax check
+        working-directory: whatsapp-connector
+        run: npm run check
+
+      - name: Connector unit tests
+        working-directory: whatsapp-connector
+        run: npm run test:unit
+
+      - name: Browser script syntax check
+        run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: External worker syntax check
+        run: python3 -m py_compile public/worker/grupizo-worker.py && bash -n public/worker/install.sh && bash -n docker/php/entrypoint.sh
+
+      - name: Connector isolated integration scripts (no network)
+        working-directory: whatsapp-connector
+        env:
+          MCP_ISOLATED_CONNECTOR_TEST: '1'
+          MCP_CONNECTOR_DEPENDENCIES: ${{ github.workspace }}/whatsapp-connector/node_modules
+        run: |
+          node_bin="$(command -v node)"
+          for script in scripts/test-*.mjs; do
+            echo "::group::$script"
+            sudo env MCP_ISOLATED_CONNECTOR_TEST=1 MCP_CONNECTOR_DEPENDENCIES="$MCP_CONNECTOR_DEPENDENCIES" unshare --net sh -c "ip link set lo up && exec '$node_bin' '$script'"
+            echo "::endgroup::"
+          done

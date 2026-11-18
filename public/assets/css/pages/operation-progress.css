@@ -1,0 +1,38 @@
+/* Live progress of an operation over several Communities. Built on .confirm-dialog/.campaign-detail-dialog. */
+.operation-progress-dialog{width:min(100% - 32px,480px)}
+.operation-progress-form{position:relative}
+.operation-progress-form > p[data-op-text]{margin:-6px 0 2px}
+
+.operation-progress-panel{display:grid;gap:14px;padding:16px;border:1px solid var(--campaign-status-neutral-border,rgba(148,163,184,.2));border-radius:12px;background:var(--campaign-status-neutral-bg,rgba(255,255,255,.035))}
+.operation-progress-head{display:flex;align-items:center;gap:12px}
+.operation-progress-head > div{display:grid;gap:3px;min-width:0}
+.operation-progress-head strong{color:var(--text-primary,#edf3fa);font:600 15px Sora,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.operation-progress-head small{color:var(--text-secondary,#94a2b4);font-size:11px;font-variant-numeric:tabular-nums}
+
+/* Same square tile as the quick action icons, so the modal reads as the action it reports on. */
+.operation-progress-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid var(--campaign-icon-border,rgba(186,239,255,.46));border-radius:10px;color:var(--campaign-icon-color,#e0f8ff);background:var(--campaign-icon-bg,rgba(58,123,255,.21))}
+.operation-progress-icon svg{display:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.operation-progress-form.is-running .op-icon-running,.operation-progress-form.is-done .op-icon-done,.operation-progress-form.is-issues .op-icon-issues{display:block}
+.operation-progress-form.is-running .operation-progress-icon{animation:op-pulse 1.6s ease-in-out infinite}
+.operation-progress-form.is-done .operation-progress-icon{border-color:var(--campaign-online-border,rgba(74,222,128,.35));color:var(--campaign-online-color,#b5eaca);background:var(--campaign-online-bg,rgba(34,197,94,.12))}
+.operation-progress-form.is-issues .operation-progress-icon{border-color:rgba(251,191,36,.4);color:#fcd34d;background:rgba(245,158,11,.12)}
+
+.operation-progress-bar{height:6px;overflow:hidden;border-radius:999px;background:rgba(148,163,184,.16)}
+.operation-progress-bar i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--action-primary-bg,var(--accent-primary,#2563eb));transform:scaleX(0);transform-origin:left center;transition:transform .45s ease}
+.operation-progress-form.is-done .operation-progress-bar i{background:var(--campaign-online-dot,#22c55e)}
+.operation-progress-form.is-issues .operation-progress-bar i{background:#f59e0b}
+
+.operation-progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.operation-progress-stats div{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:10px;background:var(--surface-secondary,rgba(255,255,255,.03))}
+.operation-progress-stats dt{color:var(--text-secondary,#94a2b4);font-size:10px;font-weight:700}
+.operation-progress-stats dd{margin:0;color:var(--text-primary,#edf3fa);font:600 17px/1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.operation-progress-stats .is-success dd{color:var(--campaign-online-color,#b5eaca)}
+.operation-progress-stats .is-failed dd{color:var(--campaign-status-error-color,#ffb1ba)}
+.operation-progress-stats .is-unconfirmed dd{color:#fcd34d}
+
+:root[data-theme="sky"] .operation-progress-form.is-issues .operation-progress-icon{border-color:#f5d48a;color:#9a6200;background:#fff6dc}
+:root[data-theme="sky"] .operation-progress-stats .is-unconfirmed dd{color:#9a6200}
+
+@keyframes op-pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.operation-progress-form.is-running .operation-progress-icon{animation:none}.operation-progress-bar i{transition:none}}
+@media (max-width:420px){.operation-progress-stats div{padding:9px 8px}.operation-progress-stats dt{font-size:9px}}

@@ -1,0 +1,46 @@
+/* Broadcast history: list with an actions menu, and a detail view next to the WhatsApp phone preview. */
+.campaign-broadcasts-dialog .campaign-polls-shell{max-height:min(90dvh,760px);overflow-y:auto;scrollbar-width:none}
+.campaign-broadcasts-dialog .campaign-polls-shell::-webkit-scrollbar{display:none}
+.campaign-broadcasts-item{grid-template-columns:118px minmax(0,1fr) 86px 34px;position:relative}
+/* Hovered items get a transform (own stacking context); the item holding an open menu must sit above its siblings. */
+.campaign-broadcasts-item.has-open-menu,.campaign-poll-item-actions.has-open-menu{z-index:20;transform:none}
+.campaign-polls-item.campaign-poll-item-actions{grid-template-columns:118px minmax(0,1fr) 76px 86px 34px;position:relative}
+.campaign-poll-item-actions.is-revoked .campaign-polls-item-copy strong{color:#8fa2b4;text-decoration:line-through;text-decoration-color:rgba(143,162,180,.5)}
+.campaign-broadcast-menu.is-up{top:auto;bottom:calc(100% - 10px)}
+.campaign-broadcasts-item.is-revoked .campaign-polls-item-copy strong{color:#8fa2b4;text-decoration:line-through;text-decoration-color:rgba(143,162,180,.5)}
+.campaign-polls-status.is-revoked{border-color:rgba(148,163,184,.26);color:#b6c3d1;background:rgba(148,163,184,.08)}
+
+.campaign-broadcast-menu-button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;color:#9cb0c0;background:transparent;font:800 17px/1 Manrope,sans-serif;letter-spacing:.06em;cursor:pointer}
+.campaign-broadcast-menu-button:hover,.campaign-broadcast-menu-button:focus-visible,.campaign-broadcast-menu-button[aria-expanded="true"]{border-color:rgba(148,163,184,.24);color:#e6f3fa;background:rgba(148,163,184,.08);outline:0}
+.campaign-broadcast-menu{position:absolute;z-index:5;top:calc(100% - 10px);right:12px;display:grid;min-width:190px;padding:6px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:#121b27;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.campaign-broadcast-menu[hidden]{display:none}
+.campaign-broadcast-menu button{display:flex;align-items:center;gap:9px;min-height:36px;padding:0 10px;border:0;border-radius:8px;color:#d6e2ee;background:transparent;font:700 12px Manrope,sans-serif;text-align:left;cursor:pointer}
+.campaign-broadcast-menu button:hover,.campaign-broadcast-menu button:focus-visible{background:rgba(148,163,184,.1);outline:0}
+.campaign-broadcast-menu button.is-danger{color:var(--campaign-status-error-color,#ffb1ba)}
+.campaign-broadcast-menu button:disabled{cursor:not-allowed;opacity:.45}
+.campaign-broadcast-menu svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.campaign-broadcast-detail-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;padding-top:20px}
+.campaign-broadcast-detail-info{display:grid;gap:14px;min-width:0}
+.campaign-broadcast-detail-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#8fa2b4;font-size:12px}
+.campaign-broadcast-detail-meta strong{color:#e8f1f6;font-size:13px}
+.campaign-broadcast-detail-note{margin:0;padding:11px 13px;border:1px solid rgba(148,163,184,.18);border-radius:10px;color:#9fb1c2;background:rgba(148,163,184,.06);font-size:12px;line-height:1.5}
+.campaign-broadcast-detail-audio{width:100%;height:38px;color-scheme:dark}
+.campaign-broadcast-detail-info h3{margin:4px 0 0;color:#dceaf1;font:600 14px Sora,sans-serif}
+.campaign-broadcast-detail-targets{display:grid;gap:6px;max-height:330px;margin:0;padding:0;overflow-y:auto;list-style:none;scrollbar-width:thin}
+.campaign-broadcast-detail-targets li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:8px 12px;border:1px solid rgba(148,163,184,.14);border-radius:10px;background:rgba(7,15,25,.45);font-size:12px}
+.campaign-broadcast-detail-targets li span{overflow:hidden;color:#dbe7f0;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.campaign-broadcast-detail-targets li .campaign-polls-status{flex:0 0 auto;min-height:22px;font-size:10px;font-style:normal}
+.campaign-broadcast-detail .campaign-broadcast-phone{justify-self:end}
+.campaign-broadcast-detail [data-broadcast-detail-text]{white-space:pre-wrap;overflow-wrap:anywhere}
+.campaign-broadcast-detail [data-broadcast-detail-text]:empty{display:none}
+:root .campaign-polls-dialog .campaign-broadcast-revoke,:root[data-theme] .dashboard-body .campaign-polls-dialog .campaign-broadcast-revoke{min-height:38px;padding:0 14px;border:1px solid var(--campaign-status-error-border,rgba(251,113,133,.3));border-radius:10px;color:var(--campaign-status-error-color,#ffb1ba);background:var(--campaign-status-error-bg,rgba(244,63,94,.08));font:800 12px Manrope,sans-serif;cursor:pointer}
+.campaign-broadcast-revoke-confirm{border-color:#e11d48;background:#e11d48}
+
+@media (max-width:900px){.campaign-broadcast-detail-body{grid-template-columns:1fr}.campaign-broadcast-detail .campaign-broadcast-phone{justify-self:center}}
+@media (max-width:760px){.campaign-polls-item.campaign-poll-item-actions{grid-template-columns:minmax(0,1fr) 62px 34px}.campaign-poll-item-actions .campaign-broadcast-menu-button{grid-row:1/3;grid-column:3}.campaign-broadcasts-item{grid-template-columns:minmax(0,1fr) 62px 34px}.campaign-broadcasts-item .campaign-polls-status{grid-column:1/2}.campaign-broadcasts-item .campaign-polls-item-copy{grid-column:1/2}.campaign-broadcasts-item .campaign-polls-item-metric{grid-row:1/3;grid-column:2}.campaign-broadcasts-item .campaign-broadcast-menu-button{grid-row:1/3;grid-column:3}}
+:root[data-theme="sky"] .campaign-broadcast-menu{border-color:#d6e2f2;background:#fff;box-shadow:0 18px 50px rgba(30,60,110,.16)}
+:root[data-theme="sky"] .campaign-broadcast-menu button{color:#1e2d42}
+:root[data-theme="sky"] .campaign-broadcast-detail-targets li{border-color:#dbe5f2;background:#f5f8fc}
+:root[data-theme="sky"] .campaign-broadcast-detail-targets li span,:root[data-theme="sky"] .campaign-broadcast-detail-meta strong{color:#0f1c2e}
+:root[data-theme="sky"] .campaign-broadcast-detail-audio{color-scheme:light}
