@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\EnforceActiveSession;
+use App\Http\Middleware\RequireOrganizationOwner;
 use App\Http\Middleware\ResolvePreferences;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,6 +18,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(fn (): string => route('login'));
+        $middleware->redirectUsersTo(fn (): string => route('dashboard'));
+
+        $middleware->encryptCookies(except: [
+            'grupizo_device',
+            'grupizo_2fa_trust',
+        ]);
+
+        $middleware->alias([
+            'grupizo.auth' => EnforceActiveSession::class,
+            'grupizo.owner' => RequireOrganizationOwner::class,
+        ]);
+
         $middleware->web(append: [
             ResolvePreferences::class,
             SecurityHeaders::class,

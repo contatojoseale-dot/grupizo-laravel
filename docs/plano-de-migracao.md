@@ -1,6 +1,6 @@
 # Plano de migração: Grupizo em Laravel
 
-Status: Etapa 1 concluída (Base, licença MIT e CI); próxima: Etapa 2 (Login, conta e equipe).
+Status: Etapas 1 e 2 concluídas (Base, licença MIT, CI, login, 2FA, conta, sessões e equipe); próxima: Etapa 3 (Configurações e clientes).
 
 **Abordagem:** reescrita completa num repositório novo (`grupizo-laravel`), lado a lado com o repositório atual
 (`grupizo`), que vira a referência. Como não há usuários em produção, não existe convivência entre os dois sistemas:
@@ -90,6 +90,17 @@ Estimativas em semanas de trabalho focado. Ao fim de cada etapa o sistema sobe l
 - **Comando para desativar o 2FA pela VPS:** é o que a tela "Não tenho o código" mostra.
 - **Instalação:** comando para criar o dono da instalação.
 - **Pronto quando:** dá para criar o dono, entrar com 2FA, convidar um membro e limitar o acesso dele a um cliente.
+- **Correspondência da Etapa 2 (concluída):**
+  - `PersonalData` → `App\Domain\Security\PersonalData` (`tests/Unit/PersonalDataTest.php`)
+  - `Security` (senha, e-mail, hashes de IP/UA) → `App\Domain\Security\PasswordPolicy` e `App\Domain\Security\RequestFingerprint` (`tests/Feature/SecurityPrimitivesTest.php`)
+  - `PasswordBreachCheck` → `App\Domain\Security\PasswordBreachCheck` (`tests/Feature/SecurityPrimitivesTest.php`)
+  - `Audit` + `AuditCatalog` → `App\Domain\Security\AuditLogger` + `App\Domain\Security\AuditCatalog` (`tests/Feature/SecurityPrimitivesTest.php`)
+  - `Captcha` → `App\Domain\Security\CaptchaService` (`tests/Feature/SecurityPrimitivesTest.php`)
+  - `RateLimiter` + `LoginThrottle` → `App\Domain\Auth\RateLimiter` + `App\Domain\Auth\LoginThrottle` (`tests/login_throttle_smoke.php` → `tests/Feature/ThrottleAndTwoFactorTest.php`)
+  - `TwoFactor` → `App\Domain\Auth\TwoFactorService` (`tests/Unit/TwoFactorTest.php` e `tests/two_factor_smoke.php` → `tests/Unit/TwoFactorTest.php` + `tests/Feature/ThrottleAndTwoFactorTest.php`)
+  - `Auth` + `UserRepository` + `UserSessionRepository` → `App\Domain\Auth\AuthenticatedSessionService`, `App\Http\Middleware\EnforceActiveSession`, `App\Domain\Auth\UserAccountTokens` e `App\Domain\Auth\UserSessionService` (`tests/user_session_repository_smoke.php` → `tests/Feature/SessionsAccountsClientsAndCommandsTest.php`)
+  - `AccountRepository` + `ClientRepository` + `ClientContext` + `ClientOnboarding` → `App\Domain\Accounts\AccountService`, `App\Domain\Clients\ClientService`, `App\Domain\Clients\ClientContext` e `App\Domain\Clients\ClientOnboarding` (`tests/settings_access_smoke.php` → `tests/Feature/SessionsAccountsClientsAndCommandsTest.php` + `tests/Feature/AuthenticationAndTeamEndToEndTest.php`)
+  - `InstallationAdministration` + `InstallationPolicy` + `bin/create-installation-owner.php` + `bin/disable-two-factor.php` → `App\Domain\Accounts\InstallationAdministration`, `App\Domain\Accounts\InstallationPolicy`, `App\Console\Commands\CreateInstallationOwnerCommand` (`grupizo:create-owner`) e `App\Console\Commands\DisableTwoFactorCommand` (`grupizo:disable-two-factor`) (`tests/Feature/SessionsAccountsClientsAndCommandsTest.php` + `tests/Feature/AuthenticationAndTeamEndToEndTest.php`)
 
 ### 3. Configurações e clientes (1 semana)
 
