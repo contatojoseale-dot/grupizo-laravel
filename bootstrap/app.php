@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\EnforceActiveSession;
 use App\Http\Middleware\RequireFullClientAccess;
+use App\Http\Middleware\RequireInstallationAdministrator;
 use App\Http\Middleware\RequireOrganizationOwner;
 use App\Http\Middleware\ResolvePreferences;
 use App\Http\Middleware\SecurityHeaders;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'grupizo.auth' => EnforceActiveSession::class,
             'grupizo.owner' => RequireOrganizationOwner::class,
             'grupizo.full-access' => RequireFullClientAccess::class,
+            'grupizo.admin' => RequireInstallationAdministrator::class,
         ]);
 
         $middleware->web(append: [

@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Blacklist\BlacklistController;
-use App\Http\Controllers\Contacts\ContactsController;
 use App\Http\Controllers\Auth\AcceptInviteController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
@@ -11,11 +9,20 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Blacklist\BlacklistController;
 use App\Http\Controllers\ClientContextController;
+use App\Http\Controllers\Contacts\ContactsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Preferences\LocaleController;
 use App\Http\Controllers\Preferences\ThemeController;
+use App\Http\Controllers\Settings\AccountSettingsController;
+use App\Http\Controllers\Settings\CompanyLogoController;
+use App\Http\Controllers\Settings\CompanySettingsController;
+use App\Http\Controllers\Settings\DomainsSettingsController;
+use App\Http\Controllers\Settings\InstallationSettingsController;
+use App\Http\Controllers\Settings\IntegrationsSettingsController;
+use App\Http\Controllers\Settings\ProfileImageController;
 use App\Http\Controllers\Settings\SecuritySettingsController;
 use App\Http\Controllers\Settings\TeamSettingsController;
 use Illuminate\Http\RedirectResponse;
@@ -53,12 +60,28 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
         Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist.index');
         Route::post('/blacklist', [BlacklistController::class, 'update'])->name('blacklist.update');
     });
-    Route::get('/settings/account', static fn (): RedirectResponse => redirect()->route('settings.security'))->name('settings.account');
+    Route::get('/settings', static fn (): RedirectResponse => redirect()->to(route('settings.account'), 303))->name('settings.index');
+    Route::get('/settings/account', [AccountSettingsController::class, 'show'])->name('settings.account');
+    Route::post('/settings/account', [AccountSettingsController::class, 'update'])->name('settings.account.update');
+    Route::get('/settings/profile-image', [ProfileImageController::class, 'show'])->name('settings.profile-image');
+
     Route::get('/settings/security', [SecuritySettingsController::class, 'show'])->name('settings.security');
     Route::post('/settings/security', [SecuritySettingsController::class, 'update'])->name('settings.security.update');
 
+    Route::get('/settings/integrations', [IntegrationsSettingsController::class, 'show'])->name('settings.integrations');
+    Route::get('/settings/company-logo', [CompanyLogoController::class, 'show'])->name('settings.company-logo');
+
     Route::middleware('grupizo.owner')->group(function (): void {
+        Route::get('/settings/company', [CompanySettingsController::class, 'show'])->name('settings.company');
+        Route::post('/settings/company', [CompanySettingsController::class, 'update'])->name('settings.company.update');
         Route::get('/settings/team', [TeamSettingsController::class, 'show'])->name('settings.team');
         Route::post('/settings/team', [TeamSettingsController::class, 'update'])->name('settings.team.update');
+        Route::get('/settings/domains', [DomainsSettingsController::class, 'show'])->name('settings.domains');
+        Route::post('/settings/domains', [DomainsSettingsController::class, 'update'])->name('settings.domains.update');
+    });
+
+    Route::middleware('grupizo.admin')->group(function (): void {
+        Route::get('/settings/installation', [InstallationSettingsController::class, 'show'])->name('settings.installation');
+        Route::post('/settings/installation', [InstallationSettingsController::class, 'update'])->name('settings.installation.update');
     });
 });
