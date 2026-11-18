@@ -23,7 +23,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Gemini | 2026-11-18 02:44 | `gemini/etapa-2-auth-account-team` | Etapa 2 completa (`app/Domain/Auth/`, `app/Domain/Security/`, `app/Domain/Accounts/`, `app/Domain/Clients/`, `app/Http/Controllers/Auth/`, `app/Http/Middleware/`, `app/Console/Commands/`, `resources/views/auth/` e `tests/`) | Implementar a Etapa 2 (Login, 2FA, bloqueio progressivo, conta, sessões, equipe, cliente ativo e comandos de instalação/2FA) |
-| Gemini (`etapa-4-contacts-domain`) | 2026-11-18 02:58 | `gemini/etapa-4-contacts-domain` | Domínio da Etapa 4 (`app/Domain/Phone/`, `app/Domain/Contacts/`, `app/Domain/Blacklist/`, `tests/Unit/Phone/`, `tests/Unit/Contacts/`, `tests/Feature/Contacts/` e `tests/Feature/Blacklist/`) | Portar o domínio completo de telefonia, contatos (filtros, tags, CSV, lotes de sincronização e captura) e lista de bloqueio com isolamento por cliente/empresa e suíte de testes |
 | Gemini (`etapa-5-whatsapp-workers-domain`) | 2026-11-18 03:32 | `gemini/etapa-5-whatsapp-workers-domain` | Domínio da Etapa 5 (`app/Domain/WhatsApp/`, `app/Domain/Workers/`, `tests/Unit/WhatsApp/`, `tests/Unit/Workers/`, `tests/Feature/WhatsApp/` e `tests/Feature/Workers/`) | Portar o domínio completo de números WhatsApp, cliente do conector, sincronização de conexões, cache de fotos de perfil, workers externos (pareamento, presença, métricas, runtime Redis) e gateway de egress com isolamento por cliente/empresa e suíte de testes |
 
 ## Perguntas abertas
@@ -35,6 +34,51 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 03:48: Gemini (`etapa-4-contacts-domain`, branch `gemini/etapa-4-contacts-domain`)
+
+- **Feito (Camada de Domínio da Etapa 4 — Telefonia, Contatos e Lista de Bloqueio):**
+  - `e711b27`: portados `App\Domain\Phone\PhoneIdentity` e `App\Domain\Phone\PhoneFormatter` com paridade integral às
+    classes `PhoneIdentity` e `PhoneFormatter` da branch `codex/selfhost-phase2-installer` (normalização E.164 de 10 a 15
+    dígitos, rejeição de JIDs `@lid`/`@g.us`, equivalência canônica móvel brasileira de 8/9 dígitos e formatação BR,
+    NANP e internacional), acompanhados de `tests/Unit/Phone/PhoneIdentityTest.php` e
+    `tests/Unit/Phone/PhoneFormatterTest.php`.
+  - `868a7cf`: portados `App\Domain\Contacts\ContactCsvParser` e `App\Domain\Contacts\ContactRepository` (todos os 20
+    métodos públicos: `campaignConfiguration`, `saveCampaignConfiguration`, `synchronizeCampaign`,
+    `captureCampaignParticipant`, `equivalentContactId`, `tagsForClient`, `createTag`, `deleteTag`, `bulkTag`,
+    `tagsForContactPage`, `updateNameForClient`, `updateNameForClientIfCurrent`, `paginateForClient`, `filterOptions`,
+    `detailsForClient`, `importForClient`, `recipientPhones`, `deleteBulk`, `deleteForClientIfCurrent`, `normalizePhone` e
+    `displayPhone`) com injeção de `Illuminate\Database\DatabaseManager`, `PDO::FETCH_ASSOC` explícito, `PDO::PARAM_BOOL`
+    para PostgreSQL em `campaign_contact_settings.automatic_capture` e `connection()->transaction()` com suporte a
+    `SAVEPOINT` aninhado, mais `tests/Unit/Contacts/ContactCsvParserTest.php` e
+    `tests/Feature/Contacts/ContactRepositoryTest.php`.
+  - `e09e7d1` (**correção registrada sobre o comportamento copiado**): após a suíte da versão copiada passar, corrigido
+    `ContactRepository::paginateForClient` para só incluir `OR contacts.phone_normalized LIKE :phone_search` quando o
+    termo buscado contém ao menos um dígito (no repositório antigo, buscas puramente textuais como `'Bruno'` geravam
+    `phone_search = '%%'` e casavam todos os telefones do cliente) e adicionado `ESCAPE '\'` explícito para curingas
+    `%`/`_` em `LIKE`, alinhando o comportamento ao de `BlacklistRepository::paginate`.
+  - `af6f5aa`: portado `App\Domain\Blacklist\BlacklistRepository` (proteção global da conta resolvida pelo proprietário
+    ativo em `organization_members`, preservação do canônico de 13 dígitos, `paginate`, `findForUser`,
+    `findPhoneForUser`, concorrência otimista por snapshot em `removeIfCurrent` e `updateDetailsIfCurrent`,
+    `connectedConnectionIds` tratando padding `CHAR(32)` e `decisionForConnection` isolado por conta) com
+    `tests/Feature/Blacklist/BlacklistRepositoryTest.php`.
+  - Observação de estado inicial: `git status` estava limpo ao iniciar; as reivindicações ativas da Etapa 2 (`Gemini` em
+    `gemini/etapa-2-auth-account-team`) e do domínio da Etapa 5 (`Gemini` em `gemini/etapa-5-whatsapp-workers-domain`)
+    foram preservadas integralmente sem qualquer sobreposição de arquivos.
+- **Onde parou:** camada de domínio completa da Etapa 4 (`app/Domain/{Phone,Contacts,Blacklist}`) concluída, testada e
+  com PR aberto na branch `gemini/etapa-4-contacts-domain`.
+- **Próximo passo:** quando a Etapa 2 (`ClientContext`, autenticação, permissões e auditoria) e o domínio da Etapa 5
+  (`WhatsAppConnector` para enfileiramento preventivo de bloqueio e fotos de perfil) estiverem integrados na `main`,
+  implementar a camada HTTP/UI da Etapa 4 (`ContactController`, `BlacklistController`, `FormRequest`s, rotas `/contacts` e
+  `/blacklist`, views Blade idênticas a `public/contacts.php` e `public/blacklist.php` e testes Feature HTTP).
+- **Testado e resultado:**
+  - PHP CS Fixer (`@PSR12`): `0` desvios em 102 arquivos.
+  - Larastan nível 6 (sem baseline): `0` erros.
+  - PHPUnit 12.5 contra PostgreSQL + Redis: **71 testes, 474 asserções, `OK`** (cobrindo isolamento `effective_client_access`
+    entre clientes e empresas, membros escopados vs. desativados vs. contas externas, concorrência otimista, rollback
+    transacional com `SAVEPOINT` e contratos seletivos de tradução JS de `contacts.js` e `blacklist.js`).
+- **Commits e branch:** branch `gemini/etapa-4-contacts-domain` (`e711b27`, `868a7cf`, `e09e7d1`, `af6f5aa`).
+- **Pendências:** camada HTTP/Blade da Etapa 4 (`/contacts` e `/blacklist`), dependente do merge das Etapas 2 e 5.
 
 ### 2026-11-18 02:38: Gemini (branch `gemini/etapa-1-base-ci` → `main`)
 
