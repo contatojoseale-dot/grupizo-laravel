@@ -171,7 +171,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // Como no sistema original (Security::startSession), o cookie só trafega por HTTPS em produção, mesmo sem
+    // SESSION_SECURE_COOKIE no .env. Fora de produção continua desligado, para funcionar em http://localhost.
+    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'),
 
     /*
     |--------------------------------------------------------------------------

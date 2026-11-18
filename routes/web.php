@@ -9,7 +9,9 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Blacklist\BlacklistController;
 use App\Http\Controllers\ClientContextController;
+use App\Http\Controllers\Contacts\ContactsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Preferences\LocaleController;
@@ -51,6 +53,13 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::post('/theme', [ThemeController::class, 'update'])->name('preferences.theme');
     Route::post('/client-context', [ClientContextController::class, 'update'])->name('client-context.update');
 
+    Route::get('/contacts', [ContactsController::class, 'index'])->name('contacts.index');
+    Route::post('/contacts', [ContactsController::class, 'update'])->name('contacts.update');
+    Route::get('/contacts/details', [ContactsController::class, 'details'])->name('contacts.details');
+    Route::middleware('grupizo.full-access')->group(function (): void {
+        Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist.index');
+        Route::post('/blacklist', [BlacklistController::class, 'update'])->name('blacklist.update');
+    });
     Route::get('/settings', static fn (): RedirectResponse => redirect()->to(route('settings.account'), 303))->name('settings.index');
     Route::get('/settings/account', [AccountSettingsController::class, 'show'])->name('settings.account');
     Route::post('/settings/account', [AccountSettingsController::class, 'update'])->name('settings.account.update');
