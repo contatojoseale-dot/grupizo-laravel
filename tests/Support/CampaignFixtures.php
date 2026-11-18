@@ -42,6 +42,46 @@ trait CampaignFixtures
         ];
     }
 
+    /**
+     * Os testes do original inseriam usuários e clientes com IDs fixos e uma migration SQLite criava a organização de
+     * cada dono. Aqui cada usuário sem organização vira dono de uma, com acesso a todos os clientes dele.
+     */
+    protected function legacyOrganizations(): void
+    {
+        foreach (DB::table('users')->whereNotIn('id', DB::table('organization_members')->select('user_id'))->get(['id', 'email']) as $user) {
+            $organization = (int) DB::table('organizations')->insertGetId([
+                'owner_user_id' => $user->id, 'name' => 'Empresa ' . $user->id, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('organization_members')->insert([
+                'organization_id' => $organization, 'user_id' => $user->id, 'invited_name' => 'Dono', 'email' => $user->email,
+                'role' => 'owner', 'all_clients' => true, 'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+    }
+
+    /**
+     * Gatilho que faz a gravação falhar (os testes do original usavam RAISE(ABORT) do SQLite para simular falhas).
+     */
+    protected function failingTrigger(string $name, string $event, string $table, ?string $when, string $message): void
+    {
+        // Mesmo se o teste falhar no meio, o gatilho não pode sobrar para os testes seguintes.
+        $this->beforeApplicationDestroyed(fn () => $this->dropFailingTrigger($name, $table));
+        DB::unprepared(sprintf(
+            "CREATE FUNCTION %1\$s_fn() RETURNS trigger AS \$\$ BEGIN RAISE EXCEPTION '%2\$s'; END \$\$ LANGUAGE plpgsql;"
+            . ' CREATE TRIGGER %1$s BEFORE %3$s ON %4$s FOR EACH ROW %5$s EXECUTE FUNCTION %1$s_fn();',
+            $name,
+            str_replace("'", "''", $message),
+            $event,
+            $table,
+            $when === null ? '' : 'WHEN (' . $when . ')',
+        ));
+    }
+
+    protected function dropFailingTrigger(string $name, string $table): void
+    {
+        DB::unprepared(sprintf('DROP TRIGGER IF EXISTS %1$s ON %2$s; DROP FUNCTION IF EXISTS %1$s_fn();', $name, $table));
+    }
+
     protected function insertAccount(int $clientId, string $connectionId, string $name, string $phone, string $status = 'connected'): int
     {
         return (int) DB::table('whatsapp_accounts')->insertGetId([
