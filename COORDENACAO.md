@@ -48,7 +48,7 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   pode usar esse arquivo.
 - **Config nova:** `grupizo.workers.claim_wait_seconds` (`GRUPIZO_WORKER_CLAIM_WAIT_SECONDS`, padrão 20): espera do long
   poll do `claim.php`. Os testes usam 0.
-- **Testado:** 11 testes Feature (`tests/Feature/Workers/ExternalWorkerApiTest.php`): pareamento único, limite de
+- **Testado:** 10 testes Feature (`tests/Feature/Workers/ExternalWorkerApiTest.php`): pareamento único, limite de
   tentativas, JSON inválido, token ausente ou revogado, métricas, fila (claim → result com lease certo e errado) e
   assinatura HMAC das rotas internas. Suíte completa: erram só os 2 de PDF que precisam de Python; Larastan e CS Fixer
   limpos.
