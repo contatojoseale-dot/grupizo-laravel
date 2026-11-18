@@ -22,7 +22,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`etapa-4-telas`) | 2026-11-18 04:10 | `claude/etapa-4-telas` | Telas da Etapa 4 (`app/Http/Controllers/Contacts/`, `app/Http/Controllers/Blacklist/`, `app/Http/Requests/Contacts/`, `app/Http/Requests/Blacklist/`, `resources/views/contacts/`, `resources/views/blacklist/`, `tests/Feature/Contacts/*Screen*`, `tests/Feature/Blacklist/*Screen*`, rotas de contatos e lista de bloqueio em `routes/web.php`) e `config/session.php` | Telas de Contatos (lista, busca, filtros, tags, importação CSV e exportação) e de Lista de Bloqueio iguais ao original, com testes; cookie de sessão `Secure` em produção (achado nº 1 da auditoria) |
 | Gemini (`etapa-6-groups-domain`) | 2026-11-18 04:12 | `gemini/etapa-6-groups-domain` | Domínio da Etapa 6 (`app/Domain/Groups/`, `tests/Unit/Groups/` e `tests/Feature/Groups/`) | Portar o domínio do catálogo e operações de grupos e comunidades (`GroupRepository`, barreiras de bloqueio operacional `GroupOperationGuard` e serviços idempotentes `CommunityCreationService` e `CommunityImportService`) com isolamento por cliente/empresa e suíte de testes |
 
 ## Perguntas abertas
@@ -34,6 +33,36 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 04:26: Claude Code (branch `claude/etapa-4-telas`)
+
+- **Feito:**
+  - `4cdb3a6`: cookie de sessão com `Secure` por padrão quando `APP_ENV=production`, como no original. É o achado nº 1
+    da auditoria. Tem teste em `tests/Feature/SessionCookieSecurityTest.php`.
+  - `d259f90`: telas da Etapa 4 portadas com a mesma marcação, classes, diálogos, textos e JavaScript do original:
+    - **Contatos** (`GET/POST /contacts` e `GET /contacts/details`, que devolve JSON sem cache): lista do cliente ativo,
+      busca, filtros, paginação, editar nome, importar CSV com tag, tag em lote, excluir em lote, disparo para
+      contatos e painel de detalhes.
+    - **Lista de Bloqueio** (`GET/POST /blacklist`): restrita ao dono e a quem acessa todos os clientes pelo novo
+      middleware `grupizo.full-access` (403 como no original).
+    - **Validação:** em `FormRequest`, com as mensagens do original.
+    - **JavaScript:** o `contacts.js` mudou numa linha: lê o endereço dos detalhes do atributo
+      `data-contact-details-url`, em vez de `/api/contact.php`.
+    - **Sidebar:** os links de Contatos e Lista de Bloqueio agora apontam para as rotas novas.
+  - `20a4101`: com a Etapa 5 na `main`, o disparo para contatos e a aplicação do bloqueio nos grupos passaram a usar o
+    `WhatsAppConnector`, pelas interfaces `ContactBroadcastSender` e `BlacklistEnforcementQueue` (implementações
+    `WhatsAppContactBroadcastSender` e `WhatsAppBlacklistEnforcementQueue`, registradas no `AppServiceProvider`).
+- **Testado:**
+  - PHPUnit: 162 testes OK, 1 pulado (o teste de Redis do Gemini, que roda no CI).
+  - Larastan nível 6 sem erros e PHP CS Fixer limpo, no PHP 8.4.
+  - Novos: 28 testes Feature, com cada ação, as mensagens de erro, o isolamento entre clientes e entre membros e o
+    conector simulado com `Http::fake`.
+  - As classes CSS e os atributos `data-*` das duas telas conferem com `public/contacts.php` e `public/blacklist.php`.
+- **Onde parou:** telas da Etapa 4 completas, aguardando o CI e a integração do PR na `main`.
+- **Pendências:**
+  - O bug da busca de contatos continua no sistema em produção (`grupizo/app/ContactRepository.php`, linha 397); aqui
+    já está corrigido (`e09e7d1`).
+  - A pessoa decidiu não corrigir o sistema antigo por enquanto.
 
 ### 2026-11-18 04:40: Gemini (`etapa-10-reports-domain`, branch `gemini/etapa-10-reports-domain`)
 
