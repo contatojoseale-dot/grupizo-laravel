@@ -25,6 +25,8 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Gemini (`etapa-3-settings-clients`) | 2026-11-18 03:52 | `gemini/etapa-3-settings-clients` | Etapa 3 (`app/Domain/Media/`, `app/Domain/Security/AuditRetention*`, `app/Domain/Domains/`, `app/Domain/Accounts/`, `app/Http/Controllers/Settings/`, `resources/views/settings/`, `app/Console/Commands/PurgeAuditLogs*` e `tests/`) | Implementar a Etapa 3 (telas de configuração: conta, empresa, domínios, instalação, integrações, mídia autenticada de perfil/logo, retenção de auditoria e suíte de testes) |
+| Claude Code (`etapa-4-telas`) | 2026-11-18 04:10 | `claude/etapa-4-telas` | Telas da Etapa 4 (`app/Http/Controllers/Contacts/`, `app/Http/Controllers/Blacklist/`, `app/Http/Requests/Contacts/`, `app/Http/Requests/Blacklist/`, `resources/views/contacts/`, `resources/views/blacklist/`, `tests/Feature/Contacts/*Screen*`, `tests/Feature/Blacklist/*Screen*`, rotas de contatos e lista de bloqueio em `routes/web.php`) e `config/session.php` | Telas de Contatos (lista, busca, filtros, tags, importação CSV e exportação) e de Lista de Bloqueio iguais ao original, com testes; cookie de sessão `Secure` em produção (achado nº 1 da auditoria) |
+| Gemini (`etapa-6-groups-domain`) | 2026-11-18 04:12 | `gemini/etapa-6-groups-domain` | Domínio da Etapa 6 (`app/Domain/Groups/`, `tests/Unit/Groups/` e `tests/Feature/Groups/`) | Portar o domínio do catálogo e operações de grupos e comunidades (`GroupRepository`, barreiras de bloqueio operacional `GroupOperationGuard` e serviços idempotentes `CommunityCreationService` e `CommunityImportService`) com isolamento por cliente/empresa e suíte de testes |
 
 ## Perguntas abertas
 
