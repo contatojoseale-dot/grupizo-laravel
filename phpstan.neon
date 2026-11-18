@@ -13,3 +13,5 @@ parameters:
         - routes
         - tests
     treatPhpDocTypesAsCertain: false
+    # Métodos que leem o banco ou o relógio devolvem valores novos a cada chamada (reconferências dentro de transações).
+    rememberPossiblyImpureFunctionValues: false
