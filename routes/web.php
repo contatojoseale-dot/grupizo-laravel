@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Accounts\AccountsController;
 use App\Http\Controllers\Auth\AcceptInviteController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
@@ -60,6 +61,8 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/contacts', [ContactsController::class, 'index'])->name('contacts.index');
     Route::post('/contacts', [ContactsController::class, 'update'])->name('contacts.update');
     Route::get('/contacts/details', [ContactsController::class, 'details'])->name('contacts.details');
+    Route::get('/accounts', [AccountsController::class, 'index'])->name('accounts.index');
+    Route::post('/accounts', [AccountsController::class, 'update'])->name('accounts.update');
     Route::get('/numbers', [NumbersController::class, 'index'])->name('numbers.index');
     Route::post('/numbers', [NumbersController::class, 'update'])->name('numbers.update');
     Route::get('/numbers/connection-status', [NumberConnectionController::class, 'status'])->name('numbers.connection-status');

@@ -44,10 +44,14 @@ final class NumbersController extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $userId = $this->userId($request);
+        // Os cartões da central de contas abrem os números de um cliente pelo parâmetro "client".
+        $requestedClient = filter_var($request->query('client'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($requestedClient !== false) {
+            $this->clientContext->select($userId, (int) $requestedClient, $request);
+        }
         $client = $this->clientContext->current($userId, $request);
         if ($client === null) {
-            // A lista de Contas ainda não foi portada; o dashboard mostra o seletor de cliente.
-            return redirect()->route('dashboard')->with('error', __('accounts.errors.client_missing'));
+            return redirect()->route('accounts.index');
         }
 
         $accounts = $this->synchronizer->synchronize($this->accounts->allForClientOwned($client['id'], $userId));
@@ -79,7 +83,7 @@ final class NumbersController extends Controller
         $userId = $this->userId($request);
         $client = $this->clientContext->current($userId, $request);
         if ($client === null) {
-            return redirect()->route('dashboard')->with('error', __('accounts.errors.client_missing'));
+            return redirect()->route('accounts.index');
         }
 
         try {

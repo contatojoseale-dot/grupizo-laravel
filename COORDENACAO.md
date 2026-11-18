@@ -6,9 +6,9 @@ tudo antes de começar e atualize ao parar.
 ## Estado atual
 
 - **Etapa:** concluídas a 2 (Login, conta e equipe), a 3 (Configurações e clientes), a 4 (Contatos e Lista de
-  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está no PR `claude/etapa-5-numeros`. Integrados também os domínios da 5
+  Bloqueio, domínio e telas) e a 6 (Grupos e Comunidades, domínio e telas). Da etapa 5, a tela de Números está na `main` e a central de Contas no PR `claude/etapa-5-contas`. Integrados também os domínios da 5
   (WhatsApp, conector e workers) e da 10 (Relatórios e PDF).
-- **Próximo passo:** telas da etapa 5 (lista de Contas e Workers), telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
+- **Próximo passo:** tela de Workers da etapa 5, telas da etapa 10 (Relatórios) e as etapas 7 (Campanhas),
   8 (Automações), 9 (MCP) e 11 (troca na VPS).
 - **Qualidade atual (`main`):** CI 100% verde no GitHub Actions (PHP 8.4 + PostgreSQL 17 + Redis 7 + Node 22).
   - Larastan nível 6 sem baseline (`0` erros).
@@ -36,6 +36,29 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 17:33: Claude Code (branch `claude/etapa-5-contas`)
+
+- **Feito:** `d41e99d` porta a central de contas do original (`public/accounts.php`), com a mesma marcação, classes,
+  diálogos e textos:
+  - `GET/POST /accounts` (`AccountsController` + `AccountActionRequest`, um POST com campo `action`): cartões dos
+    clientes com os números; ações `create_client`, `delete_client`, `register_number` e `connect_whatsapp`;
+  - excluir cliente encerra antes as sessões do WhatsApp de cada número; se alguma falhar, nada é apagado;
+  - criar cliente seleciona o cliente novo e abre `/numbers`, como no original.
+- **Fluxo entre as telas (igual ao original):** com cliente ativo, `/accounts` redireciona para `/numbers`; sem
+  cliente ativo, `/numbers` (GET e POST) redireciona para `/accounts`. O link "Contas" da sidebar continua em
+  `numbers.index`, que era o comportamento do original (`/numbers.php`).
+- **Diferença intencional:** os cartões levam a `/numbers?client=ID`, e agora `NumbersController::index` seleciona esse
+  cliente se ele for acessível. No original o `numbers.php` ignorava o `?client=`, e o clique voltava para a central
+  quando havia mais de um cliente.
+- **Fora do escopo (sem planos no self-host):** o selo "x de 1 no Free" e o botão "Adquirir Plus" do original não
+  foram portados; `InstallationPolicy` libera clientes e números.
+- **Testado:** 17 testes Feature novos (`tests/Feature/Accounts/AccountsScreenTest.php`) e 3 na tela de Números (2 novos,
+  1 ajustado); suíte completa: erram só os 2 de PDF que precisam de Python; Larastan e CS Fixer limpos.
+- **Dica para testes:** com `POST /connections/statuses` sem resposta, o conector consulta cada número; se o fake
+  responder `disconnected` para todos, a sincronização muda o status de todos. Use `status => null` para manter o banco.
+- **Onde parou / próximo passo:** PR para a `main` aberto, aguardando a pessoa aprovar. Depois: tela de Workers.
+- **Pendências:** nenhuma desta tarefa.
 
 ### 2026-11-18 17:15: Claude Code (branch `claude/etapa-5-numeros`)
 
