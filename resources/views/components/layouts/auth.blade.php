@@ -4,6 +4,7 @@
     'authExtraStyles' => [],
     'pageTranslationKeys' => [],
     'authHideLocale' => false,
+    'authUsesCaptcha' => false,
 ])
 @php
     $appName = (string) config('app.name', 'Grupizo');
@@ -11,6 +12,7 @@
     $resolvedDescription = is_string($pageDescription) && $pageDescription !== '' ? $pageDescription : __('auth.meta.description');
     $currentUiLocale = isset($uiLocale) && is_string($uiLocale) ? $uiLocale : \App\Domain\I18n\LocaleResolver::DEFAULT_UI_LOCALE;
     $nonce = isset($cspNonce) && is_string($cspNonce) ? $cspNonce : '';
+    $captcha = app(\App\Domain\Security\CaptchaService::class);
 
     /** @var list<string> $allStylesheets */
     $allStylesheets = array_merge(
@@ -58,6 +60,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $resolvedDescription }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="dark">
     <link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-64.png">
     <title>{{ $resolvedTitle }} · {{ $appName }}</title>
@@ -65,6 +68,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
     <x-stylesheets :files="$allStylesheets" />
+    @if ($authUsesCaptcha && $captcha->authProvider() === 'google' && $captcha->googleEnabled() && $captcha->googleReady())
+        <script nonce="{{ $nonce }}" src="https://www.google.com/recaptcha/api.js?hl={{ rawurlencode($currentUiLocale) }}" async defer></script>
+    @elseif ($authUsesCaptcha && $captcha->enabled() && $captcha->ready())
+        <script nonce="{{ $nonce }}" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
     <x-client-translations :keys="$allTranslationKeys" />
     <script src="{{ \App\Support\AssetVersion::scriptUrl('locale-selector.js') }}" defer></script>
 </head>
@@ -74,9 +82,10 @@
     <span class="orb orb-violet"></span>
     <span class="grid-glow"></span>
 </div>
+<x-auth-toasts />
 <main class="auth-layout">
     <section class="brand-panel" aria-label="{{ $appName }}">
-        <a class="brand" href="{{ route('home') }}" aria-label="{{ __('auth.brand.login_label', ['app' => $appName]) }}">
+        <a class="brand" href="{{ route('login') }}" aria-label="{{ __('auth.brand.login_label', ['app' => $appName]) }}">
             <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/app-icon.svg" alt="" width="42" height="42" decoding="async"></span>
             <span>{{ $appName }}</span>
         </a>

@@ -24,6 +24,7 @@ final class AuthenticatedSessionService
     {
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->put(UserSessionService::SESSION_TOKEN_KEY, bin2hex(random_bytes(32)));
         $request->session()->put(self::SESSION_META_KEY, [
             'session_version' => (int) $user->session_version,
             'fingerprint' => $this->fingerprint->userAgentHash($request),
@@ -60,6 +61,7 @@ final class AuthenticatedSessionService
         if ($request->hasSession()) {
             $request->session()->forget([
                 self::SESSION_META_KEY,
+                UserSessionService::SESSION_TOKEN_KEY,
                 'grupizo_active_client_id',
                 'pending_2fa',
                 'totp_setup',

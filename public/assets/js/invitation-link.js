@@ -6,7 +6,10 @@
   history.replaceState(null, '', location.pathname + location.search);
   const form = document.createElement('form');
   form.method = 'post'; form.action = location.pathname;
-  for (const [name, value] of Object.entries({selector, token, invite_preview: '1'})) {
+  const payload = {selector, token, invite_preview: '1'};
+  const csrf = document.querySelector?.('meta[name="csrf-token"]')?.getAttribute?.('content');
+  if (csrf) payload._token = csrf;
+  for (const [name, value] of Object.entries(payload)) {
     const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = value; form.append(input);
   }
   document.body.append(form); form.submit();

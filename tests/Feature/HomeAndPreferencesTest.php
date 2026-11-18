@@ -13,9 +13,20 @@ final class HomeAndPreferencesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testHomePageRendersGrupizoDashboardShellWithSecurityHeaders(): void
+    public function testHomeRedirectsGuestsToLoginAndAuthenticatedUsersToDashboard(): void
     {
-        $response = $this->withHeaders(['Accept-Language' => ''])->get('/');
+        $guestResponse = $this->get('/');
+        $guestResponse->assertStatus(303)->assertRedirect(route('login'));
+
+        $user = User::factory()->create();
+        $authResponse = $this->actingAs($user)->get('/');
+        $authResponse->assertStatus(303)->assertRedirect(route('dashboard'));
+    }
+
+    public function testDashboardShellRendersWithSecurityHeadersForAuthenticatedUser(): void
+    {
+        $user = User::factory()->create(['locale' => 'pt-BR']);
+        $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertOk();
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
@@ -35,12 +46,13 @@ final class HomeAndPreferencesTest extends TestCase
         $response->assertSee('/assets/css/components/dashboard-shell.css?v=', false);
     }
 
-    public function testHomePageHonoursBrowserAcceptLanguageForGuests(): void
+    public function testLoginPageHonoursBrowserAcceptLanguageForGuests(): void
     {
-        $response = $this->withHeaders(['Accept-Language' => 'en-US,en;q=0.9'])->get('/');
+        $defaultPt = $this->withHeaders(['Accept-Language' => ''])->get('/login');
+        $defaultPt->assertOk()->assertSee('lang="pt-BR"', false);
 
-        $response->assertOk();
-        $response->assertSee('lang="en-US"', false);
+        $english = $this->withHeaders(['Accept-Language' => 'en-US,en;q=0.9'])->get('/login');
+        $english->assertOk()->assertSee('lang="en-US"', false);
     }
 
     public function testLocaleEndpointPersistsPreferenceForGuestsAndAuthenticatedUsers(): void
@@ -78,10 +90,10 @@ final class HomeAndPreferencesTest extends TestCase
             DB::table('user_settings')->where('user_id', $user->id)->value('appearance_theme')
         );
 
-        $homeResponse = $this->actingAs($user)->get('/');
-        $homeResponse->assertOk();
-        $homeResponse->assertSee('data-theme="sky"', false);
-        $homeResponse->assertSee('<meta name="color-scheme" content="light">', false);
-        $homeResponse->assertSee('Maria');
+        $dashboardResponse = $this->actingAs($user)->get('/dashboard');
+        $dashboardResponse->assertOk();
+        $dashboardResponse->assertSee('data-theme="sky"', false);
+        $dashboardResponse->assertSee('<meta name="color-scheme" content="light">', false);
+        $dashboardResponse->assertSee('Maria');
     }
 }

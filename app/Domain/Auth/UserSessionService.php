@@ -17,6 +17,7 @@ final class UserSessionService
 {
     private const ACTIVE_WINDOW_DAYS = 30;
     private const TOUCH_INTERVAL_SECONDS = 60;
+    public const SESSION_TOKEN_KEY = '_grupizo_session_token';
 
     public function __construct(
         private readonly AppKeyResolver $keys,
@@ -27,7 +28,7 @@ final class UserSessionService
     public function registerCurrent(int $userId, ?Request $request = null): void
     {
         $resolved = $request ?? request();
-        $sessionHash = $this->currentHash($resolved);
+        $sessionHash = $this->currentHash($resolved, true);
         if ($sessionHash === null) {
             return;
         }
@@ -55,9 +56,15 @@ final class UserSessionService
     public function validateCurrent(int $userId, ?Request $request = null): bool
     {
         $resolved = $request ?? request();
-        $sessionHash = $this->currentHash($resolved);
-        if ($sessionHash === null) {
+        if (!$resolved->hasSession()) {
             return false;
+        }
+
+        $sessionHash = $this->currentHash($resolved, false);
+        if ($sessionHash === null) {
+            $this->registerCurrent($userId, $resolved);
+
+            return true;
         }
 
         $session = DB::table('user_sessions')
@@ -74,16 +81,14 @@ final class UserSessionService
             return false;
         }
 
-        $lastTouch = $resolved->hasSession() ? (int) $resolved->session()->get('_session_touch_at', 0) : 0;
+        $lastTouch = (int) $resolved->session()->get('_session_touch_at', 0);
         if (time() - $lastTouch >= self::TOUCH_INTERVAL_SECONDS) {
             DB::table('user_sessions')
                 ->where('session_hash', $sessionHash)
                 ->whereNull('revoked_at')
                 ->update(['last_seen_at' => gmdate('Y-m-d H:i:s')]);
 
-            if ($resolved->hasSession()) {
-                $resolved->session()->put('_session_touch_at', time());
-            }
+            $resolved->session()->put('_session_touch_at', time());
         }
 
         return true;
@@ -221,18 +226,22 @@ final class UserSessionService
         ];
     }
 
-    public function currentHash(?Request $request = null): ?string
+    public function currentHash(?Request $request = null, bool $createIfMissing = false): ?string
     {
         $resolved = $request ?? request();
         if (!$resolved->hasSession()) {
             return null;
         }
 
-        $sessionId = $resolved->session()->getId();
-        if ($sessionId === '') {
-            return null;
+        $token = $resolved->session()->get(self::SESSION_TOKEN_KEY);
+        if (!is_string($token) || strlen($token) < 32) {
+            if (!$createIfMissing) {
+                return null;
+            }
+            $token = bin2hex(random_bytes(32));
+            $resolved->session()->put(self::SESSION_TOKEN_KEY, $token);
         }
 
-        return hash_hmac('sha256', $sessionId, $this->keys->appKey());
+        return hash_hmac('sha256', $token, $this->keys->appKey());
     }
 }
