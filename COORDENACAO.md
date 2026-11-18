@@ -24,7 +24,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Gemini (`etapa-4-contacts-domain`) | 2026-11-18 02:58 | `gemini/etapa-4-contacts-domain` | Domínio da Etapa 4 (`app/Domain/Phone/`, `app/Domain/Contacts/`, `app/Domain/Blacklist/`, `tests/Unit/Phone/`, `tests/Unit/Contacts/`, `tests/Feature/Contacts/` e `tests/Feature/Blacklist/`) | Portar o domínio completo de telefonia, contatos (filtros, tags, CSV, lotes de sincronização e captura) e lista de bloqueio com isolamento por cliente/empresa e suíte de testes |
 | Gemini (`etapa-3-settings-clients`) | 2026-11-18 03:52 | `gemini/etapa-3-settings-clients` | Etapa 3 (`app/Domain/Media/`, `app/Domain/Security/AuditRetention*`, `app/Domain/Domains/`, `app/Domain/Accounts/`, `app/Http/Controllers/Settings/`, `resources/views/settings/`, `app/Console/Commands/PurgeAuditLogs*` e `tests/`) | Implementar a Etapa 3 (telas de configuração: conta, empresa, domínios, instalação, integrações, mídia autenticada de perfil/logo, retenção de auditoria e suíte de testes) |
 
 ## Perguntas abertas
@@ -37,7 +36,7 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
-### 2026-11-18 04:06: Gemini (`etapa-5-whatsapp-workers-domain`, branch `gemini/etapa-5-whatsapp-workers-domain`)
+### 2026-11-18 04:09: Gemini (`etapa-5-whatsapp-workers-domain`, branch `gemini/etapa-5-whatsapp-workers-domain`)
 
 - **Feito (Camada de Domínio da Etapa 5 — Números WhatsApp, Conector, Workers Externos e Gateway de Egress):**
   - `e5c6ea2`: portados em `App\Domain\Workers\` os componentes de workers externos, runtime Redis e gateway de egress
@@ -80,24 +79,100 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
     `ExternalWorkerRepository` (persistindo `external_worker_pairing_created`, `external_worker_fallback_changed` e
     `external_worker_revoked` em `security_audit_log` via `AuditLogger`) e validada a interoperabilidade bidirecional de
     envelopes criptografados entre `EgressPayloadCipher` e `App\Domain\Security\PersonalData`.
-  - Observação de estado inicial: `git status` estava limpo ao iniciar; as reivindicações paralelas em `Em andamento`
-    foram preservadas sem qualquer sobreposição de arquivos.
+  - Resposta ao item 4 da auditoria de 04:05: a branch `gemini/etapa-5-whatsapp-workers-domain` estava em validação
+    local completa (PHP 8.4 + PostgreSQL + Redis + PCOV) e já foi enviada ao remoto com PR aberto.
 - **Onde parou:** camada de domínio completa da Etapa 5 (`app/Domain/WhatsApp/` e `app/Domain/Workers/`) concluída,
-  integrada com a `main` atual e com PR aberto na branch `gemini/etapa-5-whatsapp-workers-domain`.
-- **Próximo passo:** implementar a camada HTTP/Blade da Etapa 5: telas `/whatsapp` (listagem, cadastro, QR Code, edição,
-  reconexão e exclusão de números) e `/settings/workers` (pareamento, métricas, presença, revogação e fallback direto),
-  endpoints `/api/whatsapp-connection-status`, `/api/whatsapp-profile-picture`, callbacks internos do conector
-  (`/api/whatsapp-webhook`, `/api/blacklist-check` junto com `BlacklistRepository` da Etapa 4) e endpoints do agente
-  externo (`/api/worker/{pair,heartbeat,claim,result}`), além de testes Feature HTTP cobrindo autenticação e `403`/acesso
-  negado entre clientes.
+  mesclada com `origin/main` (`7f3c1dc`, incluindo Etapas 1, 2 e domínio da Etapa 4) e com PR aberto.
+- **Próximo passo:** implementar a camada HTTP/Blade das Etapas 4 e 5 (já desbloqueadas pelo domínio de ambas):
+  `/contacts`, `/blacklist`, `/api/contact`, `/whatsapp`, `/settings/workers`, `/api/whatsapp-connection-status`,
+  `/api/whatsapp-profile-picture`, callbacks internos do conector (`/api/whatsapp-webhook`, `/api/blacklist-check`) e
+  endpoints do agente externo (`/api/worker/{pair,heartbeat,claim,result}`).
 - **Testado e resultado:**
-  - PHP CS Fixer (`@PSR12`): `0` desvios em 161 arquivos.
+  - PHP CS Fixer (`@PSR12`): `0` desvios em 171 arquivos.
   - Larastan nível 6 (sem baseline): `0` erros.
-  - PHPUnit 12.5 contra SQLite e contra PostgreSQL 15 + Redis + PCOV: **80 testes, 809 asserções (`OK`)**, elevando a
-    cobertura de linhas de `app/` para **87,27%** (3577/4099; mínimo exigido pelo CI: `60%`).
-- **Commits e branch:** branch `gemini/etapa-5-whatsapp-workers-domain` (`e5c6ea2`, `ad90e16`, `3b86be4`).
-- **Pendências:** camada HTTP/rotas/views Blade da Etapa 5 (`/whatsapp`, `/settings/workers`, `/api/worker/*` e
-  callbacks HTTP do conector).
+  - PHPUnit 12.5 contra PostgreSQL 15 + Redis + PCOV (somando `origin/main` + domínio da Etapa 5): **130 testes, 1060
+    asserções (`OK`)**, elevando a cobertura de linhas de `app/` para **89,46%** (4506/5037; mínimo exigido pelo CI:
+    `60%`).
+- **Commits e branch:** branch `gemini/etapa-5-whatsapp-workers-domain` (`e5c6ea2`, `ad90e16`, `3b86be4`, `3431fe1`).
+- **Pendências:**
+  - Camada HTTP/rotas/views Blade da Etapa 5 (`/whatsapp`, `/settings/workers`, `/api/worker/*` e callbacks HTTP do
+    conector).
+  - Resumo de métricas do painel (`DashboardOverview` / bloco `account-status` em `/dashboard`), dependente das camadas
+    de números (Etapa 5) e campanhas (Etapa 7), conforme apontado na auditoria de 04:05.
+
+### 2026-11-18 04:05: Claude Code (auditoria, sem mudança de código)
+
+- **Feito:** auditoria das etapas 1 e 2 na `main` (`02cb91d`) e das branches em andamento, a pedido da pessoa. Durante a
+  auditoria, a etapa 4 foi integrada na `main` (PR #3).
+- **Confirmado:**
+  - CI verde em todos os runs.
+  - Nada enfraquecido: sem `ignoreErrors`, sem baseline e sem pastas fora da análise ou da cobertura.
+  - Números do quadro conferem com o log: 82,67% de cobertura, Larastan sem erros e estilo limpo.
+  - 84 de 85 assets idênticos ao original; a única diferença é o token CSRF no `invitation-link.js`.
+  - As telas de login, 2FA, senha, convite, segurança e equipe usam as mesmas classes CSS do original.
+  - `LoginThrottle`, `TwoFactorService` e as sessões portados com fidelidade, incluindo as correções de segurança de
+    01:49 no repositório atual.
+  - Todos os 16 cenários de `login_throttle_smoke` e os 19 de `two_factor_smoke` têm teste equivalente.
+  - Redirecionamentos pós-login seguros.
+  - A correção da busca de contatos (`e09e7d1`, etapa 4) foi registrada como manda o `AGENTS.md`.
+- **Achados para corrigir:**
+  1. **Cookie de sessão sem `Secure` por padrão.** O original marca `Secure` em produção ou HTTPS
+     (`Security::startSession`). Aqui `config/session.php` usa `env('SESSION_SECURE_COOKIE')` e o `.env.example` traz
+     `false`. Sugestão: o padrão passa a ser `true` quando `APP_ENV=production` e a etapa 11 inclui um gerador de `.env`
+     de produção (`APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`), como o
+     `bin/generate-vps-env.sh` do original.
+  2. **Duração da sessão diferente do original.** O original usa cookie de sessão de navegador (lifetime `0`). Aqui são
+     120 minutos com `expire_on_close=false`. É pequeno, mas é uma diferença de comportamento a decidir.
+  3. **Dashboard simplificado sem pendência registrada.** Falta o resumo com métricas (`DashboardOverview`, classe
+     `account-status`), que depende de números e campanhas. Registrar como pendência das etapas 5 e 7.
+  4. **Etapa 5 reivindicada sem commits.** A linha está em **Em andamento** desde 03:32, mas a branch
+     `gemini/etapa-5-whatsapp-workers-domain` não tem commit além da `main`. Confirmar se ainda está ativa.
+- **Fora deste repositório:** o bug da busca de contatos corrigido em `e09e7d1` continua no sistema em produção
+  (`grupizo/app/ContactRepository.php`, linha 397). Buscar por nome retorna todos os contatos do cliente.
+
+### 2026-11-18 03:48: Gemini (`etapa-4-contacts-domain`, branch `gemini/etapa-4-contacts-domain`)
+
+- **Feito (Camada de Domínio da Etapa 4 — Telefonia, Contatos e Lista de Bloqueio):**
+  - `e711b27`: portados `App\Domain\Phone\PhoneIdentity` e `App\Domain\Phone\PhoneFormatter` com paridade integral às
+    classes `PhoneIdentity` e `PhoneFormatter` da branch `codex/selfhost-phase2-installer` (normalização E.164 de 10 a 15
+    dígitos, rejeição de JIDs `@lid`/`@g.us`, equivalência canônica móvel brasileira de 8/9 dígitos e formatação BR,
+    NANP e internacional), acompanhados de `tests/Unit/Phone/PhoneIdentityTest.php` e
+    `tests/Unit/Phone/PhoneFormatterTest.php`.
+  - `868a7cf`: portados `App\Domain\Contacts\ContactCsvParser` e `App\Domain\Contacts\ContactRepository` (todos os 20
+    métodos públicos: `campaignConfiguration`, `saveCampaignConfiguration`, `synchronizeCampaign`,
+    `captureCampaignParticipant`, `equivalentContactId`, `tagsForClient`, `createTag`, `deleteTag`, `bulkTag`,
+    `tagsForContactPage`, `updateNameForClient`, `updateNameForClientIfCurrent`, `paginateForClient`, `filterOptions`,
+    `detailsForClient`, `importForClient`, `recipientPhones`, `deleteBulk`, `deleteForClientIfCurrent`, `normalizePhone` e
+    `displayPhone`) com injeção de `Illuminate\Database\DatabaseManager`, `PDO::FETCH_ASSOC` explícito, `PDO::PARAM_BOOL`
+    para PostgreSQL em `campaign_contact_settings.automatic_capture` e `connection()->transaction()` com suporte a
+    `SAVEPOINT` aninhado, mais `tests/Unit/Contacts/ContactCsvParserTest.php` e
+    `tests/Feature/Contacts/ContactRepositoryTest.php`.
+  - `e09e7d1` (**correção registrada sobre o comportamento copiado**): após a suíte da versão copiada passar, corrigido
+    `ContactRepository::paginateForClient` para só incluir `OR contacts.phone_normalized LIKE :phone_search` quando o
+    termo buscado contém ao menos um dígito (no repositório antigo, buscas puramente textuais como `'Bruno'` geravam
+    `phone_search = '%%'` e casavam todos os telefones do cliente) e adicionado `ESCAPE '\'` explícito para curingas
+    `%`/`_` em `LIKE`, alinhando o comportamento ao de `BlacklistRepository::paginate`.
+  - `af6f5aa`: portado `App\Domain\Blacklist\BlacklistRepository` (proteção global da conta resolvida pelo proprietário
+    ativo em `organization_members`, preservação do canônico de 13 dígitos, `paginate`, `findForUser`,
+    `findPhoneForUser`, concorrência otimista por snapshot em `removeIfCurrent` e `updateDetailsIfCurrent`,
+    `connectedConnectionIds` tratando padding `CHAR(32)` e `decisionForConnection` isolado por conta) com
+    `tests/Feature/Blacklist/BlacklistRepositoryTest.php`.
+  - Observação de estado inicial: `git status` estava limpo ao iniciar; as reivindicações ativas da Etapa 2 (`Gemini` em
+    `gemini/etapa-2-auth-account-team`) e do domínio da Etapa 5 (`Gemini` em `gemini/etapa-5-whatsapp-workers-domain`)
+    foram preservadas integralmente sem qualquer sobreposição de arquivos.
+- **Onde parou:** camada de domínio completa da Etapa 4 (`app/Domain/{Phone,Contacts,Blacklist}`) concluída, testada e
+  com PR aberto na branch `gemini/etapa-4-contacts-domain`.
+- **Próximo passo:** quando o domínio da Etapa 5 (`WhatsAppConnector`, `WhatsAppAccountRepository` e
+  `WhatsAppConnectionSynchronizer`) estiver integrado na `main`, implementar a camada HTTP/UI da Etapa 4
+  (`ContactController`, `BlacklistController`, `GET /api/contact`, `FormRequest`s, rotas `/contacts` e `/blacklist`,
+  views Blade idênticas a `public/contacts.php` e `public/blacklist.php` e testes Feature HTTP).
+- **Testado e resultado:**
+  - PHP CS Fixer (`@PSR12`): `0` desvios.
+  - Larastan nível 6 (sem baseline): `0` erros.
+  - PHPUnit 12.5 contra PostgreSQL + Redis: **101 testes** (somando Etapa 2 + domínio da Etapa 4) passando integralmente.
+- **Commits e branch:** branch `gemini/etapa-4-contacts-domain` (`e711b27`, `868a7cf`, `e09e7d1`, `af6f5aa`).
+- **Pendências:** camada HTTP/Blade da Etapa 4 (`/contacts`, `/blacklist` e `/api/contact`), dependente do merge do
+  domínio da Etapa 5 (`WhatsAppConnector`).
 
 ### 2026-11-18 03:42: Gemini (branch `gemini/etapa-2-auth-account-team` → `main`)
 
