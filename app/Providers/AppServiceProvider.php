@@ -10,9 +10,11 @@ use App\Domain\Contacts\ContactBroadcastSender;
 use App\Domain\Contacts\WhatsAppContactBroadcastSender;
 use App\Domain\Domains\CloudflareCustomHostnameProvider;
 use App\Domain\Domains\CustomHostnameProviderInterface;
+use App\Domain\Groups\GroupOperationGuard;
 use App\Domain\I18n\GrupizoTranslator;
 use App\Domain\Installation\SmtpConnectionTesterInterface;
 use App\Domain\Installation\SocketSmtpConnectionTester;
+use App\Domain\WhatsApp\Contracts\CommunityPermissionGuardInterface;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\Translator;
@@ -20,13 +22,15 @@ use Illuminate\Translation\Translator;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Telas que falam com o conector do WhatsApp por meio de interfaces do domínio.
+     * Implementações das interfaces do domínio que dependem do conector do WhatsApp.
      *
      * @var array<class-string, class-string>
      */
     public array $bindings = [
         ContactBroadcastSender::class => WhatsAppContactBroadcastSender::class,
         BlacklistEnforcementQueue::class => WhatsAppBlacklistEnforcementQueue::class,
+        // O conector recusa mudar permissões de comunidade enquanto o MCP tem uma edição em andamento nela.
+        CommunityPermissionGuardInterface::class => GroupOperationGuard::class,
     ];
 
     public function register(): void

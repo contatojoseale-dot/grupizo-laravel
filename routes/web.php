@@ -13,6 +13,8 @@ use App\Http\Controllers\Blacklist\BlacklistController;
 use App\Http\Controllers\ClientContextController;
 use App\Http\Controllers\Contacts\ContactsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Groups\GroupInviteController;
+use App\Http\Controllers\Groups\GroupsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Preferences\LocaleController;
 use App\Http\Controllers\Preferences\ThemeController;
@@ -56,6 +58,9 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/contacts', [ContactsController::class, 'index'])->name('contacts.index');
     Route::post('/contacts', [ContactsController::class, 'update'])->name('contacts.update');
     Route::get('/contacts/details', [ContactsController::class, 'details'])->name('contacts.details');
+    Route::get('/groups', [GroupsController::class, 'index'])->name('groups.index');
+    Route::post('/groups', [GroupsController::class, 'update'])->name('groups.update');
+    Route::get('/groups/invite', [GroupInviteController::class, 'show'])->name('groups.invite');
     Route::middleware('grupizo.full-access')->group(function (): void {
         Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist.index');
         Route::post('/blacklist', [BlacklistController::class, 'update'])->name('blacklist.update');
