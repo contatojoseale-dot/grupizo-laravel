@@ -42,7 +42,8 @@
         </header>
         <div class="{{ $prefix }}-chat"{!! $dataAttributes($config['chatAttributes'] ?? []) !!}>
             <span class="{{ $prefix }}-day">{{ (string) ($config['day'] ?? __('groups.preview.today')) }}</span>
-            <article><img class="{{ $prefix }}-media" alt="" hidden{!! $dataAttributes($config['mediaAttributes'] ?? []) !!}><div class="{{ $prefix }}-voice" hidden{!! $dataAttributes($config['voiceAttributes'] ?? []) !!}><button type="button" tabindex="-1" aria-hidden="true">▶</button><i aria-hidden="true"></i><em>0:00</em><span aria-hidden="true">♫</span></div><div{!! $dataAttributes($config['textAttributes'] ?? []) !!}>{{ (string) ($config['placeholder'] ?? __('campaigns.detail.interaction.o_texto_da_sua_mensagem_aparecera_aqui')) }}</div><small><span{!! $dataAttributes($config['timeAttributes'] ?? []) !!}>{{ (string) ($config['time'] ?? '--:--') }}</span><b>✓✓</b></small></article>
+            <article><img class="{{ $prefix }}-media" alt="" hidden{!! $dataAttributes($config['mediaAttributes'] ?? []) !!}><div class="{{ $prefix }}-voice" hidden{!! $dataAttributes($config['voiceAttributes'] ?? []) !!}><button type="button" tabindex="-1" aria-hidden="true">▶</button><i aria-hidden="true"></i><em>0:00</em><span aria-hidden="true">♫</span></div>
+                <div{!! $dataAttributes($config['textAttributes'] ?? []) !!}>{{ (string) ($config['placeholder'] ?? __('campaigns.detail.interaction.o_texto_da_sua_mensagem_aparecera_aqui')) }}</div><small><span{!! $dataAttributes($config['timeAttributes'] ?? []) !!}>{{ (string) ($config['time'] ?? '--:--') }}</span><b>✓✓</b></small></article>
         </div>
         <footer><span>{{ (string) ($config['footer'] ?? __('groups.send.message')) }}</span><b aria-hidden="true">➤</b></footer>
     </div>
