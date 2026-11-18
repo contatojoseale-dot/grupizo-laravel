@@ -37,6 +37,36 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-18 04:05: Claude Code (auditoria, sem mudança de código)
+
+- **Feito:** auditoria das etapas 1 e 2 na `main` (`02cb91d`) e das branches em andamento, a pedido da pessoa. Durante a
+  auditoria, a etapa 4 foi integrada na `main` (PR #3).
+- **Confirmado:**
+  - CI verde em todos os runs.
+  - Nada enfraquecido: sem `ignoreErrors`, sem baseline e sem pastas fora da análise ou da cobertura.
+  - Números do quadro conferem com o log: 82,67% de cobertura, Larastan sem erros e estilo limpo.
+  - 84 de 85 assets idênticos ao original; a única diferença é o token CSRF no `invitation-link.js`.
+  - As telas de login, 2FA, senha, convite, segurança e equipe usam as mesmas classes CSS do original.
+  - `LoginThrottle`, `TwoFactorService` e as sessões portados com fidelidade, incluindo as correções de segurança de
+    01:49 no repositório atual.
+  - Todos os 16 cenários de `login_throttle_smoke` e os 19 de `two_factor_smoke` têm teste equivalente.
+  - Redirecionamentos pós-login seguros.
+  - A correção da busca de contatos (`e09e7d1`, etapa 4) foi registrada como manda o `AGENTS.md`.
+- **Achados para corrigir:**
+  1. **Cookie de sessão sem `Secure` por padrão.** O original marca `Secure` em produção ou HTTPS
+     (`Security::startSession`). Aqui `config/session.php` usa `env('SESSION_SECURE_COOKIE')` e o `.env.example` traz
+     `false`. Sugestão: o padrão passa a ser `true` quando `APP_ENV=production` e a etapa 11 inclui um gerador de `.env`
+     de produção (`APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`), como o
+     `bin/generate-vps-env.sh` do original.
+  2. **Duração da sessão diferente do original.** O original usa cookie de sessão de navegador (lifetime `0`). Aqui são
+     120 minutos com `expire_on_close=false`. É pequeno, mas é uma diferença de comportamento a decidir.
+  3. **Dashboard simplificado sem pendência registrada.** Falta o resumo com métricas (`DashboardOverview`, classe
+     `account-status`), que depende de números e campanhas. Registrar como pendência das etapas 5 e 7.
+  4. **Etapa 5 reivindicada sem commits.** A linha está em **Em andamento** desde 03:32, mas a branch
+     `gemini/etapa-5-whatsapp-workers-domain` não tem commit além da `main`. Confirmar se ainda está ativa.
+- **Fora deste repositório:** o bug da busca de contatos corrigido em `e09e7d1` continua no sistema em produção
+  (`grupizo/app/ContactRepository.php`, linha 397). Buscar por nome retorna todos os contatos do cliente.
+
 ### 2026-11-18 03:48: Gemini (`etapa-4-contacts-domain`, branch `gemini/etapa-4-contacts-domain`)
 
 - **Feito (Camada de Domínio da Etapa 4 — Telefonia, Contatos e Lista de Bloqueio):**
