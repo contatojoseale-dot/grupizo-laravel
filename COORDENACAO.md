@@ -22,7 +22,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Gemini (`etapa-6-groups-domain`) | 2026-11-18 04:12 | `gemini/etapa-6-groups-domain` | Domínio da Etapa 6 (`app/Domain/Groups/`, `tests/Unit/Groups/` e `tests/Feature/Groups/`) | Portar o domínio do catálogo e operações de grupos e comunidades (`GroupRepository`, barreiras de bloqueio operacional `GroupOperationGuard` e serviços idempotentes `CommunityCreationService` e `CommunityImportService`) com isolamento por cliente/empresa e suíte de testes |
+| Claude Code (`etapa-6-grupos`, assumida do Gemini a pedido da pessoa) | 2026-11-18 15:02 | `claude/etapa-6-grupos` (a partir de `gemini/etapa-6-groups-domain`) | Etapa 6: domínio do Gemini (`app/Domain/Groups/`) mais a camada HTTP (`app/Http/Controllers/Groups/`, `app/Http/Requests/Groups/`, `resources/views/groups/`, rotas de grupos e das APIs `campaign-available-*` e `community-*` em `routes/web.php`, `tests/Feature/Groups/`) e o registro do `GroupOperationGuard` no `AppServiceProvider` | Integrar o domínio da Etapa 6 e entregar a tela de Grupos e as APIs, iguais ao original |
 
 ## Perguntas abertas
 
@@ -33,6 +33,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 15:02: Claude Code (reivindicação da Etapa 6)
+
+- **Feito:** a pedido da pessoa, assumi a Etapa 6 do Gemini. O domínio dele (PR #7, branch
+  `gemini/etapa-6-groups-domain`) segue como base, e o trabalho continua na branch `claude/etapa-6-grupos`.
+- **Próximo passo:** auditar o domínio portado, integrar com a `main` e entregar as pendências que o Gemini registrou
+  (tela `/groups`, APIs `campaign-available-*` e `community-*` e registro do `GroupOperationGuard`).
 
 ### 2026-11-18 04:26: Claude Code (branch `claude/etapa-4-telas`)
 
