@@ -22,7 +22,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`etapa-6-grupos`, assumida do Gemini a pedido da pessoa) | 2026-11-18 15:02 | `claude/etapa-6-grupos` (a partir de `gemini/etapa-6-groups-domain`) | Etapa 6: domínio do Gemini (`app/Domain/Groups/`) mais a camada HTTP (`app/Http/Controllers/Groups/`, `app/Http/Requests/Groups/`, `resources/views/groups/`, rotas de grupos e das APIs `campaign-available-*` e `community-*` em `routes/web.php`, `tests/Feature/Groups/`) e o registro do `GroupOperationGuard` no `AppServiceProvider` | Integrar o domínio da Etapa 6 e entregar a tela de Grupos e as APIs, iguais ao original |
 
 ## Perguntas abertas
 
@@ -33,6 +32,44 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 15:15: Claude Code (branch `claude/etapa-6-grupos`, Etapa 6 assumida do Gemini)
+
+- **Feito:**
+  - **Auditoria do domínio do Gemini** (`app/Domain/Groups/`):
+    - O `GroupRepository` tem os mesmos 11 métodos públicos e toca as mesmas tabelas do original.
+    - O `GroupOperationGuard`, que não existe no original, reúne com as mesmas consultas as quatro checagens que
+      `public/groups.php` fazia antes de editar ou sair:
+      - `McpGroupMetadataTools`;
+      - `CampaignGroupProvisionWorkflow`;
+      - `McpGroupPhotoTools`;
+      - `McpCommunityPermissionTools`.
+    - Resultado: base fiel, sem mudanças.
+  - **Integração:** a branch do Gemini (PR #7) foi mesclada com a `main` atual. O conflito foi só no quadro, e a
+    entrada de 04:32 do Gemini foi preservada.
+  - **`513fa08` (camada HTTP),** com a mesma marcação, classes, diálogos e textos do original:
+    - **`/groups`:** catálogo do cliente ativo, filtros, paginação e sincronização; editar nome, descrição e foto;
+      enviar mensagem com imagem; sair do grupo ou da comunidade.
+    - **Saída:** o item fica no catálogo como `removed`/`LEFT_BY_USER`, como no original.
+    - **Bloqueios:** editar e sair ficam bloqueados enquanto houver edição do MCP ou provisionamento em andamento, e só
+      com o número conectado no momento.
+    - **`/groups/invite`:** convite em JSON para o botão de renovar ou redirecionamento para o convite, com os mesmos
+      códigos de erro de `open-whatsapp-invite.php`.
+    - **Componente `x-whatsapp-preview`:** antes `includes/whatsapp-preview.php`, e a Etapa 7 reutiliza nos diálogos
+      de campanha.
+    - **Registro:** `CommunityPermissionGuardInterface => GroupOperationGuard` no `AppServiceProvider`.
+    - **Sidebar:** o link Grupos aponta para a rota nova.
+- **Testado:**
+  - PHPUnit: 203 testes; erram só os 2 de PDF que precisam de Python, que existe no CI. Os 14 novos de Grupos passam.
+  - Larastan nível 6 sem erros e PHP CS Fixer limpo.
+  - As classes CSS e os atributos `data-*` conferem com `public/groups.php`, sem nenhum atributo novo ou faltando.
+- **Onde parou:** Etapa 6 completa nesta branch, aguardando o CI e a integração. O PR novo inclui os commits do Gemini e
+  substitui o PR #7.
+- **Pendências para a Etapa 7:**
+  - APIs que dependem do `CampaignRepository`: `campaign-available-communities`, `campaign-available-groups`,
+    `community-invite` e `community-members`.
+  - Workflows de campanha (provisionamento, criação, importação e configuração de comunidades).
+  - O link "campanha vinculada" do card de grupo aponta para `#` até existir a rota `campaigns.show`.
 
 ### 2026-11-18 15:02: Claude Code (reivindicação da Etapa 6)
 
