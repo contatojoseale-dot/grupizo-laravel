@@ -291,7 +291,7 @@ final class CampaignCommunityCreationWorkflowTest extends TestCase
             throw new RuntimeException('Nova criação reutilizou a identidade aposentada.');
         }
         try {
-            CampaignCommunityCreationWorkflow::retireUncertain($retiredId, 300, 1, $retiredReservation['creation_key'], str_repeat('0',64), 'owner-test-decision');
+            CampaignCommunityCreationWorkflow::retireUncertain($retiredId, 300, 1, $retiredReservation['creation_key'], str_repeat('0', 64), 'owner-test-decision');
             throw new RuntimeException('Snapshot divergente aceito.');
         } catch (DomainException) {
         }
