@@ -1,6 +1,6 @@
 # Plano de migração: Grupizo em Laravel
 
-Status: planejado, nada implementado.
+Status: Etapa 1 concluída (Base, licença MIT e CI); próxima: Etapa 2 (Login, conta e equipe).
 
 **Abordagem:** reescrita completa num repositório novo (`grupizo-laravel`), lado a lado com o repositório atual
 (`grupizo`), que vira a referência. Como não há usuários em produção, não existe convivência entre os dois sistemas:
