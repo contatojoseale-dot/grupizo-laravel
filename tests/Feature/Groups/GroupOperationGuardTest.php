@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Groups;
 
 use App\Domain\Groups\GroupOperationGuard;
+use App\Domain\WhatsApp\Contracts\CommunityPermissionGuardInterface;
+use App\Domain\WhatsApp\WhatsAppConnector;
+use App\Domain\Workers\EgressHttp;
 use App\Models\User;
+use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -156,13 +161,41 @@ final class GroupOperationGuardTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        self::assertInstanceOf(CommunityPermissionGuardInterface::class, $guard);
+        self::assertTrue($guard->hasBlockingJid('120000009999@g.us'));
         self::assertTrue($guard->hasBlockingCommunityPermissionJid('120000009999@g.us'));
         self::assertTrue($guard->hasBlockingCatalogMutation($catalogId, '120000009999@g.us'));
+
+        $connector = new WhatsAppConnector(
+            $this->app->make(HttpFactory::class),
+            $this->app->make(EgressHttp::class),
+            $guard,
+            null,
+            'http://127.0.0.1:4100',
+            'test-token',
+        );
+
+        $thrown = false;
+        try {
+            $connector->updateCommunitySettings('conn-guard-01', '120000009999@g.us', [
+                'announce' => true,
+                'locked' => true,
+                'memberAddMode' => 'admin_add',
+                'joinApproval' => 'off',
+                'generalChatEnabled' => false,
+                'groupCreationMode' => 'admins',
+            ]);
+        } catch (DomainException $exception) {
+            $thrown = true;
+            self::assertSame('Permissões desta comunidade aguardam confirmação de uma operação MCP.', $exception->getMessage());
+        }
+        self::assertTrue($thrown);
 
         DB::table('mcp_community_permission_edits')->where('approval_id', 'appr-perm-0001')->update([
             'active_entity_jid' => null,
             'status' => 'completed',
         ]);
+        self::assertFalse($guard->hasBlockingJid('120000009999@g.us'));
         self::assertFalse($guard->hasBlockingCommunityPermissionJid('120000009999@g.us'));
 
         // 4. Campaign group provision fence (in-flight vs completed).

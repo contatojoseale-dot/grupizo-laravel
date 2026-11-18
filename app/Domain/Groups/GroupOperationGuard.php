@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Groups;
 
+use App\Domain\WhatsApp\Contracts\CommunityPermissionGuardInterface;
 use Illuminate\Database\DatabaseManager;
 use PDO;
 
@@ -11,7 +12,7 @@ use PDO;
  * Queries active ledger and workflow fences so panel and API mutations never race
  * in-flight group metadata, photo, community permission, or group provisioning operations.
  */
-final class GroupOperationGuard
+final class GroupOperationGuard implements CommunityPermissionGuardInterface
 {
     public function __construct(
         private readonly DatabaseManager $db,
@@ -48,6 +49,11 @@ final class GroupOperationGuard
         $query->execute(['jid' => $jid]);
 
         return $query->fetchColumn() !== false;
+    }
+
+    public function hasBlockingJid(string $communityId): bool
+    {
+        return $this->hasBlockingCommunityPermissionJid($communityId);
     }
 
     public function hasBlockingCommunityPermissionJid(string $jid): bool
