@@ -37,7 +37,7 @@
         $navigation[] = [route('blacklist.index'), 'Lista de Bloqueio', 'blacklist', 'sidebar.navigation.blacklist'];
     }
     $navigation[] = ['#', 'Automações', 'automations', 'sidebar.navigation.automations'];
-    $navigation[] = ['#', 'Relatórios', 'reports', 'sidebar.navigation.reports'];
+    $navigation[] = [route('reports.index'), 'Relatórios', 'reports', 'sidebar.navigation.reports'];
 
     $icons = [
         'dashboard' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>',

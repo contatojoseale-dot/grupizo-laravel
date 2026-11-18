@@ -126,6 +126,30 @@ final class ReportRepository
     }
 
     /**
+     * Campanhas ativas (não excluídas) do cliente, as mais novas primeiro: as opções do formulário de relatório.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function campaignsForClientOwned(int $clientId, int $userId): array
+    {
+        $statement = $this->pdo()->prepare(
+            'SELECT campaigns.id, campaigns.name FROM campaigns '
+            . 'INNER JOIN clients ON clients.id = campaigns.client_id '
+            . 'WHERE campaigns.client_id = :client_id AND campaigns.deleted_at IS NULL '
+            . 'AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) '
+            . 'ORDER BY campaigns.created_at DESC, campaigns.id DESC'
+        );
+        $statement->execute(['client_id' => $clientId, 'user_id' => $userId]);
+
+        $campaigns = [];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $campaigns[] = ['id' => (int) $row['id'], 'name' => (string) $row['name']];
+        }
+
+        return $campaigns;
+    }
+
+    /**
      * @return array{items: list<array<string, mixed>>, total: int}
      */
     public function paginateForCampaignOwned(
