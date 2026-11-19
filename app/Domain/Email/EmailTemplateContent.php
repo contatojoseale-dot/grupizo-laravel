@@ -39,15 +39,21 @@ final class EmailTemplateContent
             $html = EmailHtmlSanitizer::clean($html);
         }
 
-        preg_match_all(self::VARIABLE, $subject . "\n" . $text . "\n" . $html, $matches);
-        foreach ($matches[1] as $match) {
-            $variable = strtolower($match);
+        foreach (self::variablesIn($subject . "\n" . $text . "\n" . $html) as $variable) {
             if (!in_array($variable, $allowedVariables, true)) {
                 throw new LogicException(__('email_templates.errors.unknown_variable', ['variable' => $variable]));
             }
         }
 
         return ['subject' => $subject, 'mode' => $mode, 'text' => $text, 'html' => $html];
+    }
+
+    /** @return list<string> */
+    public static function variablesIn(string $content): array
+    {
+        preg_match_all(self::VARIABLE, $content, $matches);
+
+        return array_values(array_unique(array_map('strtolower', $matches[1])));
     }
 
     /** @param array<string, mixed> $variables */

@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
-| Codex | 2026-11-18 21:47 | `codex/etapa-10-email-template-catalog` | Catálogo e provisionamento dos modelos padrão de e-mail | Portar os modelos de conta, equipe e relatórios do self-host, inserir só os ausentes e não reintegrar modelos comerciais, telas ou envio. |
 
 ## Perguntas abertas
 
@@ -37,6 +36,16 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:54: Codex (branch `codex/etapa-10-email-template-catalog`)
+
+- **Feito:** catálogo com 15 modelos padrão de conta, equipe e relatórios em pt-BR, en-US e es-ES, sem modelos
+  comerciais. `grupizo:provision-email-templates` usa o idioma da instalação ou `--locale` e só insere chaves ausentes.
+  Replicação do comando não modifica personalizações, status ou histórico. Sem disparo de e-mail ou seed automático.
+- **Validado:** 41 testes de e-mail (4 novos); na VPS isolada, 343 testes totais, 2.968 asserções e cobertura
+  PCOV de 74,18%. PHP 8.4.27, PostgreSQL 17.11 e Redis 7.4.12. Estilo, Larastan e ciclo de migrations também passaram.
+- **Próximo passo:** renderização do documento de e-mail com paridade do original, sem ligar o transporte.
+  A suíte da VPS foi rodada antes da integração do domínio de Automações na main; o CI do PR valida a base atual.
 
 ### 2026-11-18 21:47: Codex (branch `codex/etapa-10-email-template-catalog`)
 

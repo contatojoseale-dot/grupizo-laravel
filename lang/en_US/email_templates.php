@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    'catalog' => [
+        'invalid_locale' => 'Invalid locale. Use pt-BR, en-US or es-ES.',
+        'provisioned' => 'Templates added: :count. Locale: :locale.',
+    ],
     'errors' => [
         'template_missing' => 'Email template not found.',
         'revision_missing' => 'Email template revision not found.',

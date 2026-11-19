@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    'catalog' => [
+        'invalid_locale' => 'Idioma inválido. Use pt-BR, en-US ou es-ES.',
+        'provisioned' => 'Modelos adicionados: :count. Idioma: :locale.',
+    ],
     'errors' => [
         'template_missing' => 'Modelo de e-mail não encontrado.',
         'revision_missing' => 'Versão do modelo de e-mail não encontrada.',
