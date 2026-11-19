@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
-| Codex | 2026-11-18 21:30 | `codex/etapa-10-email-template-read` | `app/Domain/Email/EmailTemplateReader.php` e testes | Portar consultas e revisões de modelos persistidos, sem gravação, seed, telas ou envio. |
 
 ## Perguntas abertas
 
@@ -37,6 +36,17 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:34: Codex (branch `codex/etapa-10-email-template-read`)
+
+- **Feito:** `EmailTemplateReader` implementa consulta por chave, lista ordenada com filtros e histórico de revisões
+  por modelo. A relação de autoria usa `users`, porque o self-host não tem `admin_users`. Leituras não executam seed
+  como efeito colateral: o provisionamento de modelos padrão fica separado.
+- **Validado:** 33 testes da área de e-mail, incluindo 3 novos testes de integração; na suíte completa da VPS,
+  335 testes, 2.791 asserções, cobertura 74,01% e nenhuma falha. PHP 8.4.27, PostgreSQL 17.11 e Redis 7.4.12.
+  Larastan, PSR-12 e ciclo de migrations passaram. Nenhum deploy ou envio de e-mail.
+- **Próximo passo:** gravar e restaurar versões dos modelos com autorização, transação e auditoria; não ligar envio
+  nem interface antes dos testes correspondentes.
 
 ### 2026-11-18 21:27: Codex (branch `codex/etapa-10-email-template-rules`)
 
