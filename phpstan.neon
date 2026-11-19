@@ -39,3 +39,12 @@ parameters:
         - tests/Feature/Campaigns/CampaignPollResultsTest.php
         - tests/Feature/Campaigns/CampaignScheduledReplacementServiceTest.php
         - tests/Feature/Campaigns/CampaignWelcomeServiceTest.php
+        - tests/Feature/Mcp/McpCampaignBroadcastSendTest.php
+        - tests/Feature/Mcp/McpCommunityProvisionTest.php
+        - tests/Feature/Mcp/McpConfigurationRecoveryGuardTest.php
+        - tests/Feature/Mcp/McpContentSnapshotTest.php
+        - tests/Feature/Mcp/McpGroupMetadataEditTest.php
+        - tests/Feature/Mcp/McpLegacyBroadcastDisabledTest.php
+        - tests/Feature/Mcp/McpPollPrepareTest.php
+        - tests/Feature/Mcp/McpPollSendTest.php
+        - tests/Feature/Mcp/McpScheduleCreateTest.php
