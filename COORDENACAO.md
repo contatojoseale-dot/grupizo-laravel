@@ -25,7 +25,8 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex | 2026-11-18 21:37 | `codex/etapa-10-email-template-write` | Escrita de templates, revisão e testes | Portar edição e restauração de modelos com permissão de instalação, revisão, idempotência e auditoria transacionais; sem telas ou envio. |
+| Nenhuma | | | | |
+| Codex | 2026-11-18 21:47 | `codex/etapa-10-email-template-catalog` | Catálogo e provisionamento dos modelos padrão de e-mail | Portar os modelos de conta, equipe e relatórios do self-host, inserir só os ausentes e não reintegrar modelos comerciais, telas ou envio. |
 
 ## Perguntas abertas
 
@@ -36,6 +37,25 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:47: Codex (branch `codex/etapa-10-email-template-catalog`)
+
+- **Início:** PR #21 integrado com CI verde. Na referência, `EmailTemplateRepository::definitions` reúne modelos
+  por área e `syncDefaults` só insere as chaves ausentes. A porta deve preservar assunto, texto, variáveis e
+  sinalização de modelo obrigatório para conta, equipe e relatórios; não portar billing, trial, reembolso,
+  faturamento fiscal ou suporte comercial.
+- **Próximo passo:** adicionar provisionamento explícito, separado das leituras, com teste de repetição sem
+  sobrescrever conteúdo ou alterar revisões. Nenhum código do catálogo foi publicado.
+
+### 2026-11-18 21:43: Codex (branch `codex/etapa-10-email-template-write`)
+
+- **Feito:** `EmailTemplateWriter` permite editar, restaurar o padrão e restaurar uma revisão do mesmo modelo.
+  Confere administrador da instalação, reaproveita idempotência e trava o modelo durante a transação. Validação,
+  revisão anterior, gravação e auditoria sem conteúdo são atômicas; modelos obrigatórios continuam habilitados.
+- **Validado:** VPS com PHP 8.4.27, PostgreSQL 17.11 e Redis 7.4.12 isolados: 37 testes de e-mail (4 novos),
+  339 testes na suíte completa, 2.819 asserções e cobertura 74,12%. Larastan, PSR-12 e ciclo de migrations aprovados.
+- **Próximo passo:** catálogo inicial dos modelos pertinentes ao self-host, sem sobrescrever personalizações nem
+  reintroduzir modelos comerciais do SaaS. Sem deploy, envio de e-mail ou acesso ao banco operacional.
 
 ### 2026-11-18 21:37: Codex (branch `codex/etapa-10-email-template-write`)
 

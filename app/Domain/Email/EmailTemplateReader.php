@@ -47,7 +47,7 @@ final class EmailTemplateReader
             return null;
         }
         $row = (array) $record;
-        $row['variables'] = $this->decodeVariables((string) $row['variables_json']);
+        $row['variables'] = self::decodeVariables((string) $row['variables_json']);
         $row['is_customized'] = $this->isCustomized($row);
 
         return $row;
@@ -87,7 +87,7 @@ final class EmailTemplateReader
     }
 
     /** @return list<string> */
-    private function decodeVariables(string $json): array
+    public static function decodeVariables(string $json): array
     {
         try {
             $decoded = json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);

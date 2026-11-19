@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'errors' => [
+        'template_missing' => 'No se encontró la plantilla de correo.',
+        'revision_missing' => 'No se encontró la revisión de la plantilla de correo.',
+        'duplicate_write' => 'Este cambio ya se procesó.',
         'mode' => 'Selecciona el modo Texto o HTML.',
         'subject' => 'El asunto debe tener entre 3 y 200 caracteres.',
         'text' => 'El texto debe tener entre 20 y 12.000 caracteres.',
