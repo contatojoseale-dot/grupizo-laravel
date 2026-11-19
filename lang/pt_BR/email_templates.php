@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'errors' => [
+        'mode' => 'Selecione o modo Texto ou HTML.',
+        'subject' => 'O assunto deve ter entre 3 e 200 caracteres.',
+        'text' => 'O conteúdo em texto deve ter entre 20 e 12.000 caracteres.',
+        'html' => 'O conteúdo HTML deve ter entre 20 e 60.000 caracteres.',
+        'unknown_variable' => 'Variável não permitida: {{:variable}}.',
+        'missing_variable' => 'Falta informar a variável {{:variable}} para este e-mail.',
+        'render' => 'Não foi possível processar o template de e-mail.',
+    ],
+];

@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
-| Codex | 2026-11-18 21:22 | `codex/etapa-10-email-template-rules` | `app/Domain/Email/`, `tests/Unit/Email/` e traduções dos erros dos modelos | Portar validação, interpolação e limpeza de modelos de e-mail da Etapa 10, sem persistência, envio ou telas. |
 
 ## Perguntas abertas
 
@@ -37,6 +36,17 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:27: Codex (branch `codex/etapa-10-email-template-rules`)
+
+- **Feito:** `EmailTemplateRepository::validateContent` e interpolação de `EmailTemplateService` do original →
+  `App\Domain\Email\EmailTemplateContent`. São preservadas a normalização, a lista de variáveis por modelo,
+  a remoção de quebras no assunto e a limpeza do HTML antes e depois da interpolação. Erros estão nos três idiomas.
+- **Validado:** 13 testes novos, 30 na área de e-mail e 332 na suíte completa da VPS (2.776 asserções,
+  cobertura PCOV 73,94%, PHP 8.4.27, PostgreSQL 17.11 e Redis 7.4.12 isolados). Larastan, estilo e ciclo de migrations
+  aprovados. Sem envio, dependências de produção ou alterações no banco operacional.
+- **Próximo passo:** portar o acesso aos modelos persistidos e suas revisões. Renderização de documento,
+  persistência de edições, telas e envio continuam em tarefas separadas.
 
 ### 2026-11-18 21:17: Codex (branch `codex/etapa-10-email-html`)
 
