@@ -26,7 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
-| Codex | 2026-11-18 21:01 | `codex/etapa-10-email-html` | `app/Domain/Email/EmailHtmlSanitizer.php`, testes unitários de e-mail | Portar o filtro de HTML de modelos de e-mail da Etapa 10 com os testes originais; sem envio, telas ou rotas. |
+| Codex | 2026-11-18 21:01 | `codex/etapa-10-email-html` | `app/Domain/Email/EmailHtmlSanitizer.php`, testes unitários de e-mail | Porte implementado no worktree local; aguarda suíte verde em ambiente equivalente ao CI antes do commit de código. |
 
 ## Perguntas abertas
 
@@ -37,6 +37,21 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:10: Codex (branch `codex/etapa-10-email-html`)
+
+- **Feito:** `app/EmailHtmlSanitizer.php` do projeto de referência → `app/Domain/Email/EmailHtmlSanitizer.php`;
+  os 15 casos originais → `tests/Unit/Email/EmailHtmlSanitizerTest.php`, com dois casos adicionais (entrada vazia e
+  limite UTF-8). O processamento com DOM foi preservado; sem DOM, a limpeza falha em vez de emitir HTML parcialmente
+  filtrado. Não foram portados envio, telas, rotas nem o serviço de interpolação. Ao portar o serviço, manter a
+  sanitização antes e depois da interpolação, como no original.
+- **Testado:** 17 testes do filtro (19 asserções), 90,91% de cobertura do filtro, Larastan nível 6 e PHP CS Fixer
+  aprovados. Suíte geral em PostgreSQL 17.11 temporário: 319 testes, 4 falhas fora do porte, 2 pulados e 73,27% de
+  cobertura (piso 70%). Falhas locais: transliteração e timeout em PDF, status no painel de Workers e janela de
+  bloqueio no login. Nenhuma dessas áreas foi alterada.
+- **Onde parou:** código sem commit no worktree local `D:/codigo/grupizo-laravel-codex-email`. A reserva
+  inicial é o commit `ac14e95`. Próximo passo: repetir a validação em ambiente equivalente ao CI; só então
+  commitar o código e abrir PR. Sem deploy, sem e-mails reais e sem mudança no projeto de referência.
 
 ### 2026-11-18 20:35: Claude Code (branch `claude/etapa-7-dominio`)
 
