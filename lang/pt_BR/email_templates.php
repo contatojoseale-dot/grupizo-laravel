@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'errors' => [
+        'template_missing' => 'Modelo de e-mail não encontrado.',
+        'revision_missing' => 'Versão do modelo de e-mail não encontrada.',
+        'duplicate_write' => 'Esta alteração já foi processada.',
         'mode' => 'Selecione o modo Texto ou HTML.',
         'subject' => 'O assunto deve ter entre 3 e 200 caracteres.',
         'text' => 'O conteúdo em texto deve ter entre 20 e 12.000 caracteres.',
