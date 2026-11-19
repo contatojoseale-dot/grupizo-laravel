@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
+| Codex | 2026-11-18 21:37 | `codex/etapa-10-email-template-write` | Escrita de templates, revisão e testes | Portar edição e restauração de modelos com permissão de instalação, revisão, idempotência e auditoria transacionais; sem telas ou envio. |
 
 ## Perguntas abertas
 
@@ -36,6 +37,16 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:37: Codex (branch `codex/etapa-10-email-template-write`)
+
+- **Início:** conferido `EmailTemplateRepository::saveContent`, `restoreDefault` e `restoreRevision` na referência.
+  A instalação Laravel já tem `InstallationAdministration`, `installation_configuration_writes` para idempotência
+  e `AuditLogger::recordStrict`; reaproveitar esses contratos e as tabelas atuais, sem reintroduzir o backoffice SaaS.
+- **Critérios da próxima entrega:** impedir escrita por não administradores e replay da mesma chave; manter modelos
+  obrigatórios habilitados; salvar revisão anterior e auditoria na mesma transação; restringir restauração ao modelo
+  da revisão e passar novamente pelo validador do PR #19. Não expor o conteúdo do e-mail na auditoria.
+- **Ponto de partida:** PRs #18, #19 e #20 integrados; nenhuma alteração de código da escrita neste ponto.
 
 ### 2026-11-18 21:34: Codex (branch `codex/etapa-10-email-template-read`)
 
