@@ -46,6 +46,8 @@ parameters:
         - tests/Feature/Mcp/McpCampaignNumberAssignTest.php
         - tests/Feature/Mcp/McpCampaignNumberRemoveTest.php
         - tests/Feature/Mcp/McpCampaignNumbersSettingsTest.php
+        - tests/Feature/Mcp/McpCampaignTombstoneRepositoryTest.php
+        - tests/Feature/Mcp/McpCampaignWriteTest.php
         - tests/Feature/Mcp/McpCommunityProvisionTest.php
         - tests/Feature/Mcp/McpCommunityTextSendTest.php
         - tests/Feature/Mcp/McpCommunityUnlinkTest.php
@@ -58,6 +60,8 @@ parameters:
         - tests/Feature/Mcp/McpContactTagsBulkTest.php
         - tests/Feature/Mcp/McpContactWriteTest.php
         - tests/Feature/Mcp/McpContactsImportTest.php
+        - tests/Feature/Mcp/McpContentAssetToolsTest.php
+        - tests/Feature/Mcp/McpContentAssetsTest.php
         - tests/Feature/Mcp/McpContentSnapshotTest.php
         - tests/Feature/Mcp/McpGroupMetadataEditTest.php
         - tests/Feature/Mcp/McpGroupPhotoTest.php

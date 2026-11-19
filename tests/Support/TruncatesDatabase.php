@@ -30,6 +30,13 @@ trait TruncatesDatabase
             'id' => 1, 'provider' => 'smtp', 'smtp_port' => 587, 'smtp_encryption' => 'tls', 'from_name' => 'Grupizo',
             'timeout_seconds' => 15, 'max_retries' => 3, 'enabled' => false, 'created_at' => now(), 'updated_at' => now(),
         ]);
+        // Os testes portados do original inserem linhas com IDs fixos (10, 300, 400...) sem avançar as sequences; no
+        // PostgreSQL as linhas criadas depois pelo código receberiam esses mesmos IDs. Começar em 100000 evita a colisão.
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            foreach (DB::select("SELECT sequence_name FROM information_schema.sequences WHERE sequence_schema = 'public'") as $sequence) {
+                DB::statement('SELECT setval(?, 100000, false)', [$sequence->sequence_name]);
+            }
+        }
     }
 
     protected function tearDown(): void
