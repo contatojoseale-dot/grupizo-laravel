@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
-| Codex | 2026-11-18 21:57 | `codex/etapa-10-email-template-render` | Renderização dos modelos de e-mail e testes | Portar composição de assunto, texto e HTML do original, sem ativar SMTP, trocar os fluxos de autenticação ou criar telas. |
 
 ## Perguntas abertas
 
@@ -37,6 +36,17 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 22:16: Codex (branch `codex/etapa-10-email-template-render`)
+
+- **Feito:** renderizador de modelo salvo compõe assunto, texto e HTML. O modo texto mantém layout, chamada para ação
+  e rodapé da referência, usando a marca já versionada e a URL da instalação, sem o asset privado histórico.
+  O modo HTML retorna fragmento limpo, com variáveis escapadas para não virarem marcação e URLs conferidas após interpolação.
+  Não preenche dados do destinatário com exemplos nem conecta o transporte.
+- **Validado:** 46 testes de e-mail, 5 novos; suíte isolada na VPS com 359 testes, 3.068 asserções e cobertura PCOV 70,78%.
+  Larastan, PSR-12, migrations e prévia Chrome/Playwright a 900 e 390 px passaram. O runner PHP precisou de mais
+  memória para executar a suíte completa com PCOV; sem mudança no ambiente operacional.
+- **Próximo passo:** enfileirar mensagens sem ligar SMTP; não alterar autenticação ou enviar e-mails reais.
 
 ### 2026-11-18 21:57: Codex (branch `codex/etapa-10-email-template-render`)
 
