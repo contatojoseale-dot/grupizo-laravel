@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
+| Codex | 2026-11-18 21:57 | `codex/etapa-10-email-template-render` | Renderização dos modelos de e-mail e testes | Portar composição de assunto, texto e HTML do original, sem ativar SMTP, trocar os fluxos de autenticação ou criar telas. |
 
 ## Perguntas abertas
 
@@ -36,6 +37,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:57: Codex (branch `codex/etapa-10-email-template-render`)
+
+- **Início:** catálogo do PR #22 integrado após CI verde com o domínio de Automações na base.
+  O próximo recorte reaproveita `EmailTemplateContent`, `EmailTemplateReader` e a composição do
+  `EmailTemplateService::renderTemplate` da referência. Conferido que o layout original busca um asset
+  histórico via `email-asset.php`; não introduzir dependência da instalação antiga nem URL externa fixa.
+- **Critérios:** resultado determinístico para assunto/texto/HTML, identidade do original, variáveis e links
+  validados, sem transporte ou mudanças no fluxo real de autenticação. Nenhum código novo de renderização foi publicado.
 
 ### 2026-11-18 21:54: Codex (branch `codex/etapa-10-email-template-catalog`)
 
