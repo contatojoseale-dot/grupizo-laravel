@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Codex | 2026-11-18 22:20 | `codex/etapa-10-email-template-queue` | Enfileiramento de modelos de e-mail e testes | Gravar mensagens renderizadas e criptografadas na fila existente, sem worker de envio, SMTP ou alterações no login. |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
 
 ## Perguntas abertas
@@ -36,6 +37,14 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 22:20: Codex (branch `codex/etapa-10-email-template-queue`)
+
+- **Início:** renderização do PR #24 integrada após CI verde. Conferidos `EmailService::queueTemplate`,
+  `EmailDeliveryRepository::enqueue` da referência e a tabela `email_logs` no Laravel. Reutilizar a tabela
+  e a criptografia de dados existente; não incluir corpo, HTML ou códigos de recuperação nos logs.
+- **Próximo passo:** implementar o enfileiramento explícito com destinatário válido e modelo habilitado,
+  persistência cifrada e testes isolados. Não publicar código de envio nem mexer no sistema operacional da VPS.
 
 ### 2026-11-18 22:16: Codex (branch `codex/etapa-10-email-template-render`)
 
