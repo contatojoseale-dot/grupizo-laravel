@@ -39,15 +39,21 @@ final class EmailTemplateContent
             $html = EmailHtmlSanitizer::clean($html);
         }
 
-        preg_match_all(self::VARIABLE, $subject . "\n" . $text . "\n" . $html, $matches);
-        foreach ($matches[1] as $match) {
-            $variable = strtolower($match);
+        foreach (self::variablesIn($subject . "\n" . $text . "\n" . $html) as $variable) {
             if (!in_array($variable, $allowedVariables, true)) {
                 throw new LogicException(__('email_templates.errors.unknown_variable', ['variable' => $variable]));
             }
         }
 
         return ['subject' => $subject, 'mode' => $mode, 'text' => $text, 'html' => $html];
+    }
+
+    /** @return list<string> */
+    public static function variablesIn(string $content): array
+    {
+        preg_match_all(self::VARIABLE, $content, $matches);
+
+        return array_values(array_unique(array_map('strtolower', $matches[1])));
     }
 
     /** @param array<string, mixed> $variables */
@@ -68,20 +74,22 @@ final class EmailTemplateContent
     public function renderHtml(string $html, array $variables): string
     {
         // Link placeholders survive the first pass; the resolved URL must pass the same filter.
-        return EmailHtmlSanitizer::clean($this->interpolate(EmailHtmlSanitizer::clean($html), $variables));
+        return EmailHtmlSanitizer::clean($this->interpolate(EmailHtmlSanitizer::clean($html), $variables, escapeHtml: true));
     }
 
     /** @param array<string, mixed> $variables */
-    private function interpolate(string $content, array $variables): string
+    private function interpolate(string $content, array $variables, bool $escapeHtml = false): string
     {
-        $result = preg_replace_callback(self::VARIABLE, static function (array $match) use ($variables): string {
+        $result = preg_replace_callback(self::VARIABLE, static function (array $match) use ($variables, $escapeHtml): string {
             $key = strtolower($match[1]);
             $value = $variables[$key] ?? null;
             if (!is_scalar($value) && !$value instanceof Stringable) {
                 throw new LogicException(__('email_templates.errors.missing_variable', ['variable' => $key]));
             }
 
-            return trim((string) $value);
+            $value = trim((string) $value);
+
+            return $escapeHtml ? htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : $value;
         }, $content);
 
         if ($result === null) {

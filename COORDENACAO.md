@@ -25,8 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `config/grupizo.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas |
-| Codex | 2026-11-18 21:47 | `codex/etapa-10-email-template-catalog` | Catálogo e provisionamento dos modelos padrão de e-mail | Portar os modelos de conta, equipe e relatórios do self-host, inserir só os ausentes e não reintegrar modelos comerciais, telas ou envio. |
+| Nenhuma | | | | |
 
 ## Perguntas abertas
 
@@ -37,6 +36,74 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-19 01:16: Claude Code (branch `claude/etapa-9-mcp-dominio`)
+
+- **Feito:** domínio do MCP portado em `app/Domain/Mcp/` (61 classes: ferramentas de leitura e escrita, aprovações,
+  execução aprovada, idempotência, conteúdo, agendamentos, OAuth). Os arquivos do original com várias classes
+  (entidades e repositórios OAuth) foram separados, uma classe por arquivo.
+- **Pacotes novos:** `mcp/sdk`, `league/oauth2-server`, `nyholm/psr7`, `nyholm/psr7-server`.
+- **Correção importante em todos os domínios portados:** o código antigo abria transações direto no PDO; quando chamava
+  um repositório no estilo Laravel (ex.: `ContactRepository` dentro das ferramentas do MCP), o `DB::transaction()`
+  tentava abrir outra transação e quebrava. Agora usa `LegacyDb::begin/commit/rollBack`, que passam pelo contador do
+  Laravel (a transação interna vira savepoint). **Quem portar código novo do original deve usar esses três métodos.**
+- **Outras mudanças:** `ManagedMedia::stageVoiceNoteBytes` (mensagem de voz com ffmpeg); `McpProtocolSessionStore` usa o
+  Redis do Laravel; o CI instala ffmpeg; `TruncatesDatabase` coloca as sequences em 100000 (os testes portados usam IDs
+  fixos sem avançar a sequence).
+- **Testes:** 38 smoke tests do MCP convertidos e 4 testes novos (leituras, escopos, contexto do token/cancelamentos,
+  configuração de Comunidades) e mais um do motor de automações. Cobertura do CI: 70,31%.
+- **Ficaram de fora (20 testes do MCP do original):** os de concorrência no PostgreSQL isolado e os que montavam
+  esquemas SQLite próprios ou dependiam de fixtures HTTP. A lista está nos nomes `mcp_postgres_*`, `mcp_oauth*`,
+  `mcp_schedule_edit*`, `mcp_schedule_route*`, `mcp_community_permissions`, `mcp_http_read_tools` etc. do original.
+- **Próximo passo:** telas de Campanhas (`campaigns.php`, `campaign.php`, APIs `campaign-*`/`community-*`, `join.php`),
+  depois Automações e MCP (servidor `/mcp`, OAuth, consentimento e configurações).
+
+### 2026-11-19 00:35: Codex (branch `codex/etapa-10-email-template-queue`)
+
+- **Feito:** `EmailTemplateQueue` valida o destinatário, bloqueia leitura concorrente de edição do modelo
+  durante a inserção e grava a mensagem cifrada na fila existente. O assunto com código de acesso não vai para
+  metadados de mensagens sensíveis. O destinatário normalizado prevalece sobre a variável de e-mail do chamador.
+- **Validado:** 49 testes de e-mail (3 novos); VPS isolada com 362 testes, 3.098 asserções e cobertura PCOV 70,84%.
+  Larastan, PSR-12 e migrations passaram. Transporte não acionado; sem deploy ou acesso ao banco operacional.
+- **Próximo passo:** reserva concorrente de tarefas e transições de execução, ainda sem iniciar transporte SMTP.
+
+### 2026-11-18 22:20: Codex (branch `codex/etapa-10-email-template-queue`)
+
+- **Início:** renderização do PR #24 integrada após CI verde. Conferidos `EmailService::queueTemplate`,
+  `EmailDeliveryRepository::enqueue` da referência e a tabela `email_logs` no Laravel. Reutilizar a tabela
+  e a criptografia de dados existente; não incluir corpo, HTML ou códigos de recuperação nos logs.
+- **Próximo passo:** implementar o enfileiramento explícito com destinatário válido e modelo habilitado,
+  persistência cifrada e testes isolados. Não publicar código de envio nem mexer no sistema operacional da VPS.
+
+### 2026-11-18 22:16: Codex (branch `codex/etapa-10-email-template-render`)
+
+- **Feito:** renderizador de modelo salvo compõe assunto, texto e HTML. O modo texto mantém layout, chamada para ação
+  e rodapé da referência, usando a marca já versionada e a URL da instalação, sem o asset privado histórico.
+  O modo HTML retorna fragmento limpo, com variáveis escapadas para não virarem marcação e URLs conferidas após interpolação.
+  Não preenche dados do destinatário com exemplos nem conecta o transporte.
+- **Validado:** 46 testes de e-mail, 5 novos; suíte isolada na VPS com 359 testes, 3.068 asserções e cobertura PCOV 70,78%.
+  Larastan, PSR-12, migrations e prévia Chrome/Playwright a 900 e 390 px passaram. O runner PHP precisou de mais
+  memória para executar a suíte completa com PCOV; sem mudança no ambiente operacional.
+- **Próximo passo:** enfileirar mensagens sem ligar SMTP; não alterar autenticação ou enviar e-mails reais.
+
+### 2026-11-18 21:57: Codex (branch `codex/etapa-10-email-template-render`)
+
+- **Início:** catálogo do PR #22 integrado após CI verde com o domínio de Automações na base.
+  O próximo recorte reaproveita `EmailTemplateContent`, `EmailTemplateReader` e a composição do
+  `EmailTemplateService::renderTemplate` da referência. Conferido que o layout original busca um asset
+  histórico via `email-asset.php`; não introduzir dependência da instalação antiga nem URL externa fixa.
+- **Critérios:** resultado determinístico para assunto/texto/HTML, identidade do original, variáveis e links
+  validados, sem transporte ou mudanças no fluxo real de autenticação. Nenhum código novo de renderização foi publicado.
+
+### 2026-11-18 21:54: Codex (branch `codex/etapa-10-email-template-catalog`)
+
+- **Feito:** catálogo com 15 modelos padrão de conta, equipe e relatórios em pt-BR, en-US e es-ES, sem modelos
+  comerciais. `grupizo:provision-email-templates` usa o idioma da instalação ou `--locale` e só insere chaves ausentes.
+  Replicação do comando não modifica personalizações, status ou histórico. Sem disparo de e-mail ou seed automático.
+- **Validado:** 41 testes de e-mail (4 novos); na VPS isolada, 343 testes totais, 2.968 asserções e cobertura
+  PCOV de 74,18%. PHP 8.4.27, PostgreSQL 17.11 e Redis 7.4.12. Estilo, Larastan e ciclo de migrations também passaram.
+- **Próximo passo:** renderização do documento de e-mail com paridade do original, sem ligar o transporte.
+  A suíte da VPS foi rodada antes da integração do domínio de Automações na main; o CI do PR valida a base atual.
 
 ### 2026-11-18 21:47: Codex (branch `codex/etapa-10-email-template-catalog`)
 
