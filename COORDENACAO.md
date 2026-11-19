@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
-| Codex | 2026-11-18 21:01 | `codex/etapa-10-email-html` | `app/Domain/Email/EmailHtmlSanitizer.php`, testes unitários de e-mail | Porte implementado no worktree local; aguarda suíte verde em ambiente equivalente ao CI antes do commit de código. |
 
 ## Perguntas abertas
 
@@ -37,6 +36,16 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:17: Codex (branch `codex/etapa-10-email-html`)
+
+- **Entregue para revisão:** filtro de HTML dos modelos de e-mail da Etapa 10 e testes, no mesmo commit desta entrada.
+- **Validação na VPS:** fontes locais conferidas por SHA-256; PHP 8.4.27, PostgreSQL 17.11 descartável e Redis 7.4.12
+  em rede Docker isolada. Migrations (aplicar, reverter, reaplicar), Larastan nível 6 e PSR-12 aprovados.
+  Suíte completa: 319 testes, 2.748 asserções, nenhuma falha, cobertura PCOV de 73,88% (piso de 70%).
+  Os 17 testes do filtro também passaram isoladamente. As quatro falhas observadas no Windows não ocorreram no Linux.
+- **Próximo passo:** revisão e integração do PR; o porte dos modelos e do envio de e-mail continua separado.
+  Sem deploy, sem envio real e sem acesso ao banco operacional.
 
 ### 2026-11-18 21:10: Codex (branch `codex/etapa-10-email-html`)
 
