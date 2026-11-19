@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
+| Codex | 2026-11-18 21:47 | `codex/etapa-10-email-template-catalog` | Catálogo e provisionamento dos modelos padrão de e-mail | Portar os modelos de conta, equipe e relatórios do self-host, inserir só os ausentes e não reintegrar modelos comerciais, telas ou envio. |
 
 ## Perguntas abertas
 
@@ -36,6 +37,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:47: Codex (branch `codex/etapa-10-email-template-catalog`)
+
+- **Início:** PR #21 integrado com CI verde. Na referência, `EmailTemplateRepository::definitions` reúne modelos
+  por área e `syncDefaults` só insere as chaves ausentes. A porta deve preservar assunto, texto, variáveis e
+  sinalização de modelo obrigatório para conta, equipe e relatórios; não portar billing, trial, reembolso,
+  faturamento fiscal ou suporte comercial.
+- **Próximo passo:** adicionar provisionamento explícito, separado das leituras, com teste de repetição sem
+  sobrescrever conteúdo ou alterar revisões. Nenhum código do catálogo foi publicado.
 
 ### 2026-11-18 21:43: Codex (branch `codex/etapa-10-email-template-write`)
 
