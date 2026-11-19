@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
 | Codex | 2026-11-18 21:37 | `codex/etapa-10-email-template-write` | Escrita de templates, revisão e testes | Portar edição e restauração de modelos com permissão de instalação, revisão, idempotência e auditoria transacionais; sem telas ou envio. |
 
 ## Perguntas abertas
