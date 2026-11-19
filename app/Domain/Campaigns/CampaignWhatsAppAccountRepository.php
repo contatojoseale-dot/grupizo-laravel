@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\WhatsApp\WhatsAppAccountRepository;
 use App\Domain\WhatsApp\WhatsAppConnector;
+use App\Support\LegacyDb;
 use Closure;
 use DomainException;
 use Illuminate\Support\Facades\Log;
@@ -20,7 +20,7 @@ final class CampaignWhatsAppAccountRepository
     /** @return list<array<string, mixed>> */
     public function allForCampaign(int $campaignId, int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_whatsapp_accounts.id AS association_id, campaign_whatsapp_accounts.campaign_id, '
             . 'campaign_whatsapp_accounts.whatsapp_account_id, campaign_whatsapp_accounts.execution_weight, '
             . 'campaign_whatsapp_accounts.is_primary, campaign_whatsapp_accounts.provisioning_status, '
@@ -45,7 +45,7 @@ final class CampaignWhatsAppAccountRepository
     /** @return list<array<string, mixed>> */
     public function availableForCampaign(int $campaignId, int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT whatsapp_accounts.id, whatsapp_accounts.connection_id, whatsapp_accounts.display_name, '
             . 'whatsapp_accounts.phone_number, whatsapp_accounts.connection_status '
             . 'FROM campaigns '
@@ -102,12 +102,12 @@ final class CampaignWhatsAppAccountRepository
         return ['actor' => ['id' => (int)$actor['whatsapp_account_id'], 'connection_id' => (string)$actor['connection_id']],
             'account' => ['id' => $whatsappAccountId, 'connection_id' => (string)$target['connection_id'],
                 'phone_number' => (string)$target['phone_number']],
-            'targets' => $this->provisioningTargets(CampaignDb::connection(), $campaignId)];
+            'targets' => $this->provisioningTargets(LegacyDb::connection(), $campaignId)];
     }
 
     public function ensurePrimaryAccount(PDO $pdo, int $campaignId, int $whatsappAccountId): void
     {
-        $sql = match (CampaignDb::driver()) {
+        $sql = match (LegacyDb::driver()) {
             'pgsql' => 'INSERT INTO campaign_whatsapp_accounts (campaign_id, whatsapp_account_id, execution_weight, is_primary, provisioning_status, last_provisioned_at) '
                 . 'VALUES (:campaign_id, :account_id, 100, TRUE, :status, CURRENT_TIMESTAMP) ON CONFLICT (campaign_id, whatsapp_account_id) DO NOTHING',
             default => 'INSERT OR IGNORE INTO campaign_whatsapp_accounts (campaign_id, whatsapp_account_id, execution_weight, is_primary, provisioning_status, last_provisioned_at) '
@@ -128,7 +128,7 @@ final class CampaignWhatsAppAccountRepository
         int $userId,
         ?string $mcpApprovalId = null
     ): array {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -138,7 +138,7 @@ final class CampaignWhatsAppAccountRepository
                 . 'INNER JOIN clients ON clients.id = campaigns.client_id '
                 . 'WHERE campaigns.id = :campaign_id '
                 . 'AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $campaignSql .= ' FOR UPDATE';
             }
             $campaignStatement = $pdo->prepare($campaignSql);
@@ -150,7 +150,7 @@ final class CampaignWhatsAppAccountRepository
             if ($this->guardTableExists($pdo, 'mcp_campaign_number_additions')) {
                 $guard = $pdo->prepare('SELECT approval_id FROM mcp_campaign_number_additions '
                     . 'WHERE active_campaign_id=:campaign_id AND active_account_id=:account_id LIMIT 1'
-                    . (CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+                    . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
                 $guard->execute(['campaign_id' => $campaignId, 'account_id' => $whatsappAccountId]);
                 $activeApproval = $guard->fetchColumn();
                 if ($activeApproval !== false && $activeApproval !== $mcpApprovalId) {
@@ -230,7 +230,7 @@ final class CampaignWhatsAppAccountRepository
 
     public function markProvisioned(int $campaignId, int $whatsappAccountId, int $userId): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -259,7 +259,7 @@ final class CampaignWhatsAppAccountRepository
 
     public function markProvisioningFailed(int $campaignId, int $whatsappAccountId, string $message): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $statement = $pdo->prepare(
@@ -294,7 +294,7 @@ final class CampaignWhatsAppAccountRepository
         if (!in_array($distributionMode, ['equal', 'custom'], true)) {
             throw new InvalidArgumentException('Modo de distribuição inválido.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $this->assertOwnedCampaign($pdo, $campaignId, $userId, true);
@@ -357,7 +357,7 @@ final class CampaignWhatsAppAccountRepository
      */
     public function removeFromCampaign(int $campaignId, int $whatsappAccountId, int $userId, ?Closure $onApplied = null): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -367,7 +367,7 @@ final class CampaignWhatsAppAccountRepository
             $this->assertNoPendingNumberAddition($pdo, $campaignId);
             $accountsSql = "SELECT id, whatsapp_account_id, is_primary, execution_weight FROM campaign_whatsapp_accounts "
                 . "WHERE campaign_id = :campaign_id AND provisioning_status = 'active' ORDER BY is_primary DESC, id ASC";
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $accountsSql .= ' FOR UPDATE';
             }
             $accounts = $pdo->prepare($accountsSql);
@@ -438,7 +438,7 @@ final class CampaignWhatsAppAccountRepository
                 if ((int)$flags['welcome_private_enabled'] === 1 || (int)$flags['welcome_full_enabled'] === 1) {
                     throw new DomainException('Desative e sincronize as boas-vindas antes de trocar o número principal.');
                 }
-                $q = $pdo->prepare('SELECT connection_id FROM whatsapp_accounts WHERE id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+                $q = $pdo->prepare('SELECT connection_id FROM whatsapp_accounts WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
                 $q->execute([$replacementAccountId]);
                 $this->assertWelcomeConfigurationAvailable($pdo, rtrim((string)$q->fetchColumn()));
             }
@@ -456,8 +456,8 @@ final class CampaignWhatsAppAccountRepository
                 $updateCampaign = $pdo->prepare('UPDATE campaigns SET whatsapp_account_id = :account_id WHERE id = :campaign_id');
                 $updateCampaign->execute(['account_id' => $replacementAccountId, 'campaign_id' => $campaignId]);
 
-                $falseLiteral = CampaignDb::isPostgreSql() ? 'FALSE' : '0';
-                $trueLiteral = CampaignDb::isPostgreSql() ? 'TRUE' : '1';
+                $falseLiteral = LegacyDb::isPostgreSql() ? 'FALSE' : '0';
+                $trueLiteral = LegacyDb::isPostgreSql() ? 'TRUE' : '1';
                 $pdo->prepare("UPDATE campaign_whatsapp_accounts SET is_primary = {$falseLiteral} WHERE campaign_id = :campaign_id")
                     ->execute(['campaign_id' => $campaignId]);
                 $promote = $pdo->prepare(
@@ -503,12 +503,12 @@ final class CampaignWhatsAppAccountRepository
      */
     public function assignBroadcastTargets(int $broadcastId, int $campaignId, int $userId): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $this->assertOwnedCampaign($pdo, $campaignId, $userId, true);
             $broadcastSql = 'SELECT whatsapp_account_id FROM campaign_broadcasts WHERE id = :broadcast_id AND campaign_id = :campaign_id LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $broadcastSql .= ' FOR UPDATE';
             }
             $broadcast = $pdo->prepare($broadcastSql);
@@ -520,7 +520,7 @@ final class CampaignWhatsAppAccountRepository
 
             $targetSql = 'SELECT id, community_jid, whatsapp_account_id FROM campaign_broadcast_targets '
                 . 'WHERE broadcast_id = :broadcast_id ORDER BY id ASC';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $targetSql .= ' FOR UPDATE';
             }
             $targetStatement = $pdo->prepare($targetSql);
@@ -562,7 +562,7 @@ final class CampaignWhatsAppAccountRepository
             }
 
             $stateSql = 'SELECT next_slot FROM campaign_whatsapp_routing_state WHERE campaign_id = :campaign_id LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $stateSql .= ' FOR UPDATE';
             }
             $state = $pdo->prepare($stateSql);
@@ -660,12 +660,12 @@ final class CampaignWhatsAppAccountRepository
     /** @return list<array<string,mixed>> */
     public function activeSecondaryAccounts(int $campaignId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT whatsapp_accounts.id, whatsapp_accounts.connection_id, whatsapp_accounts.display_name, whatsapp_accounts.phone_number '
             . 'FROM campaign_whatsapp_accounts '
             . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaign_whatsapp_accounts.whatsapp_account_id '
             . 'WHERE campaign_whatsapp_accounts.campaign_id = :campaign_id AND campaign_whatsapp_accounts.is_primary = '
-            . (CampaignDb::isPostgreSql() ? 'FALSE ' : '0 ')
+            . (LegacyDb::isPostgreSql() ? 'FALSE ' : '0 ')
             . "AND campaign_whatsapp_accounts.provisioning_status = 'active' ORDER BY campaign_whatsapp_accounts.id ASC"
         );
         $statement->execute(['campaign_id' => $campaignId]);
@@ -809,7 +809,7 @@ final class CampaignWhatsAppAccountRepository
     /** @return list<array{type:string,id:string,inviteUrl:?string}> */
     public function currentProvisioningTargets(int $campaignId, int $userId): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $this->assertOwnedCampaign($pdo, $campaignId, $userId, false);
         return $this->provisioningTargets($pdo, $campaignId);
     }
@@ -837,7 +837,7 @@ final class CampaignWhatsAppAccountRepository
             return;
         }
         $q = $pdo->prepare('SELECT wa.connection_id FROM whatsapp_accounts wa INNER JOIN campaigns c ON c.whatsapp_account_id=wa.id WHERE c.id=?'
-            .(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            .(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
         $q->execute([$campaignId]);
         $connection = $q->fetchColumn();
         if (is_string($connection)) {
@@ -866,7 +866,7 @@ final class CampaignWhatsAppAccountRepository
 
     private function campaignHasCommunityDestinations(int $campaignId): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "SELECT 1 FROM campaign_community_instances WHERE campaign_id = :campaign_id AND status IN ('active', 'full') AND community_jid IS NOT NULL AND community_jid <> '' LIMIT 1"
         );
         $statement->execute(['campaign_id' => $campaignId]);
@@ -885,7 +885,7 @@ final class CampaignWhatsAppAccountRepository
     /** Fixed table names only; older installations can lack newer MCP ledgers. */
     private function guardTableExists(PDO $pdo, string $table): bool
     {
-        if (CampaignDb::isPostgreSql()) {
+        if (LegacyDb::isPostgreSql()) {
             $query = $pdo->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=current_schema() AND table_name=:table');
         } else {
             $query = $pdo->prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=:table");
@@ -929,7 +929,7 @@ final class CampaignWhatsAppAccountRepository
         $sql = 'SELECT campaigns.id, campaigns.whatsapp_account_id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE campaigns.id = :campaign_id '
             . 'AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) LIMIT 1';
-        if ($lock && CampaignDb::supportsForUpdate()) {
+        if ($lock && LegacyDb::supportsForUpdate()) {
             $sql .= ' FOR UPDATE';
         }
         $statement = $pdo->prepare($sql);

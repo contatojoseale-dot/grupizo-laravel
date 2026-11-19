@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Media\ManagedMedia;
 use App\Domain\Security\AuditLogger;
+use App\Support\LegacyDb;
 use Closure;
 use DomainException;
 use Illuminate\Support\Facades\Log;
@@ -228,7 +228,7 @@ final class CampaignCommunityImportWorkflow
         if (!is_array(app(CampaignRepository::class)->forUser($campaignId, $userId))) {
             return [];
         }
-        $query = CampaignDb::connection()->prepare('SELECT id,community_jid,community_sequence,import_progress '
+        $query = LegacyDb::connection()->prepare('SELECT id,community_jid,community_sequence,import_progress '
             . "FROM campaign_community_instances WHERE campaign_id = :campaign_id AND import_progress IS NOT NULL "
             . "AND import_progress NOT IN ('completed','') AND status IN ('creating','active') "
             . 'AND reservation_connection_id IS NOT NULL AND community_jid IS NOT NULL ORDER BY community_sequence ASC');
@@ -246,7 +246,7 @@ final class CampaignCommunityImportWorkflow
         if (!is_array($campaign)) {
             throw new DomainException('Campanha não autorizada.');
         }
-        $query = CampaignDb::connection()->prepare('SELECT id,campaign_id,community_sequence,community_jid,creation_key,reservation_connection_id,'
+        $query = LegacyDb::connection()->prepare('SELECT id,campaign_id,community_sequence,community_jid,creation_key,reservation_connection_id,'
             . 'import_progress,import_progress_updated_at,invite_url,status FROM campaign_community_instances '
             . 'WHERE id = :id AND campaign_id = :campaign_id');
         $query->execute(['id' => $reserved['instance_id'], 'campaign_id' => $campaignId]);
@@ -265,7 +265,7 @@ final class CampaignCommunityImportWorkflow
     /** @param array<string,mixed> $row */
     private static function transition(array $row, string $from, string $to, ?string $invite = null): bool
     {
-        $query = CampaignDb::connection()->prepare('UPDATE campaign_community_instances SET import_progress = :to,'
+        $query = LegacyDb::connection()->prepare('UPDATE campaign_community_instances SET import_progress = :to,'
             . 'import_progress_updated_at = CURRENT_TIMESTAMP' . ($invite !== null ? ', invite_url = :invite' : '')
             . ' WHERE id = :id AND campaign_id = :campaign_id AND creation_key = :key AND import_progress = :from');
         $params = ['to' => $to, 'id' => $row['id'], 'campaign_id' => $row['campaign_id'],
@@ -280,7 +280,7 @@ final class CampaignCommunityImportWorkflow
     /** @param array<string,mixed> $row */
     private static function complete(array $row, int $userId): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $query = $pdo->prepare('UPDATE campaign_community_instances SET import_progress = :completed,'

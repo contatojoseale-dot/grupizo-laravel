@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Campaigns;
 
 use App\Domain\Campaigns\CampaignEngagementRepository;
-use App\Domain\Campaigns\Support\CampaignDb;
+use App\Support\LegacyDb;
 use Tests\Support\CampaignFixtures;
 use Tests\Support\TruncatesDatabase;
 use Tests\TestCase;
@@ -23,7 +23,7 @@ final class CampaignEngagementTest extends TestCase
 
 
         try {
-            $pdo = CampaignDb::connection();
+            $pdo = LegacyDb::connection();
             $pdo->exec("INSERT INTO users (id,email,password_hash,email_verified_at) VALUES (1,'owner@example.test','x',CURRENT_TIMESTAMP),(2,'other@example.test','x',CURRENT_TIMESTAMP)");
             $pdo->exec("INSERT INTO clients (id,user_id,name) VALUES (10,1,'Cliente A'),(20,2,'Cliente B')");
             $this->legacyOrganizations();

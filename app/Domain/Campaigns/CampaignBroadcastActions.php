@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Security\AuditLogger;
 use App\Domain\WhatsApp\WhatsAppConnectionSynchronizer;
 use App\Domain\WhatsApp\WhatsAppConnector;
+use App\Support\LegacyDb;
 use DomainException;
 use LogicException;
 use Throwable;
@@ -125,7 +125,7 @@ final class CampaignBroadcastActions
 
     private function abortRetry(int $broadcastId): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->prepare("UPDATE campaign_broadcast_targets SET status = 'failed' WHERE broadcast_id = :id AND status = 'pending'")->execute(['id' => $broadcastId]);
         $pdo->prepare("UPDATE campaign_broadcasts SET status = CASE WHEN EXISTS (SELECT 1 FROM campaign_broadcast_targets t WHERE t.broadcast_id = campaign_broadcasts.id AND t.status = 'sent') "
             . "THEN 'partially_sent' ELSE 'failed' END, completed_at = CURRENT_TIMESTAMP WHERE id = :id")->execute(['id' => $broadcastId]);

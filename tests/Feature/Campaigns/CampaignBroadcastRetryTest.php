@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Campaigns;
 
 use App\Domain\Campaigns\CampaignRepository;
-use App\Domain\Campaigns\Support\CampaignDb;
+use App\Support\LegacyDb;
 use LogicException;
 use PDO;
 use RuntimeException;
@@ -26,7 +26,7 @@ final class CampaignBroadcastRetryTest extends TestCase
         // Retry of a finished broadcast: only failed targets go back to the queue, the original job can no longer
         // overwrite them, and the retry job's outcome is merged with the Communities that had already received it.
 
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->exec("INSERT INTO users (id,email,password_hash,email_verified_at) VALUES (1,'owner@example.test','x',CURRENT_TIMESTAMP)");
         $pdo->exec("INSERT INTO clients (id,user_id,name) VALUES (10,1,'Permitido')");
         $this->legacyOrganizations();

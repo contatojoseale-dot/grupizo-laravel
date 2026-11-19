@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
+use App\Support\LegacyDb;
 use DomainException;
 use InvalidArgumentException;
 use LogicException;
@@ -24,7 +24,7 @@ final class CampaignOperationalState
         if (!in_array($alias, ['campaigns','c'], true)) {
             throw new InvalidArgumentException('Invalid campaign SQL alias.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
             $columns = $pdo->query('PRAGMA table_info(campaigns)')->fetchAll(PDO::FETCH_ASSOC);
             if (!in_array('deleted_at', array_column($columns, 'name'), true)) {
