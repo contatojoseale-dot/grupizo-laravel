@@ -40,6 +40,7 @@ parameters:
         - tests/Feature/Campaigns/CampaignScheduledReplacementServiceTest.php
         - tests/Feature/Campaigns/CampaignWelcomeServiceTest.php
         - tests/Feature/Mcp/McpAutomationApprovalTest.php
+        - tests/Feature/Mcp/McpBlocklistAddApprovalTest.php
         - tests/Feature/Mcp/McpBlocklistRemoveApprovalTest.php
         - tests/Feature/Mcp/McpBroadcastContentTest.php
         - tests/Feature/Mcp/McpCampaignBroadcastSendTest.php
@@ -63,6 +64,7 @@ parameters:
         - tests/Feature/Mcp/McpContentAssetToolsTest.php
         - tests/Feature/Mcp/McpContentAssetsTest.php
         - tests/Feature/Mcp/McpContentSnapshotTest.php
+        - tests/Feature/Mcp/McpExtendedReadTest.php
         - tests/Feature/Mcp/McpGroupMetadataEditTest.php
         - tests/Feature/Mcp/McpGroupPhotoTest.php
         - tests/Feature/Mcp/McpGroupProvisionWorkflowTest.php
