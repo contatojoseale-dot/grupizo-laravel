@@ -74,20 +74,22 @@ final class EmailTemplateContent
     public function renderHtml(string $html, array $variables): string
     {
         // Link placeholders survive the first pass; the resolved URL must pass the same filter.
-        return EmailHtmlSanitizer::clean($this->interpolate(EmailHtmlSanitizer::clean($html), $variables));
+        return EmailHtmlSanitizer::clean($this->interpolate(EmailHtmlSanitizer::clean($html), $variables, escapeHtml: true));
     }
 
     /** @param array<string, mixed> $variables */
-    private function interpolate(string $content, array $variables): string
+    private function interpolate(string $content, array $variables, bool $escapeHtml = false): string
     {
-        $result = preg_replace_callback(self::VARIABLE, static function (array $match) use ($variables): string {
+        $result = preg_replace_callback(self::VARIABLE, static function (array $match) use ($variables, $escapeHtml): string {
             $key = strtolower($match[1]);
             $value = $variables[$key] ?? null;
             if (!is_scalar($value) && !$value instanceof Stringable) {
                 throw new LogicException(__('email_templates.errors.missing_variable', ['variable' => $key]));
             }
 
-            return trim((string) $value);
+            $value = trim((string) $value);
+
+            return $escapeHtml ? htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : $value;
         }, $content);
 
         if ($result === null) {

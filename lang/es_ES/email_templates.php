@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'document' => [
+        'notice' => 'Este es un mensaje automático de Grupizo.',
+        'support' => '¿Necesitas ayuda? Escribe a',
+        'support_fallback' => '¿Necesitas ayuda? Contacta con el soporte de Grupizo.',
+        'copyright' => '© :year Grupizo. Todos los derechos reservados.',
+        'automatic' => 'Grupizo envió este correo de forma automática.',
+    ],
     'catalog' => [
         'invalid_locale' => 'Idioma no válido. Usa pt-BR, en-US o es-ES.',
         'provisioned' => 'Plantillas añadidas: :count. Idioma: :locale.',

@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'document' => [
+        'notice' => 'This is an automated message from Grupizo.',
+        'support' => 'Need help? Contact',
+        'support_fallback' => 'Need help? Contact Grupizo support.',
+        'copyright' => '© :year Grupizo. All rights reserved.',
+        'automatic' => 'This email was sent automatically by Grupizo.',
+    ],
     'catalog' => [
         'invalid_locale' => 'Invalid locale. Use pt-BR, en-US or es-ES.',
         'provisioned' => 'Templates added: :count. Locale: :locale.',
