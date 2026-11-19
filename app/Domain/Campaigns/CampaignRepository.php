@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Media\ManagedMedia;
 use App\Domain\Security\AppKeyResolver;
+use App\Support\LegacyDb;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -23,7 +23,7 @@ final class CampaignRepository
     /** @return list<array<string, mixed>> */
     public function allForUser(int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.*, clients.name AS client_name, whatsapp_accounts.display_name AS whatsapp_name, '
             . 'whatsapp_accounts.phone_number AS whatsapp_phone, whatsapp_accounts.connection_id AS whatsapp_connection_id, active_group.id AS active_group_id, '
             . 'active_group.group_jid AS active_group_jid, active_group.invite_url AS active_group_invite_url, '
@@ -57,7 +57,7 @@ final class CampaignRepository
         $page = max(1, $filters['page']);
         $offset = ($page - 1) * $perPage;
 
-        $count = CampaignDb::connection()->prepare(
+        $count = LegacyDb::connection()->prepare(
             'SELECT COUNT(*) FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
             . 'WHERE ' . $whereClause
@@ -68,7 +68,7 @@ final class CampaignRepository
         $metricsCutoff = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
             ->modify('-30 days')
             ->format('Y-m-d H:i:s');
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.*, clients.name AS client_name, whatsapp_accounts.display_name AS whatsapp_name, '
             . 'whatsapp_accounts.phone_number AS whatsapp_phone, whatsapp_accounts.connection_id AS whatsapp_connection_id, active_group.id AS active_group_id, '
             . 'active_group.group_jid AS active_group_jid, active_group.invite_url AS active_group_invite_url, '
@@ -103,7 +103,7 @@ final class CampaignRepository
     public function summaryForUser(int $userId, ?int $clientId = null): array
     {
         $clientCondition = $clientId !== null ? ' AND campaigns.client_id = :client_id' : '';
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "SELECT COUNT(*) AS total, "
             . "SUM(CASE WHEN campaigns.status = 'draft' THEN 1 ELSE 0 END) AS draft, "
             . "SUM(CASE WHEN campaigns.status = 'creating' THEN 1 ELSE 0 END) AS creating, "
@@ -162,14 +162,14 @@ final class CampaignRepository
      */
     public function createPending(int $userId, int $clientId, int $whatsappAccountId, string $name, string $messageText, array $group): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $accountQuery = 'SELECT whatsapp_accounts.connection_id FROM whatsapp_accounts '
                 . 'INNER JOIN clients ON clients.id = whatsapp_accounts.client_id '
                 . 'WHERE whatsapp_accounts.id = :account_id AND whatsapp_accounts.client_id = :client_id '
                 . 'AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) AND whatsapp_accounts.connection_status = :connection_status LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $accountQuery .= ' FOR UPDATE';
             }
             $account = $pdo->prepare($accountQuery);
@@ -209,7 +209,7 @@ final class CampaignRepository
                 'campaign_image_path' => $group['campaign_image_path'],
                 'group_image_path' => $group['group_image_path'],
             ]);
-            $campaignId = (int) CampaignDb::lastInsertId($pdo);
+            $campaignId = (int) LegacyDb::lastInsertId($pdo);
             app(CampaignWhatsAppAccountRepository::class)->ensurePrimaryAccount($pdo, $campaignId, $whatsappAccountId);
             $pdo->commit();
 
@@ -229,7 +229,7 @@ final class CampaignRepository
 
     public function createDraft(int $userId, int $clientId, int $whatsappAccountId, string $name, ?string $campaignImagePath): int
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -239,7 +239,7 @@ final class CampaignRepository
                 . 'INNER JOIN clients ON clients.id = whatsapp_accounts.client_id '
                 . 'WHERE whatsapp_accounts.id = :account_id AND whatsapp_accounts.client_id = :client_id '
                 . 'AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) AND whatsapp_accounts.connection_status = :connection_status LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $accountQuery .= ' FOR UPDATE';
             }
             $account = $pdo->prepare($accountQuery);
@@ -267,7 +267,7 @@ final class CampaignRepository
                 'audience_type' => 'groups',
                 'campaign_image_path' => $campaignImagePath,
             ]);
-            $campaignId = (int) CampaignDb::lastInsertId($pdo);
+            $campaignId = (int) LegacyDb::lastInsertId($pdo);
             app(CampaignWhatsAppAccountRepository::class)->ensurePrimaryAccount($pdo, $campaignId, $whatsappAccountId);
             if ($ownsTransaction) {
                 $pdo->commit();
@@ -298,7 +298,7 @@ final class CampaignRepository
         }
 
         $sqliteFields = array_map(fn (string $field): string => str_replace('campaigns.', '', $field), $fields);
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaigns SET ' . implode(', ', $sqliteFields) . ' WHERE id = :campaign_id '
             . 'AND client_id IN (SELECT client_id FROM effective_client_access WHERE user_id = :user_id)'
             . ($expectedName !== null ? ' AND name = :expected_name' : '')
@@ -327,7 +327,7 @@ final class CampaignRepository
      */
     public function historicalForUser(int $campaignId, int $userId): array|false
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.*, clients.name AS client_name, whatsapp_accounts.display_name AS whatsapp_name, '
             . 'whatsapp_accounts.phone_number AS whatsapp_phone, whatsapp_accounts.connection_id AS whatsapp_connection_id, active_group.id AS active_group_id, '
             . 'active_group.group_jid AS active_group_jid, active_group.invite_url AS active_group_invite_url, '
@@ -364,7 +364,7 @@ final class CampaignRepository
         }
 
         $fields = str_replace('campaigns.', '', $fields);
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaigns SET ' . $fields . ' WHERE id = :campaign_id '
             . 'AND client_id IN (SELECT client_id FROM effective_client_access WHERE user_id = :user_id)'
         );
@@ -380,7 +380,7 @@ final class CampaignRepository
         if ($instances === []) {
             throw new LogicException('Não há Comunidades disponíveis para atualizar.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             if (!$this->ownedCampaignForUpdate($pdo, $campaignId, $userId)) {
@@ -401,7 +401,7 @@ final class CampaignRepository
                 'scheduled_for' => $scheduledFor,
                 'status' => 'scheduled',
             ]);
-            $id = (int) CampaignDb::lastInsertId($pdo);
+            $id = (int) LegacyDb::lastInsertId($pdo);
             $pdo->commit();
             return $id;
         } catch (Throwable $exception) {
@@ -422,7 +422,7 @@ final class CampaignRepository
         if ($instances === []) {
             throw new LogicException('Não há Comunidades disponíveis para salvar neste rascunho.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -445,7 +445,7 @@ final class CampaignRepository
                 'target_count' => count($instances),
                 'status' => 'draft',
             ]);
-            $draftId = (int) CampaignDb::lastInsertId($pdo);
+            $draftId = (int) LegacyDb::lastInsertId($pdo);
             if ($ownsTransaction) {
                 $pdo->commit();
             }
@@ -460,7 +460,7 @@ final class CampaignRepository
 
     public function attachScheduledCommunityTemplateUpdateConnectorJob(int $updateId, int $campaignId, int $userId, string $connectorJobId): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_community_model_updates SET connector_job_id = :connector_job_id '
             . 'WHERE id = :update_id AND campaign_id = :campaign_id AND status = :status '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
@@ -483,7 +483,7 @@ final class CampaignRepository
      */
     public function pendingCommunityTemplateUpdatesForReplacement(int $campaignId, int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_model_updates.id, campaign_community_model_updates.connector_job_id, campaign_community_model_updates.status '
             . 'FROM campaign_community_model_updates '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_model_updates.campaign_id '
@@ -501,7 +501,7 @@ final class CampaignRepository
 
     public function cancelPendingCommunityTemplateUpdateForUser(int $updateId, int $campaignId, int $userId): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "UPDATE campaign_community_model_updates SET status = 'cancelled', completed_at = CURRENT_TIMESTAMP, "
             . "last_error = 'Substituído por uma alteração mais recente do modelo.' "
             . 'WHERE id = :update_id AND campaign_id = :campaign_id AND status IN (\'scheduled\', \'retrying\') '
@@ -513,7 +513,7 @@ final class CampaignRepository
 
     public function failScheduledCommunityTemplateUpdate(int $updateId, int $campaignId, int $userId): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "UPDATE campaign_community_model_updates SET status = 'failed', completed_at = CURRENT_TIMESTAMP WHERE id = :update_id AND campaign_id = :campaign_id "
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
         );
@@ -530,7 +530,7 @@ final class CampaignRepository
             return false;
         }
 
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $owned = $pdo->prepare(
@@ -538,7 +538,7 @@ final class CampaignRepository
                 . 'INNER JOIN campaigns ON campaigns.id = campaign_community_model_updates.campaign_id '
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
                 . 'WHERE campaign_community_model_updates.connector_job_id = :job_id AND whatsapp_accounts.connection_id = :connection_id LIMIT 1'
-                . (CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : '')
+                . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : '')
             );
             $owned->execute(['job_id' => $jobId, 'connection_id' => $connectionId]);
             $update = $owned->fetch();
@@ -676,7 +676,7 @@ final class CampaignRepository
     private function persistCommunityConfiguration(int $campaignId, int $userId, int $capacity, array $settings): bool
     {
         $encodedSettings = json_encode($settings, JSON_THROW_ON_ERROR);
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaigns SET group_capacity = :capacity, community_settings = :settings WHERE id = :campaign_id '
             . 'AND client_id IN (SELECT client_id FROM effective_client_access WHERE user_id = :user_id)'
         );
@@ -686,7 +686,7 @@ final class CampaignRepository
 
     public function updateWelcomeAutomation(int $campaignId, int $userId, string $privateMessage, string $fullMessage, ?string $privateImagePath, ?string $fullImagePath, bool $sendPrivate, bool $sendOnFull, bool $disableFullReplies, ?string $mcpApprovalId = null): bool
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -694,7 +694,7 @@ final class CampaignRepository
         try {
             $lock = $pdo->prepare('SELECT wa.connection_id FROM whatsapp_accounts wa INNER JOIN campaigns c '
                 . 'ON c.whatsapp_account_id=wa.id WHERE c.id=:id'
-                . (CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+                . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $campaignId]);
             $connectionId = $lock->fetchColumn();
             if (!is_string($connectionId)) {
@@ -730,7 +730,7 @@ final class CampaignRepository
     private function persistWelcomeAutomation(int $campaignId, int $userId, string $privateMessage, string $fullMessage, ?string $privateImagePath, ?string $fullImagePath, bool $sendPrivate, bool $sendOnFull, bool $disableFullReplies): bool
     {
         $legacyMessage = $sendPrivate ? $privateMessage : $fullMessage;
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaigns SET message_text = :legacy_message, welcome_private_enabled = :welcome_private_enabled, '
             . 'welcome_full_enabled = :welcome_full_enabled, welcome_full_disable_replies = :welcome_full_disable_replies, welcome_private_message = :welcome_private_message, '
             . 'welcome_full_message = :welcome_full_message, welcome_private_image_path = :welcome_private_image_path, '
@@ -759,11 +759,11 @@ final class CampaignRepository
      */
     public function restoreUnstartedWelcome(array $request, array $previous): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         if (!$pdo->inTransaction() || $request['status'] !== 'queued' || $request['connector_revision'] !== null) {
             throw new LogicException('Restauração exige intenção não iniciada e bloqueada.');
         }
-        $q = $pdo->prepare('SELECT * FROM campaigns WHERE id=? AND client_id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+        $q = $pdo->prepare('SELECT * FROM campaigns WHERE id=? AND client_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
         $q->execute([(int)$request['campaign_id'],(int)$request['client_id']]);
         $campaign = $q->fetch();
         $desired = json_decode($request['desired_json'], true, 32, JSON_THROW_ON_ERROR);
@@ -795,7 +795,7 @@ final class CampaignRepository
      */
     public function welcomeAutomationsForConnection(string $connectionId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.id AS campaign_id, campaigns.message_text, campaigns.welcome_private_message, campaigns.welcome_full_message, campaigns.welcome_private_image_path, campaigns.welcome_full_image_path, '
             . 'campaigns.welcome_private_enabled, campaigns.welcome_full_enabled, campaigns.welcome_full_disable_replies, '
             . 'campaigns.group_capacity, campaign_community_instances.community_jid '
@@ -843,7 +843,7 @@ final class CampaignRepository
     /** @return list<array<string, mixed>> */
     public function communityInstancesForUser(int $campaignId, int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_instances.*, campaign_engagement_community_aggregates.average_score AS engagement_score, '
             . 'campaign_engagement_community_aggregates.participant_count AS engagement_participant_count FROM campaign_community_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_instances.campaign_id '
@@ -861,7 +861,7 @@ final class CampaignRepository
     /** @return list<array<string, mixed>> */
     public function communityInstancesForMcpTargets(int $campaignId, int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_instances.id, campaign_community_instances.community_name, '
             . 'campaign_community_instances.community_sequence, campaign_community_instances.status, '
             . 'campaign_community_instances.member_count, campaign_community_instances.community_jid, '
@@ -879,7 +879,7 @@ final class CampaignRepository
     /** @return array<string, mixed>|false */
     public function communityInstanceForUser(int $instanceId, int $campaignId, int $userId): array|false
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_instances.* FROM campaign_community_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_instances.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -904,7 +904,7 @@ final class CampaignRepository
             return false;
         }
 
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "UPDATE campaign_community_instances SET invite_url = :invite_url WHERE id = :instance_id AND campaign_id = :campaign_id AND status IN ('active','full') "
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
@@ -916,7 +916,7 @@ final class CampaignRepository
             'user_id' => $userId,
         ]);
 
-        $catalog = CampaignDb::connection()->prepare(
+        $catalog = LegacyDb::connection()->prepare(
             'UPDATE whatsapp_group_catalog SET invite_url = :invite_url, updated_at = CURRENT_TIMESTAMP '
             . "WHERE entity_type = 'community' AND group_jid = :community_jid AND whatsapp_account_id IN ("
             . 'SELECT whatsapp_accounts.id FROM whatsapp_accounts INNER JOIN campaigns ON campaigns.client_id = whatsapp_accounts.client_id '
@@ -956,7 +956,7 @@ final class CampaignRepository
         int $memberCount,
         \DateTimeImmutable $occurredAt,
     ): bool {
-        $lookup = CampaignDb::connection()->prepare(
+        $lookup = LegacyDb::connection()->prepare(
             'SELECT campaigns.id AS campaign_id, campaign_community_instances.id AS community_instance_id '
             . 'FROM campaigns '
             . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
@@ -969,7 +969,7 @@ final class CampaignRepository
             return false;
         }
 
-        $memberUpdate = CampaignDb::connection()->prepare(
+        $memberUpdate = LegacyDb::connection()->prepare(
             'UPDATE campaign_community_instances SET member_count = :member_count, last_members_checked_at = CURRENT_TIMESTAMP '
             . 'WHERE id = :instance_id'
         );
@@ -991,16 +991,16 @@ final class CampaignRepository
             implode('|', [$connectionId, $communityJid, $groupJid, $participantHash, $eventType, $timestamp]),
             app(AppKeyResolver::class)->appKey(),
         );
-        $memberEventSql = match (CampaignDb::driver()) {
+        $memberEventSql = match (LegacyDb::driver()) {
             'pgsql' => 'INSERT INTO campaign_community_member_events ',
             default => 'INSERT OR IGNORE INTO campaign_community_member_events ',
         };
         $memberEventSql .= '(campaign_id, community_instance_id, community_jid, group_jid, group_name, participant_hash, event_type, event_key, occurred_at) '
             . 'VALUES (:campaign_id, :community_instance_id, :community_jid, :group_jid, :group_name, :participant_hash, :event_type, :event_key, :occurred_at)';
-        if (CampaignDb::isPostgreSql()) {
+        if (LegacyDb::isPostgreSql()) {
             $memberEventSql .= ' ON CONFLICT (event_key) DO NOTHING';
         }
-        $insert = CampaignDb::connection()->prepare($memberEventSql);
+        $insert = LegacyDb::connection()->prepare($memberEventSql);
         $insert->execute([
             'campaign_id' => (int) $target['campaign_id'],
             'community_instance_id' => (int) $target['community_instance_id'],
@@ -1019,7 +1019,7 @@ final class CampaignRepository
     /** @return list<string> */
     public function activeCommunityJidsForConnector(string $connectionId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_instances.community_jid FROM campaign_community_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_instances.campaign_id '
             . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
@@ -1044,7 +1044,7 @@ final class CampaignRepository
         $cutoff = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))
             ->modify('-' . $periodDays . ' days')
             ->format('Y-m-d H:i:s');
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_instances.id AS community_instance_id, campaign_community_instances.member_count, '
             . 'campaign_community_instances.last_members_checked_at, '
             . 'COUNT(campaign_community_member_events.id) AS departures '
@@ -1104,7 +1104,7 @@ final class CampaignRepository
             'campaign_id' => $campaignId,
             'user_id' => $userId,
         ];
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_community_instances SET member_count = :member_count, last_members_checked_at = CURRENT_TIMESTAMP '
                 . 'WHERE id = :instance_id AND campaign_id = :campaign_id '
                 . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
@@ -1119,7 +1119,7 @@ final class CampaignRepository
         $cutoff = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))
             ->modify('-' . $periodDays . ' days')
             ->format('Y-m-d H:i:s');
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT COUNT(*) FROM campaign_community_member_events '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_member_events.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -1143,7 +1143,7 @@ final class CampaignRepository
         $cutoff = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))
             ->modify('-' . $periodDays . ' days')
             ->format('Y-m-d H:i:s');
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT COUNT(*) FROM campaign_community_member_events '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_member_events.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -1178,7 +1178,7 @@ final class CampaignRepository
         }
 
         $fields = str_replace('campaign_community_instances.', '', $fields);
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "UPDATE campaign_community_instances SET " . $fields . " WHERE id = :instance_id AND campaign_id = :campaign_id AND status <> 'detached' "
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
         );
@@ -1194,13 +1194,13 @@ final class CampaignRepository
     /** @param ?array{community_jid:string,community_name:string,status:string,primary_jid:string} $expectedState */
     public function removeCommunityFromCampaign(int $instanceId, int $campaignId, int $userId, ?int $replacementInstanceId = null, ?array $expectedState = null, ?Closure $beforeCommit = null): bool
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $campaignSql = 'SELECT campaigns.community_jid FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
                 . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca '
                 . 'WHERE eca.client_id = clients.id AND eca.user_id = :user_id)';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $campaignSql .= ' FOR UPDATE';
             }
             $campaignQuery = $pdo->prepare($campaignSql);
@@ -1212,7 +1212,7 @@ final class CampaignRepository
             }
             $instanceSql = 'SELECT community_jid, community_name, status FROM campaign_community_instances WHERE id = :instance_id AND campaign_id = :campaign_id';
             app(CampaignWhatsAppAccountRepository::class)->assertNoPendingNumberAddition($pdo, $campaignId);
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $instanceSql .= ' FOR UPDATE';
             }
             $instanceQuery = $pdo->prepare($instanceSql);
@@ -1263,7 +1263,7 @@ final class CampaignRepository
                     return false;
                 }
                 $replacementSql = "SELECT community_jid FROM campaign_community_instances WHERE id = :replacement_id AND campaign_id = :campaign_id AND status IN ('active','full') AND community_jid IS NOT NULL";
-                if (CampaignDb::supportsForUpdate()) {
+                if (LegacyDb::supportsForUpdate()) {
                     $replacementSql .= ' FOR UPDATE';
                 }
                 $replacement = $pdo->prepare($replacementSql);
@@ -1342,7 +1342,7 @@ final class CampaignRepository
             $parameters[$placeholder] = $instanceId;
         }
 
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_instances.id, campaign_community_instances.community_jid, campaign_community_instances.community_name, campaign_community_instances.community_sequence '
             . 'FROM campaign_community_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_instances.campaign_id '
@@ -1412,7 +1412,7 @@ final class CampaignRepository
             throw new LogicException('Os dados da enquete não são válidos.');
         }
 
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -1458,7 +1458,7 @@ final class CampaignRepository
                 'target_count' => count($instances),
                 'scheduled_for' => $scheduledFor,
             ]);
-            $broadcastId = (int) CampaignDb::lastInsertId($pdo);
+            $broadcastId = (int) LegacyDb::lastInsertId($pdo);
 
             $target = $pdo->prepare(
                 'INSERT INTO campaign_broadcast_targets (broadcast_id, community_instance_id, community_jid, status) '
@@ -1507,7 +1507,7 @@ final class CampaignRepository
 
     public function markBroadcastScheduled(int $broadcastId, int $campaignId, int $userId, string $connectorJobId): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "UPDATE campaign_broadcasts SET connector_job_id = :connector_job_id, status = CASE WHEN status IN ('draft', 'unconfirmed') THEN 'scheduled' ELSE status END "
             . 'WHERE id = :broadcast_id AND campaign_id = :campaign_id AND (connector_job_id IS NULL OR connector_job_id = :existing_job_id) '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -1521,7 +1521,7 @@ final class CampaignRepository
     /** Um timeout pode ocultar um job já aceito: mantenha o resultado incerto e nunca reenvie automaticamente. */
     public function markBroadcastUnknown(int $broadcastId, int $campaignId, int $userId): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "UPDATE campaign_broadcasts SET status = 'unconfirmed', last_error = :reason "
             . 'WHERE id = :broadcast_id AND campaign_id = :campaign_id AND connector_job_id IS NULL '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -1543,7 +1543,7 @@ final class CampaignRepository
      */
     public function finalizeImmediateBroadcast(int $broadcastId, int $campaignId, int $userId, array $results): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $owned = $pdo->prepare(
@@ -1618,7 +1618,7 @@ final class CampaignRepository
 
     private function updateBroadcastForUser(int $broadcastId, int $campaignId, int $userId, string $status, ?string $connectorJobId, bool $complete): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_broadcasts SET status = :status, connector_job_id = :connector_job_id, '
             . 'completed_at = ' . ($complete ? 'CURRENT_TIMESTAMP' : 'NULL') . ' WHERE id = :broadcast_id AND campaign_id = :campaign_id '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
@@ -1650,7 +1650,7 @@ final class CampaignRepository
             return false;
         }
 
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $owned = $pdo->prepare(
@@ -1661,7 +1661,7 @@ final class CampaignRepository
                 . '(campaign_broadcasts.retry_operation_id = :retry_operation_id AND campaign_broadcasts.connector_job_id IS NULL) OR '
                 . '(campaign_broadcasts.id = :operation_broadcast_id AND campaign_broadcasts.connector_job_id IS NULL AND campaign_broadcasts.retry_operation_id IS NULL)) '
                 . "AND campaign_broadcasts.status NOT IN ('draft','archived_unknown') AND whatsapp_accounts.connection_id = :connection_id LIMIT 1"
-                . (CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : '')
+                . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : '')
             );
             $owned->execute(['job_id' => $jobId, 'retry_operation_id' => $operationId === '' ? null : $operationId,
                 'operation_broadcast_id' => $operationBroadcastId, 'connection_id' => $connectionId]);
@@ -1771,7 +1771,7 @@ final class CampaignRepository
             return ['items' => [], 'page' => 1, 'pages' => 1, 'total' => 0, 'per_page' => $perPage];
         }
 
-        $count = CampaignDb::connection()->prepare(
+        $count = LegacyDb::connection()->prepare(
             'SELECT COUNT(*) FROM campaign_broadcasts WHERE campaign_id = :campaign_id AND poll_options_json IS NOT NULL'
         );
         $count->execute(['campaign_id' => $campaignId]);
@@ -1779,7 +1779,7 @@ final class CampaignRepository
         $pages = max(1, (int) ceil($total / $perPage));
         $page = min($page, $pages);
 
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.id, campaign_broadcasts.message_text, campaign_broadcasts.poll_options_json, '
             . 'campaign_broadcasts.poll_selectable_count, campaign_broadcasts.status, campaign_broadcasts.delivery_mode, '
             . 'campaign_broadcasts.target_count, campaign_broadcasts.scheduled_for, campaign_broadcasts.completed_at, campaign_broadcasts.created_at, campaign_broadcasts.revoked_at, '
@@ -1826,12 +1826,12 @@ final class CampaignRepository
             return ['items' => [], 'page' => 1, 'pages' => 1, 'total' => 0, 'per_page' => $perPage];
         }
         $where = "campaign_broadcasts.campaign_id = :campaign_id AND campaign_broadcasts.poll_options_json IS NULL AND campaign_broadcasts.status <> 'draft'";
-        $count = CampaignDb::connection()->prepare('SELECT COUNT(*) FROM campaign_broadcasts WHERE ' . $where);
+        $count = LegacyDb::connection()->prepare('SELECT COUNT(*) FROM campaign_broadcasts WHERE ' . $where);
         $count->execute(['campaign_id' => $campaignId]);
         $total = (int) $count->fetchColumn();
         $pages = max(1, (int) ceil($total / $perPage));
         $page = min($page, $pages);
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.id, campaign_broadcasts.message_text, campaign_broadcasts.image_path, campaign_broadcasts.audio_path, '
             . 'campaign_broadcasts.status, campaign_broadcasts.delivery_mode, campaign_broadcasts.target_count, campaign_broadcasts.scheduled_for, '
             . 'campaign_broadcasts.completed_at, campaign_broadcasts.created_at, campaign_broadcasts.revoked_at, '
@@ -1876,7 +1876,7 @@ final class CampaignRepository
         if ($this->forUser($campaignId, $userId) === false) {
             return false;
         }
-        $statement = CampaignDb::connection()->prepare('SELECT id, message_text, image_path, audio_path, poll_options_json, poll_selectable_count, disable_replies, status, '
+        $statement = LegacyDb::connection()->prepare('SELECT id, message_text, image_path, audio_path, poll_options_json, poll_selectable_count, disable_replies, status, '
             . 'delivery_mode, target_count, scheduled_for, completed_at, created_at, revoked_at, whatsapp_account_id, retry_operation_id FROM campaign_broadcasts '
             . "WHERE id = :id AND campaign_id = :campaign_id AND status <> 'draft'");
         $statement->execute(['id' => $broadcastId, 'campaign_id' => $campaignId]);
@@ -1884,7 +1884,7 @@ final class CampaignRepository
         if (!is_array($broadcast)) {
             return false;
         }
-        $targets = CampaignDb::connection()->prepare('SELECT t.id, t.status, t.community_jid, t.destination_jid, t.provider_message_id, t.sent_at, t.revoked_at, '
+        $targets = LegacyDb::connection()->prepare('SELECT t.id, t.status, t.community_jid, t.destination_jid, t.provider_message_id, t.sent_at, t.revoked_at, '
             . 'COALESCE(t.whatsapp_account_id, :fallback_account) AS whatsapp_account_id, i.community_name, w.connection_id '
             . 'FROM campaign_broadcast_targets t LEFT JOIN campaign_community_instances i ON i.id = t.community_instance_id '
             . 'LEFT JOIN whatsapp_accounts w ON w.id = COALESCE(t.whatsapp_account_id, :fallback_account_join) '
@@ -1918,7 +1918,7 @@ final class CampaignRepository
         if ($targetIds === []) {
             return;
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $now = gmdate('Y-m-d H:i:s');
         $mark = $pdo->prepare('UPDATE campaign_broadcast_targets SET revoked_at = :now WHERE id = :id AND broadcast_id = :broadcast AND revoked_at IS NULL');
         foreach ($targetIds as $id) {
@@ -1951,14 +1951,14 @@ final class CampaignRepository
      */
     public function beginBroadcastRetry(int $broadcastId, int $campaignId, int $userId, string $operationId): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             if ($this->ownedCampaignForUpdate($pdo, $campaignId, $userId) === false) {
                 throw new LogicException('Esta campanha não está disponível.');
             }
             $lock = $pdo->prepare('SELECT status, revoked_at FROM campaign_broadcasts WHERE id = :id AND campaign_id = :campaign_id'
-                . (CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+                . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $broadcastId, 'campaign_id' => $campaignId]);
             $row = $lock->fetch();
             if (!is_array($row) || $row['revoked_at'] !== null || !in_array((string) $row['status'], self::BROADCAST_RETRYABLE_STATUSES, true)) {
@@ -1987,7 +1987,7 @@ final class CampaignRepository
     /** @return array<string, mixed>|false */
     public function pollDetailsForUser(int $pollId, int $campaignId, int $userId): array|false
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.id, campaign_broadcasts.message_text, campaign_broadcasts.poll_options_json, '
             . 'campaign_broadcasts.poll_selectable_count, campaign_broadcasts.status, campaign_broadcasts.delivery_mode, '
             . 'campaign_broadcasts.target_count, campaign_broadcasts.scheduled_for, campaign_broadcasts.completed_at, campaign_broadcasts.created_at '
@@ -2004,7 +2004,7 @@ final class CampaignRepository
         }
 
         $options = $this->decodePollOptions($poll['poll_options_json'] ?? null);
-        $responses = CampaignDb::connection()->prepare(
+        $responses = LegacyDb::connection()->prepare(
             'SELECT campaign_poll_responses.selected_options_json FROM campaign_poll_responses '
             . 'INNER JOIN campaign_broadcast_targets ON campaign_broadcast_targets.id = campaign_poll_responses.broadcast_target_id '
             . 'WHERE campaign_broadcast_targets.broadcast_id = :poll_id'
@@ -2025,7 +2025,7 @@ final class CampaignRepository
             }
         }
 
-        $targetCounts = CampaignDb::connection()->prepare(
+        $targetCounts = LegacyDb::connection()->prepare(
             'SELECT status, COUNT(*) AS total FROM campaign_broadcast_targets WHERE broadcast_id = :poll_id GROUP BY status'
         );
         $targetCounts->execute(['poll_id' => $pollId]);
@@ -2063,7 +2063,7 @@ final class CampaignRepository
         if ($this->pollDetailsForUser($pollId, $campaignId, $userId) === false) {
             return false;
         }
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_poll_responses.participant_name, campaign_poll_responses.participant_phone, '
             . 'campaign_poll_responses.participant_jid, campaign_poll_responses.selected_options_json, campaign_poll_responses.voted_at, '
             . 'campaign_community_instances.community_name, contacts.name AS contact_name '
@@ -2127,7 +2127,7 @@ final class CampaignRepository
             return false;
         }
 
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $targetSql = 'SELECT campaign_broadcast_targets.id, campaign_broadcasts.poll_options_json '
@@ -2139,7 +2139,7 @@ final class CampaignRepository
                 . 'AND campaign_broadcast_targets.provider_message_id = :message_id '
                 . 'AND campaign_broadcast_targets.destination_jid = :destination_jid '
                 . 'AND campaign_broadcasts.poll_options_json IS NOT NULL LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $targetSql .= ' FOR UPDATE';
             }
             $target = $pdo->prepare($targetSql);
@@ -2235,7 +2235,7 @@ final class CampaignRepository
      */
     public function broadcastDraftsForUser(int $campaignId, int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.id, campaign_broadcasts.message_text, campaign_broadcasts.image_path, campaign_broadcasts.audio_path, campaign_broadcasts.disable_replies, campaign_broadcasts.target_count, campaign_broadcasts.created_at '
             . 'FROM campaign_broadcasts '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_broadcasts.campaign_id '
@@ -2258,7 +2258,7 @@ final class CampaignRepository
             $parameters[$placeholder] = (int) $draft['id'];
             $drafts[$index]['community_instance_ids'] = [];
         }
-        $targets = CampaignDb::connection()->prepare(
+        $targets = LegacyDb::connection()->prepare(
             'SELECT broadcast_id, community_instance_id FROM campaign_broadcast_targets '
             . 'WHERE broadcast_id IN (' . implode(', ', $placeholders) . ') ORDER BY id ASC'
         );
@@ -2279,7 +2279,7 @@ final class CampaignRepository
         if ($broadcastId < 1) {
             return null;
         }
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.image_path FROM campaign_broadcasts '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_broadcasts.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -2297,7 +2297,7 @@ final class CampaignRepository
         if ($broadcastId < 1) {
             return null;
         }
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.audio_path FROM campaign_broadcasts '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_broadcasts.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -2320,7 +2320,7 @@ final class CampaignRepository
             return false;
         }
 
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.message_text, campaign_broadcasts.image_path, campaign_broadcasts.audio_path, campaign_broadcasts.disable_replies, campaign_broadcasts.poll_options_json, campaign_broadcasts.poll_selectable_count '
             . 'FROM campaign_broadcasts '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_broadcasts.campaign_id '
@@ -2334,7 +2334,7 @@ final class CampaignRepository
             return false;
         }
 
-        $targets = CampaignDb::connection()->prepare(
+        $targets = LegacyDb::connection()->prepare(
             'SELECT community_instance_id FROM campaign_broadcast_targets WHERE broadcast_id = :broadcast_id ORDER BY id ASC'
         );
         $targets->execute(['broadcast_id' => $broadcastId]);
@@ -2349,7 +2349,7 @@ final class CampaignRepository
     /** Updates only a text-only draft in place; never schedules or sends it. */
     public function updateTextDraftIfCurrent(int $broadcastId, int $campaignId, int $userId, string $expectedMessage, string $message): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_broadcasts SET message_text = :message, updated_at = CURRENT_TIMESTAMP '
             . 'WHERE id = :broadcast_id AND campaign_id = :campaign_id AND status = :status AND delivery_mode = :delivery_mode '
             . 'AND message_text = :expected_message AND image_path IS NULL AND audio_path IS NULL AND poll_options_json IS NULL '
@@ -2381,7 +2381,7 @@ final class CampaignRepository
         $sql = 'DELETE FROM campaign_broadcasts WHERE id = :broadcast_id AND campaign_id = :campaign_id AND status = :status '
             . ($expectedMessage !== null ? 'AND message_text = :expected_message ' : '')
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))';
-        $statement = CampaignDb::connection()->prepare($sql);
+        $statement = LegacyDb::connection()->prepare($sql);
         $statement->execute([
             'broadcast_id' => $broadcastId,
             'campaign_id' => $campaignId,
@@ -2395,7 +2395,7 @@ final class CampaignRepository
     /** @return list<array{id: int, model_name: string, model_description: string, model_image_path: ?string, general_chat_enabled: int, target_count: int, created_at: string}> */
     public function communityTemplateDraftsForUser(int $campaignId, int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_model_updates.id, campaign_community_model_updates.model_name, campaign_community_model_updates.model_description, '
             . 'campaign_community_model_updates.model_image_path, campaign_community_model_updates.general_chat_enabled, '
             . 'campaign_community_model_updates.target_count, campaign_community_model_updates.created_at '
@@ -2415,7 +2415,7 @@ final class CampaignRepository
         if ($draftId < 1) {
             return false;
         }
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_model_updates.model_name, campaign_community_model_updates.model_description, '
             . 'campaign_community_model_updates.model_image_path, campaign_community_model_updates.general_chat_enabled '
             . 'FROM campaign_community_model_updates '
@@ -2430,7 +2430,7 @@ final class CampaignRepository
 
     public function completeCommunityTemplateDraftForUser(int $draftId, int $campaignId, int $userId): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             "UPDATE campaign_community_model_updates SET status = 'completed', completed_at = CURRENT_TIMESTAMP WHERE id = :draft_id AND campaign_id = :campaign_id AND status = 'draft' "
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
         );
@@ -2457,7 +2457,7 @@ final class CampaignRepository
         $sql =
             "DELETE FROM campaign_community_model_updates WHERE id = :draft_id AND campaign_id = :campaign_id AND status = 'draft' "
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))';
-        $statement = CampaignDb::connection()->prepare($sql);
+        $statement = LegacyDb::connection()->prepare($sql);
         $statement->execute(['draft_id' => $draftId, 'campaign_id' => $campaignId, 'user_id' => $userId]);
         return $statement->rowCount() === 1;
     }
@@ -2465,7 +2465,7 @@ final class CampaignRepository
     /** @return list<array<string, mixed>> */
     public function pendingSchedulesForUser(int $campaignId, int $userId): array
     {
-        $broadcasts = CampaignDb::connection()->prepare(
+        $broadcasts = LegacyDb::connection()->prepare(
             "SELECT campaign_broadcasts.id, campaign_broadcasts.scheduled_for, campaign_broadcasts.target_count, campaign_broadcasts.message_text, "
             . "campaign_broadcasts.image_path, campaign_broadcasts.audio_path, campaign_broadcasts.disable_replies, campaign_broadcasts.poll_options_json, campaign_broadcasts.poll_selectable_count, campaign_broadcasts.connector_job_id, "
             . "CASE WHEN campaign_broadcasts.poll_options_json IS NULL THEN 'broadcast' ELSE 'poll' END AS schedule_type "
@@ -2477,7 +2477,7 @@ final class CampaignRepository
         );
         $broadcasts->execute(['campaign_id' => $campaignId, 'user_id' => $userId]);
 
-        $modelUpdates = CampaignDb::connection()->prepare(
+        $modelUpdates = LegacyDb::connection()->prepare(
             "SELECT campaign_community_model_updates.id, campaign_community_model_updates.scheduled_for, campaign_community_model_updates.target_count, "
             . "campaign_community_model_updates.model_name, campaign_community_model_updates.model_description, campaign_community_model_updates.model_image_path, "
             . "campaign_community_model_updates.general_chat_enabled, campaign_community_model_updates.connector_job_id, 'model_update' AS schedule_type "
@@ -2490,7 +2490,7 @@ final class CampaignRepository
         $modelUpdates->execute(['campaign_id' => $campaignId, 'user_id' => $userId]);
 
         $broadcastSchedules = $broadcasts->fetchAll();
-        $targetStatement = CampaignDb::connection()->prepare(
+        $targetStatement = LegacyDb::connection()->prepare(
             'SELECT community_instance_id FROM campaign_broadcast_targets WHERE broadcast_id = :broadcast_id ORDER BY id ASC'
         );
         foreach ($broadcastSchedules as &$broadcastSchedule) {
@@ -2511,7 +2511,7 @@ final class CampaignRepository
     /** @return array<string, mixed>|false */
     public function scheduledBroadcastForUser(int $broadcastId, int $campaignId, int $userId): array|false
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_broadcasts.*, whatsapp_accounts.connection_id '
             . 'FROM campaign_broadcasts '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_broadcasts.campaign_id '
@@ -2529,7 +2529,7 @@ final class CampaignRepository
         // PostgreSQL stores connection_id in CHAR(32); connector identities and
         // dispatch-guard lookups must use the unpadded value.
         $schedule['connection_id'] = rtrim((string) $schedule['connection_id']);
-        $targets = CampaignDb::connection()->prepare(
+        $targets = LegacyDb::connection()->prepare(
             'SELECT community_instance_id FROM campaign_broadcast_targets WHERE broadcast_id = :broadcast_id ORDER BY id ASC'
         );
         $targets->execute(['broadcast_id' => $broadcastId]);
@@ -2565,7 +2565,7 @@ final class CampaignRepository
     /** @return array<string, mixed>|false */
     public function scheduledCommunityTemplateUpdateForUser(int $updateId, int $campaignId, int $userId): array|false
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_community_model_updates.*, whatsapp_accounts.connection_id '
             . 'FROM campaign_community_model_updates '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_model_updates.campaign_id '
@@ -2584,7 +2584,7 @@ final class CampaignRepository
         $sql =
             'UPDATE campaign_broadcasts SET scheduled_for = :scheduled_for WHERE id = :broadcast_id AND campaign_id = :campaign_id '
             . "AND status = 'scheduled' AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))";
-        $statement = CampaignDb::connection()->prepare($sql);
+        $statement = LegacyDb::connection()->prepare($sql);
         $statement->execute(['scheduled_for' => $scheduledFor, 'broadcast_id' => $broadcastId, 'campaign_id' => $campaignId, 'user_id' => $userId]);
         return $statement->rowCount() === 1 || $this->scheduledBroadcastForUser($broadcastId, $campaignId, $userId) !== false;
     }
@@ -2593,7 +2593,7 @@ final class CampaignRepository
     {
         $sql = 'DELETE FROM campaign_broadcasts WHERE id = :broadcast_id AND campaign_id = :campaign_id AND status = :status '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))';
-        $statement = CampaignDb::connection()->prepare($sql);
+        $statement = LegacyDb::connection()->prepare($sql);
         $statement->execute(['broadcast_id' => $broadcastId, 'campaign_id' => $campaignId, 'user_id' => $userId, 'status' => 'scheduled']);
         return $statement->rowCount() === 1;
     }
@@ -2602,7 +2602,7 @@ final class CampaignRepository
     {
         $sql = 'DELETE FROM campaign_community_model_updates WHERE id = :update_id AND campaign_id = :campaign_id AND status = :status '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))';
-        $statement = CampaignDb::connection()->prepare($sql);
+        $statement = LegacyDb::connection()->prepare($sql);
         $statement->execute(['update_id' => $updateId, 'campaign_id' => $campaignId, 'user_id' => $userId, 'status' => 'scheduled']);
         return $statement->rowCount() === 1;
     }
@@ -2612,7 +2612,7 @@ final class CampaignRepository
      */
     public function reserveNextCommunity(int $campaignId, int $userId): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $query = 'SELECT campaigns.id, campaigns.community_jid, campaigns.community_name, campaigns.community_description, campaigns.community_image_path, campaigns.community_settings, '
@@ -2621,7 +2621,7 @@ final class CampaignRepository
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
                 . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) '
                 . 'AND whatsapp_accounts.connection_status = :connection_status LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $query .= ' FOR UPDATE';
             }
             $campaignQuery = $pdo->prepare($query);
@@ -2729,7 +2729,7 @@ final class CampaignRepository
                 'reservation_connection_id' => rtrim((string) $campaign['connection_id']),
                 'status' => 'creating',
             ]);
-            $instanceId = (int) CampaignDb::lastInsertId($pdo);
+            $instanceId = (int) LegacyDb::lastInsertId($pdo);
             $savedSettings = is_string($campaign['community_settings'] ?? null) ? json_decode($campaign['community_settings'], true) : [];
             $generalChatEnabled = is_array($savedSettings) && ($savedSettings['generalChatEnabled'] ?? false) === true;
             $pdo->commit();
@@ -2764,7 +2764,7 @@ final class CampaignRepository
         $sql = 'UPDATE campaign_community_instances SET community_jid = :community_jid, invite_url = :invite_url, status = :active_status '
                 . 'WHERE id = :instance_id AND campaign_id = :campaign_id AND status = :creating_status '
                 . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))';
-        $statement = CampaignDb::connection()->prepare($sql);
+        $statement = LegacyDb::connection()->prepare($sql);
         $statement->execute([
             'community_jid' => $communityId,
             'invite_url' => $inviteUrl,
@@ -2775,7 +2775,7 @@ final class CampaignRepository
             'user_id' => $userId,
         ]);
         if ($statement->rowCount() !== 1) {
-            $already = CampaignDb::connection()->prepare('SELECT community_jid,invite_url,status FROM campaign_community_instances '
+            $already = LegacyDb::connection()->prepare('SELECT community_jid,invite_url,status FROM campaign_community_instances '
                 . 'WHERE id = :instance_id AND campaign_id = :campaign_id '
                 . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
                 . 'WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))');
@@ -2792,7 +2792,7 @@ final class CampaignRepository
 
     public function markReservedCommunityFailed(int $instanceId, int $campaignId, int $userId): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_community_instances SET status = :failed_status WHERE id = :instance_id AND campaign_id = :campaign_id '
             . 'AND status = :creating_status AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
         );
@@ -2807,7 +2807,7 @@ final class CampaignRepository
 
     public function updateCommunityInvite(int $campaignId, int $sequence, string $inviteUrl): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_community_instances SET invite_url = :invite_url WHERE campaign_id = :campaign_id AND community_sequence = :sequence '
             . 'AND status = :status'
         );
@@ -2816,7 +2816,7 @@ final class CampaignRepository
 
     public function markCommunityFull(int $campaignId, int $sequence): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_community_instances SET status = :full_status WHERE campaign_id = :campaign_id AND community_sequence = :sequence '
             . 'AND status = :active_status'
         );
@@ -2834,7 +2834,7 @@ final class CampaignRepository
         if ($expectedCreationKey !== null && preg_match('/^[a-f0-9]{32}$/D', $expectedCreationKey) !== 1) {
             throw new InvalidArgumentException('Identidade de criação inválida.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $query = 'SELECT campaigns.id, campaigns.status, campaigns.community_jid, campaigns.creation_key, campaigns.creation_connection_id, whatsapp_accounts.connection_id FROM campaigns '
@@ -2842,7 +2842,7 @@ final class CampaignRepository
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
                 . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) '
                 . 'AND whatsapp_accounts.connection_status = :connection_status LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $query .= ' FOR UPDATE';
             }
             $statement = $pdo->prepare($query);
@@ -2916,7 +2916,7 @@ final class CampaignRepository
         if ($inviteUrl !== null && preg_match('#^https://chat\.whatsapp\.com/[A-Za-z0-9_-]{8,64}$#D', $inviteUrl) !== 1) {
             throw new InvalidArgumentException('Convite da Comunidade inválido.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $smartLinkToken = bin2hex(random_bytes(16));
@@ -2942,14 +2942,14 @@ final class CampaignRepository
             if (!is_array($campaign)) {
                 throw new LogicException('Não foi possível registrar a Comunidade desta campanha.');
             }
-            $instanceQuery = match (CampaignDb::driver()) {
+            $instanceQuery = match (LegacyDb::driver()) {
                 'pgsql' => 'INSERT INTO campaign_community_instances (campaign_id, community_jid, community_sequence, community_name, community_description, community_image_path, invite_url, status) '
                     . 'VALUES (:campaign_id, :community_jid, 1, :community_name, :community_description, :community_image_path, :invite_url, :status) '
                     . 'ON CONFLICT (campaign_id, community_sequence) DO UPDATE SET community_jid = excluded.community_jid, invite_url = excluded.invite_url, status = excluded.status',
                 default => 'INSERT OR IGNORE INTO campaign_community_instances (campaign_id, community_jid, community_sequence, community_name, community_description, community_image_path, invite_url, status) '
                     . 'VALUES (:campaign_id, :community_jid, 1, :community_name, :community_description, :community_image_path, :invite_url, :status)',
             };
-            $instance = CampaignDb::connection()->prepare($instanceQuery);
+            $instance = LegacyDb::connection()->prepare($instanceQuery);
             $instance->execute([
                 'campaign_id' => $campaignId,
                 'community_jid' => $communityId,
@@ -2977,7 +2977,7 @@ final class CampaignRepository
         if ($operationKey !== null && preg_match('/^[a-f0-9]{32}$/D', $operationKey) !== 1) {
             throw new InvalidArgumentException('Identidade de criação inválida.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $query = 'SELECT campaigns.id, campaigns.status, campaigns.community_jid, whatsapp_accounts.connection_id FROM campaigns '
@@ -2985,7 +2985,7 @@ final class CampaignRepository
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
                 . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) '
                 . 'AND whatsapp_accounts.connection_status = :connection_status LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $query .= ' FOR UPDATE';
             }
             $statement = $pdo->prepare($query);
@@ -3060,7 +3060,7 @@ final class CampaignRepository
     /** @param array{group_id: string, invite_url: ?string, member_count: int, community_id: ?string} $group */
     public function activateInitialGroup(int $campaignId, int $userId, array $group): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
             $pdo->beginTransaction();
@@ -3104,8 +3104,8 @@ final class CampaignRepository
 
     public function markInitialCreationFailed(int $campaignId, int $userId): void
     {
-        CampaignGroupProvisionWorkflow::assertNoPending(CampaignDb::connection(), $campaignId);
-        $statement = CampaignDb::connection()->prepare(
+        CampaignGroupProvisionWorkflow::assertNoPending(LegacyDb::connection(), $campaignId);
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaigns SET status = :failed_status WHERE id = :campaign_id AND status = :creating_status '
             . 'AND client_id IN (SELECT client_id FROM effective_client_access WHERE user_id = :user_id)'
         );
@@ -3120,7 +3120,7 @@ final class CampaignRepository
     /** @return array<string, mixed>|false */
     public function smartLinkTarget(string $token): array|false
     {
-        $communityTarget = CampaignDb::connection()->prepare(
+        $communityTarget = LegacyDb::connection()->prepare(
             'SELECT campaigns.id AS campaign_id, :structure_type AS structure_type, whatsapp_accounts.connection_id, '
             . 'campaign_community_instances.id AS community_instance_id, campaign_community_instances.community_jid, '
             . 'campaign_community_instances.invite_url, campaign_community_instances.community_sequence '
@@ -3142,7 +3142,7 @@ final class CampaignRepository
             return $target;
         }
 
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.id AS campaign_id, campaigns.structure_type, campaigns.community_jid, campaigns.group_capacity, '
             . 'campaigns.group_name, campaigns.group_description, campaigns.group_access_mode, campaigns.group_admin_only, campaigns.group_image_path, '
             . 'whatsapp_accounts.connection_id, campaign_group_instances.id AS group_instance_id, '
@@ -3158,7 +3158,7 @@ final class CampaignRepository
 
     public function updateMemberCount(int $groupInstanceId, int $memberCount): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_group_instances SET member_count = :member_count, last_members_checked_at = CURRENT_TIMESTAMP WHERE id = :group_instance_id'
         );
         $statement->execute(['group_instance_id' => $groupInstanceId, 'member_count' => max(0, $memberCount)]);
@@ -3167,7 +3167,7 @@ final class CampaignRepository
     /** Only campaign-link admission changes; WhatsApp membership and delivery stay intact. */
     public function setCommunityEntriesPaused(int $instanceId, int $campaignId, int $userId, bool $paused): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_community_instances SET entries_paused = :paused, updated_at = CURRENT_TIMESTAMP '
             . "WHERE id = :instance_id AND campaign_id = :campaign_id AND status IN ('active','full') "
             . 'AND EXISTS (SELECT 1 FROM campaigns WHERE campaigns.id = campaign_community_instances.campaign_id '
@@ -3187,7 +3187,7 @@ final class CampaignRepository
     /** @return list<string> */
     public function assignedGroupJidsForUser(int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaign_group_instances.group_jid FROM campaign_group_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_group_instances.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -3204,7 +3204,7 @@ final class CampaignRepository
     /** @return list<string> */
     public function assignedCommunityJidsForUser(int $userId): array
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.community_jid AS community_jid FROM campaigns '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = ?) AND campaigns.community_jid IS NOT NULL AND campaigns.community_jid <> \'\' '
@@ -3224,7 +3224,7 @@ final class CampaignRepository
 
     public function nextGroupSequenceForUser(int $campaignId, int $userId): int
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT COALESCE(MAX(campaign_group_instances.group_sequence), 0) + 1 FROM campaign_group_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_group_instances.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -3244,14 +3244,14 @@ final class CampaignRepository
         if ($operationKey !== null && preg_match('/^[a-f0-9]{32}$/D', $operationKey) !== 1) {
             throw new InvalidArgumentException('Identidade de importação inválida.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $query = 'SELECT campaigns.*, whatsapp_accounts.connection_id FROM campaigns '
                 . 'INNER JOIN clients ON clients.id = campaigns.client_id '
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
                 . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $query .= ' FOR UPDATE';
             }
             $statement = $pdo->prepare($query);
@@ -3288,7 +3288,7 @@ final class CampaignRepository
                 'creation_key' => $creationKey,
                 'status' => 'creating',
             ]);
-            $instanceId = (int) CampaignDb::lastInsertId($pdo);
+            $instanceId = (int) LegacyDb::lastInsertId($pdo);
             CampaignGroupProvisionWorkflow::enqueue(
                 $pdo,
                 $campaignId,
@@ -3330,7 +3330,7 @@ final class CampaignRepository
             . 'last_members_checked_at = CURRENT_TIMESTAMP WHERE id = :instance_id AND campaign_id = :campaign_id '
             . 'AND status = :creating_status AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
         ;
-        $statement = CampaignDb::connection()->prepare($sql);
+        $statement = LegacyDb::connection()->prepare($sql);
         $statement->execute([
             'invite_url' => $inviteUrl,
             'member_count' => max(0, $memberCount),
@@ -3347,15 +3347,15 @@ final class CampaignRepository
 
     public function discardExistingGroupReservation(int $instanceId, int $campaignId, int $userId): void
     {
-        CampaignGroupProvisionWorkflow::assertNoPending(CampaignDb::connection(), $campaignId);
-        $statement = CampaignDb::connection()->prepare(
+        CampaignGroupProvisionWorkflow::assertNoPending(LegacyDb::connection(), $campaignId);
+        $statement = LegacyDb::connection()->prepare(
             'DELETE campaign_group_instances FROM campaign_group_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_group_instances.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE campaign_group_instances.id = :instance_id AND campaign_group_instances.campaign_id = :campaign_id '
             . 'AND campaign_group_instances.status = :status AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id)'
         );
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'DELETE FROM campaign_group_instances WHERE id = :instance_id AND campaign_id = :campaign_id AND status = :status '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
         );
@@ -3369,7 +3369,7 @@ final class CampaignRepository
      */
     public function reserveExistingCommunity(int $campaignId, int $userId, string $communityId): array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $query = 'SELECT campaigns.*, whatsapp_accounts.connection_id FROM campaigns '
@@ -3377,7 +3377,7 @@ final class CampaignRepository
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
                 . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) '
                 . 'AND whatsapp_accounts.connection_status = :connection_status LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $query .= ' FOR UPDATE';
             }
             $statement = $pdo->prepare($query);
@@ -3459,7 +3459,7 @@ final class CampaignRepository
                 'import_progress' => 'reserved',
                 'status' => 'creating',
             ]);
-            $instanceId = (int) CampaignDb::lastInsertId($pdo);
+            $instanceId = (int) LegacyDb::lastInsertId($pdo);
             $pdo->commit();
 
             return [
@@ -3484,14 +3484,14 @@ final class CampaignRepository
 
     public function discardExistingCommunityReservation(int $instanceId, int $campaignId, int $userId): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'DELETE campaign_community_instances FROM campaign_community_instances '
             . 'INNER JOIN campaigns ON campaigns.id = campaign_community_instances.campaign_id '
             . 'INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE campaign_community_instances.id = :instance_id AND campaign_community_instances.campaign_id = :campaign_id '
             . 'AND campaign_community_instances.status = :status AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id)'
         );
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'DELETE FROM campaign_community_instances WHERE id = :instance_id AND campaign_id = :campaign_id AND status = :status '
             . 'AND campaign_id IN (SELECT campaigns.id FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id WHERE EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id))'
         );
@@ -3503,13 +3503,13 @@ final class CampaignRepository
      */
     public function reserveNextGroup(int $campaignId, int $activeGroupId, int $observedMemberCount): ?array
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $campaignQuery = 'SELECT campaigns.*, whatsapp_accounts.connection_id FROM campaigns '
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
                 . 'WHERE campaigns.id = :campaign_id AND campaigns.status = :campaign_status LIMIT 1';
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $campaignQuery .= ' FOR UPDATE';
             }
             $campaignStatement = $pdo->prepare($campaignQuery);
@@ -3522,7 +3522,7 @@ final class CampaignRepository
 
             $groupQuery = 'SELECT id FROM campaign_group_instances WHERE id = :group_id AND campaign_id = :campaign_id AND status = :status LIMIT 1';
             app(CampaignWhatsAppAccountRepository::class)->assertNoPendingNumberAddition($pdo, $campaignId);
-            if (CampaignDb::supportsForUpdate()) {
+            if (LegacyDb::supportsForUpdate()) {
                 $groupQuery .= ' FOR UPDATE';
             }
             $groupStatement = $pdo->prepare($groupQuery);
@@ -3562,7 +3562,7 @@ final class CampaignRepository
                 'INSERT INTO campaign_group_instances (campaign_id, group_jid, group_sequence, creation_key, status) VALUES (:campaign_id, NULL, :sequence, :creation_key, :status)'
             );
             $insert->execute(['campaign_id' => $campaignId, 'sequence' => $sequence, 'creation_key' => $creationKey, 'status' => 'creating']);
-            $instanceId = (int) CampaignDb::lastInsertId($pdo);
+            $instanceId = (int) LegacyDb::lastInsertId($pdo);
             $owner = $pdo->prepare('SELECT user_id FROM clients WHERE id=?');
             $owner->execute([$campaign['client_id']]);
             $payload = ['groupName' => (string)$campaign['group_name'].' #'.$sequence,
@@ -3606,7 +3606,7 @@ final class CampaignRepository
     /** @param array{group_id: string, invite_url: ?string, member_count: int} $group */
     public function activateReservedGroup(int $instanceId, array $group): void
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'UPDATE campaign_group_instances SET group_jid = :group_jid, invite_url = :invite_url, member_count = :member_count, '
             . 'status = :active_status, last_members_checked_at = CURRENT_TIMESTAMP WHERE id = :instance_id AND status = :creating_status'
         );
@@ -3625,19 +3625,19 @@ final class CampaignRepository
 
     public function markReservedGroupFailed(int $instanceId): void
     {
-        $check = CampaignDb::connection()->prepare('SELECT campaign_id FROM campaign_group_instances WHERE id=?');
+        $check = LegacyDb::connection()->prepare('SELECT campaign_id FROM campaign_group_instances WHERE id=?');
         $check->execute([$instanceId]);
         $campaignId = $check->fetchColumn();
         if ($campaignId !== false) {
-            CampaignGroupProvisionWorkflow::assertNoPending(CampaignDb::connection(), (int)$campaignId);
+            CampaignGroupProvisionWorkflow::assertNoPending(LegacyDb::connection(), (int)$campaignId);
         }
-        $statement = CampaignDb::connection()->prepare('UPDATE campaign_group_instances SET status = :failed_status WHERE id = :instance_id AND status = :creating_status');
+        $statement = LegacyDb::connection()->prepare('UPDATE campaign_group_instances SET status = :failed_status WHERE id = :instance_id AND status = :creating_status');
         $statement->execute(['failed_status' => 'failed', 'creating_status' => 'creating', 'instance_id' => $instanceId]);
     }
 
     public function campaignImagePathForUser(int $campaignId, int $userId): string|false
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.campaign_image_path FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) LIMIT 1'
         );
@@ -3648,7 +3648,7 @@ final class CampaignRepository
 
     public function communityImagePathForUser(int $campaignId, int $userId): string|false
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'SELECT campaigns.community_image_path FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) LIMIT 1'
         );
@@ -3664,7 +3664,7 @@ final class CampaignRepository
 
     private function persistDeleteOwned(int $campaignId, int $userId): bool
     {
-        $statement = CampaignDb::connection()->prepare(
+        $statement = LegacyDb::connection()->prepare(
             'DELETE FROM campaigns WHERE id = :campaign_id AND client_id IN '
             . '(SELECT client_id FROM effective_client_access WHERE user_id = :user_id)'
         );
@@ -3674,13 +3674,13 @@ final class CampaignRepository
 
     private function withWelcomeBarrier(int $campaignId, Closure $operation, ?string $modelOperationId = null, ?string $configurationOperationId = null): mixed
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $owns = !$pdo->inTransaction();
         if ($owns) {
             $pdo->beginTransaction();
         }
         try {
-            $modelLock = $pdo->prepare('SELECT * FROM campaigns WHERE id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $modelLock = $pdo->prepare('SELECT * FROM campaigns WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $modelLock->execute([$campaignId]);
             $operationalCampaign = $modelLock->fetch(PDO::FETCH_ASSOC);
             if (is_array($operationalCampaign) && ($operationalCampaign['deleted_at'] ?? null) !== null) {
@@ -3707,7 +3707,7 @@ final class CampaignRepository
         $sql = 'SELECT organizations.id AS organization_id, users.id AS owner_user_id, users.plan_code FROM clients '
             . 'INNER JOIN users ON users.id = clients.user_id INNER JOIN organizations ON organizations.owner_user_id = users.id '
             . 'WHERE clients.id = :client_id AND EXISTS (SELECT 1 FROM effective_client_access WHERE effective_client_access.client_id = clients.id AND effective_client_access.user_id = :user_id) LIMIT 1';
-        if (CampaignDb::supportsForUpdate()) {
+        if (LegacyDb::supportsForUpdate()) {
             $sql .= ' FOR UPDATE';
         }
         $owner = $pdo->prepare($sql);
@@ -3723,7 +3723,7 @@ final class CampaignRepository
     {
         $query = 'SELECT campaigns.* FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
             . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca WHERE eca.client_id = clients.id AND eca.user_id = :user_id) LIMIT 1';
-        if (CampaignDb::supportsForUpdate()) {
+        if (LegacyDb::supportsForUpdate()) {
             $query .= ' FOR UPDATE';
         }
         $statement = $pdo->prepare($query);

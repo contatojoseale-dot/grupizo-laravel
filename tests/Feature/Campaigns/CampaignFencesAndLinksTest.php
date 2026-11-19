@@ -9,7 +9,7 @@ use App\Domain\Campaigns\CampaignLogicalDeletion;
 use App\Domain\Campaigns\CampaignOperationalState;
 use App\Domain\Campaigns\CampaignRepository;
 use App\Domain\Campaigns\CampaignSmartLinkRepository;
-use App\Domain\Campaigns\Support\CampaignDb;
+use App\Support\LegacyDb;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -33,7 +33,7 @@ final class CampaignFencesAndLinksTest extends TestCase
         $workspace = $this->campaignWorkspace();
         ['campaign' => $campaignId] = $this->activeCommunityCampaign($workspace);
         $barrier = app(CampaignDeletionBarrier::class);
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
 
         self::assertSame([], $barrier->scan($pdo, $campaignId));
         $pdo->beginTransaction();
@@ -69,7 +69,7 @@ final class CampaignFencesAndLinksTest extends TestCase
         $workspace = $this->campaignWorkspace();
         $userId = (int) $workspace['owner']->id;
         ['campaign' => $campaignId] = $this->activeCommunityCampaign($workspace);
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $state = app(CampaignOperationalState::class);
         $deletion = app(CampaignLogicalDeletion::class);
         $operation = str_repeat('a', 48);

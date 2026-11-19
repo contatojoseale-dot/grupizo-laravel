@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\WhatsApp\Contracts\WelcomeConfigurationGateInterface;
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Campaigns\Support\McpCampaignGate;
+use App\Domain\WhatsApp\Contracts\WelcomeConfigurationGateInterface;
+use App\Support\LegacyDb;
 use DomainException;
 use LogicException;
 use PDO;
@@ -88,7 +88,7 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
      */
     public function reserve(string $connectionId, array $rules, ?string $approvalId = null, ?string $configurationOperationId = null): int
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         if ($pdo->inTransaction()) {
             throw new LogicException('Não reserve transporte dentro de uma transação de negócio.');
         }
@@ -124,7 +124,7 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
                 app(McpCampaignGate::class)->requireClient((int)$row['user_id'], (int)$row['authorization_id'], (int)$row['client_id'], McpCampaignGate::SCOPE_CONFIGURE_WELCOME);
                 app(McpCampaignGate::class)->requireClient((int)$row['user_id'], (int)$row['authorization_id'], (int)$row['client_id'], (string)$row['scope']);
             }
-            $insert = match (CampaignDb::driver()) {
+            $insert = match (LegacyDb::driver()) {
                 'pgsql' => 'INSERT INTO welcome_connection_revisions (connection_id,revision,configuration_hash) VALUES (?,0,?) ON CONFLICT (connection_id) DO NOTHING',
                 default => 'INSERT OR IGNORE INTO welcome_connection_revisions (connection_id,revision,configuration_hash) VALUES (?,0,?)',
             };
@@ -132,7 +132,7 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
             $pdo->prepare('UPDATE welcome_connection_revisions SET revision=revision+1,configuration_hash=?,mcp_approval_id=? WHERE connection_id=?')
                 ->execute([$hash,$approvalId,$connectionId]);
             // Compatibility with legacy SQLite unit fixtures which predate this column.
-            if ($configurationOperationId !== null || !CampaignDb::isSqlite()
+            if ($configurationOperationId !== null || !LegacyDb::isSqlite()
                 || in_array('community_configuration_id', array_column($pdo->query('PRAGMA table_info(welcome_connection_revisions)')->fetchAll(), 'name'), true)) {
                 $pdo->prepare('UPDATE welcome_connection_revisions SET community_configuration_id=? WHERE connection_id=?')->execute([$configurationOperationId,$connectionId]);
             }
@@ -156,7 +156,7 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
 
     public function lockConnection(PDO $pdo, string $connectionId): void
     {
-        $q = $pdo->prepare('SELECT id FROM whatsapp_accounts WHERE connection_id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+        $q = $pdo->prepare('SELECT id FROM whatsapp_accounts WHERE connection_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
         $q->execute([$connectionId]);
         if ($q->fetchColumn() === false) {
             throw new DomainException('Conexão de boas-vindas não encontrada.');
@@ -170,7 +170,7 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
             || preg_match('/^[a-f0-9]{64}$/D', $hash) !== 1) {
             return false;
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $q = $pdo->prepare('SELECT * FROM welcome_connection_revisions WHERE connection_id=?');
         $q->execute([$connectionId]);
         $row = $q->fetch();

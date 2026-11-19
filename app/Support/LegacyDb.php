@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Campaigns\Support;
+namespace App\Support;
 
 use Illuminate\Database\DatabaseManager;
 use PDO;
@@ -10,12 +10,12 @@ use PDOException;
 use Throwable;
 
 /**
- * Acesso PDO usado pelo domínio de campanhas (antes a classe Database do original), sobre a conexão do Laravel.
+ * Acesso PDO usado pelos domínios portados do original (antes a classe Database), sobre a conexão do Laravel.
  *
  * O domínio portado faz consultas SQL diretas com transações e travas (FOR UPDATE) finas; por isso continua em PDO.
  * Como no original, as linhas voltam como arrays associativos.
  */
-final class CampaignDb
+final class LegacyDb
 {
     public static function pdo(): PDO
     {

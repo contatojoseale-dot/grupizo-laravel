@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns\Support;
 
+use App\Support\LegacyDb;
 use DomainException;
 use PDO;
 
@@ -80,6 +81,6 @@ final class McpCampaignGate
 
     private function pdo(): PDO
     {
-        return CampaignDb::pdo();
+        return LegacyDb::pdo();
     }
 }

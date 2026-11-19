@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Media\ManagedMedia;
 use App\Domain\Security\AuditLogger;
 use App\Domain\WhatsApp\WhatsAppConnector;
+use App\Support\LegacyDb;
 use Closure;
 use DomainException;
 use Illuminate\Support\Facades\Log;
@@ -55,7 +55,7 @@ final class CampaignCommunityCreationWorkflow
                     throw new DomainException('Campanha não autorizada.');
                 }
                 if ($campaign['status'] === 'active' && $campaign['community_jid'] === $communityId) {
-                    $query = CampaignDb::connection()->prepare('SELECT invite_url FROM campaign_community_instances '
+                    $query = LegacyDb::connection()->prepare('SELECT invite_url FROM campaign_community_instances '
                         . 'WHERE campaign_id = :campaign_id AND community_sequence = 1 AND community_jid = :jid');
                     $query->execute(['campaign_id' => $campaignId, 'jid' => $communityId]);
                     if ($query->fetchColumn() === $invite) {
@@ -107,7 +107,7 @@ final class CampaignCommunityCreationWorkflow
         }
         $payload['creationKey'] = $key;
         $encoded = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             if ($kind === 'initial') {
@@ -155,7 +155,7 @@ final class CampaignCommunityCreationWorkflow
                 . 'VALUES (:campaign_id,:instance_id,:kind,:key,:connection_id,:payload)');
             $insert->execute(['campaign_id' => $campaignId, 'instance_id' => $instanceId, 'kind' => $kind,
                 'key' => $key, 'connection_id' => $connectionId, 'payload' => $encoded]);
-            $id = (int) CampaignDb::lastInsertId($pdo);
+            $id = (int) LegacyDb::lastInsertId($pdo);
             $pdo->commit();
             return $id;
         } catch (Throwable $error) {
@@ -344,7 +344,7 @@ final class CampaignCommunityCreationWorkflow
         if (!is_array(app(CampaignRepository::class)->forUser($campaignId, $userId))) {
             return [];
         }
-        $query = CampaignDb::connection()->prepare('SELECT id,operation_kind,progress,external_community_jid '
+        $query = LegacyDb::connection()->prepare('SELECT id,operation_kind,progress,external_community_jid '
             . "FROM campaign_community_creation_operations WHERE campaign_id = :campaign_id AND progress NOT IN ('completed','retired_uncertain') "
             . 'ORDER BY id ASC');
         $query->execute(['campaign_id' => $campaignId]);
@@ -357,7 +357,7 @@ final class CampaignCommunityCreationWorkflow
         if (!is_array(app(CampaignRepository::class)->forUser($campaignId, $userId))) {
             throw new DomainException('Campanha não autorizada.');
         }
-        $query = CampaignDb::connection()->prepare('SELECT * FROM campaign_community_creation_operations '
+        $query = LegacyDb::connection()->prepare('SELECT * FROM campaign_community_creation_operations '
             . 'WHERE id = :id AND campaign_id = :campaign_id');
         $query->execute(['id' => $operationId, 'campaign_id' => $campaignId]);
         $row = $query->fetch();
@@ -382,7 +382,7 @@ final class CampaignCommunityCreationWorkflow
         if ($invite !== null) {
             $params['invite'] = $invite;
         }
-        $query = CampaignDb::connection()->prepare($sql);
+        $query = LegacyDb::connection()->prepare($sql);
         $query->execute($params);
         return $query->rowCount() === 1;
     }
@@ -390,7 +390,7 @@ final class CampaignCommunityCreationWorkflow
     /** @param array<string,mixed> $row */
     private static function complete(array $row, int $userId): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $query = $pdo->prepare("UPDATE campaign_community_creation_operations SET progress = 'completed', "
@@ -459,7 +459,7 @@ final class CampaignCommunityCreationWorkflow
             || preg_match('/^[A-Za-z0-9._:-]{8,120}$/D', $decisionReference) !== 1) {
             throw new DomainException('Encerramento administrativo exige decisão identificada do proprietário.');
         }
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
             $campaign = app(CampaignOperationalState::class)->requireOperational($pdo, $campaignId);
@@ -469,7 +469,7 @@ final class CampaignCommunityCreationWorkflow
                 throw new DomainException('Somente o proprietário pode aceitar o resultado incerto.');
             }
             $q = $pdo->prepare('SELECT * FROM campaign_community_creation_operations WHERE id=? AND campaign_id=?'
-                .(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+                .(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $q->execute([$operationId,$campaignId]);
             $row = $q->fetch();
             if (!is_array($row) || !hash_equals(rtrim($row['creation_key']), $expectedKey)
@@ -485,7 +485,7 @@ final class CampaignCommunityCreationWorkflow
                 throw new DomainException('Operação não admite este encerramento conservador.');
             }
             $instance = $pdo->prepare('SELECT status,community_jid FROM campaign_community_instances WHERE id=? AND campaign_id=?'
-                .(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+                .(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $instance->execute([$row['instance_id'],$campaignId]);
             $source = $instance->fetch();
             if (!is_array($source) || $source['status'] !== 'creating' || $source['community_jid'] !== null) {

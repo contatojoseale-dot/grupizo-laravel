@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
-use App\Domain\Campaigns\Support\CampaignDb;
 use App\Domain\Security\AuditLogger;
 use App\Domain\WhatsApp\WhatsAppConnector;
+use App\Support\LegacyDb;
 use Closure;
 use DomainException;
 use LogicException;
@@ -56,7 +56,7 @@ final class CampaignGroupProvisionWorkflow
     /** @return array<mixed>|false */
     public static function row(string $key): array|false
     {
-        $q = CampaignDb::connection()->prepare('SELECT * FROM campaign_group_provision_operations WHERE operation_key=?');
+        $q = LegacyDb::connection()->prepare('SELECT * FROM campaign_group_provision_operations WHERE operation_key=?');
         $q->execute([$key]);
         return $q->fetch();
     }
@@ -64,7 +64,7 @@ final class CampaignGroupProvisionWorkflow
     /** @return array<mixed> */
     public static function pending(int $limit = 20): array
     {
-        return CampaignDb::connection()->query("SELECT operation_key FROM campaign_group_provision_operations WHERE status<>'completed' ORDER BY CASE WHEN status IN ('queued','external_in_flight','external_confirmed') THEN 0 ELSE 1 END,updated_at,operation_key LIMIT "
+        return LegacyDb::connection()->query("SELECT operation_key FROM campaign_group_provision_operations WHERE status<>'completed' ORDER BY CASE WHEN status IN ('queued','external_in_flight','external_confirmed') THEN 0 ELSE 1 END,updated_at,operation_key LIMIT "
             .max(1, min(100, $limit)))->fetchAll(PDO::FETCH_COLUMN);
     }
 
@@ -79,7 +79,7 @@ final class CampaignGroupProvisionWorkflow
 
     public static function hasBlockingJid(string $jid): bool
     {
-        $q = CampaignDb::connection()->prepare("SELECT 1 FROM campaign_group_provision_operations o LEFT JOIN campaign_group_instances i ON i.id=o.instance_id "
+        $q = LegacyDb::connection()->prepare("SELECT 1 FROM campaign_group_provision_operations o LEFT JOIN campaign_group_instances i ON i.id=o.instance_id "
             ."WHERE o.status<>'completed' AND (o.external_group_jid=? OR i.group_jid=?) LIMIT 1");
         $q->execute([$jid,$jid]);
         return $q->fetchColumn() !== false;
@@ -93,7 +93,7 @@ final class CampaignGroupProvisionWorkflow
         if (!is_array($row) || $row['status'] !== 'submitting' || $row['connection_id'] !== $connectionId) {
             return false;
         }
-        $q = CampaignDb::connection()->prepare("SELECT c.status,c.creation_key FROM campaigns c JOIN whatsapp_accounts w ON w.id=c.whatsapp_account_id "
+        $q = LegacyDb::connection()->prepare("SELECT c.status,c.creation_key FROM campaigns c JOIN whatsapp_accounts w ON w.id=c.whatsapp_account_id "
             ."JOIN clients cl ON cl.id=c.client_id WHERE c.id=? AND w.connection_id=? AND w.connection_status='connected' "
             ."AND EXISTS(SELECT 1 FROM effective_client_access e WHERE e.client_id=cl.id AND e.user_id=?)");
         $q->execute([$row['campaign_id'],$connectionId,$row['user_id']]);
@@ -105,7 +105,7 @@ final class CampaignGroupProvisionWorkflow
             return $campaign['status'] === 'creating'
                 && hash_equals((string)$campaign['creation_key'], $key);
         }
-        $reservation = CampaignDb::connection()->prepare("SELECT creation_key,status,campaign_id FROM campaign_group_instances WHERE id=?");
+        $reservation = LegacyDb::connection()->prepare("SELECT creation_key,status,campaign_id FROM campaign_group_instances WHERE id=?");
         $reservation->execute([$row['instance_id']]);
         $instance = $reservation->fetch();
         return is_array($instance) && $instance['status'] === 'creating'
@@ -208,7 +208,7 @@ final class CampaignGroupProvisionWorkflow
 
     private static function transition(string $key, string $from, string $to): bool
     {
-        $q = CampaignDb::connection()->prepare('UPDATE campaign_group_provision_operations SET status=?,updated_at=CURRENT_TIMESTAMP WHERE operation_key=? AND status=?');
+        $q = LegacyDb::connection()->prepare('UPDATE campaign_group_provision_operations SET status=?,updated_at=CURRENT_TIMESTAMP WHERE operation_key=? AND status=?');
         $q->execute([$to,$key,$from]);
         return $q->rowCount() === 1;
     }
@@ -226,20 +226,20 @@ final class CampaignGroupProvisionWorkflow
             || ($row['kind'] === 'import' && ($receipt['groupId'] ?? null) !== ($payload['groupId'] ?? null))) {
             throw new DomainException('Invalid group receipt.');
         }
-        CampaignDb::connection()->prepare("UPDATE campaign_group_provision_operations SET status='external_confirmed',external_group_jid=?,invite_url=?,member_count=?,updated_at=CURRENT_TIMESTAMP WHERE operation_key=? AND status IN ('external_in_flight','external_uncertain','submitting')")
+        LegacyDb::connection()->prepare("UPDATE campaign_group_provision_operations SET status='external_confirmed',external_group_jid=?,invite_url=?,member_count=?,updated_at=CURRENT_TIMESTAMP WHERE operation_key=? AND status IN ('external_in_flight','external_uncertain','submitting')")
             ->execute([$receipt['groupId'],$receipt['inviteUrl'],$receipt['memberCount'],$row['operation_key']]);
     }
 
     /** @param array<mixed> $row */
     private function activate(array $row): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         if ($row['kind'] === 'initial') {
-            $source = $pdo->prepare('SELECT status,creation_key FROM campaigns WHERE id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $source = $pdo->prepare('SELECT status,creation_key FROM campaigns WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $source->execute([$row['campaign_id']]);
             $reservation = $source->fetch();
         } else {
-            $source = $pdo->prepare('SELECT status,creation_key FROM campaign_group_instances WHERE id=? AND campaign_id=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $source = $pdo->prepare('SELECT status,creation_key FROM campaign_group_instances WHERE id=? AND campaign_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $source->execute([$row['instance_id'],$row['campaign_id']]);
             $reservation = $source->fetch();
         }
@@ -271,10 +271,10 @@ final class CampaignGroupProvisionWorkflow
     /** @param array<mixed> $row */
     private function complete(array $row): void
     {
-        $pdo = CampaignDb::connection();
+        $pdo = LegacyDb::connection();
         $pdo->beginTransaction();
         try {
-            $lock = $pdo->prepare('SELECT status FROM campaign_group_provision_operations WHERE operation_key=?'.(CampaignDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
+            $lock = $pdo->prepare('SELECT status FROM campaign_group_provision_operations WHERE operation_key=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute([$row['operation_key']]);
             if (!in_array($lock->fetchColumn(), ['external_confirmed','provisioning','provisioning_uncertain'], true)) {
                 $pdo->commit();
