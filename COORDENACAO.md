@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex | 2026-11-18 22:20 | `codex/etapa-10-email-template-queue` | Enfileiramento de modelos de e-mail e testes | Gravar mensagens renderizadas e criptografadas na fila existente, sem worker de envio, SMTP ou alterações no login. |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
 
 ## Perguntas abertas
@@ -37,6 +36,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-19 00:35: Codex (branch `codex/etapa-10-email-template-queue`)
+
+- **Feito:** `EmailTemplateQueue` valida o destinatário, bloqueia leitura concorrente de edição do modelo
+  durante a inserção e grava a mensagem cifrada na fila existente. O assunto com código de acesso não vai para
+  metadados de mensagens sensíveis. O destinatário normalizado prevalece sobre a variável de e-mail do chamador.
+- **Validado:** 49 testes de e-mail (3 novos); VPS isolada com 362 testes, 3.098 asserções e cobertura PCOV 70,84%.
+  Larastan, PSR-12 e migrations passaram. Transporte não acionado; sem deploy ou acesso ao banco operacional.
+- **Próximo passo:** reserva concorrente de tarefas e transições de execução, ainda sem iniciar transporte SMTP.
 
 ### 2026-11-18 22:20: Codex (branch `codex/etapa-10-email-template-queue`)
 
