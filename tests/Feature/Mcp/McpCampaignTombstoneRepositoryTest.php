@@ -181,7 +181,7 @@ final class McpCampaignTombstoneRepositoryTest extends TestCase
         $imageBytes = base64_decode($png, true);
         $check(is_string($imageBytes), 'Imagem de teste inválida.');
         $draftImage = app(McpContentAssets::class)->stageImage($draftContext, 10, McpScopes::EDIT_DRAFTS, 'message', $imageBytes, 'draft.png');
-        register_shutdown_function(static fn () => app(McpContentAssets::class)->removePath($draftImage['path']));
+        $this->beforeApplicationDestroyed(fn () => app(McpContentAssets::class)->removePath($draftImage['path']));
         $advancedDraftServer = \Mcp\Server::builder()->setServerInfo('Advanced Draft Test', '0.1.0')
             ->addTool([$advancedDraftTools, 'create'], name: 'grupizo_campaign_draft_content_create')->build();
         $check($advancedDraftServer instanceof \Mcp\Server, 'SDK rejeitou esquema canônico dos rascunhos.');
@@ -190,7 +190,7 @@ final class McpCampaignTombstoneRepositoryTest extends TestCase
         $check(realpath((string)$pdo->query('SELECT image_path FROM campaign_broadcasts WHERE id=' . $imageDraft['draft_id'])->fetchColumn()) === realpath($draftImage['path']), 'Imagem privada não foi preservada no rascunho.');
         $imageRevision = $advancedDraftTools->get(10, 300, $imageDraft['draft_id'], 'broadcast')['revision'];
         $replacementImage = app(McpContentAssets::class)->stageImage($draftContext, 10, McpScopes::EDIT_DRAFTS, 'message', $imageBytes, 'replace.png');
-        register_shutdown_function(static fn () => app(McpContentAssets::class)->removePath($replacementImage['path']));
+        $this->beforeApplicationDestroyed(fn () => app(McpContentAssets::class)->removePath($replacementImage['path']));
         $replaced = $advancedDraftTools->update(
             10,
             300,
@@ -216,7 +216,7 @@ final class McpCampaignTombstoneRepositoryTest extends TestCase
         $wav = 'RIFF' . pack('V', 36 + strlen($samples)) . 'WAVEfmt ' . pack('VvvVVvv', 16, 1, 1, 8000, 16000, 2, 16)
             . 'data' . pack('V', strlen($samples)) . $samples;
         $draftAudio = app(McpContentAssets::class)->stageAudio($draftContext, 10, McpScopes::EDIT_DRAFTS, $wav, 'draft.wav');
-        register_shutdown_function(static fn () => app(McpContentAssets::class)->removePath($draftAudio['path'], 'audio'));
+        $this->beforeApplicationDestroyed(fn () => app(McpContentAssets::class)->removePath($draftAudio['path'], 'audio'));
         $audioContent = ['type' => 'audio','asset_id' => $draftAudio['id'],'asset_sha256' => $draftAudio['sha256']];
         $audioDraft = $advancedDraftTools->create(10, 300, $audioContent, [301], 'advanced-audio-0001');
         $check(realpath((string)$pdo->query('SELECT audio_path FROM campaign_broadcasts WHERE id=' . $audioDraft['draft_id'])->fetchColumn()) === realpath($draftAudio['path']), 'Mensagem de voz privada não foi salva no rascunho.');
@@ -246,7 +246,7 @@ final class McpCampaignTombstoneRepositoryTest extends TestCase
             'advanced-poll-edit-0002'
         ), 'Revisão antiga sobrescreveu rascunho.');
         $modelImage = app(McpContentAssets::class)->stageImage($draftContext, 10, McpScopes::EDIT_DRAFTS, 'model', $imageBytes, 'model.png');
-        register_shutdown_function(static fn () => app(McpContentAssets::class)->removePath($modelImage['path'], 'image', 'model'));
+        $this->beforeApplicationDestroyed(fn () => app(McpContentAssets::class)->removePath($modelImage['path'], 'image', 'model'));
         $modelContent = ['type' => 'model','name' => 'Modelo Seguro','description' => 'Descrição','general_chat_enabled' => false,
             'asset_id' => $modelImage['id'],'asset_sha256' => $modelImage['sha256']];
         $advancedModel = $advancedDraftTools->create(10, 300, $modelContent, [301], 'advanced-model-0001');
