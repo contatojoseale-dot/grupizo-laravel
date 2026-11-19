@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`etapa-8-dominio`) | 2026-11-18 21:20 | `claude/etapa-8-dominio` | Domínio de Automações (`app/Domain/Automations/`, `app/Support/LegacyDb.php` e `LegacyConfig.php`, `config/grupizo.php` (`legacy_env`), `tests/Feature/Automations/`) | Portar `app/Automation*.php` e `app/Automation/` do original |
+| Nenhuma | | | | |
 
 ## Perguntas abertas
 
@@ -36,6 +36,20 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-18 21:10: Claude Code (branch `claude/etapa-8-dominio`)
+
+- **Feito:** domínio de Automações portado em `app/Domain/Automations/` (todos os `app/Automation*.php` e `app/Automation/`
+  do original), com o mesmo desenho do porte de campanhas. Definições de nós (`Nodes/`), `WorkflowItem` e
+  `ExecutionContext` continuam estáticos.
+- **Infraestrutura compartilhada (renomeada):** `App\Support\LegacyDb` (era `Campaigns\Support\CampaignDb`) e o novo
+  `App\Support\LegacyConfig` (o `Config` do original), que lê de `config('grupizo.legacy_env')`. Essa chave tem as
+  59 variáveis do `.env` que automações e MCP usam (`MCP_*`, `GOOGLE_*`, `REDIS_URL`).
+- **Testes:** 7 smoke tests do original convertidos e `AutomationRepositoryFlowTest`; cobertura do CI em 70,35% (margem
+  pequena: quem portar código grande precisa trazer testes junto).
+- **Ordem que descobri:** o MCP (Etapa 9) depende das automações e do domínio de campanhas, e a tela de campanhas depende
+  do MCP (`McpCampaignNumberAdditionTools`). Próximo passo: domínio do MCP, depois as telas de campanhas, automações e MCP.
+- **Onde parou:** PR #17 com CI verde, aguardando a pessoa aprovar a integração.
 
 ### 2026-11-18 20:35: Claude Code (branch `claude/etapa-7-dominio`)
 
