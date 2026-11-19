@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
+| Codex | 2026-11-18 21:30 | `codex/etapa-10-email-template-read` | `app/Domain/Email/EmailTemplateReader.php` e testes | Portar consultas e revisões de modelos persistidos, sem gravação, seed, telas ou envio. |
 
 ## Perguntas abertas
 
