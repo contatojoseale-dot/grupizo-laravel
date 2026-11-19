@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
+| Codex | 2026-11-18 21:22 | `codex/etapa-10-email-template-rules` | `app/Domain/Email/`, `tests/Unit/Email/` e traduções dos erros dos modelos | Portar validação, interpolação e limpeza de modelos de e-mail da Etapa 10, sem persistência, envio ou telas. |
 
 ## Perguntas abertas
 
