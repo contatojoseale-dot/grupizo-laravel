@@ -32,6 +32,16 @@ final class EmailTemplateRenderer
             throw new LogicException(__('email_templates.errors.template_missing'));
         }
 
+        return $this->renderSnapshot($template, $variables, $locale, $styleNonce);
+    }
+
+    /**
+     * @param array<string, mixed> $template
+     * @param array<string, mixed> $variables
+     * @return array{subject: string, text: string, html: string}
+     */
+    public function renderSnapshot(array $template, array $variables, ?string $locale = null, ?string $styleNonce = null): array
+    {
         $baseUrl = rtrim((string) config('app.url'), '/');
         $baseUrl = self::publicLink($baseUrl) ? $baseUrl : '';
         $settings = $this->settings->current();
