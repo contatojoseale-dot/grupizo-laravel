@@ -123,7 +123,7 @@ final class McpScheduleRouteTools
             $this->assertExisting($existing, $clientId, $campaignId, $scheduleId, $hash);
         } else {
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -174,10 +174,10 @@ final class McpScheduleRouteTools
                     'client_id' => $clientId, 'resource_type' => 'schedule', 'resource_id' => $scheduleId,
                     'mcp_tool' => 'grupizo_campaign_schedule_routes_edit', 'mcp_grant_id' => $this->context->authorizationId(),
                     'mcp_approval_hash' => hash('sha256', $approvalId), 'target_count' => count($new)]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 // Two callers may observe no intent before one consumes the approval.
                 // A later caller must join the persisted operation, never PATCH again.
@@ -367,13 +367,13 @@ final class McpScheduleRouteTools
     private static function finalize(array $row, array $new): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM mcp_schedule_route_edits WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $row['approval_id']]);
             if ($lock->fetchColumn() === 'completed') {
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row, 'edited');
             }
             $schedule = $pdo->prepare('SELECT status,connector_job_id,scheduled_for,message_text,disable_replies,image_path,audio_path,poll_options_json,poll_selectable_count '
@@ -409,10 +409,10 @@ final class McpScheduleRouteTools
                 'mcp_approval_hash' => hash('sha256', (string) $row['approval_id']), 'target_count' => count($new)]);
             $pdo->prepare("UPDATE mcp_schedule_route_edits SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE approval_id = :id")
                 ->execute(['id' => $row['approval_id']]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

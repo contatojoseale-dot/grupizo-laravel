@@ -194,7 +194,7 @@ final class McpDirectMessageTools
                 : $this->contactTarget($clientId, $targetId, $accountId);
             $params = self::params($type, $target, $message);
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -223,10 +223,10 @@ final class McpDirectMessageTools
                     'client_id' => $clientId,'resource_type' => $type,'resource_id' => $targetId,
                     'mcp_tool' => 'grupizo_' . $type . '_message_send','mcp_grant_id' => $this->context->authorizationId(),
                     'mcp_approval_hash' => hash('sha256', $approvalId)]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $error;
             }
@@ -371,7 +371,7 @@ final class McpDirectMessageTools
     private function confirm(array $row, string $messageId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status,provider_message_id FROM mcp_direct_messages WHERE approval_id=:id'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $row['approval_id']]);
@@ -393,10 +393,10 @@ final class McpDirectMessageTools
             } else {
                 throw new DomainException('Mensagem não aguarda confirmação.');
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         return self::result(self::byApproval((string)$row['approval_id']));

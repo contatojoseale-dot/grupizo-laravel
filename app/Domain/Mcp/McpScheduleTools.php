@@ -80,7 +80,7 @@ final class McpScheduleTools
                 || !in_array((string) ($connectorState['status'] ?? ''), ['scheduled', 'retrying', 'cancelled'], true)) {
                 throw new DomainException('O conector ainda não confirmou a proteção contra disparo após cancelamento.');
             }
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -117,10 +117,10 @@ final class McpScheduleTools
                     'schedule_type' => $scheduleType, 'schedule_id' => $scheduleId,
                     'connection_id' => (string) $schedule['connection_id'], 'connector_job_id' => $connectorJobId,
                     'expected_scheduled_for' => $expectedScheduledFor]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $exception;
             }

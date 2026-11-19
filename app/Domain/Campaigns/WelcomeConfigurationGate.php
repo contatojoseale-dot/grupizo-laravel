@@ -92,7 +92,7 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
         if ($pdo->inTransaction()) {
             throw new LogicException('Não reserve transporte dentro de uma transação de negócio.');
         }
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $this->lockConnection($pdo, $connectionId);
             app(CampaignWhatsAppAccountRepository::class)->assertWelcomeConfigurationAvailable($pdo, $connectionId, $approvalId, null, $configurationOperationId);
@@ -145,11 +145,11 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
             if ($configurationOperationId !== null) {
                 $pdo->prepare('UPDATE campaign_community_configurations SET connector_revision=? WHERE operation_id=?')->execute([$revision,$configurationOperationId]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
             return $revision;
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
     }

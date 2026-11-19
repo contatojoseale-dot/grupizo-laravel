@@ -164,7 +164,7 @@ final class McpGroupProvisionTools
             return self::result($prior);
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -189,10 +189,10 @@ final class McpGroupProvisionTools
                 'mcp_tool' => $kind === 'create' ? 'grupizo_group_create' : 'grupizo_group_import',
                 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_approval_hash' => hash('sha256', $approvalId)]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         app(WorkerRuntime::class)->signal('mcp-write', $approvalId);
@@ -271,7 +271,7 @@ final class McpGroupProvisionTools
         }
         if ($operation['status'] === 'completed') {
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 $q = $pdo->prepare("UPDATE mcp_group_provision_requests SET status='completed',active_campaign_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE approval_id=? AND status<>'completed'");
                 $q->execute([$approvalId]);
@@ -281,10 +281,10 @@ final class McpGroupProvisionTools
                         'mcp_tool' => $row['kind'] === 'create' ? 'grupizo_group_create' : 'grupizo_group_import',
                         'mcp_grant_id' => (int)$row['authorization_id'],'mcp_approval_hash' => hash('sha256', $approvalId)]);
                 }
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }throw $error;
             }
         } else {

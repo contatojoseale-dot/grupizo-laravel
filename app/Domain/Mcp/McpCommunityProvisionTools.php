@@ -157,7 +157,7 @@ final class McpCommunityProvisionTools
             return self::result($prior);
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -184,10 +184,10 @@ final class McpCommunityProvisionTools
                 'mcp_tool' => $kind === 'import' ? 'grupizo_community_import' : 'grupizo_community_create',
                 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_approval_hash' => hash('sha256', $approvalId), 'operation_kind' => $kind]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
@@ -319,7 +319,7 @@ final class McpCommunityProvisionTools
         }
         if ($outcome['status'] === 'completed') {
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 $lock = $pdo->prepare('SELECT status FROM mcp_community_provision_requests WHERE approval_id = :id'
                     . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -333,10 +333,10 @@ final class McpCommunityProvisionTools
                         'mcp_grant_id' => (int) $row['authorization_id'],
                         'mcp_approval_hash' => hash('sha256', $approvalId)]);
                 }
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $error;
             }

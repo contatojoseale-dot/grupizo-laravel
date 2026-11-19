@@ -94,7 +94,7 @@ final class McpCampaignModelTools
         if ($snapshot['client_id'] !== $clientId || !hash_equals(hash('sha256', json_encode($snapshot, JSON_THROW_ON_ERROR)), $revisionHash)) {
             throw new DomainException('Modelo alterado após a prévia.');
         }
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume($this->context, $approvalId, $clientId, McpScopes::EDIT_CAMPAIGN_MODEL, 'grupizo_campaign_model_update', $params);
             $result = CampaignModelWorkflow::submit(
@@ -105,11 +105,11 @@ final class McpCampaignModelTools
                 $snapshot,
                 ['grant_id' => $this->context->authorizationId(),'parameters_hash' => $hash]
             );
-            $pdo->commit();
+            LegacyDb::commit();
             return $result;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             // A concurrent request can consume the same approval while we wait.
             // Only observe its exact persisted intent; never start another operation.

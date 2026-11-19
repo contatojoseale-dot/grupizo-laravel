@@ -40,7 +40,7 @@ final class McpIdempotency
         if ($pdo->inTransaction()) {
             throw new LogicException('A operação MCP não pode iniciar dentro de outra transação.');
         }
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $context->requireClient($clientId, $scope);
             $params = [
@@ -71,7 +71,7 @@ final class McpIdempotency
                 if (!is_array($result)) {
                     throw new DomainException('Resultado anterior inválido.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return $result;
             }
             $result = $operation();
@@ -93,11 +93,11 @@ final class McpIdempotency
                 'authorization_id' => $context->authorizationId(), 'client_id' => $clientId,
                 'tool_name' => $toolName, 'idempotency_key' => $idempotencyKey,
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
             return $result;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

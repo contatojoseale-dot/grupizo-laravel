@@ -238,7 +238,7 @@ final class McpApprovedExecution
                 self::finish($id, 'submitted', $result, null);
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 $current = self::row($id);
                 $consumed = is_array($current) && $current['status'] === 'consumed';
@@ -261,17 +261,17 @@ final class McpApprovedExecution
     private static function finish(string $id, string $status, ?array $result, ?string $error, ?string $message = null): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $pdo->prepare('UPDATE mcp_approved_executions SET status=?,result_json=?,error_code=?,error_message=?,updated_at=CURRENT_TIMESTAMP WHERE approval_id=?')
                 ->execute([$status, $result === null ? null : json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $error, $message, $id]);
             $row = self::row($id);
             app(AuditLogger::class)->recordStrict('mcp_approved_execution_'.$status, (int)$row['user_id'], ['client_id' => (int)$row['client_id'],
                 'mcp_tool' => $row['tool_name'],'mcp_approval_hash' => hash('sha256', $id),'mcp_grant_id' => (int)$row['authorization_id']]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
     }

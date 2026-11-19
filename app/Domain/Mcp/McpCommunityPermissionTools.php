@@ -111,7 +111,7 @@ final class McpCommunityPermissionTools
             throw new DomainException('Permissões alteradas; prepare nova aprovação.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(WelcomeConfigurationGate::class)->lockConnection($pdo, $group['connection_id']);
             $lock = $pdo->prepare('SELECT id FROM whatsapp_group_catalog WHERE id = ?' . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -136,10 +136,10 @@ final class McpCommunityPermissionTools
                 ->execute([$approvalId,$this->context->authorizationId(),$this->context->userId(),$clientId,$catalogId,
                     $group['entity_jid'],$group['connection_id'],$group['entity_jid'],json_encode($expected, JSON_THROW_ON_ERROR),json_encode($desired, JSON_THROW_ON_ERROR),$hash]);
             self::audit(self::row($approvalId), 'mcp_community_permissions_requested');
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         app(WorkerRuntime::class)->signal('mcp-write', $approvalId);
@@ -258,17 +258,17 @@ final class McpCommunityPermissionTools
             return self::result($row);
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $update = $pdo->prepare("UPDATE mcp_community_permission_edits SET status='completed',active_entity_jid=NULL,updated_at=CURRENT_TIMESTAMP WHERE approval_id=? AND status IN ('dispatching','uncertain')");
             $update->execute([$row['approval_id']]);
             if ($update->rowCount() === 1) {
                 self::audit($row, 'mcp_community_permissions_updated');
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         return self::result(self::row($row['approval_id']));

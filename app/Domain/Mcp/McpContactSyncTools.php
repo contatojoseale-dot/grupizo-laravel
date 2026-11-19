@@ -75,7 +75,7 @@ final class McpContactSyncTools
         }
         $params = self::params($campaignId, (string) $campaign['whatsapp_connection_id'], $snapshot, $tagId);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT whatsapp_account_id FROM campaigns WHERE id=? AND client_id=?'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -99,10 +99,10 @@ final class McpContactSyncTools
                 'client_id' => $clientId,'campaign_id' => $campaignId,'resource_type' => 'campaign',
                 'mcp_tool' => 'grupizo_campaign_contacts_sync','mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_approval_hash' => hash('sha256', $approvalId)]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         app(WorkerRuntime::class)->signal('mcp-write', $approvalId);
@@ -175,13 +175,13 @@ final class McpContactSyncTools
                 'community_name' => (string)$entry['name']], 'members' => $reply['members']];
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM mcp_contact_sync_operations WHERE approval_id=?'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute([$id]);
             if ($lock->fetchColumn() !== 'queued') {
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result(self::row($id));
             }
             $context->requireClient((int)$row['client_id'], McpScopes::SYNC_CAMPAIGN_CONTACTS);
@@ -198,10 +198,10 @@ final class McpContactSyncTools
                 'client_id' => (int)$row['client_id'],'campaign_id' => (int)$row['campaign_id'],
                 'resource_type' => 'campaign','mcp_tool' => 'grupizo_campaign_contacts_sync',
                 'mcp_grant_id' => (int)$row['authorization_id'],...$result]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         return self::result(self::row($id));
@@ -264,12 +264,12 @@ final class McpContactSyncTools
                 || count($reply['members']) > 10000 || strlen(json_encode($reply['members'], JSON_THROW_ON_ERROR)) > 4 * 1024 * 1024) {
                 return self::result(self::row($id));
             }
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 $lock = $pdo->prepare('SELECT status FROM mcp_contact_sync_operations WHERE approval_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
                 $lock->execute([$id]);
                 if ($lock->fetchColumn() !== 'queued') {
-                    $pdo->commit();
+                    LegacyDb::commit();
                     return self::result(self::row($id));
                 }
                 $lock = $pdo->prepare('SELECT id FROM mcp_authorizations WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -280,13 +280,13 @@ final class McpContactSyncTools
                 $campaign = $this->campaign((int)$row['client_id'], (int)$row['campaign_id']);
                 if ($campaign['whatsapp_connection_id'] !== $row['connection_id'] || $this->snapshot((int)$row['campaign_id']) !== $snapshot) {
                     self::reject($id);
-                    $pdo->commit();
+                    LegacyDb::commit();
                     return self::result(self::row($id));
                 }
                 $q = $pdo->prepare('SELECT 1 FROM mcp_contact_sync_batches WHERE approval_id=? AND community_id=?');
                 $q->execute([$id,$entry['id']]);
                 if ($q->fetchColumn() !== false) {
-                    $pdo->commit();
+                    LegacyDb::commit();
                     continue;
                 }
                 $this->tag((int)$row['client_id'], $row['tag_id'] === null ? null : (int)$row['tag_id']);
@@ -336,10 +336,10 @@ final class McpContactSyncTools
                 if ($done) {
                     $pdo->prepare('DELETE FROM mcp_contact_sync_seen WHERE approval_id=?')->execute([$id]);
                 }
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 } throw $error;
             }
         }

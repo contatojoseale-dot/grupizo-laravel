@@ -39,12 +39,37 @@ parameters:
         - tests/Feature/Campaigns/CampaignPollResultsTest.php
         - tests/Feature/Campaigns/CampaignScheduledReplacementServiceTest.php
         - tests/Feature/Campaigns/CampaignWelcomeServiceTest.php
+        - tests/Feature/Mcp/McpAutomationApprovalTest.php
+        - tests/Feature/Mcp/McpBlocklistRemoveApprovalTest.php
+        - tests/Feature/Mcp/McpBroadcastContentTest.php
         - tests/Feature/Mcp/McpCampaignBroadcastSendTest.php
+        - tests/Feature/Mcp/McpCampaignNumberAssignTest.php
+        - tests/Feature/Mcp/McpCampaignNumberRemoveTest.php
+        - tests/Feature/Mcp/McpCampaignNumbersSettingsTest.php
         - tests/Feature/Mcp/McpCommunityProvisionTest.php
+        - tests/Feature/Mcp/McpCommunityTextSendTest.php
+        - tests/Feature/Mcp/McpCommunityUnlinkTest.php
         - tests/Feature/Mcp/McpConfigurationRecoveryGuardTest.php
+        - tests/Feature/Mcp/McpContactCaptureTest.php
+        - tests/Feature/Mcp/McpContactCreateTest.php
+        - tests/Feature/Mcp/McpContactDeleteApprovalTest.php
+        - tests/Feature/Mcp/McpContactSyncBatchesTest.php
+        - tests/Feature/Mcp/McpContactSyncTest.php
+        - tests/Feature/Mcp/McpContactTagsBulkTest.php
+        - tests/Feature/Mcp/McpContactWriteTest.php
+        - tests/Feature/Mcp/McpContactsImportTest.php
         - tests/Feature/Mcp/McpContentSnapshotTest.php
         - tests/Feature/Mcp/McpGroupMetadataEditTest.php
+        - tests/Feature/Mcp/McpGroupPhotoTest.php
+        - tests/Feature/Mcp/McpGroupProvisionWorkflowTest.php
+        - tests/Feature/Mcp/McpGroupSyncTest.php
         - tests/Feature/Mcp/McpLegacyBroadcastDisabledTest.php
+        - tests/Feature/Mcp/McpPhotoRecoveryTest.php
         - tests/Feature/Mcp/McpPollPrepareTest.php
         - tests/Feature/Mcp/McpPollSendTest.php
+        - tests/Feature/Mcp/McpProtocolTest.php
         - tests/Feature/Mcp/McpScheduleCreateTest.php
+        - tests/Feature/Mcp/McpScheduleInputTest.php
+        - tests/Feature/Mcp/McpTemporaryTestConsentTest.php
+        - tests/Feature/Mcp/McpWelcomeSharedBarrierTest.php
+        - tests/Feature/Mcp/McpWelcomeTest.php

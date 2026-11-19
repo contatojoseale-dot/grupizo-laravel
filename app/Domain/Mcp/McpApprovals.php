@@ -107,13 +107,13 @@ final class McpApprovals
             throw new DomainException('Confirmações MCP desativadas.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $request = $this->forUser($approvalId, $userId);
             if ($approve && is_array($request) && in_array($request['status'], ['approved','consumed'], true)
                 && LegacyConfig::bool('MCP_AUTO_EXECUTE_APPROVALS_ENABLED', false)
                 && is_array(McpApprovedExecution::row($approvalId))) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return; // Browser retry cannot enqueue another operation.
             }
             if (!is_array($request) || (string) $request['status'] !== 'pending'
@@ -145,10 +145,10 @@ final class McpApprovals
             if ($approve && LegacyConfig::bool('MCP_AUTO_EXECUTE_APPROVALS_ENABLED', false)) {
                 McpApprovedExecution::queue($approvalId);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

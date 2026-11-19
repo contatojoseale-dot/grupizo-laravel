@@ -113,7 +113,7 @@ final class McpGroupPhotoTools
         $path = app(ManagedMedia::class)->stageImageBytes($bytes, $directory);
         $pdo = LegacyDb::connection();
         try {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             app(McpApprovals::class)->consume(
                 $this->context,
                 $approvalId,
@@ -145,10 +145,10 @@ final class McpGroupPhotoTools
                 'client_id' => $clientId, 'resource_type' => $expected['entity_type'], 'resource_id' => $catalogId,
                 'mcp_tool' => 'grupizo_group_photo_update', 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_approval_hash' => hash('sha256', $approvalId)]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             @unlink($path);
             throw $error;
@@ -215,7 +215,7 @@ final class McpGroupPhotoTools
             throw new DomainException('A foto ou operação mudou desde a aprovação.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $q = $pdo->prepare('SELECT status,active_catalog_id,image_sha256 FROM mcp_group_photo_edits WHERE approval_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $q->execute([$operationId]);
@@ -237,10 +237,10 @@ final class McpGroupPhotoTools
                 'client_id' => $clientId,'resource_type' => 'group','resource_id' => $snapshot['catalog_id'],
                 'mcp_approval_hash' => hash('sha256', $approvalId),'original_operation_hash' => hash('sha256', $operationId),
                 'original_result' => 'uncertain','policy' => 'accept_unchanged_visible_baseline_no_upload']);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $e;
         }
         return ['status' => 'recovery_closed','original_result' => 'uncertain','external_actions' => 0];
@@ -398,7 +398,7 @@ final class McpGroupPhotoTools
                 && ($remote['entityId'] ?? '') === $row['entity_jid'] && ($remote['entityType'] ?? '') === $row['entity_type']
                 && ($remote['operationKey'] ?? '') === $row['approval_id'] && ($remote['imageSha256'] ?? '') === $row['image_sha256']) {
                 $pdo = LegacyDb::connection();
-                $pdo->beginTransaction();
+                LegacyDb::begin();
                 try {
                     self::setStatus((string)$row['approval_id'], 'rejected', true);
                     app(AuditLogger::class)->recordStrict(
@@ -407,10 +407,10 @@ final class McpGroupPhotoTools
                         ['client_id' => (int)$row['client_id'],'resource_type' => 'group','resource_id' => (int)$row['catalog_id'],
                         'mcp_approval_hash' => hash('sha256', (string)$row['approval_id'])]
                     );
-                    $pdo->commit();
+                    LegacyDb::commit();
                 } catch (Throwable $error) {
                     if ($pdo->inTransaction()) {
-                        $pdo->rollBack();
+                        LegacyDb::rollBack();
                     }throw $error;
                 }
                 return self::result(self::byApproval((string)$row['approval_id']));
@@ -434,7 +434,7 @@ final class McpGroupPhotoTools
             return self::result(self::byApproval((string) $row['approval_id']));
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM mcp_group_photo_edits WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -453,10 +453,10 @@ final class McpGroupPhotoTools
                     'mcp_grant_id' => (int) $row['authorization_id'],
                     'mcp_approval_hash' => hash('sha256', (string) $row['approval_id'])]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

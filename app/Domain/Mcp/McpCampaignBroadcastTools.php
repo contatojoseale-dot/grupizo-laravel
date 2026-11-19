@@ -132,7 +132,7 @@ final class McpCampaignBroadcastTools
                 $params['content'] = $content;
             }
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -194,10 +194,10 @@ final class McpCampaignBroadcastTools
                     'client_id' => $clientId, 'resource_type' => 'broadcast', 'resource_id' => $broadcastId,
                     'mcp_tool' => 'grupizo_campaign_send_execute', 'mcp_grant_id' => $this->context->authorizationId(),
                     'mcp_approval_hash' => hash('sha256', $approvalId), 'target_count' => count($instances)]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 // A competing request may have consumed this exact approval.
                 // Join its persisted intent only when owner and parameters match.
@@ -398,7 +398,7 @@ final class McpCampaignBroadcastTools
     private function confirmJob(array $row, string $jobId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status,connector_job_id FROM mcp_broadcast_sends WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -411,7 +411,7 @@ final class McpCampaignBroadcastTools
                 if (!hash_equals((string) $current['connector_job_id'], $jobId)) {
                     throw new DomainException('Job divergente.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row, 'queued', $jobId);
             }
             if (!in_array((string) $current['status'], ['dispatching', 'uncertain'], true)) {
@@ -436,10 +436,10 @@ final class McpCampaignBroadcastTools
                 'resource_id' => (int) $row['broadcast_id'], 'mcp_tool' => 'grupizo_campaign_send_execute',
                 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_approval_hash' => hash('sha256', (string) $row['approval_id'])]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

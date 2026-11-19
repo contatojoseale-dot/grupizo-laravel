@@ -153,7 +153,7 @@ final class McpBroadcastActionTools
     private function consume(int $clientId, array $broadcast, string $tool, int $campaignId, int $broadcastId, string $approvalId): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -163,10 +163,10 @@ final class McpBroadcastActionTools
                 $tool,
                 ['campaign_id' => $campaignId, 'broadcast_id' => $broadcastId]
             );
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

@@ -260,7 +260,7 @@ final class McpAdvancedDraftTools
             throw new InvalidArgumentException('Informe a revisão atual do rascunho de modelo.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $row = $this->load($clientId, $campaignId, $draftId, 'model', true);
             if (!hash_equals(self::revision($row), $expectedRevision)) {
@@ -275,10 +275,10 @@ final class McpAdvancedDraftTools
                 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

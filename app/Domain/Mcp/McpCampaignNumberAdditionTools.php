@@ -33,7 +33,7 @@ final class McpCampaignNumberAdditionTools
     public static function requestFromPanel(int $campaignId, int $accountId, int $userId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $campaign = app(CampaignRepository::class)->forUser($campaignId, $userId);
             if (!is_array($campaign)) {
@@ -49,7 +49,7 @@ final class McpCampaignNumberAdditionTools
                 if (($row['origin'] ?? 'mcp') !== 'panel' || (int)$row['user_id'] !== $userId) {
                     throw new DomainException('Há outra operação de inclusão em andamento. Aguarde a reconciliação.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row);
             }
             $existing = $pdo->prepare('SELECT provisioning_status FROM campaign_whatsapp_accounts WHERE campaign_id=:campaign AND whatsapp_account_id=:account');
@@ -62,10 +62,10 @@ final class McpCampaignNumberAdditionTools
             $insert = $pdo->prepare('INSERT INTO mcp_campaign_number_additions (approval_id,authorization_id,user_id,client_id,campaign_id,whatsapp_account_id,active_campaign_id,active_account_id,snapshot_json,params_sha256,targets_json,progress_json,status,origin) VALUES (:id,NULL,:user,:client,:campaign,:account,:active_campaign,:active_account,:snapshot,:hash,:targets,:progress,:status,\'panel\')');
             $insert->execute(['id' => $id,'user' => $userId,'client' => (int)$campaign['client_id'],'campaign' => $campaignId,'account' => $accountId,'active_campaign' => $campaignId,'active_account' => $accountId,'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),'hash' => self::hash(self::parameters($campaignId, $accountId, $snapshot)),'targets' => json_encode($snapshot['targets'], JSON_THROW_ON_ERROR),'progress' => json_encode($progress, JSON_THROW_ON_ERROR),'status' => $legacy === false ? 'running' : 'uncertain']);
             app(AuditLogger::class)->recordStrict('campaign_number_add_requested', $userId, ['campaign_id' => $campaignId,'whatsapp_account_id' => $accountId,'operation_id' => $id,'legacy_reconciliation' => $legacy !== false]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         app(WorkerRuntime::class)->signal('mcp-write', $id);
@@ -128,7 +128,7 @@ final class McpCampaignNumberAdditionTools
             return self::result($prior);
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -161,10 +161,10 @@ final class McpCampaignNumberAdditionTools
                 'mcp_tool' => 'grupizo_campaign_numbers_assign', 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_approval_hash' => hash('sha256', $approvalId), 'whatsapp_account_id' => $whatsappAccountId,
                 'target_count' => count($expected['targets'])]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
@@ -330,13 +330,13 @@ final class McpCampaignNumberAdditionTools
     private static function reserve(array $row): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM mcp_campaign_number_additions WHERE approval_id=:id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $row['approval_id']]);
             if ($lock->fetchColumn() !== 'queued') {
-                $pdo->commit();
+                LegacyDb::commit();
                 return;
             }
             $actual = app(CampaignWhatsAppAccountRepository::class)->beginAddition(
@@ -354,10 +354,10 @@ final class McpCampaignNumberAdditionTools
             $pdo->prepare("UPDATE mcp_campaign_number_additions SET status='running', progress_json=:progress, "
                 . 'updated_at=CURRENT_TIMESTAMP WHERE approval_id=:id')
                 ->execute(['progress' => json_encode($progress, JSON_THROW_ON_ERROR), 'id' => $row['approval_id']]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             if ($error instanceof DomainException || $error instanceof LogicException) {
                 $pdo->prepare("UPDATE mcp_campaign_number_additions SET status='rejected', "
@@ -372,14 +372,14 @@ final class McpCampaignNumberAdditionTools
     private static function setTargetState(string $approvalId, int $index, string $from, string $to): bool
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT progress_json FROM mcp_campaign_number_additions WHERE approval_id=:id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $approvalId]);
             $progress = json_decode((string)$lock->fetchColumn(), true, 32, JSON_THROW_ON_ERROR);
             if (!is_array($progress) || ($progress[$index] ?? null) !== $from) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return false;
             }
             $progress[$index] = $to;
@@ -388,11 +388,11 @@ final class McpCampaignNumberAdditionTools
                 . 'updated_at=CURRENT_TIMESTAMP WHERE approval_id=:id')
                 ->execute(['progress' => json_encode($progress, JSON_THROW_ON_ERROR), 'status' => $status,
                     'id' => $approvalId]);
-            $pdo->commit();
+            LegacyDb::commit();
             return true;
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
@@ -402,14 +402,14 @@ final class McpCampaignNumberAdditionTools
     private static function finalizeIfConfirmed(array $row): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status,progress_json,targets_json FROM mcp_campaign_number_additions '
                 . 'WHERE approval_id=:id' . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $row['approval_id']]);
             $current = $lock->fetch();
             if (!is_array($current) || in_array($current['status'], ['completed','rejected'], true)) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return;
             }
             $targets = json_decode((string)$current['targets_json'], true, 32, JSON_THROW_ON_ERROR);
@@ -418,7 +418,7 @@ final class McpCampaignNumberAdditionTools
                 $progress,
                 static fn (string $state): bool => $state !== 'confirmed'
             ) !== []) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return;
             }
             if (app(CampaignWhatsAppAccountRepository::class)->currentProvisioningTargets(
@@ -427,7 +427,7 @@ final class McpCampaignNumberAdditionTools
             ) !== $targets) {
                 $pdo->prepare("UPDATE mcp_campaign_number_additions SET status='uncertain',updated_at=CURRENT_TIMESTAMP "
                     . 'WHERE approval_id=:id')->execute(['id' => $row['approval_id']]);
-                $pdo->commit();
+                LegacyDb::commit();
                 return;
             }
             app(CampaignWhatsAppAccountRepository::class)->markProvisioned(
@@ -444,10 +444,10 @@ final class McpCampaignNumberAdditionTools
                 'mcp_grant_id' => (int)$row['authorization_id'],
                 'mcp_approval_hash' => hash('sha256', (string)$row['approval_id']),
                 'whatsapp_account_id' => (int)$row['whatsapp_account_id']]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

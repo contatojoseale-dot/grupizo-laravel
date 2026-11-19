@@ -84,7 +84,7 @@ final class McpBlacklistTools
             if ($accountClientIds !== $clientIds || $connectionIds !== $currentConnections) {
                 throw new DomainException('O conjunto de clientes ou conexões mudou. Autorize novamente.');
             }
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -120,10 +120,10 @@ final class McpBlacklistTools
                     'mcp_approval_hash' => hash('sha256', $approvalId),
                     'account_client_count' => count($clientIds), 'connected_accounts' => count($connectionIds),
                 ]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $exception;
             }
@@ -179,7 +179,7 @@ final class McpBlacklistTools
         $status ??= static fn (string $id): ?array => app(WhatsAppConnector::class)->blacklistEnforcementStatus($id);
         // A regra local já está ativa. Repetições nunca chamam o conector novamente: um timeout
         // pode ocultar um job aceito e reenfileirar poderia repetir remoções externas.
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $claim = $pdo->prepare("UPDATE mcp_blocklist_adds SET enforcement_status = 'dispatching', updated_at = CURRENT_TIMESTAMP "
                 . "WHERE approval_id = :approval_id AND enforcement_status = 'pending'");
@@ -200,7 +200,7 @@ final class McpBlacklistTools
                     }
                 } catch (DomainException) {
                     $pdo->prepare("UPDATE mcp_blocklist_adds SET enforcement_status='pending',updated_at=CURRENT_TIMESTAMP WHERE approval_id=? AND enforcement_status='dispatching'")->execute([$approvalId]);
-                    $pdo->commit();
+                    LegacyDb::commit();
                     return self::additionResult(self::additionForApproval($approvalId));
                 }
                 foreach ($connectionIds as $connection) {
@@ -208,7 +208,7 @@ final class McpBlacklistTools
                         // No transport has started. Keep the intent queued; each later
                         // attempt revalidates authorization before any external start.
                         $pdo->prepare("UPDATE mcp_blocklist_adds SET enforcement_status='pending',updated_at=CURRENT_TIMESTAMP WHERE approval_id=? AND enforcement_status='dispatching'")->execute([$approvalId]);
-                        $pdo->commit();
+                        LegacyDb::commit();
                         return self::additionResult(self::additionForApproval($approvalId));
                     }
                 }
@@ -218,10 +218,10 @@ final class McpBlacklistTools
                     'mcp_approval_hash' => hash('sha256', $approvalId),'connected_accounts' => count($connectionIds)]);
             }
             $claimed = $claim->rowCount() === 1;
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         if ($claimed) {
@@ -247,7 +247,7 @@ final class McpBlacklistTools
             }
             if (is_array($remote) && ($remote['id'] ?? '') === $operationId && in_array($remote['status'] ?? '', ['queued','planning','processing','completed','uncertain','held'], true)) {
                 $state = $remote['status'] === 'completed' ? 'completed' : ($remote['status'] === 'uncertain' ? 'uncertain' : ($remote['status'] === 'held' ? 'held' : 'queued'));
-                $pdo->beginTransaction();
+                LegacyDb::begin();
                 try {
                     $lock = $pdo->prepare('SELECT enforcement_status FROM mcp_blocklist_adds WHERE approval_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
                     $lock->execute([$approvalId]);
@@ -261,10 +261,10 @@ final class McpBlacklistTools
                                 'mcp_approval_hash' => hash('sha256', $approvalId),'removed_groups' => (int)($remote['removedGroups'] ?? 0)]);
                         }
                     }
-                    $pdo->commit();
+                    LegacyDb::commit();
                 } catch (Throwable $error) {
                     if ($pdo->inTransaction()) {
-                        $pdo->rollBack();
+                        LegacyDb::rollBack();
                     } throw $error;
                 }
             }
@@ -376,7 +376,7 @@ final class McpBlacklistTools
             throw new DomainException('O conjunto de clientes mudou. Autorize novamente.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -396,10 +396,10 @@ final class McpBlacklistTools
                 'mcp_approval_hash' => hash('sha256', $approvalId),
                 'account_client_count' => count($clientIds),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -411,7 +411,7 @@ final class McpBlacklistTools
     {
         $clientIds = $this->requireWholeAccount(McpScopes::EDIT_BLOCKLIST);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if (!app(BlacklistRepository::class)->updateDetailsIfCurrent(
                 $this->context->userId(),
@@ -434,10 +434,10 @@ final class McpBlacklistTools
             if (!is_array($updated)) {
                 throw new RuntimeException('Bloqueio atualizado não encontrado.');
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

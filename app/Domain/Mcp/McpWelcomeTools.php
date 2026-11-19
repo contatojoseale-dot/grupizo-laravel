@@ -102,7 +102,7 @@ final class McpWelcomeTools
         }
         $pdo = LegacyDb::connection();
         $paths = [];
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -164,10 +164,10 @@ final class McpWelcomeTools
                 'mcp_tool' => 'grupizo_campaign_welcome_update', 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_approval_hash' => hash('sha256', $approvalId), 'send_private' => $desired['send_private'],
                 'send_on_full' => $desired['send_on_full']]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             foreach ($paths as $path) {
                 $resolved = app(ManagedMedia::class)->resolveStoredPath($path, 'campaign-message-uploads');
@@ -269,7 +269,7 @@ final class McpWelcomeTools
                 && ($remote['configurationPending'] ?? true) === false
                 && ($remote['configurationUncertain'] ?? true) === false
                 && self::canonical($remote['automations']) === self::canonical(self::normalizedRules($rules))) {
-                $pdo->beginTransaction();
+                LegacyDb::begin();
                 try {
                     $complete = $pdo->prepare("UPDATE mcp_welcome_updates SET status='completed',active_connection_id=NULL,"
                         . "updated_at=CURRENT_TIMESTAMP WHERE approval_id=:id AND status IN ('dispatching','uncertain')");
@@ -280,10 +280,10 @@ final class McpWelcomeTools
                             'resource_id' => (int)$row['campaign_id'], 'mcp_grant_id' => (int)$row['authorization_id'],
                             'mcp_approval_hash' => hash('sha256', $approvalId)]);
                     }
-                    $pdo->commit();
+                    LegacyDb::commit();
                 } catch (Throwable $error) {
                     if ($pdo->inTransaction()) {
-                        $pdo->rollBack();
+                        LegacyDb::rollBack();
                     } throw $error;
                 }
             } else {
@@ -433,7 +433,7 @@ final class McpWelcomeTools
     {
         $pdo = LegacyDb::connection();
         $row = self::byApproval($approvalId);
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(WelcomeConfigurationGate::class)->lockConnection($pdo, $row['connection_id']);
             $q = $pdo->prepare('SELECT * FROM mcp_welcome_updates WHERE approval_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -447,10 +447,10 @@ final class McpWelcomeTools
                 app(AuditLogger::class)->recordStrict('mcp_welcome_unstarted_restored', (int)$row['user_id'], ['resource_type' => 'campaign',
                     'resource_id' => (int)$row['campaign_id'],'client_id' => (int)$row['client_id'],'mcp_approval_hash' => hash('sha256', $approvalId)]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         return self::result(self::byApproval($approvalId));

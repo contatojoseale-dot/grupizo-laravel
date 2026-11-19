@@ -163,7 +163,7 @@ final class CampaignRepository
     public function createPending(int $userId, int $clientId, int $whatsappAccountId, string $name, string $messageText, array $group): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $accountQuery = 'SELECT whatsapp_accounts.connection_id FROM whatsapp_accounts '
                 . 'INNER JOIN clients ON clients.id = whatsapp_accounts.client_id '
@@ -211,7 +211,7 @@ final class CampaignRepository
             ]);
             $campaignId = (int) LegacyDb::lastInsertId($pdo);
             app(CampaignWhatsAppAccountRepository::class)->ensurePrimaryAccount($pdo, $campaignId, $whatsappAccountId);
-            $pdo->commit();
+            LegacyDb::commit();
 
             return [
                 'id' => $campaignId,
@@ -221,7 +221,7 @@ final class CampaignRepository
             ];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -232,7 +232,7 @@ final class CampaignRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $accountQuery = 'SELECT whatsapp_accounts.id FROM whatsapp_accounts '
@@ -270,12 +270,12 @@ final class CampaignRepository
             $campaignId = (int) LegacyDb::lastInsertId($pdo);
             app(CampaignWhatsAppAccountRepository::class)->ensurePrimaryAccount($pdo, $campaignId, $whatsappAccountId);
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
             return $campaignId;
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -381,7 +381,7 @@ final class CampaignRepository
             throw new LogicException('Não há Comunidades disponíveis para atualizar.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if (!$this->ownedCampaignForUpdate($pdo, $campaignId, $userId)) {
                 throw new LogicException('Esta campanha não está disponível.');
@@ -402,11 +402,11 @@ final class CampaignRepository
                 'status' => 'scheduled',
             ]);
             $id = (int) LegacyDb::lastInsertId($pdo);
-            $pdo->commit();
+            LegacyDb::commit();
             return $id;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -425,7 +425,7 @@ final class CampaignRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             if (!$this->ownedCampaignForUpdate($pdo, $campaignId, $userId)) {
@@ -447,12 +447,12 @@ final class CampaignRepository
             ]);
             $draftId = (int) LegacyDb::lastInsertId($pdo);
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
             return $draftId;
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -531,7 +531,7 @@ final class CampaignRepository
         }
 
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $owned = $pdo->prepare(
                 'SELECT campaign_community_model_updates.*, campaigns.id AS campaign_id, campaigns.community_template_revision FROM campaign_community_model_updates '
@@ -543,7 +543,7 @@ final class CampaignRepository
             $owned->execute(['job_id' => $jobId, 'connection_id' => $connectionId]);
             $update = $owned->fetch();
             if (!is_array($update)) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
 
@@ -553,7 +553,7 @@ final class CampaignRepository
             // Callbacks can be retried by the connector. A terminal, cancelled or
             // superseded local job must never re-apply an old model.
             if (in_array($storedStatus, ['completed', 'partially_completed', 'failed', 'cancelled', 'superseded'], true)) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return true;
             }
 
@@ -565,7 +565,7 @@ final class CampaignRepository
                     . "last_error = 'Uma edição mais recente do modelo substituiu este agendamento.' WHERE id = :id"
                 );
                 $superseded->execute(['id' => $updateId]);
-                $pdo->commit();
+                LegacyDb::commit();
                 return true;
             }
 
@@ -650,11 +650,11 @@ final class CampaignRepository
                 }
             }
 
-            $pdo->commit();
+            LegacyDb::commit();
             return true;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -689,7 +689,7 @@ final class CampaignRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $lock = $pdo->prepare('SELECT wa.connection_id FROM whatsapp_accounts wa INNER JOIN campaigns c '
@@ -699,7 +699,7 @@ final class CampaignRepository
             $connectionId = $lock->fetchColumn();
             if (!is_string($connectionId)) {
                 if ($ownsTransaction) {
-                    $pdo->commit();
+                    LegacyDb::commit();
                 } return false;
             }
             CampaignModelWorkflow::assertAvailable($pdo, $campaignId);
@@ -716,12 +716,12 @@ final class CampaignRepository
                 $disableFullReplies
             );
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
             return $result;
         } catch (Throwable $error) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
@@ -1195,7 +1195,7 @@ final class CampaignRepository
     public function removeCommunityFromCampaign(int $instanceId, int $campaignId, int $userId, ?int $replacementInstanceId = null, ?array $expectedState = null, ?Closure $beforeCommit = null): bool
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $campaignSql = 'SELECT campaigns.community_jid FROM campaigns INNER JOIN clients ON clients.id = campaigns.client_id '
                 . 'WHERE campaigns.id = :campaign_id AND EXISTS (SELECT 1 FROM effective_client_access AS eca '
@@ -1207,7 +1207,7 @@ final class CampaignRepository
             $campaignQuery->execute(['campaign_id' => $campaignId, 'user_id' => $userId]);
             $campaign = $campaignQuery->fetch();
             if (!is_array($campaign)) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
             $instanceSql = 'SELECT community_jid, community_name, status FROM campaign_community_instances WHERE id = :instance_id AND campaign_id = :campaign_id';
@@ -1219,7 +1219,7 @@ final class CampaignRepository
             $instanceQuery->execute(['instance_id' => $instanceId, 'campaign_id' => $campaignId]);
             $instance = $instanceQuery->fetch();
             if (!is_array($instance) || in_array((string) $instance['status'], ['creating', 'detached'], true)) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
             $unfinished = $pdo->prepare('SELECT 1 FROM campaign_community_instances AS instance '
@@ -1231,7 +1231,7 @@ final class CampaignRepository
                 . 'AND instance.community_sequence = 1)))) LIMIT 1');
             $unfinished->execute(['instance_id' => $instanceId, 'campaign_id' => $campaignId]);
             if ($unfinished->fetchColumn() !== false) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
             if ($expectedState !== null) {
@@ -1259,7 +1259,7 @@ final class CampaignRepository
                 $updates->execute(['campaign_id' => $campaignId]);
                 if ($replacementInstanceId === null || $replacementInstanceId === $instanceId
                     || $groups->fetchColumn() !== false || $updates->fetchColumn() !== false) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                     return false;
                 }
                 $replacementSql = "SELECT community_jid FROM campaign_community_instances WHERE id = :replacement_id AND campaign_id = :campaign_id AND status IN ('active','full') AND community_jid IS NOT NULL";
@@ -1270,11 +1270,11 @@ final class CampaignRepository
                 $replacement->execute(['replacement_id' => $replacementInstanceId, 'campaign_id' => $campaignId]);
                 $newPrimaryJid = $replacement->fetchColumn();
                 if (!is_string($newPrimaryJid) || $newPrimaryJid === '') {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                     return false;
                 }
             } elseif ($replacementInstanceId !== null) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
             // Keep the instance ID and all historical foreign keys intact. Free
@@ -1296,14 +1296,14 @@ final class CampaignRepository
                 'user_id' => $userId,
             ]);
             if ($statement->rowCount() !== 1) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
             if ($isPrimary) {
                 $reassign = $pdo->prepare('UPDATE campaigns SET community_jid = :new_jid WHERE id = :campaign_id AND community_jid = :old_jid');
                 $reassign->execute(['new_jid' => $newPrimaryJid, 'campaign_id' => $campaignId, 'old_jid' => $instance['community_jid']]);
                 if ($reassign->rowCount() !== 1) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                     return false;
                 }
             }
@@ -1313,11 +1313,11 @@ final class CampaignRepository
             if ($beforeCommit !== null) {
                 $beforeCommit();
             }
-            $pdo->commit();
+            LegacyDb::commit();
             return true;
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
@@ -1415,7 +1415,7 @@ final class CampaignRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             if ($this->ownedCampaignForUpdate($pdo, $campaignId, $userId) === false) {
@@ -1473,12 +1473,12 @@ final class CampaignRepository
                 ]);
             }
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
             return $broadcastId;
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -1544,7 +1544,7 @@ final class CampaignRepository
     public function finalizeImmediateBroadcast(int $broadcastId, int $campaignId, int $userId, array $results): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $owned = $pdo->prepare(
                 'SELECT campaign_broadcasts.id, campaign_broadcasts.campaign_id FROM campaign_broadcasts '
@@ -1606,11 +1606,11 @@ final class CampaignRepository
                 'UPDATE campaign_broadcasts SET status = :status, completed_at = CURRENT_TIMESTAMP WHERE id = :broadcast_id AND campaign_id = :campaign_id'
             );
             $broadcast->execute(['status' => $broadcastStatus, 'broadcast_id' => $broadcastId, 'campaign_id' => $campaignId]);
-            $pdo->commit();
+            LegacyDb::commit();
             return ['sent' => $sent, 'failed' => $failed];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -1651,7 +1651,7 @@ final class CampaignRepository
         }
 
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $owned = $pdo->prepare(
                 'SELECT campaign_broadcasts.id, campaign_broadcasts.campaign_id, campaign_broadcasts.retry_operation_id FROM campaign_broadcasts '
@@ -1667,7 +1667,7 @@ final class CampaignRepository
                 'operation_broadcast_id' => $operationBroadcastId, 'connection_id' => $connectionId]);
             $broadcast = $owned->fetch();
             if (!is_array($broadcast)) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
 
@@ -1750,11 +1750,11 @@ final class CampaignRepository
                 $pdo->prepare('UPDATE campaign_broadcasts SET status = :status WHERE id = :id')->execute(['status' => $overall, 'id' => $broadcastId]);
             }
 
-            $pdo->commit();
+            LegacyDb::commit();
             return true;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -1952,7 +1952,7 @@ final class CampaignRepository
     public function beginBroadcastRetry(int $broadcastId, int $campaignId, int $userId, string $operationId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if ($this->ownedCampaignForUpdate($pdo, $campaignId, $userId) === false) {
                 throw new LogicException('Esta campanha não está disponível.');
@@ -1974,11 +1974,11 @@ final class CampaignRepository
                 . "WHERE broadcast_id = :id AND status = 'failed' AND revoked_at IS NULL")->execute(['id' => $broadcastId]);
             $pdo->prepare("UPDATE campaign_broadcasts SET status = 'sending', connector_job_id = NULL, retry_operation_id = :operation, "
                 . 'last_error = NULL, completed_at = NULL WHERE id = :id')->execute(['operation' => $operationId, 'id' => $broadcastId]);
-            $pdo->commit();
+            LegacyDb::commit();
             return $communityIds;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -2128,7 +2128,7 @@ final class CampaignRepository
         }
 
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $targetSql = 'SELECT campaign_broadcast_targets.id, campaign_broadcasts.poll_options_json '
                 . 'FROM campaign_broadcast_targets '
@@ -2146,7 +2146,7 @@ final class CampaignRepository
             $target->execute(['connection_id' => $connectionId, 'message_id' => $messageId, 'destination_jid' => $destinationJid]);
             $pollTarget = $target->fetch();
             if (!is_array($pollTarget)) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return false;
             }
             $allowedOptions = $this->decodePollOptions($pollTarget['poll_options_json'] ?? null);
@@ -2164,7 +2164,7 @@ final class CampaignRepository
             if ($normalizedOptions === []) {
                 $delete = $pdo->prepare('DELETE FROM campaign_poll_responses WHERE broadcast_target_id = :target_id AND participant_jid = :participant_jid');
                 $delete->execute(['target_id' => $targetId, 'participant_jid' => $participantJid]);
-                $pdo->commit();
+                LegacyDb::commit();
                 try {
                     app(CampaignEngagementRepository::class)->recordPollResponseForTarget($targetId, $participantJid, $participantPhone, $participantName, false, $votedAtSql);
                 } catch (Throwable $exception) {
@@ -2203,7 +2203,7 @@ final class CampaignRepository
                     'voted_at' => $votedAtSql,
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
             try {
                 app(CampaignEngagementRepository::class)->recordPollResponseForTarget($targetId, $participantJid, $participantPhone, $participantName, true, $votedAtSql);
             } catch (Throwable $exception) {
@@ -2212,7 +2212,7 @@ final class CampaignRepository
             return true;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -2613,7 +2613,7 @@ final class CampaignRepository
     public function reserveNextCommunity(int $campaignId, int $userId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = 'SELECT campaigns.id, campaigns.community_jid, campaigns.community_name, campaigns.community_description, campaigns.community_image_path, campaigns.community_settings, '
                 . 'whatsapp_accounts.connection_id FROM campaigns '
@@ -2666,7 +2666,7 @@ final class CampaignRepository
                 if (!is_array($payload)) {
                     throw new LogicException('Parâmetros da criação pendente estão indisponíveis.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return ['instance_id' => (int) $unfinishedRow['instance_id'],
                     'connection_id' => rtrim((string) $unfinishedRow['connection_id']),
                     'creation_key' => rtrim((string) $unfinishedRow['creation_key']),
@@ -2698,7 +2698,7 @@ final class CampaignRepository
                 }
                 $savedSettings = is_string($campaign['community_settings'] ?? null)
                     ? json_decode($campaign['community_settings'], true) : [];
-                $pdo->commit();
+                LegacyDb::commit();
                 return ['instance_id' => (int) $pending['id'],
                     'connection_id' => rtrim((string) $pending['reservation_connection_id']),
                     'creation_key' => (string) $pending['creation_key'],
@@ -2732,7 +2732,7 @@ final class CampaignRepository
             $instanceId = (int) LegacyDb::lastInsertId($pdo);
             $savedSettings = is_string($campaign['community_settings'] ?? null) ? json_decode($campaign['community_settings'], true) : [];
             $generalChatEnabled = is_array($savedSettings) && ($savedSettings['generalChatEnabled'] ?? false) === true;
-            $pdo->commit();
+            LegacyDb::commit();
             return [
                 'instance_id' => $instanceId,
                 'connection_id' => rtrim((string) $campaign['connection_id']),
@@ -2745,7 +2745,7 @@ final class CampaignRepository
             ];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -2835,7 +2835,7 @@ final class CampaignRepository
             throw new InvalidArgumentException('Identidade de criação inválida.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = 'SELECT campaigns.id, campaigns.status, campaigns.community_jid, campaigns.creation_key, campaigns.creation_connection_id, whatsapp_accounts.connection_id FROM campaigns '
                 . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -2879,7 +2879,7 @@ final class CampaignRepository
                     'creation_key' => $campaign['creation_key'], 'kind' => 'initial']);
                 $savedPayload = $payloadQuery->fetchColumn();
                 $payload = is_string($savedPayload) ? json_decode($savedPayload, true) : null;
-                $pdo->commit();
+                LegacyDb::commit();
                 return ['connection_id' => rtrim($campaign['creation_connection_id']),
                     'creation_key' => $campaign['creation_key'],
                     'creation_payload' => is_array($payload) ? $payload : null];
@@ -2900,12 +2900,12 @@ final class CampaignRepository
                 'creation_connection_id' => rtrim((string) $campaign['connection_id']),
                 'campaign_id' => $campaignId,
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
             return ['connection_id' => rtrim((string) $campaign['connection_id']),
                 'creation_key' => $creationKey, 'creation_payload' => null];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -2917,7 +2917,7 @@ final class CampaignRepository
             throw new InvalidArgumentException('Convite da Comunidade inválido.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $smartLinkToken = bin2hex(random_bytes(16));
             app(CampaignWhatsAppAccountRepository::class)->assertCampaignWelcomeAvailable($pdo, $campaignId);
@@ -2959,10 +2959,10 @@ final class CampaignRepository
                 'invite_url' => $inviteUrl,
                 'status' => 'active',
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -2978,7 +2978,7 @@ final class CampaignRepository
             throw new InvalidArgumentException('Identidade de criação inválida.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = 'SELECT campaigns.id, campaigns.status, campaigns.community_jid, whatsapp_accounts.connection_id FROM campaigns '
                 . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -3042,7 +3042,7 @@ final class CampaignRepository
                 null,
                 $payload
             );
-            $pdo->commit();
+            LegacyDb::commit();
             return [
                 'connection_id' => rtrim((string) $campaign['connection_id']),
                 'creation_key' => $creationKey,
@@ -3051,7 +3051,7 @@ final class CampaignRepository
             ];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -3063,7 +3063,7 @@ final class CampaignRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $campaign = $this->ownedCampaignForUpdate($pdo, $campaignId, $userId);
@@ -3092,11 +3092,11 @@ final class CampaignRepository
                 'campaign_id' => $campaignId,
             ]);
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -3245,7 +3245,7 @@ final class CampaignRepository
             throw new InvalidArgumentException('Identidade de importação inválida.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = 'SELECT campaigns.*, whatsapp_accounts.connection_id FROM campaigns '
                 . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -3302,7 +3302,7 @@ final class CampaignRepository
                     'description' => (string)($campaign['group_description'] ?? ''),'accessMode' => 'private','adminOnly' => true,
                     'picturePath' => $campaign['group_image_path'] ?? null,'capacity' => max(1, (int)$campaign['group_capacity'])]
             );
-            $pdo->commit();
+            LegacyDb::commit();
 
             return [
                 'instance_id' => $instanceId,
@@ -3316,7 +3316,7 @@ final class CampaignRepository
             ];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -3370,7 +3370,7 @@ final class CampaignRepository
     public function reserveExistingCommunity(int $campaignId, int $userId, string $communityId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = 'SELECT campaigns.*, whatsapp_accounts.connection_id FROM campaigns '
                 . 'INNER JOIN clients ON clients.id = campaigns.client_id '
@@ -3423,7 +3423,7 @@ final class CampaignRepository
                 )
                 && is_string($existing['creation_key'] ?? null)
                 && preg_match('/^[a-f0-9]{32}$/D', $existing['creation_key']) === 1) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return ['instance_id' => (int) $existing['id'], 'connection_id' => rtrim((string) $existing['reservation_connection_id']),
                     'creation_key' => (string) $existing['creation_key'], 'community_id' => $communityId,
                     'community_name' => (string) $existing['community_name'],
@@ -3460,7 +3460,7 @@ final class CampaignRepository
                 'status' => 'creating',
             ]);
             $instanceId = (int) LegacyDb::lastInsertId($pdo);
-            $pdo->commit();
+            LegacyDb::commit();
 
             return [
                 'instance_id' => $instanceId,
@@ -3476,7 +3476,7 @@ final class CampaignRepository
             ];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -3504,7 +3504,7 @@ final class CampaignRepository
     public function reserveNextGroup(int $campaignId, int $activeGroupId, int $observedMemberCount): ?array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $campaignQuery = 'SELECT campaigns.*, whatsapp_accounts.connection_id FROM campaigns '
                 . 'INNER JOIN whatsapp_accounts ON whatsapp_accounts.id = campaigns.whatsapp_account_id '
@@ -3516,7 +3516,7 @@ final class CampaignRepository
             $campaignStatement->execute(['campaign_id' => $campaignId, 'campaign_status' => 'active']);
             $campaign = $campaignStatement->fetch();
             if (!is_array($campaign) || $observedMemberCount < (int) $campaign['group_capacity']) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return null;
             }
 
@@ -3528,7 +3528,7 @@ final class CampaignRepository
             $groupStatement = $pdo->prepare($groupQuery);
             $groupStatement->execute(['group_id' => $activeGroupId, 'campaign_id' => $campaignId, 'status' => 'active']);
             if (!$groupStatement->fetch()) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return null;
             }
 
@@ -3540,14 +3540,14 @@ final class CampaignRepository
             if ($nextActiveGroup->fetch()) {
                 $markFull = $pdo->prepare('UPDATE campaign_group_instances SET status = :full_status, member_count = :member_count, last_members_checked_at = CURRENT_TIMESTAMP WHERE id = :group_id');
                 $markFull->execute(['full_status' => 'full', 'member_count' => $observedMemberCount, 'group_id' => $activeGroupId]);
-                $pdo->commit();
+                LegacyDb::commit();
                 return null;
             }
 
             $previousCreating = $pdo->prepare('SELECT id FROM campaign_group_instances WHERE campaign_id = :campaign_id AND status = :status LIMIT 1');
             $previousCreating->execute(['campaign_id' => $campaignId, 'status' => 'creating']);
             if ($previousCreating->fetch()) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return null;
             }
 
@@ -3581,7 +3581,7 @@ final class CampaignRepository
                 $instanceId,
                 $payload
             );
-            $pdo->commit();
+            LegacyDb::commit();
 
             return [
                 'instance_id' => $instanceId,
@@ -3597,7 +3597,7 @@ final class CampaignRepository
             ];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -3677,7 +3677,7 @@ final class CampaignRepository
         $pdo = LegacyDb::connection();
         $owns = !$pdo->inTransaction();
         if ($owns) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $modelLock = $pdo->prepare('SELECT * FROM campaigns WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -3692,12 +3692,12 @@ final class CampaignRepository
             CampaignGroupProvisionWorkflow::assertNoPending($pdo, $campaignId);
             $result = $operation();
             if ($owns) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
             return $result;
         } catch (Throwable $error) {
             if ($owns && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
     }

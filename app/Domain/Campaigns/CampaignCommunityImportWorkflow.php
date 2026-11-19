@@ -281,7 +281,7 @@ final class CampaignCommunityImportWorkflow
     private static function complete(array $row, int $userId): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = $pdo->prepare('UPDATE campaign_community_instances SET import_progress = :completed,'
                 . 'import_progress_updated_at = CURRENT_TIMESTAMP WHERE id = :id AND campaign_id = :campaign_id '
@@ -296,10 +296,10 @@ final class CampaignCommunityImportWorkflow
                     'community_sequence' => (int) ($row['community_sequence'] ?? 0),
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

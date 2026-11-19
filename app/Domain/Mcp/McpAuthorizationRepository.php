@@ -47,7 +47,7 @@ final class McpAuthorizationRepository
             throw new InvalidArgumentException('Autorização MCP inválida.');
         }
 
-        $this->pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $user = $this->pdo->prepare('SELECT session_version FROM users WHERE id = :user_id AND email_verified_at IS NOT NULL');
             $user->execute(['user_id' => $userId]);
@@ -88,11 +88,11 @@ final class McpAuthorizationRepository
             foreach ($clientIds as $clientId) {
                 $grantClient->execute(['authorization_id' => $authorizationId, 'client_id' => $clientId]);
             }
-            $this->pdo->commit();
+            LegacyDb::commit();
             return $authorizationId;
         } catch (Throwable $exception) {
             if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
+use App\Support\LegacyDb;
 use Closure;
 use DomainException;
 use LogicException;
@@ -187,10 +188,10 @@ final class CampaignModelTransition
      */
     private function apply(array $row): array
     {
-        $this->pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if (!$this->transition($row, 'applying')) {
-                $this->pdo->commit();
+                LegacyDb::commit();
                 return $this->row($row['operation_id']);
             }
             // Local-only callback must check snapshot/revision and attach the existing job.
@@ -201,10 +202,10 @@ final class CampaignModelTransition
                 . (($snapshot['instance_id'] ?? null) !== null ? 'active_campaign_id' : 'NULL') . ","
                 . "last_effect='local_applied',last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE operation_id=? AND stage='applying'")
                 ->execute([$row['operation_id']]);
-            $this->pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

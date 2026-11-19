@@ -154,7 +154,7 @@ final class McpWriteTools
     {
         $this->context->requireClient($clientId, McpScopes::DELETE_CONTACTS);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -173,10 +173,10 @@ final class McpWriteTools
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 'mcp_approval_hash' => hash('sha256', $approvalId),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -208,7 +208,7 @@ final class McpWriteTools
             throw new InvalidArgumentException('Configuração de captura inválida.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT id FROM campaigns WHERE id = :campaign_id AND client_id = :client_id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -235,10 +235,10 @@ final class McpWriteTools
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
             ]);
             $updated = app(ContactRepository::class)->captureConfiguration($campaignId, $this->context->userId());
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -337,7 +337,7 @@ final class McpWriteTools
             throw new DomainException('Contato não autorizado.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $changed = app(ContactRepository::class)->bulkTag($clientId, $this->context->userId(), [$contactId], $tagId, $remove) === 1;
             if ($changed) {
@@ -348,10 +348,10 @@ final class McpWriteTools
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -442,7 +442,7 @@ final class McpWriteTools
             throw new InvalidArgumentException('O rascunho deve conter uma mensagem de até 4.000 caracteres.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if (!app(CampaignRepository::class)->updateTextDraftIfCurrent($draftId, $campaignId, $this->context->userId(), $expectedMessage, $message)) {
                 throw new DomainException('O rascunho foi alterado ou não é um rascunho de texto. Consulte-o novamente.');
@@ -456,10 +456,10 @@ final class McpWriteTools
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -492,7 +492,7 @@ final class McpWriteTools
             throw new DomainException('Rascunho não autorizado.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if (!app(CampaignRepository::class)->deleteDraftBroadcastForUser($draftId, $campaignId, $this->context->userId(), $expectedMessage)) {
                 throw new DomainException('O rascunho foi alterado ou não está mais disponível. Consulte-o novamente.');
@@ -503,10 +503,10 @@ final class McpWriteTools
                 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -543,7 +543,7 @@ final class McpWriteTools
     {
         $this->context->requireClient($clientId, McpScopes::ACTIVATE_AUTOMATIONS);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $this->context,
@@ -563,10 +563,10 @@ final class McpWriteTools
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 'mcp_approval_hash' => hash('sha256', $approvalId),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -581,7 +581,7 @@ final class McpWriteTools
             throw new InvalidArgumentException('Informe o estado atual ativo da automação.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if (!app(AutomationRepository::class)->setActive($automationId, $clientId, $this->context->userId(), false, $expectedStatus, $expectedName, $expectedVersion)) {
                 throw new DomainException('Automação alterada ou indisponível. Consulte-a novamente.');
@@ -591,10 +591,10 @@ final class McpWriteTools
                 'mcp_tool' => 'grupizo_automation_deactivate', 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -679,7 +679,7 @@ final class McpWriteTools
             throw new InvalidArgumentException('O nome da campanha deve ter entre 2 e 120 caracteres.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if (!app(CampaignRepository::class)->updateDetails($campaignId, $this->context->userId(), $name, null, false, $expectedName)) {
                 throw new DomainException('A campanha foi alterada. Consulte-a novamente antes de editar.');
@@ -695,10 +695,10 @@ final class McpWriteTools
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -714,7 +714,7 @@ final class McpWriteTools
             throw new DomainException('Campanha não autorizada.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT id FROM campaigns WHERE id = :id AND client_id = :client_id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -741,10 +741,10 @@ final class McpWriteTools
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -763,7 +763,7 @@ final class McpWriteTools
             throw new InvalidArgumentException('Identificador ou nome anterior inválido.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $changed = app(ContactRepository::class)->updateNameForClientIfCurrent(
                 $contactId,
@@ -782,10 +782,10 @@ final class McpWriteTools
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

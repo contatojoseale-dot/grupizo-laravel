@@ -103,7 +103,7 @@ final class CampaignSmartLinkRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $lock = $pdo->prepare('SELECT id FROM campaigns WHERE id = :campaign_id' . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -118,7 +118,7 @@ final class CampaignSmartLinkRepository
             if (is_array($current) && hash_equals((string) $current['hostname'], $hostname) && hash_equals((string) $current['slug'], $slug)) {
                 $pdo->prepare("UPDATE campaign_smart_links SET status = 'active' WHERE id = :id")->execute(['id' => (int) $current['id']]);
                 if ($ownsTransaction) {
-                    $pdo->commit();
+                    LegacyDb::commit();
                 }
                 return $this->primaryForCampaign($campaignId) ?: $current;
             }
@@ -140,11 +140,11 @@ final class CampaignSmartLinkRepository
             ]);
             $id = LegacyDb::lastInsertId($pdo);
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             if (LegacyDb::isUniqueViolation($exception)) {
                 throw new LogicException('Este link já está em uso. Escolha outro final.');

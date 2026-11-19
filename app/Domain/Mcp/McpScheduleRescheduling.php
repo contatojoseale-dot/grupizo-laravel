@@ -75,7 +75,7 @@ final class McpScheduleRescheduling
         }
         $table = $this->table($scheduleType);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(McpApprovals::class)->consume(
                 $context,
@@ -107,10 +107,10 @@ final class McpScheduleRescheduling
                     $expectedScheduledFor, app(CampaignScheduleDate::class)->campaignScheduleStorageDate($date),
                 ]);
             $this->audit('mcp_campaign_schedule_reschedule_requested', $this->byApproval($approvalId));
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
         app(WorkerRuntime::class)->signal('mcp-write', $approvalId);
@@ -144,7 +144,7 @@ final class McpScheduleRescheduling
             );
         if ($row['status'] === 'pending') {
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 $resource = $pdo->prepare('SELECT id FROM ' . $this->table($row['schedule_type']) . ' WHERE id=? AND campaign_id=?'
                     . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -179,10 +179,10 @@ final class McpScheduleRescheduling
                         $claimed = false;
                     }
                 }
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 } throw $error;
             }
             if ($claimed) {
@@ -230,12 +230,12 @@ final class McpScheduleRescheduling
             }
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM mcp_schedule_reschedulings WHERE approval_id=?' . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute([$approvalId]);
             if ($lock->fetchColumn() === 'completed') {
-                $pdo->commit();
+                LegacyDb::commit();
                 $row['status'] = 'completed';
                 return $this->result($row);
             }
@@ -251,12 +251,12 @@ final class McpScheduleRescheduling
                 ->execute([$row['new_scheduled_for'], $row['schedule_id'], $row['campaign_id']]);
             $this->audit('mcp_campaign_schedule_rescheduled', $row);
             $pdo->prepare("UPDATE mcp_schedule_reschedulings SET status='completed',updated_at=CURRENT_TIMESTAMP WHERE approval_id=?")->execute([$approvalId]);
-            $pdo->commit();
+            LegacyDb::commit();
             $row['status'] = 'completed';
             return $this->result($row);
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             } throw $error;
         }
     }

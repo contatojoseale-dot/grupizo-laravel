@@ -168,13 +168,13 @@ final class McpScheduleCancellation
     private function finalize(array $row): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = $pdo->prepare('SELECT status FROM mcp_schedule_cancellations WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $query->execute(['id' => $row['approval_id']]);
             if ($query->fetchColumn() === 'completed') {
-                $pdo->commit();
+                LegacyDb::commit();
                 return ['status' => 'cancelled', 'connector_status' => 'cancelled'];
             }
             $table = $row['schedule_type'] === 'model_update' ? 'campaign_community_model_updates' : 'campaign_broadcasts';
@@ -202,11 +202,11 @@ final class McpScheduleCancellation
             ]);
             $update = $pdo->prepare("UPDATE mcp_schedule_cancellations SET status = 'completed', connector_status = 'cancelled', last_error = NULL, updated_at = CURRENT_TIMESTAMP WHERE approval_id = :id");
             $update->execute(['id' => $row['approval_id']]);
-            $pdo->commit();
+            LegacyDb::commit();
             return ['status' => 'cancelled', 'connector_status' => 'cancelled'];
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

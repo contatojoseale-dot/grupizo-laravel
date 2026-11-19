@@ -134,7 +134,7 @@ final class CampaignEngagementRepository
         }
 
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             // Serializa somente a Comunidade afetada. Sem este lock, dois
             // callbacks simultâneos poderiam gravar um agregado parcial por
@@ -219,11 +219,11 @@ final class CampaignEngagementRepository
                 $this->rebuildMember($pdo, $campaignId, $communityId, $identity);
             }
             $this->rebuildCommunity($pdo, $campaignId, $communityId);
-            $pdo->commit();
+            LegacyDb::commit();
             return true;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

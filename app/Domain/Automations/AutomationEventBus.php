@@ -30,7 +30,7 @@ final class AutomationEventBus
         }
 
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $insertSql = match (LegacyDb::driver()) {
                 'pgsql' => 'INSERT INTO automation_events (client_id, event_id, event_type, payload_json, correlation_id) VALUES (:client_id, :event_id, :event_type, :payload, :correlation_id) ON CONFLICT (client_id, event_id) DO NOTHING',
@@ -39,7 +39,7 @@ final class AutomationEventBus
             $insert = $pdo->prepare($insertSql);
             $insert->execute(['client_id' => $clientId, 'event_id' => $eventId, 'event_type' => $eventType, 'payload' => $payloadJson, 'correlation_id' => $correlationId]);
             if ($insert->rowCount() !== 1) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return 0;
             }
             $databaseEventId = (int) LegacyDb::lastInsertId($pdo);
@@ -126,11 +126,11 @@ final class AutomationEventBus
                     app(AutomationExecutionStore::class)->queued((int) $manualTest['id']);
                 }
             }
-            $pdo->commit();
+            LegacyDb::commit();
             return $queued;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

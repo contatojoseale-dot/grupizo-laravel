@@ -103,7 +103,7 @@ final class McpCommunityTextSendTools
             $target = $this->target($clientId, $campaignId, $communityInstanceId, $whatsappAccountId, $connectionId);
             $params = self::parameters($target, $message);
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -134,10 +134,10 @@ final class McpCommunityTextSendTools
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                     'mcp_approval_hash' => hash('sha256', $approvalId),
                 ]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $error;
             }
@@ -182,7 +182,7 @@ final class McpCommunityTextSendTools
             try {
                 $context->requireClient((int) $row['client_id'], McpScopes::SEND_COMMUNITY_TEXT);
             } catch (DomainException) {
-                $pdo->beginTransaction();
+                LegacyDb::begin();
                 try {
                     $pdo->prepare("UPDATE mcp_community_text_sends SET status = 'rejected', updated_at = CURRENT_TIMESTAMP "
                         . "WHERE approval_id = :id AND status = 'queued'")->execute(['id' => $approvalId]);
@@ -193,10 +193,10 @@ final class McpCommunityTextSendTools
                         'mcp_grant_id' => (int) $row['authorization_id'],
                         'mcp_approval_hash' => hash('sha256', $approvalId),
                     ]);
-                    $pdo->commit();
+                    LegacyDb::commit();
                 } catch (Throwable $persistError) {
                     if ($pdo->inTransaction()) {
-                        $pdo->rollBack();
+                        LegacyDb::rollBack();
                     }
                     throw $persistError;
                 }
@@ -329,7 +329,7 @@ final class McpCommunityTextSendTools
     private function confirmSent(array $row, string $messageId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status,provider_message_id FROM mcp_community_text_sends WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -342,7 +342,7 @@ final class McpCommunityTextSendTools
                 if (!hash_equals((string) $current['provider_message_id'], $messageId)) {
                     throw new DomainException('Confirmação divergente do WhatsApp.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result(self::byApproval((string) $row['approval_id']));
             }
             if (!in_array((string) $current['status'], ['dispatching', 'uncertain'], true)) {
@@ -359,10 +359,10 @@ final class McpCommunityTextSendTools
                 'mcp_approval_hash' => hash('sha256', (string) $row['approval_id']),
                 'provider_message_hash' => hash('sha256', $messageId),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

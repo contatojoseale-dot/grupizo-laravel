@@ -109,7 +109,7 @@ final class McpGroupMetadataTools
         }
 
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT id FROM whatsapp_group_catalog WHERE id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -144,10 +144,10 @@ final class McpGroupMetadataTools
                 'client_id' => $clientId, 'resource_type' => (string) $group['entity_type'], 'resource_id' => $catalogId,
                 'mcp_tool' => 'grupizo_group_metadata_update', 'mcp_grant_id' => $this->context->authorizationId(),
                 'mcp_request_hash' => hash('sha256', $idempotencyKey)]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
@@ -280,13 +280,13 @@ final class McpGroupMetadataTools
             return self::result($row, 'pending_confirmation');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM mcp_group_metadata_edits WHERE id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $row['id']]);
             if ($lock->fetchColumn() === 'completed') {
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row, 'updated');
             }
             $catalog = $pdo->prepare('SELECT group_name,group_description,group_jid,entity_type FROM whatsapp_group_catalog WHERE id = :id'
@@ -312,10 +312,10 @@ final class McpGroupMetadataTools
                 'mcp_request_hash' => hash('sha256', (string) $row['idempotency_key'])]);
             $pdo->prepare("UPDATE mcp_group_metadata_edits SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE id = :id")
                 ->execute(['id' => $row['id']]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }

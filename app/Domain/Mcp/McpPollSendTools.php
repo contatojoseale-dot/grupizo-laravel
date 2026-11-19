@@ -128,7 +128,7 @@ final class McpPollSendTools
             $this->assertOwned($row, $clientId, $campaignId, $hash);
         } else {
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -179,10 +179,10 @@ final class McpPollSendTools
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                     'mcp_approval_hash' => hash('sha256', $approvalId), 'target_count' => count($instances),
                 ]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $exception;
             }
@@ -310,7 +310,7 @@ final class McpPollSendTools
     private function confirmJob(array $row, string $jobId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status,connector_job_id FROM mcp_poll_sends WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -323,7 +323,7 @@ final class McpPollSendTools
                 if (!hash_equals((string) $current['connector_job_id'], $jobId)) {
                     throw new DomainException('Job divergente para esta enquete.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row, 'queued', $jobId);
             }
             if (!in_array((string) $current['status'], ['dispatching', 'uncertain'], true)) {
@@ -350,10 +350,10 @@ final class McpPollSendTools
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 'mcp_approval_hash' => hash('sha256', (string) $row['approval_id']),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

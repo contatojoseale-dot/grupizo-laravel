@@ -229,7 +229,7 @@ final class McpScheduleCreation
             $date = self::date($scheduledAtLocal, $timezone);
             $this->assertCampaign($clientId, $campaignId);
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -278,10 +278,10 @@ final class McpScheduleCreation
                     'mcp_approval_hash' => hash('sha256', $approvalId), 'target_count' => count($instances),
                     'content_type' => $canonical['type'], 'content_sha256' => app(McpContentSnapshot::class)->hash($canonical),
                 ]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $exception;
             }
@@ -316,7 +316,7 @@ final class McpScheduleCreation
             $date = self::date($scheduledAtLocal, $timezone);
             $this->assertCampaign($clientId, $campaignId);
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -357,10 +357,10 @@ final class McpScheduleCreation
                     'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                     'mcp_approval_hash' => hash('sha256', $approvalId), 'target_count' => count($instances),
                 ]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $exception;
             }
@@ -578,7 +578,7 @@ final class McpScheduleCreation
     private function confirmJob(array $row, string $jobId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status,connector_job_id FROM mcp_schedule_creations WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -591,7 +591,7 @@ final class McpScheduleCreation
                 if (!hash_equals((string) $current['connector_job_id'], $jobId)) {
                     throw new DomainException('Job divergente para este agendamento.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row, 'scheduled', $jobId);
             }
             if (!in_array((string) $current['status'], ['dispatching', 'uncertain'], true)) {
@@ -617,10 +617,10 @@ final class McpScheduleCreation
                 'mcp_app_hash' => hash('sha256', $this->context->oauthClientId()),
                 'mcp_approval_hash' => hash('sha256', (string) $row['approval_id']),
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

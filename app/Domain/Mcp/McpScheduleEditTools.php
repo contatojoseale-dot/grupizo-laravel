@@ -155,7 +155,7 @@ final class McpScheduleEditTools
             $this->assertExisting($existing, $clientId, $campaignId, $scheduleId, $hash);
         } else {
             $pdo = LegacyDb::connection();
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(McpApprovals::class)->consume(
                     $this->context,
@@ -210,10 +210,10 @@ final class McpScheduleEditTools
                     'client_id' => $clientId, 'resource_type' => 'schedule', 'resource_id' => $scheduleId,
                     'mcp_tool' => 'grupizo_campaign_schedule_edit', 'mcp_grant_id' => $this->context->authorizationId(),
                     'mcp_approval_hash' => hash('sha256', $approvalId)]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $error) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $error;
             }
@@ -398,13 +398,13 @@ final class McpScheduleEditTools
     private static function finalize(array $row): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM mcp_schedule_edits WHERE approval_id = :id'
                 . (LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute(['id' => $row['approval_id']]);
             if ($lock->fetchColumn() === 'completed') {
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row, 'edited');
             }
             $schedule = $pdo->prepare('SELECT * FROM campaign_broadcasts '
@@ -445,10 +445,10 @@ final class McpScheduleEditTools
                 'mcp_approval_hash' => hash('sha256', (string) $row['approval_id'])]);
             $pdo->prepare("UPDATE mcp_schedule_edits SET status = 'completed', updated_at = CURRENT_TIMESTAMP "
                 . "WHERE approval_id = :id")->execute(['id' => $row['approval_id']]);
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
