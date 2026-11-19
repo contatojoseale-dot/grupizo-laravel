@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `config/grupizo.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas |
 | Codex | 2026-11-18 21:47 | `codex/etapa-10-email-template-catalog` | Catálogo e provisionamento dos modelos padrão de e-mail | Portar os modelos de conta, equipe e relatórios do self-host, inserir só os ausentes e não reintegrar modelos comerciais, telas ou envio. |
 
 ## Perguntas abertas
