@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Nenhuma | | | | |
+| Codex | 2026-11-18 21:01 | `codex/etapa-10-email-html` | `app/Domain/Email/EmailHtmlSanitizer.php`, testes unitários de e-mail | Portar o filtro de HTML de modelos de e-mail da Etapa 10 com os testes originais; sem envio, telas ou rotas. |
 
 ## Perguntas abertas
 
