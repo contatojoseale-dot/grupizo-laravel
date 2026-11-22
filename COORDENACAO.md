@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas (`app/Http/Controllers/Campaigns/`, `resources/views/campaigns/`, rotas `campaigns.*`, `join`, `tests/Feature/Campaigns/`) | Portar `campaigns.php`, `campaign.php`, `join.php` e as APIs `campaign-*`/`community-*` do original. Base: domínio do MCP (`claude/etapa-9-mcp-dominio`) mesclado na branch. Parado em: ações POST da tela da campanha (ver Diário de 2026-11-22 02:12) |
+| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas (`app/Http/Controllers/Campaigns/`, `resources/views/campaigns/`, rotas `campaigns.*`, `join`, `tests/Feature/Campaigns/`) | Portar `campaigns.php`, `campaign.php`, `join.php` e as APIs `campaign-*`/`community-*` do original. Base: domínio do MCP (`claude/etapa-9-mcp-dominio`) mesclado na branch. Parado em: ações POST de disparos, enquetes, agendamentos, contatos, grupos e Comunidades (ver Diário de 2026-11-22 02:40) |
 
 ## Perguntas abertas
 
@@ -36,6 +36,30 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-22 02:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** `cb83e05` POST da tela da campanha (`POST /campaign`, rota `campaigns.act`, mesma URL do GET). Cada grupo de
+  `includes/campaign/actions/*.php` vira uma classe em `app/Domain/Campaigns/Panel/` que implementa
+  `CampaignPanelAction` e devolve `CampaignActionResult` (mensagens de sessão e query de volta) ou lança `LogicException`
+  com a mensagem para o usuário. O mapa ação → classe fica em `CampaignController::ACTION_HANDLERS`.
+  Portados: `LinkActions`, `NumberActions` (inclui o JSON de `add_campaign_whatsapp_account`), `ModelDraftActions`,
+  `WelcomeActions`. Apoio: `CampaignPanelInput` (campos, arquivos e `operationId()`), `CampaignPanelMedia` (os
+  `stageCampaign*` do original), `CampaignPanelConnections` (`connectedCampaignConnection` e
+  `synchronizeCampaignSenderStatuses`), `ManagedMedia::stageUploadedVoiceNote`.
+- **Decisão:** o original derivava IDs de operação de `hash(usuário|campanha|ação|csrf_token)` com token rotativo por
+  formulário. No Laravel o token é fixo na sessão; `CampaignPanelInput::operationId()` usa um nonce de sessão
+  (`campaign_operation_nonce`) que o controller troca depois de cada ação concluída. Mesmo efeito: envio duplicado da
+  mesma página repete o ID, nova ação recebe outro.
+- **Onde parou / próximo passo:** faltam as classes de `broadcasts.php` (create/execute/delete de disparo e rascunho),
+  `polls.php`, `schedules.php`, `contacts.php`, `groups.php` e `communities.php` (11 ações, a maior). Para cada uma:
+  criar a classe em `Panel/`, registrar as ações em `ACTION_HANDLERS` e trazer testes. Os helpers que faltam no
+  domínio (`cancelScheduledEntryForReplacement`, `campaignProvisioningFailureMessage`, `communitySettingsForCampaign`,
+  `provisionCampaignSecondariesForTarget`) estão em `includes/campaign/helpers.php` do original. Depois: `join.php`.
+- **Testado:** suítes `tests/Feature/Campaigns` e `tests/Feature/Groups` com 82 testes passando; Larastan 0 erros; PSR-12
+  ok. A suíte completa rodou por último antes da tela da campanha (437 testes, cobertura 70,72%); rodar de novo com
+  cobertura antes de abrir o PR. Correção da entrada anterior: lá saiu "446 testes", o número certo era 437.
+- **Commits desta sessão:** `5463624`, `1b7afc5`, `ec2c333`, `cb83e05` (e os do quadro).
 
 ### 2026-11-22 02:12: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
