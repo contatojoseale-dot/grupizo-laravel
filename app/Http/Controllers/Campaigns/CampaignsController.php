@@ -18,7 +18,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Route;
 use LogicException;
 use RuntimeException;
 use Throwable;
@@ -90,7 +89,7 @@ final class CampaignsController extends Controller
                 $stagedImage = null;
                 $audit->record('campaign_created', $userId, ['campaign_id' => $campaignId], $request);
 
-                return redirect()->to($this->campaignUrl($campaignId));
+                return redirect()->route('campaigns.show', ['campaign' => $campaignId]);
             }
 
             $campaignId = (int) $request->campaignId();
@@ -150,13 +149,6 @@ final class CampaignsController extends Controller
         }
     }
 
-    /** A tela da campanha chega no próximo passo da Etapa 7; até lá a criação volta para a lista. */
-    private function campaignUrl(int $campaignId): string
-    {
-        return Route::has('campaigns.show')
-            ? route('campaigns.show', ['campaign' => $campaignId])
-            : route('campaigns.index');
-    }
 
     /**
      * @return array{search: string, client_id: int, status: ?string, structure: ?string, sort: string, page: int, per_page: int}

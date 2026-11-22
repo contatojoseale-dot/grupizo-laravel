@@ -20,10 +20,7 @@
 
         return route('campaigns.index', array_filter($query, static fn (mixed $value): bool => $value !== null && $value !== ''));
     };
-    // A tela da campanha chega no próximo passo da Etapa 7; até lá o card não leva a uma rota inexistente.
-    $campaignUrl = static fn (int $campaignId): string => \Illuminate\Support\Facades\Route::has('campaigns.show')
-        ? route('campaigns.show', ['campaign' => $campaignId])
-        : '#';
+    $campaignUrl = static fn (int $campaignId): string => route('campaigns.show', ['campaign' => $campaignId]);
     $pageLinks = array_unique(array_filter(
         [1, 2, $filters['page'] - 1, $filters['page'], $filters['page'] + 1, $totalPages - 1, $totalPages],
         static fn (int $page): bool => $page >= 1 && $page <= $totalPages,

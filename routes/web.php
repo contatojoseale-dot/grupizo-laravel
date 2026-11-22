@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Blacklist\BlacklistController;
 use App\Http\Controllers\Campaigns\CampaignBroadcastController;
+use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Campaigns\CampaignDataController;
 use App\Http\Controllers\Campaigns\CampaignEngagementController;
 use App\Http\Controllers\Campaigns\CampaignMediaController;
@@ -88,6 +89,7 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/groups/invite', [GroupInviteController::class, 'show'])->name('groups.invite');
     Route::get('/campaigns', [CampaignsController::class, 'index'])->name('campaigns.index');
     Route::post('/campaigns', [CampaignsController::class, 'update'])->name('campaigns.update');
+    Route::get('/campaign', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::get('/campaigns/image', [CampaignMediaController::class, 'campaignImage'])->name('campaigns.image');
     Route::prefix('/campaigns')->name('campaigns.')->group(function (): void {
         Route::get('/community-image', [CampaignMediaController::class, 'communityImage'])->name('community-image');
