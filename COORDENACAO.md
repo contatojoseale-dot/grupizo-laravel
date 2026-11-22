@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas concluídas na branch; a seguir, callbacks do conector (`routes/api.php`, `app/Http/Controllers/WhatsApp/`) | Portar os callbacks assinados do conector que faltam (ver Diário de 2026-11-22 16:12). Base: domínio do MCP mesclado na branch |
+| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas e callbacks do conector concluídos na branch | Aguardando PR e integração (depende do PR do domínio do MCP). Ver Diário de 2026-11-22 16:20 |
 
 ## Perguntas abertas
 
@@ -36,6 +36,21 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-22 16:20: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** `56b8226` callbacks assinados do conector, que faltavam desde a Etapa 5, em `routes/api.php` com os
+  caminhos `.php` do original (`/api/whatsapp-broadcast-status.php`, `/api/whatsapp-community-member-event.php`,
+  `/api/whatsapp-poll-response.php`, `/api/whatsapp-engagement-event.php`, `/api/mcp-schedule-dispatch-guard.php`), os
+  mesmos do `whatsapp-connector/.env.example`. HMAC e tamanho máximo do corpo no middleware
+  `VerifyConnectorSignature` (parâmetro = maior tamanho recusado); eventos de membros/conexão/lista de bloqueio/mensagem
+  em `App\Domain\WhatsApp\Callbacks\ConnectorEventReceiver`; liberação de trabalhos em `ConnectorDispatchGuard`.
+- **Diferença do original:** no evento `connection_connected`, as duas gravações (status/telefone e primeira conexão)
+  ficam numa transação.
+- **Testado:** 9 testes novos; suíte completa com 487 testes, cobertura 71,34%; Larastan 0 erros; PSR-12 ok.
+- **Onde parou:** Etapa 7 (telas) e os callbacks da Etapa 5 completos na branch. Falta abrir o PR desta branch (junto ou
+  depois do PR do domínio do MCP, `claude/etapa-9-mcp-dominio`, que está mesclado nela). Próximas etapas: telas de
+  Automações (8), telas e servidor do MCP/OAuth (9) e troca na VPS (11).
 
 ### 2026-11-22 16:12: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
