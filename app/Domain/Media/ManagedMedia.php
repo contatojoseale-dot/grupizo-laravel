@@ -145,6 +145,28 @@ final class ManagedMedia
     }
 
     /**
+     * Mensagem de voz enviada por formulário (antes ManagedMedia::stageVoiceNote do original): sem arquivo devolve
+     * null; arquivo com falha no envio ou fora do formato vira LogicException com a mensagem para o usuário.
+     */
+    public function stageUploadedVoiceNote(?UploadedFile $upload, string $label, string $directoryName = 'campaign-voice-note-uploads'): ?string
+    {
+        if ($upload === null || $upload->getError() === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        $realPath = $upload->isValid() ? $upload->getRealPath() : false;
+        $bytes = is_string($realPath) && is_file($realPath) ? file_get_contents($realPath) : false;
+        if (!is_string($bytes)) {
+            throw new LogicException('Não foi possível receber o ' . $label . '. Escolha o arquivo novamente.');
+        }
+        $extension = strtolower(pathinfo($upload->getClientOriginalName(), PATHINFO_EXTENSION));
+        try {
+            return $this->stageVoiceNoteBytes($bytes, 'audio.' . (preg_match('/^[a-z0-9]{1,8}$/D', $extension) === 1 ? $extension : 'bin'), $directoryName);
+        } catch (InvalidArgumentException $exception) {
+            throw new LogicException($exception->getMessage(), 0, $exception);
+        }
+    }
+
+    /**
      * Converte um áudio recebido (MP3, WAV, M4A, AAC ou OGG de até 16 MB) em mensagem de voz Opus/OGG com o ffmpeg e
      * guarda no armazenamento privado (antes ManagedMedia::stageVoiceNoteBytes do original).
      */

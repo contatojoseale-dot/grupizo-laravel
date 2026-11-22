@@ -7,15 +7,27 @@ namespace App\Http\Controllers\Campaigns;
 use App\Domain\Campaigns\CampaignPage;
 use App\Domain\Campaigns\CampaignRepository;
 use App\Domain\Campaigns\CampaignScheduleDate;
+use App\Domain\Campaigns\Panel\CampaignPanelAction;
+use App\Domain\Campaigns\Panel\CampaignPanelInput;
+use App\Domain\Campaigns\Panel\LinkActions;
+use App\Domain\Campaigns\Panel\ModelDraftActions;
+use App\Domain\Campaigns\Panel\NumberActions;
+use App\Domain\Campaigns\Panel\WelcomeActions;
 use App\Domain\Clients\ClientContext;
 use App\Domain\Mcp\McpCampaignNumberAdditionTools;
 use App\Domain\WhatsApp\WhatsAppProfilePictureCache;
 use App\Http\Controllers\Campaigns\Concerns\ReadsCampaignRequest;
 use App\Http\Controllers\Controller;
 use DomainException;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
+use LogicException;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Tela de uma campanha (antes public/campaign.php): resumo, Comunidades, link, boas-vindas, disparos, enquetes,
@@ -25,6 +37,23 @@ use Symfony\Component\HttpFoundation\Response;
 final class CampaignController extends Controller
 {
     use ReadsCampaignRequest;
+
+    /** Cada ação do formulário e a classe que a executa (antes o mapa $campaignActionFiles do original). */
+    private const ACTION_HANDLERS = [
+        'add_campaign_whatsapp_account' => NumberActions::class,
+        'retry_campaign_whatsapp_account' => NumberActions::class,
+        'update_campaign_whatsapp_weights' => NumberActions::class,
+        'remove_campaign_whatsapp_account' => NumberActions::class,
+        'save_campaign_link' => LinkActions::class,
+        'execute_community_model_draft' => ModelDraftActions::class,
+        'delete_community_model_draft' => ModelDraftActions::class,
+        'save_welcome_message' => WelcomeActions::class,
+    ];
+
+    /** Ações do gerenciador de contatos: em erro, o diálogo dele reabre. */
+    private const CONTACT_ACTIONS = ['sync_campaign_contacts', 'save_campaign_contact_configuration'];
+
+    private const OPERATION_NONCE = 'campaign_operation_nonce';
 
     /** A página muda com frequência (inclusive imagens privadas): nunca restaurar do cache de voltar do navegador. */
     private const NO_STORE = ['Cache-Control' => 'private, no-store, max-age=0', 'Pragma' => 'no-cache'];
@@ -70,6 +99,99 @@ final class CampaignController extends Controller
             'profilePictures' => $profilePictures,
             'scheduleDates' => $scheduleDates,
         ], 200, self::NO_STORE);
+    }
+
+    /**
+     * Ações dos formulários da tela. Os formulários não têm action: enviam para a mesma URL da página, como no
+     * original. Ação desconhecida não faz nada e volta para a página.
+     */
+    public function update(Request $request, Container $container): Response
+    {
+        $campaignId = $this->positiveQuery($request, 'campaign');
+        if ($campaignId === null) {
+            abort(404, __('campaigns.errors.not_found'));
+        }
+        $userId = $this->userId($request);
+        $campaign = $this->ownedCampaign($request, $campaignId, $userId);
+        if ($campaign === null) {
+            return redirect()->route('campaigns.index')
+                ->withErrors(['action' => __('campaigns.detail.feedback.esta_campanha_nao_pertence_ao_cliente_que_voce_esta_administ')]);
+        }
+        $action = is_string($request->input('action')) ? $request->input('action') : '';
+        $handlerClass = self::ACTION_HANDLERS[$action] ?? null;
+        if ($handlerClass === null) {
+            return redirect()->route('campaigns.show', ['campaign' => $campaignId]);
+        }
+        $input = $this->panelInput($request, $campaign, $userId);
+        if ($action === 'add_campaign_whatsapp_account' && $request->input('response_format') === 'json') {
+            return $this->requestNumberAsJson($request, $container->make(NumberActions::class), $input);
+        }
+
+        try {
+            /** @var CampaignPanelAction $handler */
+            $handler = $container->make($handlerClass);
+            $result = $handler->handle($action, $input);
+        } catch (LogicException $exception) {
+            return $this->backWithError($request, $action, $exception->getMessage());
+        } catch (Throwable $exception) {
+            Log::error('Falha ao configurar campanha.', ['action' => $action, 'exception' => $exception::class, 'message' => $exception->getMessage()]);
+
+            return $this->backWithError($request, $action, __('campaigns.errors.action_failed'));
+        }
+        $this->rotateOperationNonce($request);
+        foreach ($result->flash as $key => $value) {
+            $request->session()->flash($key, $value);
+        }
+
+        return redirect()->route('campaigns.show', ['campaign' => $campaignId, ...$result->query]);
+    }
+
+    /** Inclusão de número pelo diálogo, sem recarregar a página: o progresso é acompanhado pelo JavaScript. */
+    private function requestNumberAsJson(Request $request, NumberActions $numbers, CampaignPanelInput $input): JsonResponse
+    {
+        try {
+            $operation = $numbers->request($input);
+            $this->rotateOperationNonce($request);
+
+            return new JsonResponse(['operation' => $operation, 'csrf_token' => csrf_token()]);
+        } catch (LogicException $exception) {
+            return new JsonResponse(['error' => $exception->getMessage()], 422);
+        }
+    }
+
+    private function backWithError(Request $request, string $action, string $message): RedirectResponse
+    {
+        if (in_array($action, self::CONTACT_ACTIONS, true)) {
+            $request->session()->flash('contact_manager_return', '1');
+        }
+
+        return back()->withErrors(['action' => $message])->withInput(['action' => $action]);
+    }
+
+    /** @param array<string, mixed> $campaign */
+    private function panelInput(Request $request, array $campaign, int $userId): CampaignPanelInput
+    {
+        $nonce = $request->session()->get(self::OPERATION_NONCE);
+        if (!is_string($nonce) || $nonce === '') {
+            $nonce = $this->rotateOperationNonce($request);
+        }
+
+        return new CampaignPanelInput(
+            (int) $campaign['id'],
+            $userId,
+            $campaign,
+            $request->except(['_token', 'csrf_token']),
+            array_filter($request->allFiles(), static fn (mixed $file): bool => $file instanceof UploadedFile),
+            $nonce,
+        );
+    }
+
+    private function rotateOperationNonce(Request $request): string
+    {
+        $nonce = bin2hex(random_bytes(16));
+        $request->session()->put(self::OPERATION_NONCE, $nonce);
+
+        return $nonce;
     }
 
     private function numberOperationStatus(Request $request, int $campaignId, int $userId): JsonResponse
