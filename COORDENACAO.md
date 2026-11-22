@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas (`app/Http/Controllers/Campaigns/`, `resources/views/campaigns/`, rotas `campaigns.*`, `join`, `tests/Feature/Campaigns/`) | Portar `campaigns.php`, `campaign.php`, `join.php` e as APIs `campaign-*`/`community-*` do original. Base: domínio do MCP (`claude/etapa-9-mcp-dominio`) mesclado na branch |
+| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas (`app/Http/Controllers/Campaigns/`, `resources/views/campaigns/`, rotas `campaigns.*`, `join`, `tests/Feature/Campaigns/`) | Portar `campaigns.php`, `campaign.php`, `join.php` e as APIs `campaign-*`/`community-*` do original. Base: domínio do MCP (`claude/etapa-9-mcp-dominio`) mesclado na branch. Parado em: ações POST da tela da campanha (ver Diário de 2026-11-22 02:12) |
 
 ## Perguntas abertas
 
@@ -36,6 +36,33 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-22 02:12: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Base:** a branch mescla `claude/etapa-9-mcp-dominio` (domínio do MCP, ainda fora da `main`), porque a tela de
+  campanhas depende dele. Integrar o PR do MCP antes ou junto com esta branch.
+- **Feito (Etapa 7, telas):**
+  - `5463624` lista de Campanhas (`CampaignsController`, `campaigns/index.blade.php`): filtros, paginação, criar, editar
+    e excluir, imagem privada. O ramo "plano Free" do original some (no self-host `Plan::current` é sempre self_hosted).
+  - `1b7afc5` APIs, mídias e exportações da tela da campanha (`CampaignDataController`, `CampaignBroadcastController`,
+    `CampaignEngagementController`, `CampaignTargetsController`, `CampaignMediaController`, `CampaignPollExportController`),
+    todas em `/campaigns/...` com nomes `campaigns.*`. `OperationProgress` e `AdminExport` (→ `App\Domain\Exports\SpreadsheetExport`)
+    portados. **Mudança transversal:** `App\Http\Middleware\PreventRequestForgery` substitui o CSRF do Laravel no grupo
+    `web` e aceita também o campo `csrf_token`, que os JS copiados do original enviam (formulário e JSON).
+  - `ec2c333` tela da campanha (`CampaignController@show`, `campaigns/show.blade.php` + 17 parciais em
+    `campaigns/partials/`), dados em `App\Domain\Campaigns\CampaignPage` (porte de `includes/campaign/data.php`).
+    As parciais foram convertidas do PHP original para Blade por script e revisadas; o markup é o mesmo.
+- **Onde parou:** falta o POST da tela da campanha (rota `POST /campaign`, mesma URL do GET, porque os formulários do
+  original não têm `action`). São as 29 ações de `includes/campaign/actions/*.php` (números, link, enquetes, disparos,
+  rascunhos, agendamentos, contatos, boas-vindas, Comunidades, grupos) e o JSON de `add_campaign_whatsapp_account`.
+  Em erro, redirecionar de volta com `withErrors(['action' => ...])` e `withInput($request->only('action'))`: as
+  parciais usam `old('action')` para reabrir o diálogo certo. Mensagens de sessão usadas pelas parciais: `success`,
+  `pending`, `operation_progress` (JSON), `contact_sync_result` (JSON), `contact_manager_return`.
+  Depois: `join.php` (página pública do link inteligente) e as telas de Automações e MCP.
+- **Testado:** 446 testes, Larastan 0 erros, PSR-12 ok, cobertura 70,72% (antes da tela da campanha). Ambiente local:
+  PHP 8.4 compilado em `/opt/php84`, PostgreSQL 16 e Redis locais. Capturas da lista e da tela da campanha conferidas.
+- **Dica de ambiente (nuvem):** o proxy bloqueia os zips do GitHub; `composer install --prefer-source` funciona, menos
+  `phpstan/phpstan` (só tem dist): clonar o repositório dele e apontar o `dist.url` para o zip local num lock temporário.
 
 ### 2026-11-19 01:16: Claude Code (branch `claude/etapa-9-mcp-dominio`)
 
