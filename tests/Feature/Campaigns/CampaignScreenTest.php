@@ -62,6 +62,19 @@ final class CampaignScreenTest extends TestCase
             ->assertSee(__('campaigns.detail.feedback.configure_a_base_da_sua_comunidade'));
     }
 
+    public function testFlashedErrorsAreShownOnThePage(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        $campaign = $this->activeCommunityCampaign($workspace);
+        $this->fakeConnector();
+
+        $this->actingAs($workspace['owner'])
+            ->withSession([ClientContext::SESSION_KEY => $workspace['client'], 'error' => 'A Comunidade ainda está em conciliação.'])
+            ->get(route('campaigns.show', ['campaign' => $campaign['campaign']]))
+            ->assertOk()
+            ->assertSee('<div class="alert alert-error" role="alert">A Comunidade ainda está em conciliação.</div>', false);
+    }
+
     public function testCampaignOfAnotherClientRedirectsToTheList(): void
     {
         $workspace = $this->campaignWorkspace();

@@ -142,6 +142,7 @@
     ];
     $successMessage = session('success');
     $pendingMessage = session('pending');
+    $errorMessage = session('error');
 @endphp
 <x-layouts.dashboard :page-title="(string) $campaign['name']" active-page="Campanhas" :page-styles="['components/campaign-management.css', 'pages/campaign.css', 'pages/operation-progress.css', 'pages/campaign-broadcasts.css']" :page-translation-keys="$campaignTranslationKeys">
 <main class="campaign-detail-main">
@@ -160,6 +161,7 @@
     @if (is_string($pendingMessage) && $pendingMessage !== '')<div class="alert alert-pending" role="status"><span aria-hidden="true">…</span>{{ $pendingMessage }}</div>@endif
     @if (is_array($configurationProgress))<div class="alert alert-pending" role="status"><span aria-hidden="true">…</span>{{ __('campaigns.detail.feedback.community_configuration_progress', ['completed' => count(array_filter($configurationProgress['communities'], static fn (array $row): bool => $row['status'] === 'completed')),'total' => count($configurationProgress['communities'])]) }}</div>@endif
     @if ($hasPendingModelTransition)<div class="alert alert-pending" role="status"><span aria-hidden="true">…</span>{{ __('campaigns.detail.feedback.model_transition_pending') }}</div>@endif
+    @if (is_string($errorMessage) && $errorMessage !== '')<div class="alert alert-error" role="alert">{{ $errorMessage }}</div>@endif
     @foreach ($errors->get('action') as $error)<div class="alert alert-error" role="alert">{{ $error }}</div>@endforeach
 
     <section class="campaign-summary-card {{ $hasCommunity ? 'is-linked' : '' }}" aria-labelledby="community-template-title">

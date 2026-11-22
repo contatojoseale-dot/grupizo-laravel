@@ -10,6 +10,7 @@ use App\Domain\Campaigns\CampaignScheduleDate;
 use App\Domain\Campaigns\Panel\BroadcastActions;
 use App\Domain\Campaigns\Panel\CampaignPanelAction;
 use App\Domain\Campaigns\Panel\CampaignPanelInput;
+use App\Domain\Campaigns\Panel\CommunityActions;
 use App\Domain\Campaigns\Panel\ContactActions;
 use App\Domain\Campaigns\Panel\GroupActions;
 use App\Domain\Campaigns\Panel\LinkActions;
@@ -64,6 +65,16 @@ final class CampaignController extends Controller
         'save_campaign_contact_configuration' => ContactActions::class,
         'create_group' => GroupActions::class,
         'add_existing_group' => GroupActions::class,
+        'save_community_template' => CommunityActions::class,
+        'set_community_entry_pause' => CommunityActions::class,
+        'save_community_instance' => CommunityActions::class,
+        'remove_community_from_campaign' => CommunityActions::class,
+        'create_community' => CommunityActions::class,
+        'create_next_community' => CommunityActions::class,
+        'resume_community_creation' => CommunityActions::class,
+        'resume_community_imports' => CommunityActions::class,
+        'add_existing_community' => CommunityActions::class,
+        'save_community_configuration' => CommunityActions::class,
     ];
 
     /** Ações do gerenciador de contatos: em erro, o diálogo dele reabre. */

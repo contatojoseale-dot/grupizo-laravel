@@ -28,6 +28,17 @@ final class CampaignPanelInput
     ) {
     }
 
+    /** O campo veio no formulário (mesmo vazio). */
+    public function has(string $name): bool
+    {
+        return array_key_exists($name, $this->fields);
+    }
+
+    public function raw(string $name): mixed
+    {
+        return $this->fields[$name] ?? null;
+    }
+
     public function text(string $name): string
     {
         $value = $this->fields[$name] ?? '';
