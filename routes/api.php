@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\WhatsApp\ConnectorCallbackController;
 use App\Http\Controllers\Workers\ExternalWorkerController;
+use App\Http\Middleware\VerifyConnectorSignature;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,3 +19,16 @@ Route::prefix('worker')->name('worker-api.')->group(function (): void {
     Route::post('/tunnel-auth.php', [ExternalWorkerController::class, 'tunnelAuth'])->name('tunnel-auth');
     Route::post('/tunnel-policy.php', [ExternalWorkerController::class, 'tunnelPolicy'])->name('tunnel-policy');
 });
+
+// Callbacks assinados do conector do WhatsApp (os caminhos do whatsapp-connector/.env.example). O número é o maior
+// corpo aceito, o mesmo limite de leitura do original.
+Route::post('/whatsapp-broadcast-status.php', [ConnectorCallbackController::class, 'broadcastStatus'])
+    ->middleware(VerifyConnectorSignature::class . ':131073')->name('connector.broadcast-status');
+Route::post('/whatsapp-community-member-event.php', [ConnectorCallbackController::class, 'memberEvent'])
+    ->middleware(VerifyConnectorSignature::class . ':65537')->name('connector.member-event');
+Route::post('/whatsapp-poll-response.php', [ConnectorCallbackController::class, 'pollResponse'])
+    ->middleware(VerifyConnectorSignature::class . ':32769')->name('connector.poll-response');
+Route::post('/whatsapp-engagement-event.php', [ConnectorCallbackController::class, 'engagementEvent'])
+    ->middleware(VerifyConnectorSignature::class . ':2097153')->name('connector.engagement-event');
+Route::post('/mcp-schedule-dispatch-guard.php', [ConnectorCallbackController::class, 'dispatchGuard'])
+    ->middleware(VerifyConnectorSignature::class . ':4096')->name('connector.dispatch-guard');
