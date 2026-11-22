@@ -10,6 +10,8 @@ use App\Domain\Campaigns\CampaignScheduleDate;
 use App\Domain\Campaigns\Panel\BroadcastActions;
 use App\Domain\Campaigns\Panel\CampaignPanelAction;
 use App\Domain\Campaigns\Panel\CampaignPanelInput;
+use App\Domain\Campaigns\Panel\ContactActions;
+use App\Domain\Campaigns\Panel\GroupActions;
 use App\Domain\Campaigns\Panel\LinkActions;
 use App\Domain\Campaigns\Panel\ModelDraftActions;
 use App\Domain\Campaigns\Panel\NumberActions;
@@ -58,6 +60,10 @@ final class CampaignController extends Controller
         'reschedule_campaign_broadcast' => ScheduleActions::class,
         'reschedule_community_model_update' => ScheduleActions::class,
         'delete_campaign_schedule' => ScheduleActions::class,
+        'sync_campaign_contacts' => ContactActions::class,
+        'save_campaign_contact_configuration' => ContactActions::class,
+        'create_group' => GroupActions::class,
+        'add_existing_group' => GroupActions::class,
     ];
 
     /** Ações do gerenciador de contatos: em erro, o diálogo dele reabre. */
