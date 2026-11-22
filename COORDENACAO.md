@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas (`app/Http/Controllers/Campaigns/`, `resources/views/campaigns/`, rotas `campaigns.*`, `join`, `tests/Feature/Campaigns/`) | Portar `campaigns.php`, `campaign.php`, `join.php` e as APIs `campaign-*`/`community-*` do original. Base: domínio do MCP (`claude/etapa-9-mcp-dominio`) mesclado na branch. Parado em: ações POST de disparos, enquetes, agendamentos, contatos, grupos e Comunidades (ver Diário de 2026-11-22 02:40) |
+| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas (`app/Http/Controllers/Campaigns/`, `resources/views/campaigns/`, rotas `campaigns.*`, `join`, `tests/Feature/Campaigns/`) | Portar `campaigns.php`, `campaign.php`, `join.php` e as APIs `campaign-*`/`community-*` do original. Base: domínio do MCP (`claude/etapa-9-mcp-dominio`) mesclado na branch. Parado em: ações POST de disparos, enquetes, agendamentos, contatos, grupos e Comunidades (ver Diário de 2026-11-22 02:18) |
 
 ## Perguntas abertas
 
@@ -37,7 +37,7 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
-### 2026-11-22 02:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+### 2026-11-22 02:18: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
 - **Feito:** `cb83e05` POST da tela da campanha (`POST /campaign`, rota `campaigns.act`, mesma URL do GET). Cada grupo de
   `includes/campaign/actions/*.php` vira uma classe em `app/Domain/Campaigns/Panel/` que implementa
