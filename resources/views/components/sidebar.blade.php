@@ -30,7 +30,7 @@
         [route('dashboard'), 'Dashboard', 'dashboard', 'sidebar.navigation.dashboard'],
         [route('numbers.index'), 'Contas', 'accounts', 'sidebar.navigation.accounts'],
         [route('groups.index'), 'Grupos', 'groups', 'sidebar.navigation.groups'],
-        ['#', 'Campanhas', 'campaigns', 'sidebar.navigation.campaigns'],
+        [route('campaigns.index'), 'Campanhas', 'campaigns', 'sidebar.navigation.campaigns'],
         [route('contacts.index'), 'Contatos', 'contacts', 'sidebar.navigation.contacts'],
     ];
     if ($hasFullClientAccess) {

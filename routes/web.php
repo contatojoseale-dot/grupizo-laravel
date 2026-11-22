@@ -11,6 +11,8 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Blacklist\BlacklistController;
+use App\Http\Controllers\Campaigns\CampaignImageController;
+use App\Http\Controllers\Campaigns\CampaignsController;
 use App\Http\Controllers\ClientContextController;
 use App\Http\Controllers\Contacts\ContactsController;
 use App\Http\Controllers\DashboardController;
@@ -79,6 +81,9 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/groups', [GroupsController::class, 'index'])->name('groups.index');
     Route::post('/groups', [GroupsController::class, 'update'])->name('groups.update');
     Route::get('/groups/invite', [GroupInviteController::class, 'show'])->name('groups.invite');
+    Route::get('/campaigns', [CampaignsController::class, 'index'])->name('campaigns.index');
+    Route::post('/campaigns', [CampaignsController::class, 'update'])->name('campaigns.update');
+    Route::get('/campaigns/image', [CampaignImageController::class, 'show'])->name('campaigns.image');
     Route::middleware('grupizo.full-access')->group(function (): void {
         Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist.index');
         Route::post('/blacklist', [BlacklistController::class, 'update'])->name('blacklist.update');
