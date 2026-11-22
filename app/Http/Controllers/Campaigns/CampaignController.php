@@ -7,11 +7,14 @@ namespace App\Http\Controllers\Campaigns;
 use App\Domain\Campaigns\CampaignPage;
 use App\Domain\Campaigns\CampaignRepository;
 use App\Domain\Campaigns\CampaignScheduleDate;
+use App\Domain\Campaigns\Panel\BroadcastActions;
 use App\Domain\Campaigns\Panel\CampaignPanelAction;
 use App\Domain\Campaigns\Panel\CampaignPanelInput;
 use App\Domain\Campaigns\Panel\LinkActions;
 use App\Domain\Campaigns\Panel\ModelDraftActions;
 use App\Domain\Campaigns\Panel\NumberActions;
+use App\Domain\Campaigns\Panel\PollActions;
+use App\Domain\Campaigns\Panel\ScheduleActions;
 use App\Domain\Campaigns\Panel\WelcomeActions;
 use App\Domain\Clients\ClientContext;
 use App\Domain\Mcp\McpCampaignNumberAdditionTools;
@@ -48,6 +51,13 @@ final class CampaignController extends Controller
         'execute_community_model_draft' => ModelDraftActions::class,
         'delete_community_model_draft' => ModelDraftActions::class,
         'save_welcome_message' => WelcomeActions::class,
+        'create_campaign_poll' => PollActions::class,
+        'create_campaign_broadcast' => BroadcastActions::class,
+        'execute_campaign_broadcast_draft' => BroadcastActions::class,
+        'delete_campaign_broadcast_draft' => BroadcastActions::class,
+        'reschedule_campaign_broadcast' => ScheduleActions::class,
+        'reschedule_community_model_update' => ScheduleActions::class,
+        'delete_campaign_schedule' => ScheduleActions::class,
     ];
 
     /** Ações do gerenciador de contatos: em erro, o diálogo dele reabre. */
