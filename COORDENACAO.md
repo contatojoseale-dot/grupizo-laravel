@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Nenhuma | | | | |
+| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas (`app/Http/Controllers/Campaigns/`, `resources/views/campaigns/`, rotas `campaigns.*`, `join`, `tests/Feature/Campaigns/`) | Portar `campaigns.php`, `campaign.php`, `join.php` e as APIs `campaign-*`/`community-*` do original. Base: domínio do MCP (`claude/etapa-9-mcp-dominio`) mesclado na branch |
 
 ## Perguntas abertas
 
