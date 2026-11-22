@@ -15,6 +15,7 @@ use App\Http\Controllers\Campaigns\CampaignBroadcastController;
 use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Campaigns\CampaignDataController;
 use App\Http\Controllers\Campaigns\CampaignEngagementController;
+use App\Http\Controllers\Campaigns\CampaignJoinController;
 use App\Http\Controllers\Campaigns\CampaignMediaController;
 use App\Http\Controllers\Campaigns\CampaignPollExportController;
 use App\Http\Controllers\Campaigns\CampaignsController;
@@ -40,7 +41,10 @@ use App\Http\Controllers\Settings\ProfileImageController;
 use App\Http\Controllers\Settings\SecuritySettingsController;
 use App\Http\Controllers\Settings\TeamSettingsController;
 use App\Http\Controllers\Settings\WorkersSettingsController;
+use App\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -146,4 +150,13 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
         Route::post('/settings/workers', [WorkersSettingsController::class, 'update'])->name('settings.workers.update');
         Route::get('/settings/workers/status', [WorkersSettingsController::class, 'status'])->name('settings.workers.status');
     });
+});
+
+// Link público de campanha (antes public/join.php): aberto por milhares de visitantes, sem sessão. O slug fica por
+// último para que nenhuma rota do painel seja tomada por ele; nomes reservados ficam em CampaignSmartLinkRepository.
+Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function (): void {
+    Route::get('/join', [CampaignJoinController::class, 'token'])->name('campaigns.join');
+    Route::get('/{slug}', [CampaignJoinController::class, 'slug'])
+        ->where('slug', '[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?')
+        ->name('campaigns.join-slug');
 });
