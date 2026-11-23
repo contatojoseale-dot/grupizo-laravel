@@ -27,7 +27,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | Codex (`email-queue-metrics`) | 2026-11-23 00:49 | `codex/etapa-10-email-queue-metrics` | `app/Domain/Email/EmailQueueMetrics.php` e teste correspondente | Portar métricas agregadas e somente leitura da fila de e-mails; sem rotas ou dados pessoais |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
-| Codex (`email-smtp-transport`) | 2026-11-23 00:18 | `codex/etapa-10-email-smtp-transport` | Adaptador SMTP em `app/Domain/Email/` e testes com destino local isolado | Composição MIME iniciada localmente; falta ligar a sessão SMTP isolada e preservar TLS, egress e ausência de retentativa para resultado incerto |
 
 ## Perguntas abertas
 
@@ -38,6 +37,17 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 00:52: Codex (branch `codex/etapa-10-email-smtp-transport`)
+
+- **Feito:** adaptador SMTP compõe texto e HTML, respeita TLS obrigatório e a decisão de usar o worker de
+  saída. Respostas 4xx/5xx explícitas na conexão direta confirmam rejeição; desconexões e falhas do gateway
+  sem confirmação ficam incertas. Falha do worker não dispara nova tentativa direta.
+- **Validado:** 70 testes de e-mail; servidor SMTP em loopback conferiu aceite, 451, 550, ausência de resposta
+  depois de DATA e bloqueio quando STARTTLS é obrigatório. Gateway validado com worker simulado. Na VPS
+  isolada: 383 testes, 3.298 asserções, 71,10% de cobertura; Larastan, PSR-12 e migrations aprovados.
+- **Próximo passo:** métricas de fila sem dados individuais. O SMTP não está registrado em consumidor,
+  comando ou agendamento; nenhum envio real, deploy ou acesso ao banco operacional.
 
 ### 2026-11-23 00:21: Codex (branch `codex/etapa-10-email-smtp-transport`)
 
