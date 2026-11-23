@@ -25,8 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas e callbacks do conector | Concluído; PR #27 aberto (depende do #25) |
-| Claude Code (`admiring-galileo`) | 2026-11-22 23:43 | `claude/admiring-galileo-gxz1s2` | Telas de Automações (`app/Http/Controllers/Automations/`, `resources/views/automations/`, rotas `automations.*`, `tests/Feature/Automations/*Screen*`) | Portar `automations.php`, `automation.php` e as APIs `automation-*.php` do original. Vai na mesma branch do PR #27 |
+| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas, callbacks do conector e telas de Automações | Concluído; PR #27 aberto (depende do #25) |
 
 ## Perguntas abertas
 
@@ -37,6 +36,24 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-22 23:58: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito (Etapa 8, telas), na mesma branch do PR #27:**
+  - `f6fc7c9` central de Automações (`AutomationsController`, `automations/index.blade.php`) e editor visual
+    (`AutomationController`, `automations/show.blade.php` + parciais de `includes/automation/`). As opções dos campos do
+    editor ficam em `App\Domain\Automations\AutomationEditorOptions`; os dados dos cartões da lista são preparados no
+    controller (o original decodificava o workflow dentro da view).
+  - `4f62f3f` chamadas do editor em `/api/automation-*.php` (mesmos caminhos do original, porque o JS do editor os chama
+    direto), dentro do grupo com login. Detalhe da execução em `Execution\AutomationExecutionDetail`.
+  - `a9f1cf8` webhook público `/api/automation-webhook.php` (em `routes/api.php`, sem sessão); lógica em
+    `AutomationWebhookReceiver`.
+- **Pendências conhecidas:** o botão "Conectar Google" do editor aponta para `/integrations/google/connect.php` do
+  original, que chega com as telas da Etapa 9. Na lista de Automações, o título encosta na barra lateral: o HTML e o CSS
+  são os mesmos do original (provável que lá fique igual); não alterei sem pedido.
+- **Testado:** 19 testes novos; suíte completa com 506 testes, cobertura 71,79%; Larastan 0 erros; PSR-12 ok. Capturas
+  da lista e do editor conferidas (o canvas carrega sem erros no console).
+- **Próximo passo:** Etapa 9 (telas e servidor do MCP, OAuth e conexão Google) e Etapa 11 (troca na VPS).
 
 ### 2026-11-22 16:20: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
