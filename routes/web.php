@@ -29,6 +29,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Groups\GroupInviteController;
 use App\Http\Controllers\Groups\GroupsController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Mcp\McpAuthorizeController;
 use App\Http\Controllers\Mcp\McpServerController;
 use App\Http\Controllers\Numbers\NumberConnectionController;
 use App\Http\Controllers\Numbers\NumbersController;
@@ -40,6 +41,7 @@ use App\Http\Controllers\Settings\CompanyLogoController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\DomainsSettingsController;
 use App\Http\Controllers\Settings\InstallationSettingsController;
+use App\Http\Controllers\Settings\McpSettingsController;
 use App\Http\Controllers\Settings\IntegrationsSettingsController;
 use App\Http\Controllers\Settings\ProfileImageController;
 use App\Http\Controllers\Settings\SecuritySettingsController;
@@ -70,6 +72,12 @@ Route::post('/accept-invite', [AcceptInviteController::class, 'store'])->name('i
 Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('preferences.locale');
+
+// Consentimento OAuth do MCP (antes public/oauth/authorize.php). O GET aceita visitante para mandá-lo ao login e
+// trazê-lo de volta; o endereço sem .php é o que o login usa no retorno.
+Route::get('/oauth/authorize.php', [McpAuthorizeController::class, 'show'])->name('mcp.authorize');
+Route::get('/oauth/authorize', [McpAuthorizeController::class, 'show']);
+Route::post('/oauth/authorize.php', [McpAuthorizeController::class, 'store'])->name('mcp.authorize.store');
 
 // Aberta pelo WeasyPrint ao gerar o PDF: sem login, protegida por assinatura curta (ReportPdfService::signedRenderUrl).
 Route::get('/reports/print', [ReportsController::class, 'print'])->name('reports.print');
@@ -154,6 +162,8 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
 
     Route::get('/settings/integrations', [IntegrationsSettingsController::class, 'show'])->name('settings.integrations');
     Route::get('/settings/company-logo', [CompanyLogoController::class, 'show'])->name('settings.company-logo');
+    Route::get('/settings/mcp', [McpSettingsController::class, 'show'])->name('settings.mcp');
+    Route::post('/settings/mcp', [McpSettingsController::class, 'update'])->name('settings.mcp.update');
 
     Route::middleware('grupizo.owner')->group(function (): void {
         Route::get('/settings/company', [CompanySettingsController::class, 'show'])->name('settings.company');

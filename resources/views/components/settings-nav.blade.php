@@ -43,7 +43,7 @@
         ],
         'integrations' => [
             ['integrations', route('settings.integrations'), __('settings.nav.apps')],
-            ['mcp', '#', 'MCP'],
+            ['mcp', route('settings.mcp'), 'MCP'],
         ],
         'installation' => [
             ['installation', route('settings.installation'), __('installation.general')],

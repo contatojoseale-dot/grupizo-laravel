@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Mcp;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\McpOAuthKeys;
 use Tests\TestCase;
 
 /**
@@ -12,40 +13,13 @@ use Tests\TestCase;
  */
 final class McpHttpEndpointsTest extends TestCase
 {
+    use McpOAuthKeys;
     use RefreshDatabase;
-
-    private string $keyDirectory;
 
     protected function setUp(): void
     {
         parent::setUp();
-        // Par de chaves RSA descartável, como o instalador gera para o servidor OAuth.
-        $this->keyDirectory = sys_get_temp_dir() . '/grupizo-mcp-keys-' . bin2hex(random_bytes(6));
-        mkdir($this->keyDirectory, 0700);
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        self::assertNotFalse($key);
-        openssl_pkey_export_to_file($key, $this->keyDirectory . '/private.key');
-        $details = openssl_pkey_get_details($key);
-        self::assertIsArray($details);
-        file_put_contents($this->keyDirectory . '/public.key', $details['key']);
-        chmod($this->keyDirectory . '/private.key', 0600);
-        chmod($this->keyDirectory . '/public.key', 0600);
-        config([
-            'app.url' => 'https://painel.example.test',
-            'grupizo.legacy_env.MCP_ENABLED' => true,
-            'grupizo.legacy_env.MCP_OAUTH_PRIVATE_KEY_PATH' => $this->keyDirectory . '/private.key',
-            'grupizo.legacy_env.MCP_OAUTH_PUBLIC_KEY_PATH' => $this->keyDirectory . '/public.key',
-            'grupizo.legacy_env.MCP_OAUTH_ENCRYPTION_KEY' => 'base64:' . base64_encode(random_bytes(32)),
-        ]);
-    }
-
-    protected function tearDown(): void
-    {
-        foreach (['private.key', 'public.key'] as $file) {
-            @unlink($this->keyDirectory . '/' . $file);
-        }
-        @rmdir($this->keyDirectory);
-        parent::tearDown();
+        $this->enableMcpWithKeys();
     }
 
     public function testEverythingAnswersNotFoundWhileMcpIsDisabled(): void

@@ -6,11 +6,14 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
 final class SecurityHeaders
 {
+    private const FORM_ACTION_ATTRIBUTE = 'csp_form_action_origin';
+
     /**
      * @param Closure(Request): Response $next
      */
@@ -32,8 +35,9 @@ final class SecurityHeaders
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 
         if (!$response->headers->has('Content-Security-Policy')) {
+            $formAction = "form-action 'self'" . $this->extraFormAction($request);
             $csp = "default-src 'self'; "
-                . "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; "
+                . "base-uri 'self'; object-src 'none'; " . $formAction . "; frame-ancestors 'none'; "
                 . "script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com; "
                 . "style-src 'self' https://fonts.googleapis.com; "
                 . "font-src 'self' https://fonts.gstatic.com; "
@@ -51,5 +55,34 @@ final class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /**
+     * Libera um destino de formulário além do próprio painel. Usado só pelo consentimento OAuth do MCP: depois de
+     * aprovar, o navegador é levado ao redirect_uri do cliente, e o Chrome aplica form-action também ao redirecionamento.
+     *
+     * @throws InvalidArgumentException quando a URI não é https (ou http local) com host válido
+     */
+    public static function allowFormRedirect(Request $request, string $uri): void
+    {
+        $parts = parse_url($uri);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || isset($parts['user']) || isset($parts['pass'])
+            || !in_array(strtolower($parts['scheme']), ['https', 'http'], true)
+            || preg_match('/^[a-z0-9.\-\[\]:]+$/iD', $parts['host']) !== 1) {
+            throw new InvalidArgumentException('URI de retorno OAuth inválida para CSP.');
+        }
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+        if ($scheme === 'http' && !in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)) {
+            throw new InvalidArgumentException('Retorno OAuth HTTP não local.');
+        }
+        $request->attributes->set(self::FORM_ACTION_ATTRIBUTE, $scheme . '://' . $host . (isset($parts['port']) ? ':' . $parts['port'] : ''));
+    }
+
+    private function extraFormAction(Request $request): string
+    {
+        $origin = $request->attributes->get(self::FORM_ACTION_ATTRIBUTE);
+
+        return is_string($origin) && $origin !== '' ? ' ' . $origin : '';
     }
 }
