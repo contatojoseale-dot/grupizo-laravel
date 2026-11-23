@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (`email-integration`) | 2026-11-23 18:32 | `codex/etapa-10-email-integration` | Worker e Compose de e-mail, recuperação de senha, rota pública de imagens e testes | Fechar os três itens da passagem do PR #27; sem deploy, envios externos ou mudanças nas branches do Claude |
 
 ## Perguntas abertas
 
@@ -36,6 +35,16 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 18:40: Codex (branch `codex/etapa-10-email-integration`)
+
+- **Feito:** os três itens da passagem do #27: comando e serviço de consumo da fila de e-mail; recuperação
+  de senha com modelo e enfileiramento cifrado, atômico com a emissão do token; rota pública stateless para
+  imagens cadastradas no storage legado, com tipo e caminho conferidos.
+- **Validado:** 85 testes de e-mail, 398 na suíte completa, 3.401 asserções e cobertura 71,28%. Docker Compose,
+  PostgreSQL 17.11, Redis 7.4.12, migrations, Larastan e PSR-12 verificados em ambiente isolado.
+- **Limites:** sem envio externo, deploy ou execução do serviço operacional. PRs #25 e #27 ficaram intactos;
+  a troca na VPS continua sendo uma etapa separada.
 
 ### 2026-11-23 18:14: Codex (branch `codex/etapa-10-email-queue-overview`)
 

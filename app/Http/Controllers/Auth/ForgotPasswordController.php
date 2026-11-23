@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domain\Auth\PasswordRecoveryEmail;
 use App\Domain\Auth\RateLimiter;
 use App\Domain\Auth\UserAccountTokens;
 use App\Domain\Security\AuditLogger;
@@ -14,9 +15,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 final class ForgotPasswordController extends Controller
@@ -38,6 +37,7 @@ final class ForgotPasswordController extends Controller
         UserAccountTokens $userTokens,
         RequestFingerprint $fingerprint,
         AuditLogger $audit,
+        PasswordRecoveryEmail $recovery,
     ): View|RedirectResponse {
         $email = $passwords->normalizeEmail($request->input('email', ''));
         $rateKey = $limiter->key('forgot_password', $email, $request);
@@ -68,21 +68,10 @@ final class ForgotPasswordController extends Controller
                 } else {
                     $user = $passwords->isValidEmail($email) ? $userTokens->findByEmail($email) : null;
                     if ($user !== null && $user->email_verified_at !== null) {
-                        $reset = $userTokens->createPasswordReset((int) $user->id);
-                        $link = route('password.reset', [
-                            'selector' => $reset['selector'],
-                            'token' => $reset['token'],
-                        ]);
-
                         try {
-                            Mail::raw(
-                                __('auth.forgot.intro') . "\n\n" . $link,
-                                static function (Message $message) use ($email): void {
-                                    $message->to($email)->subject(__('auth.forgot.title'));
-                                }
-                            );
+                            $recovery->enqueue($user);
                         } catch (Throwable) {
-                            // Never leak mail transport status during unauthenticated password recovery.
+                            Log::warning('Unable to queue password recovery email.');
                         }
 
                         $audit->record('password_reset_requested', (int) $user->id, [], $request);
@@ -96,8 +85,8 @@ final class ForgotPasswordController extends Controller
                     return redirect()->to(route('password.request'), 303);
                 }
             }
-        } catch (Throwable $exception) {
-            Log::error('Forgot password flow failed.', ['error' => $exception->getMessage()]);
+        } catch (Throwable) {
+            Log::error('Forgot password flow failed.');
             $errors[] = __('auth.forgot.failed');
         }
 
