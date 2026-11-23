@@ -26,7 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas, callbacks do conector e telas de Automações | Concluído; PR #27 aberto (depende do #25) |
-| Claude Code (`admiring-galileo`) | 2026-11-23 00:05 | `claude/admiring-galileo-gxz1s2` | Telas e servidor do MCP, OAuth Google e `/health.php` | Concluído na branch do PR #27 (depende do #25); falta só a revisão e o merge |
+| Claude Code (`admiring-galileo`) | 2026-11-23 00:05 | `claude/admiring-galileo-gxz1s2` | Telas e servidor do MCP, OAuth Google e `/health.php` | Concluído; aguarda revisão e merge do #25 e do #27. Próximos passos passados ao Codex (ver Diário 2026-11-23 09:25) |
 | Codex (`email-queue-metrics`) | 2026-11-23 00:49 | `codex/etapa-10-email-queue-metrics` | `app/Domain/Email/EmailQueueMetrics.php` e teste correspondente | Portar métricas agregadas e somente leitura da fila de e-mails; sem rotas ou dados pessoais |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
 | Codex (`email-smtp-transport`) | 2026-11-23 00:18 | `codex/etapa-10-email-smtp-transport` | Adaptador SMTP em `app/Domain/Email/` e testes com destino local isolado | Composição MIME iniciada localmente; falta ligar a sessão SMTP isolada e preservar TLS, egress e ausência de retentativa para resultado incerto |
@@ -40,6 +40,23 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 09:25: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Passagem para o Codex:** a pessoa vai seguir com o Codex. Minha parte (Etapas 7, 8 e 9) está completa no
+  PR #27, com CI verde no `2b75c6c`. Ordem de merge: #25 (domínio do MCP) e depois #27. Se o `COORDENACAO.md` da
+  `main` mudar antes, o #27 volta a ter conflito só nesse arquivo: mantenha as linhas e entradas dos dois lados.
+- **O que falta para a troca na VPS (Etapa 11):**
+  1. Consumidor da fila de e-mail: equivalente ao `bin/email-worker.php` do original (serviço `email-worker` no
+     `compose.vps.yaml`). O SMTP existe em `app/Domain/Email`, mas ainda não está ligado a comando nem agendamento.
+  2. Recuperação de senha: `ForgotPasswordController` ainda usa `Mail::raw` com texto puro. O original usa
+     `EmailTemplateService::send('account.password_recovery', ...)` (`public/forgot-password.php`, linha 35). É o
+     único e-mail que o original manda pelo painel.
+  3. `email-asset.php`: imagens dos e-mails (`LocalEmailAssetStorage` no original).
+  4. Etapa 11: trocar o sistema na VPS com a pessoa acompanhando. O `/health.php` que o compose e o instalador
+     chamam já existe no Laravel (`HealthController`, no #27).
+- **Testado:** nada novo desde a entrada das 00:38; CI do #27 verde.
+
 
 ### 2026-11-23 00:38: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
