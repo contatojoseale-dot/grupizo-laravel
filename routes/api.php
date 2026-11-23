@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Automations\AutomationWebhookController;
 use App\Http\Controllers\WhatsApp\ConnectorCallbackController;
 use App\Http\Controllers\Workers\ExternalWorkerController;
 use App\Http\Middleware\VerifyConnectorSignature;
@@ -32,3 +33,6 @@ Route::post('/whatsapp-engagement-event.php', [ConnectorCallbackController::clas
     ->middleware(VerifyConnectorSignature::class . ':2097153')->name('connector.engagement-event');
 Route::post('/mcp-schedule-dispatch-guard.php', [ConnectorCallbackController::class, 'dispatchGuard'])
     ->middleware(VerifyConnectorSignature::class . ':4096')->name('connector.dispatch-guard');
+
+// Webhook público das automações: o token da URL autoriza; os métodos aceitos dependem do gatilho.
+Route::match(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], '/automation-webhook.php', AutomationWebhookController::class)->name('automations.webhook');
