@@ -28,6 +28,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Codex (`email-queue-metrics`) | 2026-11-23 00:49 | `codex/etapa-10-email-queue-metrics` | `app/Domain/Email/EmailQueueMetrics.php` e teste correspondente | Portar métricas agregadas e somente leitura da fila de e-mails; sem rotas ou dados pessoais |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
 | Codex (`email-smtp-transport`) | 2026-11-23 00:18 | `codex/etapa-10-email-smtp-transport` | Adaptador SMTP em `app/Domain/Email/` e testes com destino local isolado | Composição MIME iniciada localmente; falta ligar a sessão SMTP isolada e preservar TLS, egress e ausência de retentativa para resultado incerto |
+| Codex (`email-manual-retry`) | 2026-11-23 00:54 | `codex/etapa-10-email-manual-retry` | Domínio de repetição administrativa de e-mail e testes | Recolocar na fila apenas falhas de entrega comprovadas, sem conteúdo sensível, com autorização e auditoria; sem rotas ou SMTP |
 
 ## Perguntas abertas
 
