@@ -25,7 +25,8 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas e callbacks do conector concluídos na branch | Aguardando PR e integração (depende do PR do domínio do MCP). Ver Diário de 2026-11-22 16:20 |
+| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas e callbacks do conector | Concluído; PR #27 aberto (depende do #25) |
+| Claude Code (`admiring-galileo`) | 2026-11-22 23:43 | `claude/admiring-galileo-gxz1s2` | Telas de Automações (`app/Http/Controllers/Automations/`, `resources/views/automations/`, rotas `automations.*`, `tests/Feature/Automations/*Screen*`) | Portar `automations.php`, `automation.php` e as APIs `automation-*.php` do original. Vai na mesma branch do PR #27 |
 
 ## Perguntas abertas
 
