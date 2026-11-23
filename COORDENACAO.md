@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (`email-job-outcome`) | 2026-11-22 23:55 | `codex/etapa-10-email-job-outcome` | `app/Domain/Email/EmailJobOutcome.php`, `tests/Feature/Email/EmailJobOutcomeTest.php` | Portar resultados da fila por token ativo, retentativa após falha confirmada e descarte de conteúdo sensível após desfecho; sem SMTP |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
 | Codex (`email-job-payload`) | 2026-11-23 00:02 | `codex/etapa-10-email-job-payload` | `app/Domain/Email/EmailJobPayload.php`, `tests/Feature/Email/EmailJobPayloadTest.php` | Portar abertura do conteúdo cifrado somente para uma reserva ativa; sem SMTP |
 
@@ -38,6 +37,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 00:03: Codex (branch `codex/etapa-10-email-job-outcome`)
+
+- **Feito:** registrar aceite ou não entrega comprovada exige o token ativo. Retentativas seguem os intervalos
+  da referência (60 s a 1 h), sem reaproveitar token ou reabrir entregas incertas. Conteúdo sensível cifrado
+  é descartado após resultado definitivo; payload não sensível e metadados continuam no histórico.
+- **Validado:** 54 testes na área de e-mail e 367 na suíte isolada da VPS (3.150 asserções, 70,94% de cobertura).
+  PostgreSQL 17.11, migrations, Larastan e PSR-12 passaram. Nenhum envio, deploy ou acesso ao banco operacional.
+- **Próximo passo:** abertura do conteúdo cifrado estritamente vinculada à reserva ativa; sem transporte nesta etapa.
 
 ### 2026-11-22 23:54: Codex (branch `codex/etapa-10-email-job-state`)
 
