@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (`email-delivery-step`) | 2026-11-23 00:09 | `codex/etapa-10-email-delivery-step` | Passo de consumo e contrato de transporte em `app/Domain/Email/`, testes correspondentes | Ligar reserva, leitura e resultado com transporte falso e sem comando, agendamento ou SMTP |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
 
 ## Perguntas abertas
@@ -37,6 +36,16 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 00:17: Codex (branch `codex/etapa-10-email-delivery-step`)
+
+- **Feito:** passo de execução une reserva, leitura segura e finalização por transporte injetável. Sem
+  transporte pronto, não consome tentativas; resultado incerto não reabre a tarefa. O contrato não tem
+  implementação real nem está ligado a rotas, comandos ou agendamento.
+- **Validado:** VPS isolada com PostgreSQL 17.11, 61 testes de e-mail, 374 testes completos, 3.227 asserções
+  e cobertura PCOV de 71,01%; Larastan, PSR-12 e migrations aprovados. Somente transporte simulado.
+- **Próximo passo:** adaptador SMTP testado com servidor isolado, com classificação conservadora das
+  respostas e sem iniciar envios automáticos. Sem deploy ou alteração operacional neste recorte.
 
 ### 2026-11-23 00:09: Codex (branch `codex/etapa-10-email-job-payload`)
 
