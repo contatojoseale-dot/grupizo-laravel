@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Automations\AutomationApiController;
 use App\Http\Controllers\Automations\AutomationController;
 use App\Http\Controllers\Automations\AutomationsController;
 use App\Http\Controllers\Blacklist\BlacklistController;
@@ -99,6 +100,19 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::post('/automations', [AutomationsController::class, 'update'])->name('automations.update');
     Route::get('/automation', [AutomationController::class, 'show'])->name('automations.show');
     Route::post('/automation', [AutomationController::class, 'update'])->name('automations.act');
+    // Chamadas do editor de automações: os caminhos são os do original, que o JavaScript do editor usa diretamente.
+    Route::prefix('/api')->name('automations.api.')->group(function (): void {
+        Route::post('/automation-draft.php', [AutomationApiController::class, 'draft'])->name('draft');
+        Route::post('/automation-status.php', [AutomationApiController::class, 'status'])->name('status');
+        Route::post('/automation-node-run.php', [AutomationApiController::class, 'nodeRun'])->name('node-run');
+        Route::post('/automation-execution-start.php', [AutomationApiController::class, 'executionStart'])->name('execution-start');
+        Route::post('/automation-execution-cancel.php', [AutomationApiController::class, 'executionCancel'])->name('execution-cancel');
+        Route::post('/automation-execution-retry.php', [AutomationApiController::class, 'executionRetry'])->name('execution-retry');
+        Route::get('/automation-execution.php', [AutomationApiController::class, 'execution'])->name('execution');
+        Route::get('/automation-execution-stream.php', [AutomationApiController::class, 'executionStream'])->name('execution-stream');
+        Route::match(['GET', 'POST'], '/automation-webhook-test.php', [AutomationApiController::class, 'webhookTest'])->name('webhook-test');
+        Route::get('/automation-binary.php', [AutomationApiController::class, 'binary'])->name('binary');
+    });
     Route::get('/campaign', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::post('/campaign', [CampaignController::class, 'update'])->name('campaigns.act');
     Route::get('/campaigns/image', [CampaignMediaController::class, 'campaignImage'])->name('campaigns.image');
