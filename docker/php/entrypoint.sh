@@ -20,6 +20,7 @@ mkdir -p \
     "$storage_root/campaign-images" \
     "$storage_root/campaign-message-uploads" \
     "$storage_root/campaign-voice-note-uploads" \
+    "$storage_root/email-assets" \
     "$storage_root/mail" \
     "$storage_root/profile-images" \
     "$storage_root/reports" \

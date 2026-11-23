@@ -11,6 +11,8 @@ use App\Domain\Contacts\ContactBroadcastSender;
 use App\Domain\Contacts\WhatsAppContactBroadcastSender;
 use App\Domain\Domains\CloudflareCustomHostnameProvider;
 use App\Domain\Domains\CustomHostnameProviderInterface;
+use App\Domain\Email\EmailDeliveryTransport;
+use App\Domain\Email\EmailSmtpTransport;
 use App\Domain\Groups\GroupOperationGuard;
 use App\Domain\I18n\GrupizoTranslator;
 use App\Domain\Installation\SmtpConnectionTesterInterface;
@@ -24,13 +26,14 @@ use Illuminate\Translation\Translator;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Implementações das interfaces do domínio que dependem do conector do WhatsApp.
+     * Implementações das interfaces de transporte e integração do domínio.
      *
      * @var array<class-string, class-string>
      */
     public array $bindings = [
         ContactBroadcastSender::class => WhatsAppContactBroadcastSender::class,
         BlacklistEnforcementQueue::class => WhatsAppBlacklistEnforcementQueue::class,
+        EmailDeliveryTransport::class => EmailSmtpTransport::class,
         // O conector recusa mudar permissões de comunidade enquanto o MCP tem uma edição em andamento nela.
         CommunityPermissionGuardInterface::class => GroupOperationGuard::class,
         // Reserva a revisão das boas-vindas antes de enviar ao conector (painel e MCP disputam a mesma sessão).
@@ -52,5 +55,6 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadRoutesFrom(base_path('routes/email-assets.php'));
     }
 }
