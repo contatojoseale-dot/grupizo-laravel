@@ -107,7 +107,7 @@ services:
 
   migrate:
     <<: *app-base
-    command: ["php", "artisan", "migrate", "--force"]
+    command: ["sh", "-ec", "php artisan migrate --force && php artisan grupizo:provision-email-templates"]
     restart: "no"
     depends_on:
       postgres:
@@ -152,6 +152,23 @@ services:
     mem_limit: 384m
     cpus: 0.5
     pids_limit: 128
+
+  email-worker:
+    <<: *app-base
+    command: ["php", "artisan", "grupizo:email-worker"]
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 90s
+    mem_limit: 192m
+    cpus: 0.25
+    pids_limit: 64
 
   scheduler:
     <<: *app-base
