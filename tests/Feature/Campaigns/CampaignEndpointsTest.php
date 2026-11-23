@@ -197,6 +197,10 @@ final class CampaignEndpointsTest extends TestCase
         $media = $this->app->make(ManagedMedia::class);
         $audioDirectory = $media->directoryPath('campaign-voice-note-uploads');
         $audioName = 'voz-' . bin2hex(random_bytes(6)) . '.ogg';
+        // Num checkout novo (como no CI) a pasta ainda não existe.
+        if (!is_dir($audioDirectory)) {
+            mkdir($audioDirectory, 0770, true);
+        }
         file_put_contents($audioDirectory . '/' . $audioName, 'OggS' . str_repeat('a', 96));
         $broadcast = $this->sentBroadcast($campaign['campaign'], $workspace['primary'], $campaign['instance'], 'campaign-voice-note-uploads/' . $audioName);
         DB::table('campaigns')->where('id', $campaign['campaign'])->update(['community_image_path' => '../../.env']);
