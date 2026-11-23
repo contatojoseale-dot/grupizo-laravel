@@ -27,6 +27,8 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas, callbacks do conector e telas de Automações | Concluído; PR #27 aberto (depende do #25) |
 | Claude Code (`admiring-galileo`) | 2026-11-23 00:05 | `claude/admiring-galileo-gxz1s2` | Telas e servidor do MCP, OAuth Google e `/health.php` | Concluído na branch do PR #27 (depende do #25); falta só a revisão e o merge |
+| Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
+| Codex (`email-smtp-transport`) | 2026-11-23 00:18 | `codex/etapa-10-email-smtp-transport` | Adaptador SMTP em `app/Domain/Email/` e testes com destino local isolado | Composição MIME iniciada localmente; falta ligar a sessão SMTP isolada e preservar TLS, egress e ausência de retentativa para resultado incerto |
 
 ## Perguntas abertas
 
@@ -62,6 +64,42 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   em `/health.php`.
 - **Pendente:** `email-asset.php` fica com quem fizer as telas de e-mail.
 
+### 2026-11-23 00:21: Codex (branch `codex/etapa-10-email-smtp-transport`)
+
+- **Ponto de parada:** PR #31 integrado após os quatro checks. Na worktree da branch do SMTP, o compositor
+  MIME e seus testes estão locais, ainda sem commit de código. Dois testes unitários passaram, 10 asserções.
+- **Próximo passo:** montar a sessão SMTP e a integração com egress em ambiente isolado. O worker externo
+  fornece confirmação de aceite; falha sem código inequívoco ou timeout após entrega deve permanecer incerto.
+  Não há conexão, envio, agendamento ou deploy neste ponto.
+
+### 2026-11-23 00:17: Codex (branch `codex/etapa-10-email-delivery-step`)
+
+- **Feito:** passo de execução une reserva, leitura segura e finalização por transporte injetável. Sem
+  transporte pronto, não consome tentativas; resultado incerto não reabre a tarefa. O contrato não tem
+  implementação real nem está ligado a rotas, comandos ou agendamento.
+- **Validado:** VPS isolada com PostgreSQL 17.11, 61 testes de e-mail, 374 testes completos, 3.227 asserções
+  e cobertura PCOV de 71,01%; Larastan, PSR-12 e migrations aprovados. Somente transporte simulado.
+- **Próximo passo:** adaptador SMTP testado com servidor isolado, com classificação conservadora das
+  respostas e sem iniciar envios automáticos. Sem deploy ou alteração operacional neste recorte.
+
+### 2026-11-23 00:09: Codex (branch `codex/etapa-10-email-job-payload`)
+
+- **Feito:** o conteúdo cifrado só é aberto para a tarefa em processamento com seu token ativo. Dados
+  inválidos ou cujo destinatário diverge dos metadados são recusados sem pôr conteúdo na exceção.
+- **Validado:** 53 testes de e-mail; na VPS isolada, 366 testes, 3.148 asserções e 70,93% de cobertura.
+  Larastan, PSR-12 e migrations passaram. VPS testada antes do merge do PR #29; o CI valida a base combinada.
+- **Próximo passo:** ligar essas peças com transporte substituível e testar o processamento com transporte falso,
+  sem habilitar consumo operacional ou envio real.
+
+### 2026-11-23 00:03: Codex (branch `codex/etapa-10-email-job-outcome`)
+
+- **Feito:** registrar aceite ou não entrega comprovada exige o token ativo. Retentativas seguem os intervalos
+  da referência (60 s a 1 h), sem reaproveitar token ou reabrir entregas incertas. Conteúdo sensível cifrado
+  é descartado após resultado definitivo; payload não sensível e metadados continuam no histórico.
+- **Validado:** 54 testes na área de e-mail e 367 na suíte isolada da VPS (3.150 asserções, 70,94% de cobertura).
+  PostgreSQL 17.11, migrations, Larastan e PSR-12 passaram. Nenhum envio, deploy ou acesso ao banco operacional.
+- **Próximo passo:** abertura do conteúdo cifrado estritamente vinculada à reserva ativa; sem transporte nesta etapa.
+
 ### 2026-11-22 23:58: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
 - **Feito (Etapa 8, telas), na mesma branch do PR #27:**
@@ -79,6 +117,16 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Testado:** 19 testes novos; suíte completa com 506 testes, cobertura 71,79%; Larastan 0 erros; PSR-12 ok. Capturas
   da lista e do editor conferidas (o canvas carrega sem erros no console).
 - **Próximo passo:** Etapa 9 (telas e servidor do MCP, OAuth e conexão Google) e Etapa 11 (troca na VPS).
+
+### 2026-11-22 23:54: Codex (branch `codex/etapa-10-email-job-state`)
+
+- **Feito:** a reserva escolhe apenas tarefas vencidas e elegíveis, incrementa as tentativas e grava um token
+  de execução sem ler conteúdo. No PostgreSQL usa `FOR UPDATE SKIP LOCKED`. Diferentemente da referência,
+  não recicla uma tarefa em processamento só porque sua trava envelheceu: a entrega pode já ter ocorrido.
+- **Validado:** 51 testes de e-mail, incluindo duas conexões concorrentes no PostgreSQL 17.11 descartável.
+  Suíte completa na VPS isolada: 364 testes, 3.119 asserções e cobertura 70,88%; Larastan, PSR-12 e migrations passaram.
+- **Próximo passo:** registrar o resultado somente para o token ativo e limitar retentativas a falhas comprovadas.
+  Nenhum transporte, envio real, deploy ou acesso ao banco operacional.
 
 ### 2026-11-22 16:20: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -189,6 +237,7 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   `mcp_schedule_edit*`, `mcp_schedule_route*`, `mcp_community_permissions`, `mcp_http_read_tools` etc. do original.
 - **Próximo passo:** telas de Campanhas (`campaigns.php`, `campaign.php`, APIs `campaign-*`/`community-*`, `join.php`),
   depois Automações e MCP (servidor `/mcp`, OAuth, consentimento e configurações).
+
 
 ### 2026-11-19 00:35: Codex (branch `codex/etapa-10-email-template-queue`)
 
