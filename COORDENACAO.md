@@ -27,7 +27,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | Codex (`email-job-outcome`) | 2026-11-22 23:55 | `codex/etapa-10-email-job-outcome` | `app/Domain/Email/EmailJobOutcome.php`, `tests/Feature/Email/EmailJobOutcomeTest.php` | Portar resultados da fila por token ativo, retentativa após falha confirmada e descarte de conteúdo sensível após desfecho; sem SMTP |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
-| Codex (`email-job-state`) | 2026-11-22 23:50 | `codex/etapa-10-email-job-state` | `app/Domain/Email/EmailJobClaim.php`, `tests/Feature/Email/EmailJobClaimTest.php` | Portar a reserva de e-mails com exclusão concorrente no PostgreSQL; sem transporte ou worker ativo |
 
 ## Perguntas abertas
 
@@ -38,6 +37,16 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-22 23:54: Codex (branch `codex/etapa-10-email-job-state`)
+
+- **Feito:** a reserva escolhe apenas tarefas vencidas e elegíveis, incrementa as tentativas e grava um token
+  de execução sem ler conteúdo. No PostgreSQL usa `FOR UPDATE SKIP LOCKED`. Diferentemente da referência,
+  não recicla uma tarefa em processamento só porque sua trava envelheceu: a entrega pode já ter ocorrido.
+- **Validado:** 51 testes de e-mail, incluindo duas conexões concorrentes no PostgreSQL 17.11 descartável.
+  Suíte completa na VPS isolada: 364 testes, 3.119 asserções e cobertura 70,88%; Larastan, PSR-12 e migrations passaram.
+- **Próximo passo:** registrar o resultado somente para o token ativo e limitar retentativas a falhas comprovadas.
+  Nenhum transporte, envio real, deploy ou acesso ao banco operacional.
 
 ### 2026-11-19 00:35: Codex (branch `codex/etapa-10-email-template-queue`)
 
