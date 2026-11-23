@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas, callbacks do conector e telas de Automações | Concluído; PR #27 aberto (depende do #25) |
+| Claude Code (`admiring-galileo`) | 2026-11-23 00:05 | `claude/admiring-galileo-gxz1s2` | Telas e servidor do MCP (`app/Http/Controllers/Mcp/`, `resources/views/settings/mcp*`, `resources/views/mcp/`, rotas `/mcp`, `/oauth/*`, `/.well-known/*`, `/integrations/google/*`, `tests/Feature/Mcp/*Screen*`/`*Http*`) | Portar `mcp.php`, `oauth/*`, `integrations/google/*`, `settings-mcp.php`, `mcp-approval.php` e `mcp-report-pdf.php` do original. Mesma branch do PR #27 |
 
 ## Perguntas abertas
 
