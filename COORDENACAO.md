@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
-| Codex (`email-queue-overview`) | 2026-11-23 15:16 | `codex/etapa-10-email-queue-overview` | Resumo do estado da fila em `app/Domain/Email/` e teste | Implementação local com sintaxe e PSR-12 aprovados; falta certificar no PostgreSQL/Redis isolados antes do commit de código |
 
 ## Perguntas abertas
 
@@ -37,6 +36,14 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 18:14: Codex (branch `codex/etapa-10-email-queue-overview`)
+
+- **Feito:** resumo administrativo de configuração, atividade do worker e métricas agregadas. Mantém os
+  estados da referência e não devolve credenciais ou detalhes internos do worker.
+- **Validado:** PostgreSQL 17.11 e Redis 7.4.12 descartáveis na VPS; 80 testes de e-mail e 393 testes completos,
+  3.346 asserções, 71,21% de cobertura. Migrations, Larastan e PSR-12 aprovados.
+- **Limites:** resumo disponível no domínio, sem rota, ativação de worker, envio real ou deploy.
 
 ### 2026-11-23 15:19: Codex (branch `codex/etapa-10-email-queue-overview`)
 
