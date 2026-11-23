@@ -82,7 +82,7 @@ final class AutomationController extends Controller
                 'webhookTestWindow' => AutomationWebhook::TEST_WINDOW_SECONDS,
                 'googleConfigured' => $google->configured(),
                 // A conexão com o Google chega com as telas da Etapa 9; o endereço é o do original.
-                'googleConnectUrl' => '/integrations/google/connect.php?automation=' . $automationId,
+                'googleConnectUrl' => route('integrations.google.connect', ['automation' => $automationId], false),
             ],
         ]);
     }

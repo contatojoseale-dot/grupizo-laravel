@@ -29,6 +29,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Groups\GroupInviteController;
 use App\Http\Controllers\Groups\GroupsController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Integrations\GoogleOAuthController;
 use App\Http\Controllers\Mcp\McpApprovalController;
 use App\Http\Controllers\Mcp\McpAuthorizeController;
 use App\Http\Controllers\Mcp\McpServerController;
@@ -162,6 +163,9 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::post('/settings/security', [SecuritySettingsController::class, 'update'])->name('settings.security.update');
 
     Route::get('/settings/integrations', [IntegrationsSettingsController::class, 'show'])->name('settings.integrations');
+    // GOOGLE_REDIRECT_URI aponta para o callback no endereço antigo, registrado no console do Google.
+    Route::get('/integrations/google/connect.php', [GoogleOAuthController::class, 'connect'])->name('integrations.google.connect');
+    Route::get('/integrations/google/callback.php', [GoogleOAuthController::class, 'callback'])->name('integrations.google.callback');
     Route::get('/settings/company-logo', [CompanyLogoController::class, 'show'])->name('settings.company-logo');
     Route::get('/settings/mcp', [McpSettingsController::class, 'show'])->name('settings.mcp');
     // O endereço é o que McpApprovals::request envia ao aplicativo de IA.
