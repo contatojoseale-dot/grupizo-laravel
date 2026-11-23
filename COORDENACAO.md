@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Codex (`email-integration`) | 2026-11-23 18:32 | `codex/etapa-10-email-integration` | Worker e Compose de e-mail, recuperação de senha, rota pública de imagens e testes | Fechar os três itens da passagem do PR #27; sem deploy, envios externos ou mudanças nas branches do Claude |
 
 ## Perguntas abertas
 
