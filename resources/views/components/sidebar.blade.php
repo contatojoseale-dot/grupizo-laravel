@@ -36,7 +36,7 @@
     if ($hasFullClientAccess) {
         $navigation[] = [route('blacklist.index'), 'Lista de Bloqueio', 'blacklist', 'sidebar.navigation.blacklist'];
     }
-    $navigation[] = ['#', 'Automações', 'automations', 'sidebar.navigation.automations'];
+    $navigation[] = [route('automations.index'), 'Automações', 'automations', 'sidebar.navigation.automations'];
     $navigation[] = [route('reports.index'), 'Relatórios', 'reports', 'sidebar.navigation.reports'];
 
     $icons = [
