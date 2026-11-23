@@ -26,7 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas, callbacks do conector e telas de Automações | Concluído; PR #27 aberto (depende do #25) |
-| Claude Code (`admiring-galileo`) | 2026-11-23 00:05 | `claude/admiring-galileo-gxz1s2` | Telas e servidor do MCP (`app/Http/Controllers/Mcp/`, `resources/views/settings/mcp*`, `resources/views/mcp/`, rotas `/mcp`, `/oauth/*`, `/.well-known/*`, `/integrations/google/*`, `tests/Feature/Mcp/*Screen*`/`*Http*`) | Portar `mcp.php`, `oauth/*`, `integrations/google/*`, `settings-mcp.php`, `mcp-approval.php` e `mcp-report-pdf.php` do original. Mesma branch do PR #27 |
+| Claude Code (`admiring-galileo`) | 2026-11-23 00:05 | `claude/admiring-galileo-gxz1s2` | Telas e servidor do MCP, OAuth Google e `/health.php` | Concluído na branch do PR #27 (depende do #25); falta só a revisão e o merge |
 
 ## Perguntas abertas
 
@@ -37,6 +37,30 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 00:38: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito (Etapa 9, telas e endpoints do MCP):** além do servidor `/mcp`, OAuth (`/oauth/*`, `/.well-known/*`) e
+  configurações (`/settings/mcp`) commitados antes, entraram:
+  - `ca18e67` página de aprovação `/mcp-approval.php` (`McpApprovalController`, `McpApprovalPresenter`, views
+    `resources/views/mcp/approval*.blade.php`). Mesmo endereço que `McpApprovals::prepare` envia ao aplicativo.
+  - `5c5cc65` download `/mcp-report-pdf.php` (método `reportPdf` no `McpServerController`, sem sessão, token com
+    `READ_REPORTS` no cliente).
+  - `793fa68` conexão Google `/integrations/google/connect.php` e `callback.php` (`GoogleOAuthController`); o link
+    de Configurações > Integrações, que estava `#`, agora aponta para ela.
+  - `7b5c85e` `/health.php` (`HealthController`), usado pelo `compose.vps.yaml`, pelo instalador e pelo deploy.
+- **Conferido:** comparei todos os `public/*.php` do original com as rotas. Os que faltam no Laravel são:
+  `email-asset.php` (área de e-mail do Codex, Etapa 10), `api/password-breach-check.php` (o original não renderiza
+  `data-password-check-url` em lugar nenhum, então ninguém chama esse endpoint), `forbidden.php` (coberto por
+  `resources/views/errors/403.blade.php`) e `index.php` (rota `home`). O resto existe com outro caminho
+  (`/campaigns/*`, `/reports/*`, `/login/two-factor` etc.).
+- **Testado:** suíte completa com 535 testes e 4.103 asserções verde; Larastan nível 6 sem erros; PHP CS Fixer sem desvios.
+  Testes novos: `McpApprovalPageTest`, `GoogleOAuthTest`, `HealthTest` e casos do PDF em `McpHttpEndpointsTest`.
+  O caminho de sucesso do callback Google e do PDF com token real não tem teste: depende do Google ou de um token
+  OAuth emitido, e o original também não testa esses caminhos.
+- **Próximo passo:** revisão e merge dos PRs #25 e #27; depois a Etapa 11 (troca na VPS). O healthcheck já responde
+  em `/health.php`.
+- **Pendente:** `email-asset.php` fica com quem fizer as telas de e-mail.
 
 ### 2026-11-22 23:58: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
