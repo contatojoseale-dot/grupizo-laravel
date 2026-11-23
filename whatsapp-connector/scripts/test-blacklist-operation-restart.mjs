@@ -53,7 +53,9 @@ try {
   const restored=await (await call()).json();assert.equal(restored.status,'uncertain');assert.equal(posts,1);
   await call('POST');await new Promise(r=>setTimeout(r,100));assert.equal(posts,1,'Restart/replay repeated removal');
   absent=true;
-  assert.equal((await (await call()).json()).status,'completed');assert.equal(posts,1,'Status performed another removal');
+  // O POST repetido dispara uma execução em segundo plano; enquanto ela roda, o GET não reconcilia (por segurança).
+  // Espera a reconciliação em vez de supor que 100 ms bastam num runner lento.
+  await wait(async()=> (await (await call()).json()).status==='completed');assert.equal(posts,1,'Status performed another removal');
   allowed=false;const denied='mcp-blocklist-'+ 'c'.repeat(48);await call('POST',denied);
   await wait(async()=> (await (await call('GET',denied)).json()).status==='held');assert.equal(posts,1);
   console.log('Blacklist connector: two requests, process kill, persistent target, GET-only evidence and disabled guard OK');
