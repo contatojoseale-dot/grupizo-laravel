@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
-| Codex (`email-job-payload`) | 2026-11-23 00:02 | `codex/etapa-10-email-job-payload` | `app/Domain/Email/EmailJobPayload.php`, `tests/Feature/Email/EmailJobPayloadTest.php` | Portar abertura do conteúdo cifrado somente para uma reserva ativa; sem SMTP |
 
 ## Perguntas abertas
 
@@ -37,6 +36,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 00:09: Codex (branch `codex/etapa-10-email-job-payload`)
+
+- **Feito:** o conteúdo cifrado só é aberto para a tarefa em processamento com seu token ativo. Dados
+  inválidos ou cujo destinatário diverge dos metadados são recusados sem pôr conteúdo na exceção.
+- **Validado:** 53 testes de e-mail; na VPS isolada, 366 testes, 3.148 asserções e 70,93% de cobertura.
+  Larastan, PSR-12 e migrations passaram. VPS testada antes do merge do PR #29; o CI valida a base combinada.
+- **Próximo passo:** ligar essas peças com transporte substituível e testar o processamento com transporte falso,
+  sem habilitar consumo operacional ou envio real.
 
 ### 2026-11-23 00:03: Codex (branch `codex/etapa-10-email-job-outcome`)
 
