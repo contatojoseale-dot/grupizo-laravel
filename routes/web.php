@@ -29,6 +29,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Groups\GroupInviteController;
 use App\Http\Controllers\Groups\GroupsController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Mcp\McpServerController;
 use App\Http\Controllers\Numbers\NumberConnectionController;
 use App\Http\Controllers\Numbers\NumbersController;
 use App\Http\Controllers\Preferences\LocaleController;
@@ -175,6 +176,13 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
 // Link público de campanha (antes public/join.php): aberto por milhares de visitantes, sem sessão. O slug fica por
 // último para que nenhuma rota do painel seja tomada por ele; nomes reservados ficam em CampaignSmartLinkRepository.
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function (): void {
+    // Servidor MCP e OAuth para clientes de IA (antes public/mcp.php e public/oauth/*), sem sessão.
+    Route::any('/mcp/{suffix?}', [McpServerController::class, 'server'])->where('suffix', '[a-z0-9-]{1,32}')->name('mcp.server');
+    Route::get('/.well-known/oauth-authorization-server', [McpServerController::class, 'metadata'])->defaults('type', 'authorization')->name('mcp.metadata.authorization');
+    Route::get('/.well-known/oauth-protected-resource/{path?}', [McpServerController::class, 'metadata'])
+        ->where('path', 'mcp(?:/[a-z0-9-]{1,32})?')->defaults('type', 'resource')->name('mcp.metadata.resource');
+    Route::get('/oauth/metadata.php', [McpServerController::class, 'metadata'])->name('mcp.metadata');
+    Route::post('/oauth/token.php', [McpServerController::class, 'token'])->name('mcp.token');
     Route::get('/join', [CampaignJoinController::class, 'token'])->name('campaigns.join');
     Route::get('/{slug}', [CampaignJoinController::class, 'slug'])
         ->where('slug', '[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?')
