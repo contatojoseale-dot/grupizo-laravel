@@ -29,6 +29,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Groups\GroupInviteController;
 use App\Http\Controllers\Groups\GroupsController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Mcp\McpApprovalController;
 use App\Http\Controllers\Mcp\McpAuthorizeController;
 use App\Http\Controllers\Mcp\McpServerController;
 use App\Http\Controllers\Numbers\NumberConnectionController;
@@ -163,6 +164,9 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/settings/integrations', [IntegrationsSettingsController::class, 'show'])->name('settings.integrations');
     Route::get('/settings/company-logo', [CompanyLogoController::class, 'show'])->name('settings.company-logo');
     Route::get('/settings/mcp', [McpSettingsController::class, 'show'])->name('settings.mcp');
+    // O endereço é o que McpApprovals::request envia ao aplicativo de IA.
+    Route::get('/mcp-approval.php', [McpApprovalController::class, 'show'])->name('mcp.approval');
+    Route::post('/mcp-approval.php', [McpApprovalController::class, 'update'])->name('mcp.approval.update');
     Route::post('/settings/mcp', [McpSettingsController::class, 'update'])->name('settings.mcp.update');
 
     Route::middleware('grupizo.owner')->group(function (): void {
