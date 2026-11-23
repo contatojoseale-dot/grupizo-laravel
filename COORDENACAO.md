@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (`email-queue-metrics`) | 2026-11-23 00:49 | `codex/etapa-10-email-queue-metrics` | `app/Domain/Email/EmailQueueMetrics.php` e teste correspondente | Portar métricas agregadas e somente leitura da fila de e-mails; sem rotas ou dados pessoais |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
 | Codex (`email-manual-retry`) | 2026-11-23 00:54 | `codex/etapa-10-email-manual-retry` | Domínio de repetição administrativa de e-mail e testes | Recolocar na fila apenas falhas de entrega comprovadas, sem conteúdo sensível, com autorização e auditoria; sem rotas ou SMTP |
 
@@ -38,6 +37,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 00:58: Codex (branch `codex/etapa-10-email-queue-metrics`)
+
+- **Feito:** métricas agregadas da fila com as mesmas categorias da referência. O intervalo é limitado
+  a 1–365 dias e a leitura não devolve destinatários, mensagens ou credenciais.
+- **Validado:** PostgreSQL 17.11 em rede interna com 63 testes de e-mail, 376 testes completos, 3.232
+  asserções e cobertura 71,03%, antes do merge do adaptador SMTP. CI valida a base combinada.
+- **Próximo passo:** retentativa administrativa auditável apenas para falhas comprovadas, em branch separada.
+  Não há rota, envio, deploy ou consulta ao banco operacional.
 
 ### 2026-11-23 00:52: Codex (branch `codex/etapa-10-email-smtp-transport`)
 
