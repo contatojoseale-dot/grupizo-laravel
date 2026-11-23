@@ -27,6 +27,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | Codex (`email-delivery-step`) | 2026-11-23 00:09 | `codex/etapa-10-email-delivery-step` | Passo de consumo e contrato de transporte em `app/Domain/Email/`, testes correspondentes | Ligar reserva, leitura e resultado com transporte falso e sem comando, agendamento ou SMTP |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
+| Codex (`email-smtp-transport`) | 2026-11-23 00:18 | `codex/etapa-10-email-smtp-transport` | Adaptador SMTP em `app/Domain/Email/` e testes com destino local isolado | Portar envio SMTP sem ativar consumo, preservando TLS, egress e ausência de retentativa para resultado incerto |
 
 ## Perguntas abertas
 
