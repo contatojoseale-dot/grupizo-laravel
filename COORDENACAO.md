@@ -27,6 +27,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | Codex (`email-delivery-history`) | 2026-11-23 15:09 | `codex/etapa-10-email-delivery-history` | `app/Domain/Email/EmailDeliveryHistory.php` e teste correspondente | Histórico administrativo de leitura limitada sem abrir conteúdo, credenciais ou tokens |
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
+| Codex (`email-queue-overview`) | 2026-11-23 15:16 | `codex/etapa-10-email-queue-overview` | Resumo do estado da fila em `app/Domain/Email/` e teste | Portar o diagnóstico administrativo de prontidão, presença do worker e saúde da fila, só leitura, sem expor configurações sensíveis |
 
 ## Perguntas abertas
 
