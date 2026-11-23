@@ -9,6 +9,9 @@ use App\Domain\Mcp\McpHttp;
 use App\Domain\Mcp\McpOAuthServerFactory;
 use App\Domain\Mcp\McpScopes;
 use App\Domain\Mcp\McpServerFactory;
+use App\Domain\Mcp\McpTokenContext;
+use App\Domain\Reports\ReportPdfService;
+use App\Domain\Reports\ReportRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Psr7Bridge;
 use App\Support\LegacyConfig;
@@ -25,7 +28,8 @@ use Throwable;
 
 /**
  * Endpoints que os clientes de IA chamam sem sessão: o servidor MCP (antes public/mcp.php), os metadados OAuth
- * (antes public/oauth/metadata.php) e a troca do código pelo token (antes public/oauth/token.php). Com MCP_ENABLED
+ * (antes public/oauth/metadata.php), a troca do código pelo token (antes public/oauth/token.php) e o PDF de um
+ * relatório (antes public/mcp-report-pdf.php). Com MCP_ENABLED
  * desligado, todos respondem 404.
  */
 final class McpServerController extends Controller
@@ -123,6 +127,54 @@ final class McpServerController extends Controller
 
             return new JsonResponse(['error' => 'server_error'], 500, $headers);
         }
+    }
+
+    /** PDF de um relatório concluído, para o token com leitura de relatórios naquele cliente. */
+    public function reportPdf(Request $request, ReportRepository $reports, ReportPdfService $pdfService): SymfonyResponse
+    {
+        if (!$this->enabled()) {
+            abort(404);
+        }
+        if (!$request->isMethod('GET')) {
+            return new Response('', 405, ['Allow' => 'GET']);
+        }
+        $clientId = filter_var($request->query('client'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $reportId = filter_var($request->query('report'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!is_int($clientId) || !is_int($reportId)) {
+            abort(404);
+        }
+        try {
+            $context = McpTokenContext::fromRequest(
+                $this->bridge->request($request),
+                new McpOAuthServerFactory(LegacyDb::connection()),
+                LegacyDb::connection(),
+            );
+            $context->requireClient($clientId, McpScopes::READ_REPORTS);
+        } catch (Throwable $exception) {
+            Log::notice('PDF MCP negado.', ['exception' => $exception::class]);
+
+            return new Response('', 401, [
+                'WWW-Authenticate' => 'Bearer resource_metadata="' . $this->http->resourceMetadataUrl() . '"',
+                'Cache-Control' => 'no-store',
+            ]);
+        }
+        $report = $reports->findOwned($reportId, $context->userId());
+        if (!is_array($report) || (int) $report['client_id'] !== $clientId || (string) $report['status'] !== 'completed') {
+            abort(404);
+        }
+        try {
+            $path = $pdfService->render($report);
+        } catch (Throwable $exception) {
+            Log::error('Falha no PDF MCP.', ['exception' => $exception::class]);
+
+            return new Response('', 503, ['Cache-Control' => 'no-store']);
+        }
+
+        return response()->download($path, ReportPdfService::downloadFilename($report), [
+            'Content-Type' => 'application/pdf',
+            'Cache-Control' => 'no-store, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ])->deleteFileAfterSend();
     }
 
     private function enabled(): bool

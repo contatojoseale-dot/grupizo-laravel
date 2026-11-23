@@ -197,6 +197,7 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
         ->where('path', 'mcp(?:/[a-z0-9-]{1,32})?')->defaults('type', 'resource')->name('mcp.metadata.resource');
     Route::get('/oauth/metadata.php', [McpServerController::class, 'metadata'])->name('mcp.metadata');
     Route::post('/oauth/token.php', [McpServerController::class, 'token'])->name('mcp.token');
+    Route::any('/mcp-report-pdf.php', [McpServerController::class, 'reportPdf'])->name('mcp.report-pdf');
     Route::get('/join', [CampaignJoinController::class, 'token'])->name('campaigns.join');
     Route::get('/{slug}', [CampaignJoinController::class, 'slug'])
         ->where('slug', '[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?')

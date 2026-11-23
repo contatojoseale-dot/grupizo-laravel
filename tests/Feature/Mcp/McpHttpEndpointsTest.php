@@ -29,6 +29,17 @@ final class McpHttpEndpointsTest extends TestCase
         $this->postJson('/mcp', [])->assertNotFound();
         $this->get('/.well-known/oauth-authorization-server')->assertNotFound();
         $this->post('/oauth/token.php', ['grant_type' => 'authorization_code'])->assertNotFound();
+        $this->get('/mcp-report-pdf.php?client=1&report=1')->assertNotFound();
+    }
+
+    public function testReportPdfAcceptsOnlyGetValidIdsAndAValidToken(): void
+    {
+        $this->post('/mcp-report-pdf.php?client=1&report=1')->assertStatus(405)->assertHeader('Allow', 'GET');
+        $this->get('/mcp-report-pdf.php?client=0&report=1')->assertNotFound();
+        $this->get('/mcp-report-pdf.php?client=1')->assertNotFound();
+        $this->withHeader('Authorization', 'Bearer token-falso')->get('/mcp-report-pdf.php?client=1&report=1')
+            ->assertUnauthorized()
+            ->assertHeader('WWW-Authenticate', 'Bearer resource_metadata="https://painel.example.test/.well-known/oauth-protected-resource/mcp"');
     }
 
     public function testServerAcceptsOnlyPostAndRequiresAValidToken(): void
