@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
+| Codex (`email-job-state`) | 2026-11-22 23:50 | `codex/etapa-10-email-job-state` | `app/Domain/Email/EmailJobClaim.php`, `tests/Feature/Email/EmailJobClaimTest.php` | Portar a reserva de e-mails com exclusão concorrente no PostgreSQL; sem transporte ou worker ativo |
 
 ## Perguntas abertas
 
