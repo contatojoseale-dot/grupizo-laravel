@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
-| Codex (`email-manual-retry`) | 2026-11-23 00:54 | `codex/etapa-10-email-manual-retry` | Domínio de repetição administrativa de e-mail e testes | Recolocar na fila apenas falhas de entrega comprovadas, sem conteúdo sensível, com autorização e auditoria; sem rotas ou SMTP |
 
 ## Perguntas abertas
 
@@ -37,6 +36,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 15:09: Codex (branch `codex/etapa-10-email-manual-retry`)
+
+- **Feito:** só o administrador da instalação pode recolocar na fila uma falha comprovada, sem conteúdo sensível
+  e sem registro de aceite. Estado, chave de idempotência e auditoria são atômicos; não há envio nesta operação.
+- **Validado:** PostgreSQL 17.11 isolado, 64 testes de e-mail, 377 testes completos, 3.248 asserções, cobertura
+  71,04%, Larastan, PSR-12 e migrations. Esses testes antecedem o merge de SMTP e métricas; o CI valida a combinação.
+- **Próximo passo:** histórico administrativo com autorização, leitura limitada e sem conteúdo cifrado ou tokens.
+  Nenhuma rota, operação real, agendamento ou deploy foi ativado.
 
 ### 2026-11-23 00:58: Codex (branch `codex/etapa-10-email-queue-metrics`)
 
