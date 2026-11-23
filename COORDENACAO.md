@@ -25,11 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-22 01:32 | `claude/admiring-galileo-gxz1s2` | Telas de Campanhas, callbacks do conector e telas de Automações | Concluído; PR #27 aberto (depende do #25) |
-| Claude Code (`admiring-galileo`) | 2026-11-23 00:05 | `claude/admiring-galileo-gxz1s2` | Telas e servidor do MCP, OAuth Google e `/health.php` | Concluído; aguarda revisão e merge do #25 e do #27. Próximos passos passados ao Codex (ver Diário 2026-11-23 09:25) |
-| Codex (`email-queue-metrics`) | 2026-11-23 00:49 | `codex/etapa-10-email-queue-metrics` | `app/Domain/Email/EmailQueueMetrics.php` e teste correspondente | Portar métricas agregadas e somente leitura da fila de e-mails; sem rotas ou dados pessoais |
-| Claude Code (`etapa-9-mcp-dominio`) | 2026-11-18 21:55 | `claude/etapa-9-mcp-dominio` | Domínio do MCP (`app/Domain/Mcp/`, `composer.json` e `composer.lock` (pacotes mcp/sdk, league/oauth2-server, nyholm/psr7), `app/Domain/Media/ManagedMedia.php`, `tests/Feature/Mcp/`) | Portar `app/Mcp/` do original (ferramentas, aprovações, OAuth), sem as telas. Depois: telas de Campanhas, Automações e MCP |
-| Codex (`email-smtp-transport`) | 2026-11-23 00:18 | `codex/etapa-10-email-smtp-transport` | Adaptador SMTP em `app/Domain/Email/` e testes com destino local isolado | Composição MIME iniciada localmente; falta ligar a sessão SMTP isolada e preservar TLS, egress e ausência de retentativa para resultado incerto |
 
 ## Perguntas abertas
 
@@ -40,6 +35,39 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-23 18:14: Codex (branch `codex/etapa-10-email-queue-overview`)
+
+- **Feito:** resumo administrativo de configuração, atividade do worker e métricas agregadas. Mantém os
+  estados da referência e não devolve credenciais ou detalhes internos do worker.
+- **Validado:** PostgreSQL 17.11 e Redis 7.4.12 descartáveis na VPS; 80 testes de e-mail e 393 testes completos,
+  3.346 asserções, 71,21% de cobertura. Migrations, Larastan e PSR-12 aprovados.
+- **Limites:** resumo disponível no domínio, sem rota, ativação de worker, envio real ou deploy.
+
+### 2026-11-23 15:19: Codex (branch `codex/etapa-10-email-queue-overview`)
+
+- **Ponto de parada:** PRs #32 a #35 integrados. CI do #35: 390 testes, 3.333 asserções e 71,18% de cobertura.
+- **Em andamento:** `EmailQueueOverview` e `EmailQueueOverviewTest` implementados na worktree dedicada,
+  sem commit de código. Sintaxe e PSR-12 dos dois arquivos passaram; falta rodar regressão em ambiente isolado.
+- **Próximo passo:** validar os estados de configuração, presença do worker e falhas, sem ativar transporte,
+  criar rotas ou publicar a aplicação.
+
+### 2026-11-23 15:16: Codex (branch `codex/etapa-10-email-delivery-history`)
+
+- **Feito:** histórico limitado de entregas e tentativas para o administrador da instalação. A consulta não
+  lê destinatários, assuntos, conteúdo cifrado, tokens de reserva ou erros brutos do provedor.
+- **Validado:** 74 testes de e-mail; 387 testes, 3.312 asserções, 71,15% de cobertura na VPS isolada antes
+  do merge da retentativa administrativa. Larastan, PSR-12 e migrations passaram.
+- **Próximo passo:** resumo administrativo do estado da fila; sem rota, consumidor ativo, envio ou deploy.
+
+### 2026-11-23 15:09: Codex (branch `codex/etapa-10-email-manual-retry`)
+
+- **Feito:** só o administrador da instalação pode recolocar na fila uma falha comprovada, sem conteúdo sensível
+  e sem registro de aceite. Estado, chave de idempotência e auditoria são atômicos; não há envio nesta operação.
+- **Validado:** PostgreSQL 17.11 isolado, 64 testes de e-mail, 377 testes completos, 3.248 asserções, cobertura
+  71,04%, Larastan, PSR-12 e migrations. Esses testes antecedem o merge de SMTP e métricas; o CI valida a combinação.
+- **Próximo passo:** histórico administrativo com autorização, leitura limitada e sem conteúdo cifrado ou tokens.
+  Nenhuma rota, operação real, agendamento ou deploy foi ativado.
 
 ### 2026-11-23 09:25: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -57,6 +85,25 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
      chamam já existe no Laravel (`HealthController`, no #27).
 - **Testado:** nada novo desde a entrada das 00:38; CI do #27 verde.
 
+### 2026-11-23 00:58: Codex (branch `codex/etapa-10-email-queue-metrics`)
+
+- **Feito:** métricas agregadas da fila com as mesmas categorias da referência. O intervalo é limitado
+  a 1–365 dias e a leitura não devolve destinatários, mensagens ou credenciais.
+- **Validado:** PostgreSQL 17.11 em rede interna com 63 testes de e-mail, 376 testes completos, 3.232
+  asserções e cobertura 71,03%, antes do merge do adaptador SMTP. CI valida a base combinada.
+- **Próximo passo:** retentativa administrativa auditável apenas para falhas comprovadas, em branch separada.
+  Não há rota, envio, deploy ou consulta ao banco operacional.
+
+### 2026-11-23 00:52: Codex (branch `codex/etapa-10-email-smtp-transport`)
+
+- **Feito:** adaptador SMTP compõe texto e HTML, respeita TLS obrigatório e a decisão de usar o worker de
+  saída. Respostas 4xx/5xx explícitas na conexão direta confirmam rejeição; desconexões e falhas do gateway
+  sem confirmação ficam incertas. Falha do worker não dispara nova tentativa direta.
+- **Validado:** 70 testes de e-mail; servidor SMTP em loopback conferiu aceite, 451, 550, ausência de resposta
+  depois de DATA e bloqueio quando STARTTLS é obrigatório. Gateway validado com worker simulado. Na VPS
+  isolada: 383 testes, 3.298 asserções, 71,10% de cobertura; Larastan, PSR-12 e migrations aprovados.
+- **Próximo passo:** métricas de fila sem dados individuais. O SMTP não está registrado em consumidor,
+  comando ou agendamento; nenhum envio real, deploy ou acesso ao banco operacional.
 
 ### 2026-11-23 00:38: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -81,6 +128,7 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Próximo passo:** revisão e merge dos PRs #25 e #27; depois a Etapa 11 (troca na VPS). O healthcheck já responde
   em `/health.php`.
 - **Pendente:** `email-asset.php` fica com quem fizer as telas de e-mail.
+
 
 ### 2026-11-23 00:21: Codex (branch `codex/etapa-10-email-smtp-transport`)
 
