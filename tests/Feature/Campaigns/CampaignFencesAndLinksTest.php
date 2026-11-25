@@ -12,6 +12,7 @@ use App\Domain\Campaigns\CampaignSmartLinkRepository;
 use App\Support\LegacyDb;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use LogicException;
 use RuntimeException;
 use Tests\Support\CampaignFixtures;
@@ -185,5 +186,38 @@ final class CampaignFencesAndLinksTest extends TestCase
         self::assertIsArray($links->primaryForCampaign($campaignId));
         self::assertFalse($links->isAvailable($links->hostnameForClient($workspace['client']), 'lancamento-vip'));
         self::assertTrue($links->isAvailable($links->hostnameForClient($workspace['client']), 'lancamento-vip', $campaignId));
+    }
+
+    public function testSmartLinkReservesEveryTopLevelPanelRoute(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        ['campaign' => $campaignId] = $this->activeCommunityCampaign($workspace);
+        $links = app(CampaignSmartLinkRepository::class);
+
+        $topLevelSegments = [];
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $firstSegment = explode('/', trim($route->uri(), '/'))[0] ?? '';
+            if (preg_match('/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/', $firstSegment) === 1) {
+                $topLevelSegments[$firstSegment] = true;
+            }
+        }
+
+        self::assertNotEmpty($topLevelSegments);
+        $unreserved = [];
+        foreach (array_keys($topLevelSegments) as $segment) {
+            try {
+                $links->normalizeSlug($segment);
+                $unreserved[] = $segment;
+            } catch (LogicException) {
+            }
+        }
+        self::assertSame([], $unreserved, 'Rotas de primeiro nível precisam ser reservadas em CampaignSmartLinkRepository::RESERVED_SLUGS.');
+
+        foreach (['groups', 'dashboard', 'contacts', 'accounts', 'tasks'] as $reservedSlug) {
+            $this->actingAs($workspace['owner'])
+                ->getJson('/campaigns/link-availability?campaign=' . $campaignId . '&slug=' . $reservedSlug)
+                ->assertOk()
+                ->assertJson(['available' => false]);
+        }
     }
 }
