@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code | 2026-11-25 03:54 | `claude/admiring-galileo-gxz1s2` | `public/assets/js/form-submit-feedback.js`, `components/forms.css`, olho da senha em `pages/auth.css` e `pages/settings.css`, layouts | Movimento de estado (`/impeccable animate`): resposta ao envio de formulário e troca do olho da senha |
 
 ## Perguntas abertas
 
@@ -36,6 +35,29 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 04:01: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Pedido da pessoa:** instalar as skills `interaction-design`, `loading-states` e `motion-design` e rodar
+  `/impeccable animate`. Antes disso, PR #40 (auditoria de layout) mesclado e branch reiniciada a partir da `main`.
+- **Diagnóstico:** o painel já tinha movimento de estado em diálogos (`@starting-style` em `themes.css`), toasts,
+  gavetas, ícones do menu e spinners de sincronização, todos com movimento reduzido. Faltavam dois pontos: o envio de
+  formulário (POST com recarga, sem sinal e com reenvio no segundo clique) e o olho da senha (troca seca de ícone).
+- **Feito:** `07403d1` `public/assets/js/form-submit-feedback.js` nos dois layouts. No `submit` (só se nenhum outro
+  script chamou `preventDefault`, sem `method=dialog` e sem `target` externo) o formulário recebe `aria-busy` e
+  `data-submitting`, e um segundo envio é bloqueado. Depois de 200 ms o texto do botão some (cor inline transparente,
+  120 ms) e um anel em `.submit-busy-indicator` entra a partir de 120 ms, na cor do texto, sem mudar a largura.
+  `pageshow` limpa tudo. Com movimento reduzido o anel é parado e pontilhado. CSS no fim de `components/forms.css`.
+  `10d1218` olho da senha com troca por opacidade e escala (160 ms) em `pages/auth.css` e `pages/settings.css`.
+- **Para quem criar formulário novo:** não precisa fazer nada. Formulário que envia por `fetch` deve chamar
+  `event.preventDefault()` no próprio `submit`, senão recebe o estado de envio.
+- **Testado:** Playwright com a resposta atrasada (1 POST por envio mesmo com segundo clique) e com a página mantida
+  viva para quadros a cada ~33 ms: largura fixa, texto e anel nunca sobrepostos, sem quadro vazio no reduzido, `pageshow`
+  limpa o estado, olho nos dois sentidos e com clique duplo. Revisor de movimento do impeccable: duas correções pedidas
+  (sobreposição e quadro vazio), aplicadas, veredito final "ship". Suíte completa (581 testes, sem falhas; os avisos são
+  a falta de `.env` no contêiner), Larastan e CS limpos, `node --check` em todos os JS. Teste novo:
+  `tests/Feature/FormSubmitFeedbackTest.php`.
+- **Pendente:** nada desta tarefa. As capturas ficam em `.impeccable/review/motion/` (fora do git).
 
 ### 2026-11-25 03:39: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
