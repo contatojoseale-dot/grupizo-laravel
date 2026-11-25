@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -121,6 +122,29 @@ final class BlacklistScreenTest extends TestCase
             ->assertRedirect(route('blacklist.index'))
             ->assertSessionHasErrors('action');
         self::assertSame(0, DB::table('user_blacklist')->count());
+    }
+
+    #[DataProvider('invalidPhoneMessageByLocale')]
+    public function testDomainMessagesFollowTheUsersLanguage(string $locale, string $expected): void
+    {
+        $workspace = $this->workspace();
+        $workspace['owner']->forceFill(['locale' => $locale])->save();
+
+        $this->actingAs($workspace['owner'])
+            ->from(route('blacklist.index'))
+            ->post(route('blacklist.update'), ['action' => 'add', 'phone' => '123'])
+            ->assertSessionHasErrors(['action' => $expected]);
+        self::assertSame(0, DB::table('user_blacklist')->count());
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function invalidPhoneMessageByLocale(): array
+    {
+        return [
+            'pt-BR' => ['pt-BR', 'Informe um telefone válido com DDD e código do país.'],
+            'en-US' => ['en-US', 'Enter a valid phone number with area code and country code.'],
+            'es-ES' => ['es-ES', 'Introduce un número de teléfono válido con prefijo y código de país.'],
+        ];
     }
 
     public function testRemovingAnEntryAndUnknownEntries(): void

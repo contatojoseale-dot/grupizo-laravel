@@ -12,6 +12,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -187,6 +188,31 @@ final class ContactsScreenTest extends TestCase
             ->from(route('contacts.index'))
             ->post(route('contacts.update'), ['action' => 'bulk_delete'])
             ->assertSessionHasErrors(['action' => __('contacts.errors.select_contact')]);
+    }
+
+    #[DataProvider('invalidNameMessageByLocale')]
+    public function testDomainMessagesFollowTheOwnersLanguage(string $locale, string $expected): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $contactId = $this->contactId($workspace, 'alpha');
+        $workspace['owner']->forceFill(['locale' => $locale])->save();
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'update_contact_name', 'contact_id' => $contactId, 'contact_name' => str_repeat('A', 121)])
+            ->assertSessionHasErrors(['action' => $expected]);
+        self::assertSame('Ana', DB::table('contacts')->where('id', $contactId)->value('name'));
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function invalidNameMessageByLocale(): array
+    {
+        return [
+            'pt-BR' => ['pt-BR', 'Informe um nome válido de até 120 caracteres.'],
+            'en-US' => ['en-US', 'Enter a valid name of up to 120 characters.'],
+            'es-ES' => ['es-ES', 'Introduce un nombre válido de hasta 120 caracteres.'],
+        ];
     }
 
     public function testBroadcastIsQueuedOnTheConnectorThroughAConnectedNumber(): void

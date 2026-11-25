@@ -70,6 +70,11 @@ return [
         'removed' => 'Persona retirada de la lista de bloqueo.',
     ],
     'errors' => [
+        'phone_invalid' => 'Introduce un número de teléfono válido con prefijo y código de país.',
+        'phone_lookup_invalid' => 'Número de teléfono no válido.',
+        'name_too_long' => 'El nombre puede tener como máximo 120 caracteres.',
+        'reason_too_long' => 'El motivo puede tener como máximo 240 caracteres.',
+        'confirm_failed' => 'No se pudo confirmar la lista de bloqueo.',
         'not_found' => 'No se ha encontrado esta entrada en tu lista de bloqueo.',
         'unknown_action' => 'Acción no reconocida.',
         'action_failed' => 'No se ha podido completar esta acción en este momento. Vuelve a intentarlo dentro de unos instantes.',

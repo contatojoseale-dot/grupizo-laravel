@@ -12,6 +12,13 @@ return [
         ],
     ],
     'errors' => [
+        'page_invalid' => 'Página de contatos inválida.',
+        'tag_name_too_long' => 'Dê à tag um nome de até 60 caracteres.',
+        'client_not_found' => 'Cliente não encontrado.',
+        'tag_not_found' => 'Tag não encontrada.',
+        'name_invalid' => 'Informe um nome válido de até 120 caracteres.',
+        'contact_not_authorized' => 'Contato não autorizado.',
+        'contact_changed' => 'O contato foi alterado. Consulte-o novamente antes de editar.',
         'csv_required' => 'Escolha um arquivo CSV para importar.',
         'csv_size' => 'Envie um arquivo CSV de até 2 MB.',
         'file_invalid' => 'Não foi possível validar o arquivo enviado.',

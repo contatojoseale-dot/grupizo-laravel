@@ -34,11 +34,11 @@ final class BlacklistRepository
         $userId = $this->accountOwnerId($userId);
         $normalized = ContactRepository::normalizePhone($phone);
         if ($normalized === null) {
-            throw new LogicException('Informe um telefone válido com DDD e código do país.');
+            throw new LogicException((string) __('blacklist.errors.phone_invalid'));
         }
 
-        $name = self::cleanOptionalText($name, 120, 'O nome pode ter no máximo 120 caracteres.');
-        $reason = self::cleanOptionalText($reason, 240, 'O motivo pode ter no máximo 240 caracteres.');
+        $name = self::cleanOptionalText($name, 120, (string) __('blacklist.errors.name_too_long'));
+        $reason = self::cleanOptionalText($reason, 240, (string) __('blacklist.errors.reason_too_long'));
         $existing = $this->equivalentEntry($userId, $normalized);
         if ($existing !== null) {
             $normalized = PhoneIdentity::preferredCanonical((string) $existing['phone_normalized'], $normalized);
@@ -78,7 +78,7 @@ final class BlacklistRepository
         $lookup->execute(['user_id' => $userId, 'normalized' => $normalized]);
         $row = $lookup->fetch(PDO::FETCH_ASSOC);
         if (!is_array($row)) {
-            throw new RuntimeException('Não foi possível confirmar a lista de bloqueio.');
+            throw new RuntimeException((string) __('blacklist.errors.confirm_failed'));
         }
 
         return [
@@ -138,8 +138,8 @@ final class BlacklistRepository
         string $reason,
     ): bool {
         $userId = $this->accountOwnerId($userId);
-        $cleanName = self::cleanOptionalText($name, 120, 'O nome pode ter no máximo 120 caracteres.');
-        $cleanReason = self::cleanOptionalText($reason, 240, 'O motivo pode ter no máximo 240 caracteres.');
+        $cleanName = self::cleanOptionalText($name, 120, (string) __('blacklist.errors.name_too_long'));
+        $cleanReason = self::cleanOptionalText($reason, 240, (string) __('blacklist.errors.reason_too_long'));
         $statement = $this->pdo()->prepare(
             'UPDATE user_blacklist SET name = :new_name, reason = :new_reason, updated_at = CURRENT_TIMESTAMP '
             . 'WHERE id = :id AND user_id = :user_id AND phone = :phone '
@@ -223,7 +223,7 @@ final class BlacklistRepository
     {
         $normalized = ContactRepository::normalizePhone($phone);
         if ($normalized === null) {
-            throw new InvalidArgumentException('Telefone inválido.');
+            throw new InvalidArgumentException((string) __('blacklist.errors.phone_lookup_invalid'));
         }
 
         $ownerId = $this->accountOwnerId($userId);
