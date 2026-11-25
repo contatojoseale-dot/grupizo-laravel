@@ -105,7 +105,7 @@
 .password-wrap input { padding-right: 47px; }
 .password-toggle { position: absolute; display: grid; place-items: center; width: 38px; right: 3px; inset-block: 3px; border: 0; color: var(--muted); background: transparent; }
 .password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* Com a senha escondida, o olho aberto convida a mostrar; com a senha visível, o olho fechado convida a esconder. */
+/* Com a senha escondida, o olho aberto convida a mostrar; com a senha visível, o olho cortado convida a esconder. */
 .password-toggle .password-toggle-hide, .password-toggle[aria-pressed="true"] .password-toggle-show { display: none; }
 .password-toggle[aria-pressed="true"] .password-toggle-hide { display: block; }
 .password-toggle:hover { color: var(--blue); }

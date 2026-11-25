@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Ícones da interface vêm do blade-lucide-icons. O olho da senha usa dois ícones (eye e eye-closed) que o CSS alterna
+ * Ícones da interface vêm do blade-lucide-icons. O olho da senha usa dois ícones (eye e eye-off) que o CSS alterna
  * conforme a senha está visível; a engrenagem do menu continua com a classe que a animação de hover usa.
  */
 final class InterfaceIconsTest extends TestCase
