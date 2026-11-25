@@ -8,6 +8,31 @@ use Illuminate\Contracts\Translation\Translator as TranslatorContract;
 
 final class ClientTranslations
 {
+    /**
+     * Textos do feedback global (public/assets/js/feedback.js e toasts.js), enviados em todas as páginas.
+     *
+     * @var list<string>
+     */
+    public const FEEDBACK_KEYS = [
+        'common.close',
+        'common.notifications',
+        'common.feedback.loading',
+        'common.feedback.processing',
+        'common.feedback.navigating',
+        'common.feedback.uploading',
+        'common.feedback.timeout',
+        'common.feedback.network',
+        'common.feedback.offline',
+        'common.feedback.online',
+        'common.feedback.session_expired',
+        'common.feedback.forbidden',
+        'common.feedback.not_found',
+        'common.feedback.too_large',
+        'common.feedback.rate_limited',
+        'common.feedback.server',
+        'common.feedback.failed',
+    ];
+
     public function __construct(
         private readonly TranslatorContract $translator,
     ) {

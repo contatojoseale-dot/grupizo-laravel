@@ -1,0 +1,165 @@
+/*
+ * Feedback visual da Grupizo: tokens de movimento e os componentes de espera, progresso e estado.
+ * Toda animação de carregamento do painel usa estes tokens; páginas não definem keyframes próprios de spinner ou
+ * shimmer. Documentação: docs/feedback-visual.md. Comportamento: public/assets/js/feedback.js.
+ */
+:root {
+  /* Durações: resposta imediata, troca de estado, troca de layout. A saída é mais rápida que a entrada. */
+  --motion-instant: 100ms;
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 300ms;
+  /* Ciclos de indicadores contínuos. */
+  --motion-spin: 700ms;
+  --motion-shimmer: 1500ms;
+  --motion-indeterminate: 1400ms;
+  /* Espera antes de mostrar um indicador, para respostas rápidas não piscarem. */
+  --feedback-delay: 200ms;
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+
+  --spinner-size: 1.15em;
+  --spinner-stroke: 2px;
+  --progress-height: 6px;
+  --nav-progress-height: 2px;
+
+  --feedback-accent: var(--action-primary-bg, #2563eb);
+  --feedback-track: rgba(148, 163, 184, .16);
+  --feedback-success: #22c55e;
+  --feedback-warning: #f59e0b;
+  --feedback-error: #f87171;
+  --skeleton-base: rgba(148, 163, 184, .12);
+  --skeleton-highlight: rgba(148, 163, 184, .24);
+}
+
+@keyframes gz-spin { to { transform: rotate(360deg); } }
+@keyframes gz-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gz-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes gz-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+.gz-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Spinner: indeterminado, na cor do texto. Tamanhos pelo token. */
+.gz-spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  box-sizing: border-box;
+  border: var(--spinner-stroke) solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.2em;
+  animation: gz-spin var(--motion-spin) linear infinite;
+}
+.gz-spinner--sm { --spinner-size: 14px; }
+.gz-spinner--lg { --spinner-size: 24px; --spinner-stroke: 2.5px; }
+
+/* Botão ocupado: o texto some sem mudar a largura e o anel ocupa o lugar, na cor que o texto tinha. */
+form[aria-busy="true"] { cursor: progress; }
+[data-busy] { pointer-events: none; }
+.gz-busy-indicator {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  animation: gz-fade-in var(--motion-fast) 120ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+.gz-busy-indicator::before {
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  box-sizing: border-box;
+  border: var(--spinner-stroke) solid var(--busy-color, currentColor);
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: '';
+  animation: gz-spin var(--motion-spin) linear infinite;
+}
+/* Upload em andamento: o anel dá lugar a uma barra com a porcentagem real enviada. */
+.gz-busy-indicator.has-progress { padding-inline: 14px; }
+.gz-busy-indicator.has-progress::before { display: none; }
+.gz-busy-indicator .gz-progress { width: min(100%, 160px); --progress-height: 4px; --feedback-track: color-mix(in srgb, var(--busy-color, #fff) 24%, transparent); --feedback-accent: var(--busy-color, #fff); }
+
+/* Skeleton: só para conteúdo que chega por requisição e tem forma conhecida. */
+.gz-skeleton {
+  display: block;
+  height: .8em;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--skeleton-base) 30%, var(--skeleton-highlight) 50%, var(--skeleton-base) 70%) 0 0 / 200% 100%;
+  animation: gz-shimmer var(--motion-shimmer) ease-in-out infinite;
+}
+.gz-skeleton-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gz-skeleton-row { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--feedback-track); border-radius: 12px; }
+.gz-skeleton-row > .gz-skeleton:first-child { width: 46%; height: .9em; }
+.gz-skeleton-row > .gz-skeleton:last-child { width: 78%; }
+.gz-skeleton-row:nth-child(3n + 2) > .gz-skeleton:first-child { width: 58%; }
+.gz-skeleton-row:nth-child(3n) > .gz-skeleton:last-child { width: 64%; }
+.gz-skeleton-tr td .gz-skeleton { width: 72%; }
+.gz-skeleton-tr:nth-child(2n) td .gz-skeleton { width: 54%; }
+/* Conteúdo que chegou no lugar do skeleton entra com um esmaecer curto, sem deslocar nada. */
+.gz-reveal { animation: gz-fade-in var(--motion-base) var(--ease-out); }
+
+/* Barra de progresso: determinada por --progress (0 a 1) vinda de dados reais; sem dados, .is-indeterminate. */
+.gz-progress {
+  display: block;
+  height: var(--progress-height);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--feedback-track);
+}
+.gz-progress__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--feedback-accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  transition: transform var(--motion-slow) var(--ease-standard), background-color var(--motion-base) ease;
+}
+.gz-progress.is-indeterminate .gz-progress__bar { width: 40%; transform: none; animation: gz-indeterminate var(--motion-indeterminate) var(--ease-standard) infinite; }
+.gz-progress.is-success .gz-progress__bar { background: var(--feedback-success); }
+.gz-progress.is-warning .gz-progress__bar { background: var(--feedback-warning); }
+.gz-progress.is-error .gz-progress__bar { background: var(--feedback-error); }
+
+/* Navegação entre páginas: faixa indeterminada no topo, só se a próxima página demorar. */
+.gz-nav-progress {
+  position: fixed;
+  z-index: 2000;
+  inset: 0 0 auto;
+  --progress-height: var(--nav-progress-height);
+  border-radius: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+.gz-nav-progress.is-active { animation: gz-fade-in var(--motion-fast) var(--feedback-delay) var(--ease-out) forwards; }
+
+/* Estado de sincronização em texto curto: rodando, atualizado ou falhou. */
+.gz-sync { display: inline-flex; align-items: center; gap: 6px; }
+.gz-sync[data-state="running"] .gz-sync__icon { animation: gz-spin var(--motion-spin) linear infinite; }
+.gz-sync[data-state="error"] { color: var(--feedback-error); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gz-spinner, .gz-busy-indicator::before, .gz-sync[data-state="running"] .gz-sync__icon {
+    animation: none;
+  }
+  .gz-spinner { border-style: dotted; border-right-color: currentColor; }
+  .gz-busy-indicator::before { border-style: dotted; border-right-color: var(--busy-color, currentColor); }
+  .gz-busy-indicator { opacity: 1; animation: none; }
+  .gz-skeleton { animation: none; background: var(--skeleton-highlight); }
+  .gz-reveal { animation: none; }
+  .gz-progress__bar { transition: none; }
+  .gz-progress.is-indeterminate .gz-progress__bar { width: 100%; opacity: .55; animation: none; }
+  .gz-nav-progress.is-active { animation-duration: .01ms; }
+}

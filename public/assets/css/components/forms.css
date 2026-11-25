@@ -69,16 +69,3 @@
 }
 .floating-field:focus-within .floating-field__label { color: #85b7ff; }
 .floating-field .floating-field__input:disabled ~ .floating-field__label { opacity: .52; }
-
-/* Envio em andamento: o anel ocupa o lugar do texto do botão, na cor que o texto tinha (form-submit-feedback.js).
-   O anel só entra depois que o texto termina de sumir (120 ms), para os dois nunca aparecerem sobrepostos. */
-form[aria-busy="true"] { cursor: progress; }
-[data-submit-busy] { pointer-events: none; }
-.submit-busy-indicator { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; animation: submit-busy-in 150ms 120ms cubic-bezier(.16, 1, .3, 1) forwards; pointer-events: none; }
-.submit-busy-indicator::before { width: 1.15em; height: 1.15em; box-sizing: border-box; border: 2px solid var(--submit-busy-color, currentColor); border-right-color: transparent; border-radius: 50%; content: ''; animation: submit-busy-spin 700ms linear infinite; }
-@keyframes submit-busy-in { to { opacity: 1; } }
-@keyframes submit-busy-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .submit-busy-indicator { opacity: 1; animation: none; }
-  .submit-busy-indicator::before { border-style: dotted; border-right-color: var(--submit-busy-color, currentColor); animation: none; }
-}
