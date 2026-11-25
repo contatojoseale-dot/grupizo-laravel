@@ -131,6 +131,15 @@ final class FeedbackSystemTest extends TestCase
         }
     }
 
+    public function testFormBlockedByTheContentSecurityPolicyReleasesTheButton(): void
+    {
+        $script = (string) file_get_contents(public_path('assets/js/feedback.js'));
+
+        self::assertStringContainsString("addEventListener('securitypolicyviolation'", $script);
+        self::assertStringContainsString("effectiveDirective !== 'form-action'", $script);
+        $this->get('/login')->assertOk()->assertSee('"common.feedback.blocked"', false);
+    }
+
     public function testLayoutsShipTheToastIcons(): void
     {
         $this->get('/login')->assertOk()->assertSee('id="grupizo-toast-icons"', false)->assertSee('data-toast-icon="processing"', false);

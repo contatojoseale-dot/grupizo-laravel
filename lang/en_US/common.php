@@ -56,6 +56,7 @@ return [
         'server' => 'The server ran into an error. Try again in a moment.',
         'retry' => 'Try again',
         'failed' => 'Could not complete the action. Try again.',
+        'blocked' => 'The browser blocked the submission for security. Reload the page and try again.',
         'actions' => [
             'signing_in' => 'Signing in…',
             'saving' => 'Saving…',
