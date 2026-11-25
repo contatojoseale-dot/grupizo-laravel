@@ -66,3 +66,4 @@ Na validação Windows de 25/11/2026, os dois servidores passaram no smoke. O Co
 - **Wiki e documentação de API:** manter primeiro a documentação existente; avaliar Starlight/alternativas e Scribe/Scramble em demanda separada, sem publicar nem introduzir site ou dependências aqui.
 
 Nenhum script de terceiros foi habilitado como hook. A cópia das skills ou a presença de um plugin não concede acesso a produção, DNS, segredos ou serviços pagos.
+O contexto de build Docker exclui os diretórios das ferramentas e seus artefatos locais; dependências PHP de desenvolvimento não são instaladas na imagem operacional.
