@@ -59,7 +59,7 @@ app="$(docker run -d --network "$network" --network-alias app \
     --env APP_ENV=testing --env APP_URL=http://grupizo.test \
     --env APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
     --env SESSION_DRIVER=array --env CACHE_STORE=array --env DB_CONNECTION=sqlite --env DB_DATABASE=:memory: \
-    --env LOG_CHANNEL=stderr --env GRUPIZO_CONNECTOR_TUNNEL=ws://app:80/ \
+    --env VIEW_COMPILED_PATH=/tmp --env LOG_CHANNEL=stderr --env GRUPIZO_CONNECTOR_TUNNEL=ws://app:80/ \
     --entrypoint /bin/sh "$php_image" -ec 'a2enmod remoteip rewrite proxy proxy_http proxy_wstunnel >/dev/null; exec apache2-foreground')"
 caddy="$(docker run -d --network "$network" --network-alias proxy \
     --mount "type=bind,source=$work_dir/Caddyfile,target=/etc/caddy/Caddyfile,readonly" \
@@ -84,12 +84,15 @@ visitor=203.0.113.42
 tunnel_headers=(-H "CF-Connecting-IP: $visitor" -H "X-Forwarded-For: $visitor" -H 'X-Forwarded-Proto: https')
 caddy_ip="$(ip "$caddy")"
 probe="$(request "$edge" __proxy_probe.php "${tunnel_headers[@]}")"
+echo "Trusted peer probe: $probe"
 jq -e --arg peer "$caddy_ip" --arg visitor "$visitor" \
     '.peer == $peer and .visitor == $visitor and .secure == true' <<< "$probe"
 location="$(request "$edge" dashboard "${tunnel_headers[@]}" -o /dev/null -w '%{redirect_url}')"
+echo "Trusted peer redirect: $location"
 test "$location" = 'https://grupizo.test/login'
 
 probe="$(request "$app" __proxy_probe.php)"
+echo "Direct Caddy probe: $probe"
 jq -e --arg peer "$caddy_ip" --arg visitor "$(ip "$app")" \
     '.peer == $peer and .visitor == $visitor and .secure == false' <<< "$probe"
 location="$(request "$app" dashboard -o /dev/null -w '%{redirect_url}')"
