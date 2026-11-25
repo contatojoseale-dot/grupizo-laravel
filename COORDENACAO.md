@@ -39,6 +39,17 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-25 15:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** o anel de "Entrando…" aparecia parado e pontilhado para quem tem animações desligadas no sistema
+  (`prefers-reduced-motion`), e a pessoa achou que faltava animação. Com movimento reduzido, os indicadores que giram
+  (`.gz-spinner`, anel do botão ocupado, `.gz-circular` indeterminado, ícone de sincronização e `alert-pending`) agora
+  continuam girando, mais devagar (token novo `--motion-spin-reduced`, 2400 ms). Skeleton, barra indeterminada,
+  overlay e o ponto de status seguem parados. Docs em `docs/feedback-visual.md`.
+- **Testado:** Playwright com `reducedMotion: reduce` (anel sólido, 2,4 s, girando) e sem (0,9 s);
+  `FeedbackSystemTest` exige a duração lenta no anel do botão. Testes de feedback OK, CS sem desvios.
+- **Pendente:** nada. Vai no mesmo PR #45.
+
 ### 2026-11-25 15:20: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
 - **Feito:** avisos fixos da página ("!Muitas tentativas…" sem estilo no login da VPS). Causa: o CSS de `.alert` estava
@@ -460,26 +471,3 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Onde parou:** Etapa 7 (telas) e os callbacks da Etapa 5 completos na branch. Falta abrir o PR desta branch (junto ou
   depois do PR do domínio do MCP, `claude/etapa-9-mcp-dominio`, que está mesclado nela). Próximas etapas: telas de
   Automações (8), telas e servidor do MCP/OAuth (9) e troca na VPS (11).
-
-### 2026-11-22 16:12: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito:** telas da Etapa 7 completas na branch (ainda fora da `main`):
-  - `bea2636` disparos, enquetes e agendamentos (`BroadcastActions`, `PollActions`, `ScheduleActions`; a entrega comum ao
-    conector fica em `BroadcastDispatcher`);
-  - `e0b6a7e` contatos e grupo de entrada (`ContactActions`, `GroupActions`);
-  - `56c48c2` Comunidades (`CommunityActions`, 10 ações). As 29 ações do mapa `$campaignActionFiles` do original estão
-    em `CampaignController::ACTION_HANDLERS` (conferido por diff);
-  - `f8dc77a` link público (`/join?c=token` e `/{slug}`, sem sessão nem CSRF, slug registrado por último em
-    `routes/web.php`); lógica em `App\Domain\Campaigns\Join\CampaignJoinResolver`.
-- **Mudança de comportamento (registrada no commit):** a mensagem de sessão `error` passa a aparecer na tela da campanha.
-  No original ela não era exibida ali (só na próxima página com toasts).
-- **Lacuna encontrada fora da minha área:** os callbacks assinados do conector **não existem** no Laravel, embora a
-  Etapa 5 conste como concluída. Faltam `whatsapp-broadcast-status.php`, `whatsapp-community-member-event.php` (métricas
-  de membros, captura de contatos, lista de bloqueio, status de conexão, eventos de automação),
-  `whatsapp-poll-response.php`, `whatsapp-engagement-event.php` e `mcp-schedule-dispatch-guard.php`, todos em
-  `public/api/` do original; o `whatsapp-connector/.env.example` daqui ainda aponta para esses caminhos `.php`. Sem eles,
-  disparos ficam sem confirmação e as métricas/contatos/automações não recebem eventos. Próximo passo sugerido: portar
-  em `routes/api.php` mantendo os caminhos `.php` (como já foi feito com `/api/worker/*.php`).
-- **Observação de teste:** `CampaignLinkBurstTest` deixa chaves no Redis com TTL de ~4 min; rodá-lo de novo antes disso
-  falha. No CI (Redis novo, uma execução) passa. Não mexi no teste.
-- **Testado:** suíte completa com 478 testes e cobertura 71,18% (Redis local esvaziado antes); Larastan 0 erros; PSR-12 ok.
