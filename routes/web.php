@@ -87,6 +87,10 @@ Route::get('/reports/print', [ReportsController::class, 'print'])->name('reports
 
 Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // Demonstração dos componentes de feedback (docs/feedback-visual.md): só existe em ambiente local.
+    if (app()->isLocal()) {
+        Route::view('/dev/feedback', 'dev.feedback')->name('dev.feedback');
+    }
     Route::post('/theme', [ThemeController::class, 'update'])->name('preferences.theme');
     Route::post('/client-context', [ClientContextController::class, 'update'])->name('client-context.update');
 

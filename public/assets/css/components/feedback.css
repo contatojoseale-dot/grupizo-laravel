@@ -77,8 +77,8 @@ form[aria-busy="true"] { cursor: progress; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding-inline: 10px;
+  gap: 6px;
+  padding-inline: 6px;
   overflow: hidden;
   color: var(--busy-color, currentColor);
   white-space: nowrap;
@@ -97,6 +97,10 @@ form[aria-busy="true"] { cursor: progress; }
   content: '';
   animation: gz-spin var(--motion-spin) linear infinite;
 }
+/* O indicador herda a fonte do botão. A especificidade vence regras de página como ".client-add-button span". */
+[data-busy] > .gz-busy-indicator, [data-busy] .gz-busy-label { font: inherit; letter-spacing: inherit; }
+/* Com texto, o anel acompanha o tamanho da fonte para caber em botões compactos. */
+.gz-busy-indicator:has(.gz-busy-label)::before { width: 1em; height: 1em; }
 /* Texto da ação em andamento ("Salvando…"). Se não couber na largura original, feedback.js tira o texto e fica o anel. */
 .gz-busy-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Upload: o anel dá lugar à porcentagem real enviada, com a barra fina na base do botão. */
