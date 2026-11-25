@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code | 2026-11-25 04:02 | `claude/admiring-galileo-gxz1s2` | `public/assets/js` (fetch, toasts, progresso), `public/assets/css/components`, `resources/views/components/feedback`, `AGENTS.md` | Sistema global de feedback visual: tokens de movimento, spinner, skeleton, progresso, navegação, uploads, erros de rede e timeout |
 
 ## Perguntas abertas
 
