@@ -26,8 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code | 2026-11-25 16:20 | `claude/admiring-galileo-gxz1s2` | `bootstrap/app.php`, `config/trustedproxy.php` | Login que trava e menu que não navega na VPS: redirecionamentos saem em `http://` atrás do Caddy/Cloudflare |
-| OpenBot Dev Sr 2 | 2026-11-25 17:55 | `openbot/dev-sr-2/varredura` | Números, WhatsApp, Workers, Automações e MCP | Conferir paridade com o legado e corrigir regressões em PRs pequenos. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
 | OpenBot Dev Sr 1 | 2026-11-25 17:55 | `openbot/dev-sr-1/varredura-campanhas-grupos` | Campanhas (criar, editar, Comunidades, link e reserva de vagas, rascunhos, agendamentos, disparos, enquetes, modelo de comunidade) e Grupos e Comunidades (listagem, sincronização) | Varredura comparando Laravel com o legado; bugs corrigidos com teste e PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
@@ -43,6 +41,27 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 18:15: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** login que trava em "Entrando…" e envios que ficam carregando para sempre na VPS. Causa: atrás de
+  Cloudflare → Caddy → `app`, o Laravel não confiava no `X-Forwarded-Proto` e redirecionava para `http://`
+  (`curl -sI https://grupizoo.grupizo.com.br/dashboard` mostrava `location: http://…`); a CSP `form-action 'self'`
+  bloqueia esse 302 depois de cada POST. Correção: `config/trustedproxy.php` confia só em redes privadas (Caddy);
+  ajustável por `TRUSTED_PROXIES`. `request()->ip()` passa a ser o IP real (limites do login por pessoa).
+- **Testado:** `TrustedProxiesTest` (falha sem a config), suíte completa 609 OK, Larastan e CS limpos, CI verde (PR #46).
+- **Próximo passo:** deploy na VPS (`git pull`, `docker compose -f compose.vps.yaml up -d --build`,
+  `php artisan optimize`) e conferir que o `location` sai em `https://`. Menu lateral: provável mesma causa;
+  confirmar depois do deploy.
+
+### 2026-11-25 18:08: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/varredura`)
+
+- Corrigida a localização de mensagens da transmissão e do teste de webhook de Automações no PR #47 (`8ab0da6`).
+- Quatro casos falharam antes da correção. Os seis de regressão e a paridade de idioma passaram depois.
+- CI do PR verde: 613 testes, 4.849 asserções, 71,63% de cobertura, Larastan e PSR-12 aprovados. Conector também aprovado.
+- Navegador local: cinco telas no desktop e a 375 px, dark/sky e títulos nos três idiomas. Cadastro de número e pasta, QR simulado, renovação e recuperação de indisponibilidade conferidos.
+- VPS em leitura: app e conector saudáveis, workers ativos e contagem de erros do Laravel permaneceu em 1.
+- Pendente para homologação do QA: pareamento real com número de teste, worker externo, execução ponta a ponta e OAuth com cliente de IA. Relatório em `achados-dev-sr-2.md` da pasta compartilhada da varredura.
 
 ### 2026-11-25 15:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -451,28 +470,3 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Testado:** 19 testes novos; suíte completa com 506 testes, cobertura 71,79%; Larastan 0 erros; PSR-12 ok. Capturas
   da lista e do editor conferidas (o canvas carrega sem erros no console).
 - **Próximo passo:** Etapa 9 (telas e servidor do MCP, OAuth e conexão Google) e Etapa 11 (troca na VPS).
-
-### 2026-11-22 23:54: Codex (branch `codex/etapa-10-email-job-state`)
-
-- **Feito:** a reserva escolhe apenas tarefas vencidas e elegíveis, incrementa as tentativas e grava um token
-  de execução sem ler conteúdo. No PostgreSQL usa `FOR UPDATE SKIP LOCKED`. Diferentemente da referência,
-  não recicla uma tarefa em processamento só porque sua trava envelheceu: a entrega pode já ter ocorrido.
-- **Validado:** 51 testes de e-mail, incluindo duas conexões concorrentes no PostgreSQL 17.11 descartável.
-  Suíte completa na VPS isolada: 364 testes, 3.119 asserções e cobertura 70,88%; Larastan, PSR-12 e migrations passaram.
-- **Próximo passo:** registrar o resultado somente para o token ativo e limitar retentativas a falhas comprovadas.
-  Nenhum transporte, envio real, deploy ou acesso ao banco operacional.
-
-### 2026-11-22 16:20: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito:** `56b8226` callbacks assinados do conector, que faltavam desde a Etapa 5, em `routes/api.php` com os
-  caminhos `.php` do original (`/api/whatsapp-broadcast-status.php`, `/api/whatsapp-community-member-event.php`,
-  `/api/whatsapp-poll-response.php`, `/api/whatsapp-engagement-event.php`, `/api/mcp-schedule-dispatch-guard.php`), os
-  mesmos do `whatsapp-connector/.env.example`. HMAC e tamanho máximo do corpo no middleware
-  `VerifyConnectorSignature` (parâmetro = maior tamanho recusado); eventos de membros/conexão/lista de bloqueio/mensagem
-  em `App\Domain\WhatsApp\Callbacks\ConnectorEventReceiver`; liberação de trabalhos em `ConnectorDispatchGuard`.
-- **Diferença do original:** no evento `connection_connected`, as duas gravações (status/telefone e primeira conexão)
-  ficam numa transação.
-- **Testado:** 9 testes novos; suíte completa com 487 testes, cobertura 71,34%; Larastan 0 erros; PSR-12 ok.
-- **Onde parou:** Etapa 7 (telas) e os callbacks da Etapa 5 completos na branch. Falta abrir o PR desta branch (junto ou
-  depois do PR do domínio do MCP, `claude/etapa-9-mcp-dominio`, que está mesclado nela). Próximas etapas: telas de
-  Automações (8), telas e servidor do MCP/OAuth (9) e troca na VPS (11).
