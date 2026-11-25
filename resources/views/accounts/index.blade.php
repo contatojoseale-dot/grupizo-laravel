@@ -35,7 +35,6 @@
 <main class="accounts-main" data-connection-status-endpoint="{{ route('numbers.connection-status') }}">
     <header class="accounts-header">
         <div>
-            <p class="dashboard-kicker">{{ __('accounts.center.kicker') }}</p>
             <h1>{{ __('accounts.center.heading') }}</h1>
             <p>{{ __('accounts.center.description') }}</p>
         </div>

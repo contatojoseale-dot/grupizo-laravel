@@ -51,6 +51,12 @@ Antes de construir qualquer tela ou função, leia como ela funciona lá.
   login e endpoints públicos, uploads validados por tipo real e tamanho.
 - Segredos só no `.env`, nunca no código, no log ou no `COORDENACAO.md`. Logs sem dados pessoais.
 
+**Padrões de página**
+
+- Telas do painel seguem `docs/padroes-de-pagina.md`: contêiner de `components/dashboard-shell.css` e cabeçalho,
+  números de resumo, botões, campos de filtro e estados vazios de `components/page-patterns.css`. Não defina largura,
+  altura de controle, raio ou tamanho de texto desses elementos no CSS da página; acrescente a classe nas listas comuns.
+
 **Feedback visual obrigatório**
 
 Toda operação que espera o servidor (formulário, `fetch`, upload, consulta periódica, tarefa em segundo plano) mostra

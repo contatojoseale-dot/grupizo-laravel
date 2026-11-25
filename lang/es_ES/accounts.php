@@ -26,7 +26,6 @@ return [
         'status_connected' => 'conectado',
         'status_disconnected' => 'desconectado',
         'undefined' => 'sin definir',
-        'kicker' => 'Panel de cuentas',
         'heading' => 'Clientes y números',
         'description' => 'Cada cliente tiene sus propios números de WhatsApp.',
         'clients' => 'Tus clientes',
@@ -137,7 +136,6 @@ return [
     ],
     'unnamed' => 'Número sin nombre',
     'phone_missing' => 'Teléfono no indicado',
-    'client_numbers' => 'Números del cliente',
     'connect' => 'Conectar',
     'disconnect' => 'Desconectar',
     'card_actions' => [

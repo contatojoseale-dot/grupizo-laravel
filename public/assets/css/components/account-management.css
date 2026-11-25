@@ -11,7 +11,7 @@
 .client-limit span { color: #8393a6; font-size: 9px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .client-limit strong { color: #dff8ff; font-family: Sora, sans-serif; font-size: 12px; font-weight: 600; }
 
-.whatsapp-connect-panel { display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: center; gap: 36px; max-width: 1180px; margin: 0 auto 24px; padding: 28px 30px; border: 1px solid var(--connection-panel-border, #466486); border-radius: 18px; background: var(--connection-panel-bg, #202e42); }
+.whatsapp-connect-panel { display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: center; gap: 36px; margin: 0 0 24px; padding: 28px 30px; border: 1px solid var(--connection-panel-border, #466486); border-radius: 18px; background: var(--connection-panel-bg, #202e42); }
 .whatsapp-connect-panel h2 { margin: 0; color: var(--dashboard-text); font-family: Sora, sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -.055em; }
 .whatsapp-connect-panel > div > p:not(.dashboard-kicker):not(.connection-state) { margin: 12px 0 0; color: var(--text-secondary, #abb5c4); font-size: 12px; line-height: 1.7; }
 .whatsapp-connect-panel .dashboard-kicker { color: var(--connection-info-text, #c3dcff); }
@@ -30,12 +30,12 @@
 .qr-frame img { width: min(100%, 178px); height: auto; padding: 8px; border-radius: 10px; background: white; }
 .qr-frame span { max-width: 130px; color: var(--text-secondary, #abb5c4); font-size: 10px; line-height: 1.5; text-align: center; }
 
-.clients-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1180px; margin: 0 auto 18px; }
+.clients-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 18px; }
 .clients-toolbar h2 { margin: 0; color: #e7edf5; font-family: Sora, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -.045em; }
 .clients-toolbar p { margin: 7px 0 0; color: #8794a6; font-size: 11px; }
 .numbers-toolbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
 
-.clients-empty { display: grid; justify-items: center; max-width: 1180px; margin: 0 auto; padding: 66px 24px; border: 1px dashed rgba(148,163,184,.2); border-radius: 18px; color: var(--dashboard-muted); text-align: center; }
+.clients-empty { display: grid; justify-items: center; padding: 66px 24px; border: 1px dashed rgba(148,163,184,.2); border-radius: 18px; color: var(--dashboard-muted); text-align: center; }
 .clients-empty > span { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 15px; border: 1px solid rgba(0,212,255,.32); border-radius: 13px; color: #8ee6fc; background: rgba(58,123,255,.1); font-size: 24px; font-weight: 300; }
 .clients-empty h2 { margin: 0; color: #e8eef6; font-family: Sora, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -.045em; }
 .clients-empty p { max-width: 400px; margin: 11px 0 23px; font-size: 12px; line-height: 1.7; }

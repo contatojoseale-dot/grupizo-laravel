@@ -8,7 +8,6 @@
 
 .accounts-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin: 0 0 36px; }
 .accounts-header h1 { max-width: 680px; color: var(--dashboard-text); }
-.accounts-header > div > p:last-child { max-width: 640px; margin: 16px 0 0; color: var(--dashboard-muted); font-size: 13px; line-height: 1.7; }
 .accounts-main > .alert { margin: -16px 0 26px; }
 .client-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; margin: 0 0; }
 .client-card { display: flex; flex-direction: column; min-height: 250px; padding: 22px; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(255,255,255,.024); transition: border-color var(--motion-base) ease, background var(--motion-base) ease, transform var(--motion-base) ease; }

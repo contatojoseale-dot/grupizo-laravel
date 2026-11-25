@@ -8,7 +8,6 @@
 
 .campaigns-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin: 0 0 30px; }
 .campaigns-header h1 { max-width: 760px; color: var(--dashboard-text); }
-.campaigns-header > div > p:last-child { max-width: 720px; margin: 16px 0 0; color: var(--dashboard-muted); font-size: 13px; line-height: 1.7; }
 .campaign-plan-card { display: grid; flex: 0 0 auto; gap: 4px; min-width: 140px; padding: 12px 14px; border: 1px solid rgba(123,92,255,.23); border-radius: 12px; background: linear-gradient(135deg, rgba(123,92,255,.09), rgba(58,123,255,.045)); }
 .campaign-plan-card span { color: #a9a0ca; font-size: 9px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .campaign-plan-card strong { color: #eeeaff; font-family: Sora, sans-serif; font-size: 12px; font-weight: 600; }
