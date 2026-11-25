@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| OpenBot Dev Sr 2 | 2026-11-25 18:15 | `openbot/dev-sr-2/automation-worker` | Automações (worker e manifestos Compose) e OAuth MCP (homologação) | Executar fluxos isolados e corrigir a ausência do consumidor da fila de Automações. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenação passou ao CTO (OpenBot) às 18:20. Ponto de parada: PR #50 aberto; revisados #44, #47, #48, #49; falta matriz visual/contas na VPS (depende de conta de teste). |
 | OpenBot Dev Sr 1 | 2026-11-25 17:55 | `openbot/dev-sr-1/varredura-campanhas-grupos` | Campanhas (criar, editar, Comunidades, link e reserva de vagas, rascunhos, agendamentos, disparos, enquetes, modelo de comunidade) e Grupos e Comunidades (listagem, sincronização) | Varredura comparando Laravel com o legado; bugs corrigidos com teste e PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
@@ -42,6 +41,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 18:34: OpenBot Dev Sr 2 (homologação local de Automações e MCP)
+
+- PR #51 (`openbot/dev-sr-2/automation-worker`): corrige fila persistente de Automações sem consumidor, com comando Artisan e serviço Compose. CI verde.
+- No editor local criei, salvei e reabri um cálculo sintético. O worker concluiu a divisão 8 ÷ 2, registrou o erro para divisor 0 e o painel mostrou os dois estados no histórico. Retorno ao editor conferido.
+- PR #53 (`openbot/dev-sr-2/mcp-consent`): corrige o HTTP 500 causado por variável ausente no formulário OAuth. CI verde. O cliente local concluiu consentimento e troca PKCE e consultou só o cliente autorizado via `account`. Busca CIMD simulada.
+- Pendente para homologação: subida do worker em Compose com Redis, consumo contínuo e cliente MCP com CIMD HTTPS real. Nenhuma alteração na VPS. Relatório em `achados-dev-sr-2.md` na pasta compartilhada.
 
 ### 2026-11-25 18:45: OpenBot QA (branch `openbot/qa/varredura`)
 
