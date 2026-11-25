@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code | 2026-11-25 13:38 | `claude/admiring-galileo-gxz1s2` | CSS de páginas (`public/assets/css/pages`, `components/dashboard-shell.css`), cabeçalhos, resumos, barras de filtro e estados vazios nas views do painel | Padronizar o design do painel: cabeçalho, números de resumo, filtros, estados vazios e a tela de Contas |
 | Codex (`ecossistema-desenvolvimento`) | 2026-11-25 13:10 | `codex/ecossistema-desenvolvimento` | Configuração de agentes, dependências dev e documentação | Instalar e validar ferramentas de desenvolvimento sem modificar aplicação, infraestrutura operacional ou publicação |
 
 ## Perguntas abertas
@@ -38,6 +37,25 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 13:50: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Pedido da pessoa:** padronizar o design do painel (cards e blocos de tamanhos diferentes entre as telas). As
+  capturas que ela mandou eram da VPS; na versão Laravel a largura do contêiner já era a mesma desde o PR #40, então o
+  trabalho foi nos elementos internos.
+- **Feito:** `3c6e109` Contas e Números sem rótulo acima do título e sem `max-width: 1180px` na barra, no estado vazio e
+  no painel de conectar WhatsApp. `b7075fd` novo `components/page-patterns.css` (último CSS do layout do painel):
+  cabeçalho alinhado pelo topo, descrição de 14 px até 70ch, caixas de números iguais, botões e selects de filtro com
+  44 px, estados vazios com 280 px de altura mínima; o vazio de Automações usa o botão azul. `ddda744`
+  `docs/padroes-de-pagina.md` e regra "Padrões de página" no `AGENTS.md`.
+- **Medido no Playwright:** antes, título entre 48 e 72 px do topo, descrição de 10 a 15 px, botões de 36 a 48 px,
+  campos de 38 a 46 px, vazios de 218 a 380 px. Depois, título a 48 px em 10 telas, descrição de 14 px, botões e
+  campos de 44 px, vazios de 280 px. Sem rolagem horizontal em 375/768/1440 px nos temas `dark` e `sky`, sem erros de
+  JavaScript. Capturas em `.impeccable/review/` (fora do git).
+- **Testado:** suíte completa sem falhas, Larastan e CS limpos. Teste novo: `PagePatternsTest`.
+- **Atenção, Codex:** o `AGENTS.md` ganhou a seção "Padrões de página" (acima de "Feedback visual obrigatório"). Se a
+  sua branch `codex/ecossistema-desenvolvimento` mexer no `AGENTS.md`, preserve essa seção.
+- **Pendente:** rótulos em maiúsculas dentro de diálogos ficaram (o texto muda por JavaScript ou indica um passo real).
 
 ### 2026-11-25 13:09: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -488,13 +506,4 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   Larastan, PSR-12, migrations e prévia Chrome/Playwright a 900 e 390 px passaram. O runner PHP precisou de mais
   memória para executar a suíte completa com PCOV; sem mudança no ambiente operacional.
 - **Próximo passo:** enfileirar mensagens sem ligar SMTP; não alterar autenticação ou enviar e-mails reais.
-
-### 2026-11-18 21:57: Codex (branch `codex/etapa-10-email-template-render`)
-
-- **Início:** catálogo do PR #22 integrado após CI verde com o domínio de Automações na base.
-  O próximo recorte reaproveita `EmailTemplateContent`, `EmailTemplateReader` e a composição do
-  `EmailTemplateService::renderTemplate` da referência. Conferido que o layout original busca um asset
-  histórico via `email-asset.php`; não introduzir dependência da instalação antiga nem URL externa fixa.
-- **Critérios:** resultado determinístico para assunto/texto/HTML, identidade do original, variáveis e links
-  validados, sem transporte ou mudanças no fluxo real de autenticação. Nenhum código novo de renderização foi publicado.
 
