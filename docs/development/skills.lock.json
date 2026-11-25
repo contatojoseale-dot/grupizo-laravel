@@ -121,6 +121,19 @@
       "skills": {
         "cloudflare": "skills/cloudflare"
       }
+    },
+    {
+      "repo": "pbakaus/impeccable",
+      "ref": "9e460a87ef338ee9d12c7beed8fedc597a5af5f7",
+      "license": "Apache-2.0",
+      "skills": {
+        "impeccable": ".agents/skills/impeccable"
+      },
+      "reviewedArtifact": {
+        "tag": "engine-v0.1.30",
+        "name": "impeccable-windows-x64.exe",
+        "sha256": "8d24aca8fafda621dae8c717c427552d8007b2eaeb40309e80298b41caa54361"
+      }
     }
   ]
 }

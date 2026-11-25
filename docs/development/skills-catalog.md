@@ -11,7 +11,7 @@ Aplicável ao repositório Laravel, não à instalação operacional nem ao proj
 
 ## Instalado nesta worktree
 
-- 44 skills externas abaixo, 3 geradas pelo Laravel Boost (`infer-conventions`, `laravel-best-practices`, `testing-best-practices`) e 11 da Grupizo. Plugins não entram nessa contagem.
+- 45 skills externas abaixo, 3 geradas pelo Laravel Boost (`infer-conventions`, `laravel-best-practices`, `testing-best-practices`) e 11 da Grupizo. Plugins não entram nessa contagem.
 - As 11 skills versionadas são: `grupizo-architecture`, `grupizo-design-system`, `grupizo-whatsapp`, `grupizo-campaigns`, `grupizo-security`, `grupizo-documentation`, `grupizo-installer`, `grupizo-performance`, `grupizo-release`, `grupizo-i18n` e `grupizo-dependency-review`.
 - `grupizo-frontend` e `grupizo-motion` já existem no host; não foram copiadas para cá. Codex Security 0.1.33 e Superpowers 7.0.1 foram confirmados no cache do app Codex; não há instalação global de CLI nem alteração de permissões de conta. Nenhuma varredura remota do repo foi disparada.
 
@@ -28,6 +28,7 @@ Aplicável ao repositório Laravel, não à instalação operacional nem ao proj
 | [anthropics/skills](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba) | Apache-2.0 (skill) | `frontend-design` |
 | [docker/skills](https://github.com/docker/skills/tree/5cf37e721e6190622b4dc2d81d4cd7f15933ee9c) | Apache-2.0 | `docker-project-foundations`, `docker-build-strategies`, `docker-compose-patterns` |
 | [cloudflare/skills](https://github.com/cloudflare/skills/tree/ff191de7d903788eceaf516a514ae7d3b56b924a) | Apache-2.0 | `cloudflare` |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable/tree/9e460a87ef338ee9d12c7beed8fedc597a5af5f7) | Apache-2.0 | `impeccable` |
 
 ## Escolha por tarefa
 
@@ -36,7 +37,7 @@ Aplicável ao repositório Laravel, não à instalação operacional nem ao proj
 | Mudança de domínio, arquitetura ou feature | `grupizo-architecture`; convenções Boost; Superpowers quando disponível |
 | Filas, campanhas, consultas e índices | `grupizo-campaigns`, `grupizo-whatsapp`, Laravel Queues, SQL Optimization, Database Migration |
 | Refatoração e manutenção | JSCPD, Dry Refactoring, Clean Code; preserve os contratos e use o diff/teste como critério |
-| UI, motion e auditoria visual | `grupizo-design-system`, Frontend Design, Interaction Design, Loading States, Playwright MCP; GSAP/Lottie só como referência |
+| UI, motion e auditoria visual | `grupizo-design-system`, Frontend Design, Impeccable, Interaction Design, Loading States, Playwright MCP; GSAP/Lottie só como referência |
 | Segurança e dependências | `grupizo-security`, `grupizo-dependency-review`, Laravel OWASP, Secrets Management; nenhuma varredura externa implícita |
 | Infra, docs, i18n e release | Docker, Cloudflare e skills locais de documentação, idiomas e release; licença e autorização antes de operar |
 
@@ -52,11 +53,12 @@ Aplicável ao repositório Laravel, não à instalação operacional nem ao proj
 
 `npm run check:mcp` inicializa ambos os MCPs e abre uma fixture efêmera em loopback. Por padrão usa o PHP e o navegador disponíveis no PATH/host. Se necessário, use `GRUPIZO_DEV_PHP`, `GRUPIZO_DEV_PHP_ARGS` (array JSON, por exemplo `["-d","extension=intl","-d","extension=gd"]`) e `GRUPIZO_DEV_BROWSER=msedge`. Usar o smoke não substitui a autorização do projeto pelo cliente. Os snapshots locais de Playwright não entram no Git.
 
-Na validação Windows de 25/11/2026, os dois servidores passaram no smoke e a API local do Codex listou 58 skills da worktree, sem erro de reconhecimento. O Codex local ainda não carregava a camada MCP dessa worktree (projeto não confiável) e não havia CLI Claude no PATH. Isso não foi contornado nem foi feita alteração global.
+Na validação Windows de 25/11/2026, os dois servidores passaram no smoke e a API local do Codex reconheceu 59 skills da worktree, sem erros. O Codex ainda não carregava a configuração MCP local porque reconheceu o repositório Git principal como não confiável; a aprovação deve ser feita nesse repositório, não em cada worktree. Não havia CLI Claude no PATH. Não houve alteração global.
+
+**Impeccable:** bundle e engine fixados no manifesto. Para Windows x64, obtenha o artefato oficial pelo tag registrado, confira SHA-256 antes de executar e use o executável diretamente com `engine-probe`, `help` ou `detect <arquivo-local>`. A configuração versionada reconhece Blade e deixa o hook desligado. O engine não é versionado. Não execute `install`, `update`, `login` ou modos remotos como parte do smoke. A CLI lista as ações atuais (incluindo layout, audit, critique, document e polish); não presuma que aliases antigos são comandos independentes.
 
 ## Não instalados e condições para revisitar
 
-- **Impeccable:** origem oficial verificada. Já utilizado em outra sessão conforme coordenação; não verificado como instalado neste checkout. O bundle atual inclui launcher que obtém engine e ferramentas de navegador; pendente parecer completo sobre download, execução e hooks.
 - **Design Review / Web Design Guidelines:** referências localizadas. Auditoria manual de UI e Playwright substituem o uso imediato; não instalar cópia redundante nem consumir regra remota mutável sem validar licença e escopo.
 - **Taste Skill, Transitions.dev, Img2ThreeJS:** sem requisito de produto atual; pacotes maiores, distribuição/licença de assets ou runtimes adicionais não foram aprovados. Nenhuma dependência de animação foi colocada na aplicação.
 - **React Bits e shadcn MCP:** incompatíveis com o escopo atual Blade/CSS/JS; React/Next não foram adicionados. **LottieFiles Creator MCP:** opcional e não configurado, requer validação de autenticação, custo e dados enviados.
