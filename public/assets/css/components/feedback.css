@@ -11,6 +11,7 @@
   --motion-slow: 300ms;
   /* Ciclos de indicadores contínuos. */
   --motion-spin: 900ms;
+  --motion-spin-reduced: 2400ms;
   --motion-shimmer: 1500ms;
   --motion-indeterminate: 1400ms;
   /* Espera antes de mostrar um indicador, para respostas rápidas não piscarem. */
@@ -260,19 +261,19 @@ form[aria-busy="true"] { cursor: progress; }
 .gz-sync[data-state="error"] { color: var(--feedback-error); }
 
 @media (prefers-reduced-motion: reduce) {
-  .gz-spinner, .gz-busy-indicator::before, .gz-sync[data-state="running"] .gz-sync__icon {
-    animation: none;
+  /* Rotação pequena e contínua é o próprio sinal de espera, não um deslocamento na tela: com movimento reduzido ela
+     continua, só mais lenta, para o usuário não achar que a tela travou. Os demais efeitos param. */
+  .gz-spinner, .gz-busy-indicator::before, .gz-sync[data-state="running"] .gz-sync__icon,
+  .gz-circular.is-indeterminate > svg, .alert-pending .alert-icon {
+    animation-duration: var(--motion-spin-reduced);
   }
-  .gz-spinner { border-style: dotted; border-right-color: currentColor; }
-  .gz-busy-indicator::before { border-style: dotted; border-right-color: var(--busy-color, currentColor); }
   .gz-busy-indicator { opacity: 1; animation: none; }
   .gz-skeleton { animation: none; background: var(--skeleton-highlight); }
   .gz-reveal { animation: none; }
   .gz-progress__bar { transition: none; }
   .gz-progress.is-indeterminate .gz-progress__bar { width: 100%; opacity: .55; animation: none; }
   .gz-nav-progress.is-active { animation-duration: .01ms; }
-  .gz-circular.is-indeterminate > svg, .gz-status[data-state="processing"]::before { animation: none; }
+  .gz-status[data-state="processing"]::before { animation: none; }
   .gz-circular__value { transition: none; }
   .gz-overlay { opacity: 1; animation: none; }
-  .alert-pending .alert-icon { animation: none; }
 }

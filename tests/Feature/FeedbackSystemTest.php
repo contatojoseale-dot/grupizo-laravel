@@ -144,5 +144,7 @@ final class FeedbackSystemTest extends TestCase
         foreach (['.gz-spinner', '.gz-busy-indicator', '.gz-skeleton', '.gz-progress.is-indeterminate', '.gz-nav-progress', '.gz-circular', '.gz-overlay', '.gz-status'] as $selector) {
             self::assertStringContainsString($selector, $reduced, $selector);
         }
+        // Spinner e anel do botão não param: girar devagar é o que mostra que a tela não travou.
+        self::assertMatchesRegularExpression('/\\.gz-busy-indicator::before[^{]*\\{\\s*animation-duration: var\\(--motion-spin-reduced\\)/', $reduced);
     }
 }

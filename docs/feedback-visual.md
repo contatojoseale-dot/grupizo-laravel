@@ -171,8 +171,8 @@ pulsa só em `processing`.
 
 `<x-alert type="error|success|pending|info">mensagem</x-alert>`: o resultado de um formulário que recarregou a página
 (erro de validação, login bloqueado, sucesso ao salvar). Ícone Lucide por tipo (`circle-alert`, `circle-check`,
-`loader-circle`, `info`), `role="alert"` só no erro e `role="status"` nos demais; o ícone de `pending` gira, e para
-com movimento reduzido. Funciona no login e no painel. Não escreva `!`, `✓` ou `i` como ícone em texto: nos círculos
+`loader-circle`, `info`), `role="alert"` só no erro e `role="status"` nos demais; o ícone de `pending` gira (mais devagar
+com movimento reduzido). Funciona no login e no painel. Não escreva `!`, `✓` ou `i` como ícone em texto: nos círculos
 de nota, use `<x-lucide-… class="note-icon" />`.
 
 ### Central de tarefas
@@ -217,6 +217,7 @@ confirmação, status e link para a campanha. Quando uma tarefa termina com a p�
 | `--motion-base` | 200 ms | troca de estado, menus, conteúdo novo |
 | `--motion-slow` | 300 ms | barras, painéis e elementos maiores |
 | `--motion-spin` | 900 ms | uma volta do spinner |
+| `--motion-spin-reduced` | 2400 ms | uma volta do spinner com movimento reduzido |
 | `--motion-shimmer` | 1500 ms | ciclo do skeleton |
 | `--motion-indeterminate` | 1400 ms | ciclo da barra indeterminada |
 | `--feedback-delay` | 200 ms | espera antes de mostrar um indicador |
@@ -252,7 +253,8 @@ Todas as `transition` e `animation` do painel usam esses tokens (26 arquivos con
 - Progresso: `role="progressbar"` com `aria-valuenow` só quando há valor real; com rótulo (`aria-label`).
 - Status e toasts: `role="status"` (educado) ou `role="alert"` (erro); toasts pausam ao receber foco ou ponteiro.
 - Overlay: `inert` nos filhos da seção bloqueada.
-- Movimento reduzido: spinner e anel parados e pontilhados, skeleton estático, barra indeterminada vira faixa parada,
+- Movimento reduzido: spinner, anel do botão e ícones que giram continuam, mais lentos (`--motion-spin-reduced`, 2,4 s
+  por volta), para a espera não parecer tela travada; skeleton estático, barra indeterminada vira faixa parada,
   sem escala na troca do olho da senha, sem deslocamento no painel de tarefas.
 
 ## Integração com o backend
