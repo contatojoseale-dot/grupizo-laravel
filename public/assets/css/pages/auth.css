@@ -107,8 +107,11 @@
 .password-toggle { position: absolute; display: grid; place-items: center; width: 38px; right: 3px; inset-block: 3px; border: 0; color: var(--muted); background: transparent; }
 .password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Com a senha escondida, o olho aberto convida a mostrar; com a senha visível, o olho cortado convida a esconder. */
-.password-toggle .password-toggle-hide, .password-toggle[aria-pressed="true"] .password-toggle-show { display: none; }
-.password-toggle[aria-pressed="true"] .password-toggle-hide { display: block; }
+/* Os dois olhos ocupam a mesma célula e trocam com um esmaecer curto, para a mudança de estado ficar visível. */
+.password-toggle svg { grid-area: 1 / 1; transition: opacity 160ms ease-out, transform 160ms cubic-bezier(.16, 1, .3, 1); }
+.password-toggle .password-toggle-hide, .password-toggle[aria-pressed="true"] .password-toggle-show { opacity: 0; transform: scale(.7); }
+.password-toggle[aria-pressed="true"] .password-toggle-hide { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .password-toggle svg { transition-property: opacity; } }
 .password-toggle:hover { color: var(--blue); }
 .form-links { display: flex; justify-content: space-between; align-items: center; margin-top: -2px; font-size: 12px; }
 .form-links-end { justify-content: flex-end; }
