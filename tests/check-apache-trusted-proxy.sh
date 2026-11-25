@@ -24,24 +24,18 @@ mkdir "$work_dir/app"
 for dir in app bootstrap config database lang public resources routes storage vendor; do
     cp -a "$repo_root/$dir" "$work_dir/app/"
 done
-cat > "$work_dir/app/public/__proxy_probe.php" <<'PHP'
-<?php
+cat >> "$work_dir/app/routes/web.php" <<'PHP'
 
-require __DIR__ . '/../vendor/autoload.php';
-$app = require __DIR__ . '/../bootstrap/app.php';
-$app->booted(static function (): void {
-    Illuminate\Support\Facades\Route::get('/__proxy_probe.php', static function (
-        Illuminate\Http\Request $request,
-        App\Domain\Security\RequestFingerprint $fingerprint
-    ) {
-        return response()->json([
-            'peer' => $request->server('REMOTE_ADDR'),
-            'visitor' => $fingerprint->ip($request),
-            'secure' => $request->isSecure(),
-        ]);
-    });
+Illuminate\Support\Facades\Route::get('/__proxy_probe', static function (
+    Illuminate\Http\Request $request,
+    App\Domain\Security\RequestFingerprint $fingerprint
+) {
+    return response()->json([
+        'peer' => $request->server('REMOTE_ADDR'),
+        'visitor' => $fingerprint->ip($request),
+        'secure' => $request->isSecure(),
+    ]);
 });
-$app->handleRequest(Illuminate\Http\Request::capture());
 PHP
 
 docker network create --internal "$network" >/dev/null
@@ -83,7 +77,7 @@ fi
 visitor=203.0.113.42
 tunnel_headers=(-H "CF-Connecting-IP: $visitor" -H "X-Forwarded-For: $visitor" -H 'X-Forwarded-Proto: https')
 caddy_ip="$(ip "$caddy")"
-probe="$(request "$edge" __proxy_probe.php "${tunnel_headers[@]}")"
+probe="$(request "$edge" __proxy_probe "${tunnel_headers[@]}")"
 echo "Trusted peer probe: $probe"
 jq -e --arg peer "$caddy_ip" --arg visitor "$visitor" \
     '.peer == $peer and .visitor == $visitor and .secure == true' <<< "$probe"
@@ -91,7 +85,7 @@ location="$(request "$edge" dashboard "${tunnel_headers[@]}" -o /dev/null -w '%{
 echo "Trusted peer redirect: $location"
 test "$location" = 'https://grupizo.test/login'
 
-probe="$(request "$app" __proxy_probe.php)"
+probe="$(request "$app" __proxy_probe)"
 echo "Direct Caddy probe: $probe"
 jq -e --arg peer "$caddy_ip" --arg visitor "$(ip "$app")" \
     '.peer == $peer and .visitor == $visitor and .secure == false' <<< "$probe"
