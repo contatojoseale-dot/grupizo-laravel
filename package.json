@@ -1,0 +1,13 @@
+{
+  "name": "grupizo-development",
+  "private": true,
+  "scripts": {
+    "check:mcp": "node scripts/development/check-mcp.mjs",
+    "duplication": "jscpd app resources/views routes public/assets/js public/assets/css",
+    "playwright:mcp": "playwright-mcp --isolated --headless --allowed-origins \"http://localhost:8080;http://127.0.0.1:8080;http://localhost:8000;http://127.0.0.1:8000\""
+  },
+  "devDependencies": {
+    "@playwright/mcp": "0.0.86",
+    "jscpd": "5.4.3"
+  }
+}

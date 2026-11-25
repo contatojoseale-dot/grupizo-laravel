@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "repo": "jeffallan/claude-skills",
+      "ref": "d98d06edb54c25cfb94017c0ef830342a34a43ba",
+      "license": "MIT",
+      "skills": {
+        "laravel-specialist": "plugin/skills/laravel-specialist"
+      }
+    },
+    {
+      "repo": "kucherenko/jscpd",
+      "ref": "28d2236026990badcabbd3ae3f73171b78cf77b1",
+      "license": "MIT",
+      "skills": {
+        "jscpd": "skills/jscpd",
+        "dry-refactoring": "skills/dry-refactoring",
+        "codebase-refactoring": "skills/codebase-refactoring"
+      }
+    },
+    {
+      "repo": "davila7/claude-code-templates",
+      "ref": "8b71cff92cc556445c81313f8976933700dd4d6b",
+      "license": "MIT",
+      "skills": {
+        "software-architecture": "cli-tool/components/skills/development/software-architecture"
+      }
+    },
+    {
+      "repo": "AsyrafHussin/agent-skills",
+      "ref": "1aa0ff717c10309226c9e678f00873976450fd76",
+      "license": "MIT",
+      "skills": {
+        "php-best-practices": "skills/php-best-practices",
+        "laravel-database-optimization": "skills/laravel-database-optimization",
+        "laravel-queues": "skills/laravel-queues",
+        "laravel-testing": "skills/laravel-testing",
+        "api-design-patterns": "skills/api-design-patterns",
+        "code-slop": "skills/code-slop",
+        "technical-debt": "skills/technical-debt",
+        "clean-code-principles": "skills/clean-code-principles",
+        "project-docs": "skills/project-docs",
+        "git-workflow": "skills/git-workflow",
+        "prd-writing": "skills/prd-writing",
+        "seo-best-practices": "skills/seo-best-practices",
+        "e2e-playwright-testing": "skills/e2e-playwright-testing",
+        "laravel-owasp-security": "skills/laravel-owasp-security"
+      }
+    },
+    {
+      "repo": "wshobson/agents",
+      "ref": "c96b5f6552dba32e4492307493ee613581430715",
+      "license": "MIT",
+      "skills": {
+        "secrets-management": "plugins/cicd-automation/skills/secrets-management",
+        "sql-optimization-patterns": "plugins/developer-essentials/skills/sql-optimization-patterns",
+        "database-migration": "plugins/framework-migration/skills/database-migration",
+        "error-handling-patterns": "plugins/developer-essentials/skills/error-handling-patterns",
+        "dependency-upgrade": "plugins/framework-migration/skills/dependency-upgrade",
+        "interaction-design": "plugins/ui-design/skills/interaction-design",
+        "github-actions-templates": "plugins/cicd-automation/skills/github-actions-templates",
+        "deployment-pipeline-design": "plugins/cicd-automation/skills/deployment-pipeline-design",
+        "prometheus-configuration": "plugins/observability-monitoring/skills/prometheus-configuration",
+        "grafana-dashboards": "plugins/observability-monitoring/skills/grafana-dashboards",
+        "distributed-tracing": "plugins/observability-monitoring/skills/distributed-tracing",
+        "cost-optimization": "plugins/cloud-infrastructure/skills/cost-optimization"
+      }
+    },
+    {
+      "repo": "dylantarre/animation-principles",
+      "ref": "83597134ba8ff59838270f94d7ac7282ffa3b54d",
+      "license": "MIT",
+      "skills": {
+        "loading-states": "skills/05-by-animation-type/loading-states"
+      }
+    },
+    {
+      "repo": "LottieFiles/motion-design-skill",
+      "ref": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
+      "license": "MIT",
+      "skills": {
+        "motion-design": "skills/motion-design"
+      }
+    },
+    {
+      "repo": "greensock/gsap-skills",
+      "ref": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "license": "MIT",
+      "skills": {
+        "gsap-core": "skills/gsap-core",
+        "gsap-timeline": "skills/gsap-timeline",
+        "gsap-scrolltrigger": "skills/gsap-scrolltrigger",
+        "gsap-plugins": "skills/gsap-plugins",
+        "gsap-utils": "skills/gsap-utils",
+        "gsap-performance": "skills/gsap-performance"
+      }
+    },
+    {
+      "repo": "anthropics/skills",
+      "ref": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "license": "Apache-2.0 (skill)",
+      "skills": {
+        "frontend-design": "skills/frontend-design"
+      }
+    },
+    {
+      "repo": "docker/skills",
+      "ref": "5cf37e721e6190622b4dc2d81d4cd7f15933ee9c",
+      "license": "Apache-2.0",
+      "skills": {
+        "docker-project-foundations": "skills/docker-project-foundations",
+        "docker-build-strategies": "skills/docker-build-strategies",
+        "docker-compose-patterns": "skills/docker-compose-patterns"
+      }
+    },
+    {
+      "repo": "cloudflare/skills",
+      "ref": "ff191de7d903788eceaf516a514ae7d3b56b924a",
+      "license": "Apache-2.0",
+      "skills": {
+        "cloudflare": "skills/cloudflare"
+      }
+    }
+  ]
+}

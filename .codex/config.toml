@@ -1,0 +1,20 @@
+[mcp_servers.laravel-boost]
+command = "php"
+args = ["artisan", "boost:mcp"]
+enabled_tools = ["search-docs"]
+
+[mcp_servers.laravel-boost.env]
+APP_ENV = "local"
+APP_DEBUG = "false"
+BOOST_ENABLED = "true"
+DB_CONNECTION = "sqlite"
+DB_DATABASE = ":memory:"
+DB_URL = ""
+CACHE_STORE = "array"
+SESSION_DRIVER = "array"
+QUEUE_CONNECTION = "sync"
+MAIL_MAILER = "array"
+
+[mcp_servers.playwright]
+command = "node"
+args = ["node_modules/@playwright/mcp/cli.js", "--isolated", "--headless", "--allowed-origins", "http://localhost:8080;http://127.0.0.1:8080;http://localhost:8000;http://127.0.0.1:8000"]
