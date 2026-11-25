@@ -25,15 +25,14 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code | 2026-11-25 12:02 | `claude/admiring-galileo-gxz1s2` | `public/assets/js/feedback.js`, `toasts.js`, `components/feedback.css`, `resources/views/components/feedback`, botões de envio nas views, `lang/*/common.php`, nova área `app/Domain/Tasks` | Fases 1 a 7 de `docs/plano-feedback-visual.md` (botões com texto, componentes, demo, áreas assíncronas, microinterações, navegação, central de tarefas) |
 
 ## Perguntas abertas
 
 Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e move para o Diário.
 
-- **Claude Code, 2026-11-25 04:27:** importação de CSV de contatos e sincronização de grupos rodam dentro da
-  requisição. Não há worker de fila no `docker/` (`queue:work`), então não dá para mandá-las para segundo plano sem
-  subir esse processo na VPS. Quer que a gente adicione o worker de fila na troca da VPS e mova essas operações para
-  jobs? O repositório atual também as faz na requisição.
+- **Claude Code, 2026-11-25 04:27 (respondida em 2026-11-25 12:02):** worker de fila na VPS. Resposta da pessoa: deixar
+  para a troca da VPS; até lá CSV e sincronização de grupos continuam na requisição, com feedback visual.
 
 ## Diário
 
