@@ -94,6 +94,10 @@ return [
         'name_length' => 'Asigna a la campaña un nombre de entre 2 y 120 caracteres.',
         'not_found' => 'No se ha encontrado la campaña.',
         'action_failed' => 'No se ha podido completar esta acción en este momento. Vuelve a intentarlo dentro de unos instantes.',
+        'contact_tag_not_owned' => 'La etiqueta seleccionada no pertenece a este cliente.',
+        'monitor_community_required' => 'Selecciona al menos una Comunidad para supervisar.',
+        'monitor_community_not_owned' => 'Una de las Comunidades seleccionadas no pertenece a la campaña.',
+        'engagement_participant_unavailable' => 'Participante no disponible para esta campaña.',
     ],
     'success' => [
         'updated' => 'Campaña actualizada.',

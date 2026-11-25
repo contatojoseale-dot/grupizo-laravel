@@ -80,6 +80,10 @@ return [
         'name_length' => 'Give the campaign a name between 2 and 120 characters.',
         'not_found' => 'Campaign not found.',
         'action_failed' => 'We could not complete this action right now. Please try again in a few moments.',
+        'contact_tag_not_owned' => 'The selected tag does not belong to this client.',
+        'monitor_community_required' => 'Select at least one Community to monitor.',
+        'monitor_community_not_owned' => 'One of the selected Communities does not belong to this campaign.',
+        'engagement_participant_unavailable' => 'Participant is not available for this campaign.',
     ],
     'success' => [
         'updated' => 'Campaign updated.',
