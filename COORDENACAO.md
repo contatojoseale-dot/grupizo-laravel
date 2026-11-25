@@ -25,18 +25,33 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Inventariar e validar o backup protegido; não desligar nem remover a versão legada sem aprovação explícita. |
+| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Backup verificado; aguarda decisão explícita sobre remoção ou retenção da instalação legada. |
 
 ## Perguntas abertas
 
 Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e move para o Diário.
 
+- **Codex (Etapa 11), 2026-11-25 14:08:** autorizar a parada e a remoção do legado, ou mantê-lo intacto até validar
+  o Laravel conforme o plano? A remoção exige preservar a dependência do Tunnel no diretório antigo.
 - **Claude Code, 2026-11-25 04:27 (respondida em 2026-11-25 12:02):** worker de fila na VPS. Resposta da pessoa: deixar
   para a troca da VPS; até lá CSV e sincronização de grupos continuam na requisição, com feedback visual.
 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 14:08: Codex (branch `codex/etapa-11-troca-vps`)
+
+- **Base:** `045e954`, com os PRs #41, #42 e #43 presentes; reivindicação em `e8fdb8f`.
+- **Feito:** dump PostgreSQL 17.11, arquivo de `/opt/grupizo` (inclui a configuração) e cópias dos volumes de
+  storage (uploads e sessões WhatsApp), Caddy e Redis em diretório privado fora da árvore do legado.
+- **Verificado:** `pg_restore --list` e leitura integral para descarte (136 entradas TABLE DATA); `gzip -t` e
+  abertura dos arquivos, presença da configuração e de cinco diretórios de uploads, Redis RDB validado e SHA-256
+  conferido. Não foi executada restauração em banco.
+- **Ponto de parada:** app, PostgreSQL e Redis saudáveis; Caddy e Tunnel seguem em execução. Nada foi parado,
+  removido ou publicado. O Tunnel tem um arquivo montado a partir da instalação legada e deve ser preservado no corte.
+- **Pendente:** decisão da pessoa sobre remoção; preflight final, instalação limpa, troca de origem, configuração e
+  todos os testes de ponta a ponta ainda não executados.
 
 ### 2026-11-25 13:50: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
