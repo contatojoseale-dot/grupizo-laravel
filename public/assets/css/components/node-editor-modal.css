@@ -57,7 +57,7 @@
 .node-editor-config-scroll > [hidden] { display: none !important; }
 .node-editor-config-scroll .node-inspector-section { display: grid; gap: 14px; padding: 20px 22px; border: 0; border-bottom: 1px solid var(--node-editor-border); }
 .node-editor-config-scroll .node-inspector-section:last-child { border-bottom: 0; }
-.node-settings-section > h3 { margin: 0 0 2px; color: var(--node-editor-text-muted); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.node-settings-section > h3 { margin: 0 0 2px; color: var(--node-editor-text-muted); font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .node-settings-inline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, .45fr); gap: 10px; }
 .node-editor-data-panel.is-input { position: relative; display: grid; grid-template-rows: 48px 48px 39px minmax(0, 1fr) 36px; }
 .node-editor-data-panel.is-output { position: relative; display: grid; grid-template-rows: 48px minmax(0, 1fr); }

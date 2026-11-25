@@ -10,7 +10,7 @@
 .campaign-broadcasts-item.is-revoked .campaign-polls-item-copy strong{color:#8fa2b4;text-decoration:line-through;text-decoration-color:rgba(143,162,180,.5)}
 .campaign-polls-status.is-revoked{border-color:rgba(148,163,184,.26);color:#b6c3d1;background:rgba(148,163,184,.08)}
 
-.campaign-broadcast-menu-button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;color:#9cb0c0;background:transparent;font:800 17px/1 Manrope,sans-serif;letter-spacing:.06em;cursor:pointer}
+.campaign-broadcast-menu-button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;color:#9cb0c0;background:transparent;font:600 17px/1 Manrope,sans-serif;letter-spacing:.06em;cursor:pointer}
 .campaign-broadcast-menu-button:hover,.campaign-broadcast-menu-button:focus-visible,.campaign-broadcast-menu-button[aria-expanded="true"]{border-color:rgba(148,163,184,.24);color:#e6f3fa;background:rgba(148,163,184,.08);outline:0}
 .campaign-broadcast-menu{position:absolute;z-index:5;top:calc(100% - 10px);right:12px;display:grid;min-width:190px;padding:6px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:#121b27;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .campaign-broadcast-menu[hidden]{display:none}
@@ -34,7 +34,7 @@
 .campaign-broadcast-detail .campaign-broadcast-phone{justify-self:end}
 .campaign-broadcast-detail [data-broadcast-detail-text]{white-space:pre-wrap;overflow-wrap:anywhere}
 .campaign-broadcast-detail [data-broadcast-detail-text]:empty{display:none}
-:root .campaign-polls-dialog .campaign-broadcast-revoke,:root[data-theme] .dashboard-body .campaign-polls-dialog .campaign-broadcast-revoke{min-height:38px;padding:0 14px;border:1px solid var(--campaign-status-error-border,rgba(251,113,133,.3));border-radius:10px;color:var(--campaign-status-error-color,#ffb1ba);background:var(--campaign-status-error-bg,rgba(244,63,94,.08));font:800 12px Manrope,sans-serif;cursor:pointer}
+:root .campaign-polls-dialog .campaign-broadcast-revoke,:root[data-theme] .dashboard-body .campaign-polls-dialog .campaign-broadcast-revoke{min-height:38px;padding:0 14px;border:1px solid var(--campaign-status-error-border,rgba(251,113,133,.3));border-radius:10px;color:var(--campaign-status-error-color,#ffb1ba);background:var(--campaign-status-error-bg,rgba(244,63,94,.08));font:600 12px Manrope,sans-serif;cursor:pointer}
 .campaign-broadcast-revoke-confirm{border-color:#e11d48;background:#e11d48}
 
 @media (max-width:900px){.campaign-broadcast-detail-body{grid-template-columns:1fr}.campaign-broadcast-detail .campaign-broadcast-phone{justify-self:center}}

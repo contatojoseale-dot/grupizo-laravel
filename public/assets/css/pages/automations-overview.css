@@ -4,7 +4,7 @@
  * isolado em automation-graph.css e os modais-base em automations.css.
  */
 
-.automations-main { width: min(1540px, calc(100% - 56px)); padding: 38px 0 80px; }
+.automations-main { box-sizing: border-box; width: min(100%, 1560px); min-width: 0; padding: 38px clamp(28px, 4vw, 72px) 80px; }
 .automations-hero { align-items: flex-end; margin-bottom: 25px; }
 .automations-hero h1 { margin: 7px 0; font-size: clamp(34px, 3.2vw, 48px); }
 .automation-new-button { min-height: 44px; border-radius: 10px; }
@@ -76,7 +76,7 @@
 .automation-folder-row .automation-folder-link { padding-right: 3px; }
 .automation-folder-more { width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: #758299; font-size: 16px; }
 .automation-folder-more:hover { background: rgba(255, 255, 255, .055); color: #fff; }
-.automation-folder-create { width: 100%; min-height: 37px; margin-top: 11px; font-size: 10px; font-weight: 800; }
+.automation-folder-create { width: 100%; min-height: 37px; margin-top: 11px; font-size: 10px; font-weight: 600; }
 .automation-folder-create span { margin-right: 6px; font-size: 15px; }
 .automation-library-content { min-width: 0; padding: 17px; }
 
@@ -122,7 +122,7 @@
   border-top: 1px solid rgba(123, 142, 172, .16);
 }
 .automation-pagination p { margin: 0; color: #748298; font-size: 10px; }
-.automation-pagination p strong { color: #c4cfdf; font-weight: 800; }
+.automation-pagination p strong { color: #c4cfdf; font-weight: 600; }
 .automation-pagination-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
 .automation-pagination-links a {
   min-width: 34px;
@@ -137,7 +137,7 @@
   background: rgba(255, 255, 255, .025);
   color: #aeb9ca;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   transition: border-color .16s ease, background .16s ease, color .16s ease;
 }
 .automation-pagination-links a:hover { border-color: rgba(58, 123, 255, .46); background: rgba(58, 123, 255, .08); color: #fff; }
@@ -178,7 +178,7 @@
 }
 
 @media (max-width: 780px) {
-  .automations-main { width: calc(100% - 26px); padding-top: 26px; }
+  .automations-main { width: 100%; padding: 26px 16px 60px; }
   .automations-hero { align-items: flex-start; }
   .automation-summary { grid-template-columns: 1fr 1fr; }
   .automation-summary > article { border-bottom: 1px solid var(--line); }
@@ -224,7 +224,7 @@
   background: rgba(255, 255, 255, .025);
   color: #c4cedc;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .automation-folder-top-button:hover { border-color: rgba(58, 123, 255, .44); background: rgba(58, 123, 255, .075); color: #fff; }
 .automation-folder-top-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -240,12 +240,12 @@
   background: rgba(58, 123, 255, .07);
   color: #a9c5ff;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .automation-folder-back svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .automation-folder-back:hover { border-color: rgba(58, 123, 255, .5); background: rgba(58, 123, 255, .12); color: #d8e6ff; }
 .automation-inline-list { display: grid; gap: 8px; }
-.automation-list-label { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 5px 2px 1px; color: #7e8ba0; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.automation-list-label { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 5px 2px 1px; color: #7e8ba0; font-size: 9px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .automation-list-label small { color: #5f6d82; font-size: 8px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .automation-workflows-label { margin-top: 14px; }
 .automation-inline-list > .automation-workflows-label:first-child { margin-top: 2px; }

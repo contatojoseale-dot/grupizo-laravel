@@ -32,7 +32,7 @@
 .worker-node > header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .worker-node h3{margin:0;color:#edf4fd;font:700 15px Sora,sans-serif}
 .worker-node > header p{margin:4px 0 0;color:#74869c;font-size:11px}
-.worker-state{flex:0 0 auto;padding:5px 10px;border:1px solid #344154;border-radius:999px;color:#9fb0c4;font-size:10px;font-weight:800;text-transform:uppercase}
+.worker-state{flex:0 0 auto;padding:5px 10px;border:1px solid #344154;border-radius:999px;color:#9fb0c4;font-size:10px;font-weight:600;text-transform:uppercase}
 .worker-node.is-online .worker-state{border-color:rgba(52,211,153,.35);background:rgba(16,185,129,.1);color:#91e8c4}
 .worker-node.is-offline .worker-state{border-color:rgba(251,113,133,.35);background:rgba(244,63,94,.08);color:#ffb1ba}
 .worker-node.is-pending .worker-state{border-color:rgba(96,165,250,.35);background:rgba(59,130,246,.1);color:#a9ceff}
@@ -55,13 +55,13 @@
 .worker-note.is-warning{border-color:rgba(251,191,36,.35);background:rgba(245,158,11,.08);color:#f2d58d}
 .worker-note .mcp-address{margin-top:8px}
 .worker-node > footer{display:flex;justify-content:flex-end}
-.worker-revoke{min-height:34px;padding:0 13px;border:1px solid #6a3743;border-radius:9px;background:transparent;color:#ff9dac;font:800 11px Manrope,sans-serif;cursor:pointer}
+.worker-revoke{min-height:34px;padding:0 13px;border:1px solid #6a3743;border-radius:9px;background:transparent;color:#ff9dac;font:600 11px Manrope,sans-serif;cursor:pointer}
 .worker-revoke:hover{background:#2b171d}
 
 .workers-numbers{display:grid;margin:0;padding:6px 24px 14px;list-style:none}
 .workers-numbers li{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #1f2a38}
 .workers-numbers li:last-child{border-bottom:0}
-.workers-number-avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#17202b;color:#9fc0ff;font:800 14px Sora,sans-serif}
+.workers-number-avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#17202b;color:#9fc0ff;font:600 14px Sora,sans-serif}
 .workers-numbers strong{display:block;overflow:hidden;color:#edf4fd;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
 .workers-numbers small{color:#74869c;font-size:11px}
 .workers-route{padding:5px 10px;border:1px solid #344154;border-radius:999px;color:#9fb0c4;font-size:11px;font-weight:700;white-space:nowrap}
