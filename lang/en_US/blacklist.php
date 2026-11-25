@@ -70,6 +70,11 @@ return [
         'removed' => 'Person removed from the blocklist.',
     ],
     'errors' => [
+        'phone_invalid' => 'Enter a valid phone number with area code and country code.',
+        'phone_lookup_invalid' => 'Invalid phone number.',
+        'name_too_long' => 'The name can have at most 120 characters.',
+        'reason_too_long' => 'The reason can have at most 240 characters.',
+        'confirm_failed' => 'We could not confirm the blocklist.',
         'not_found' => 'This entry was not found in your blocklist.',
         'unknown_action' => 'Unrecognized action.',
         'action_failed' => 'We couldn’t complete this action right now. Please try again in a few moments.',

@@ -12,6 +12,13 @@ return [
         ],
     ],
     'errors' => [
+        'page_invalid' => 'Invalid contacts page.',
+        'tag_name_too_long' => 'Give the tag a name of up to 60 characters.',
+        'client_not_found' => 'Client not found.',
+        'tag_not_found' => 'Tag not found.',
+        'name_invalid' => 'Enter a valid name of up to 120 characters.',
+        'contact_not_authorized' => 'Contact not authorized.',
+        'contact_changed' => 'The contact was changed. Check it again before editing.',
         'csv_required' => 'Choose a CSV file to import.',
         'csv_size' => 'Upload a CSV file up to 2 MB.',
         'file_invalid' => 'We couldn\'t validate the uploaded file.',

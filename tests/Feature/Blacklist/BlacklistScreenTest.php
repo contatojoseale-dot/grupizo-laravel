@@ -123,6 +123,18 @@ final class BlacklistScreenTest extends TestCase
         self::assertSame(0, DB::table('user_blacklist')->count());
     }
 
+    public function testDomainMessagesFollowTheUsersLanguage(): void
+    {
+        $workspace = $this->workspace();
+        $workspace['owner']->forceFill(['locale' => 'en-US'])->save();
+
+        $this->actingAs($workspace['owner'])
+            ->from(route('blacklist.index'))
+            ->post(route('blacklist.update'), ['action' => 'add', 'phone' => '123'])
+            ->assertSessionHasErrors(['action' => 'Enter a valid phone number with area code and country code.']);
+        self::assertSame(0, DB::table('user_blacklist')->count());
+    }
+
     public function testRemovingAnEntryAndUnknownEntries(): void
     {
         $workspace = $this->workspace();

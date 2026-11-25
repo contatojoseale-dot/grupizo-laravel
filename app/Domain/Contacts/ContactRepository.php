@@ -132,7 +132,7 @@ final class ContactRepository
         }
 
         if (count($contactIds) > 100 || array_filter($contactIds, static fn (mixed $id): bool => !is_int($id) || $id < 1) !== []) {
-            throw new InvalidArgumentException('Página de contatos inválida.');
+            throw new InvalidArgumentException((string) __('contacts.errors.page_invalid'));
         }
 
         /** @var list<int> $validIds */
@@ -162,13 +162,13 @@ final class ContactRepository
     {
         $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
         if (self::stringLength($name) < 1 || self::stringLength($name) > 60 || preg_match('/[\p{C}]/u', $name) === 1) {
-            throw new LogicException('Dê à tag um nome de até 60 caracteres.');
+            throw new LogicException((string) __('contacts.errors.tag_name_too_long'));
         }
 
         $ownership = $this->pdo()->prepare('SELECT 1 FROM effective_client_access WHERE client_id = :client_id AND user_id = :user_id');
         $ownership->execute(['client_id' => $clientId, 'user_id' => $userId]);
         if ($ownership->fetchColumn() === false) {
-            throw new LogicException('Cliente não encontrado.');
+            throw new LogicException((string) __('contacts.errors.client_not_found'));
         }
 
         $statement = $this->pdo()->prepare(
@@ -437,7 +437,7 @@ final class ContactRepository
 
         $validName = self::validName($name, $phone);
         if ($validName === null) {
-            throw new LogicException('Informe um nome válido de até 120 caracteres.');
+            throw new LogicException((string) __('contacts.errors.name_invalid'));
         }
 
         $update = $this->pdo()->prepare(
@@ -466,16 +466,16 @@ final class ContactRepository
         $lookup->execute(['contact_id' => $contactId, 'client_id' => $clientId, 'user_id' => $userId]);
         $contact = $lookup->fetch(PDO::FETCH_ASSOC);
         if (!is_array($contact)) {
-            throw new DomainException('Contato não autorizado.');
+            throw new DomainException((string) __('contacts.errors.contact_not_authorized'));
         }
 
         $validName = self::validName($name, (string) $contact['phone_normalized']);
         if ($validName === null) {
-            throw new InvalidArgumentException('Informe um nome válido de até 120 caracteres.');
+            throw new InvalidArgumentException((string) __('contacts.errors.name_invalid'));
         }
 
         if ((string) ($contact['name'] ?? '') !== $expectedName) {
-            throw new DomainException('O contato foi alterado. Consulte-o novamente antes de editar.');
+            throw new DomainException((string) __('contacts.errors.contact_changed'));
         }
 
         if ($validName === $expectedName) {
@@ -495,7 +495,7 @@ final class ContactRepository
             'user_id' => $userId,
         ]);
         if ($update->rowCount() !== 1) {
-            throw new DomainException('O contato foi alterado. Consulte-o novamente antes de editar.');
+            throw new DomainException((string) __('contacts.errors.contact_changed'));
         }
 
         return true;
@@ -798,11 +798,11 @@ final class ContactRepository
         $ownership = $this->pdo()->prepare('SELECT 1 FROM effective_client_access WHERE client_id = :client_id AND user_id = :user_id');
         $ownership->execute(['client_id' => $clientId, 'user_id' => $userId]);
         if ($ownership->fetchColumn() === false) {
-            throw new LogicException('Cliente não encontrado.');
+            throw new LogicException((string) __('contacts.errors.client_not_found'));
         }
 
         if ($tagId !== null && !$this->tagOwnedByClient($tagId, $clientId, $userId)) {
-            throw new LogicException('Tag não encontrada.');
+            throw new LogicException((string) __('contacts.errors.tag_not_found'));
         }
 
         /** @var array{found: int, new: int, updated: int, skipped: int} $result */
@@ -868,7 +868,7 @@ final class ContactRepository
     private function bulkTagLocked(int $clientId, int $userId, array $contactIds, int $tagId, bool $remove): int
     {
         if (!$this->tagOwnedByClient($tagId, $clientId, $userId)) {
-            throw new LogicException('Tag não encontrada.');
+            throw new LogicException((string) __('contacts.errors.tag_not_found'));
         }
 
         $owned = $this->ownedContactIds($clientId, $userId, $contactIds);
