@@ -26,16 +26,36 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code | 2026-11-25 04:10 | `claude/busy-hamilton-xjna5f` | configs do Laravel Boost (`boost.json`, `.mcp.json`, guidelines) | Parado: falta só `php artisan boost:install` (ver Diário de 2026-11-25 05:00) |
+| Claude Code | 2026-11-25 05:10 | `claude/busy-hamilton-xjna5f` | `docs/arquitetura/` (depois, as etapas aprovadas do plano) | Auditoria de arquitetura entregue; aguardando aprovação antes de mexer em código |
 
 ## Perguntas abertas
 
 Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e move para o Diário.
 
-- Nenhuma.
+- **Claude Code, 2026-11-25 05:10:** aprovação do plano de `docs/arquitetura/auditoria-2026-11-25.md` (seção 6):
+  quais etapas seguir; como o original executa automações, aprovações do MCP, workflows e domínios (não há executor
+  no Laravel); o que fazer com as classes de e-mail sem tela; onde registrar os padrões (`AGENTS.md` sugerido).
 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 05:10: Claude Code (branch `claude/busy-hamilton-xjna5f`)
+
+- **Pedido da pessoa:** auditoria completa de arquitetura, sem alterar código antes de aprovar o plano.
+- **Feito:** `docs/arquitetura/auditoria-2026-11-25.md` com diagnóstico, gravidade, riscos, arquitetura proposta e
+  plano em 13 etapas. Nenhum arquivo de código mudou.
+- **Achado mais grave (leia antes de mexer em automações ou no MCP):** `AutomationEngine`, `McpApprovedExecution::
+  processOne` e mais 19 `processOne` de workflows não têm chamador em produção; não há worker para eles nem tarefas
+  agendadas (`routes/console.php` vazio). O `queue-worker` e o `scheduler` do `compose.vps.yaml` não têm o que fazer.
+  Confirmar no original antes de portar.
+- **Outros pontos:** 61 testes fora do Larastan (`phpstan.neon`); 877 `app(X::class)` no domínio; sidebar e
+  settings-nav recalculam `ensureForUser` no Blade; predicado `effective_client_access` copiado 150 vezes;
+  `Groups/CommunityCreationService` e `CommunityImportService` sem uso e duplicados.
+- **Como foi medido:** jscpd (saúde 43 D, 9,86% de duplicação), tokenizer do PHP para tamanho de métodos, grafo de
+  dependências por `use`, busca de consultas em laços. Larastan pelo CI (execução 257 verde); Boost não instalado
+  (rede da sessão).
+- **Próximo passo:** esperar a resposta da pessoa (Perguntas abertas). Depois, a etapa 0 (rede de segurança).
 
 ### 2026-11-25 05:00: Claude Code (branch `claude/busy-hamilton-xjna5f`)
 
