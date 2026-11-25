@@ -7,8 +7,10 @@ namespace Tests\Feature\Automations;
 use App\Domain\Automations\AutomationCatalog;
 use App\Domain\Automations\AutomationRepository;
 use App\Domain\Clients\ClientContext;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\CampaignFixtures;
 use Tests\Support\TruncatesDatabase;
 use Tests\TestCase;
@@ -77,6 +79,33 @@ final class AutomationEditorApiTest extends TestCase
 
         $this->asOwner($workspace)->postJson('/api/automation-node-run.php', ['automation_id' => $automationId, 'node_id' => '1-invalido'])
             ->assertStatus(422)->assertJson(['error' => __('automations.api.invalid_node')]);
+    }
+
+    #[TestWith(['pt-BR', 'Execução inválida.', 'Esta execução não foi encontrada.'])]
+    #[TestWith(['en-US', 'Invalid execution.', 'This execution was not found.'])]
+    #[TestWith(['es-ES', 'Ejecución no válida.', 'No se ha encontrado esta ejecución.'])]
+    public function testExecutionStreamErrorsUseTheAccountLocale(string $locale, string $invalid, string $missing): void
+    {
+        [$workspace, $automationId] = $this->setUpAutomation();
+        $workspace['owner']->update(['locale' => $locale]);
+
+        $this->asOwner($workspace)->get('/api/automation-execution-stream.php')
+            ->assertNotFound()->assertHeader('Content-Type', 'text/event-stream; charset=UTF-8')
+            ->assertContent("event: stream.error\ndata: " . json_encode(['message' => $invalid], JSON_UNESCAPED_UNICODE) . "\n\n");
+        $this->asOwner($workspace)->get('/api/automation-execution-stream.php?automation_id=' . $automationId . '&execution_id=999999')
+            ->assertNotFound()
+            ->assertContent("event: stream.error\ndata: " . json_encode(['message' => $missing], JSON_UNESCAPED_UNICODE) . "\n\n");
+    }
+
+    #[TestWith(['pt-BR', 'Selecione um cliente antes de testar o webhook.'])]
+    #[TestWith(['en-US', 'Select a client before testing the webhook.'])]
+    #[TestWith(['es-ES', 'Selecciona un cliente antes de probar el webhook.'])]
+    public function testWebhookTestWithoutAClientUsesTheAccountLocale(string $locale, string $message): void
+    {
+        $user = User::factory()->create(['locale' => $locale]);
+
+        $this->actingAs($user)->getJson('/api/automation-webhook-test.php?automation_id=1')
+            ->assertUnprocessable()->assertExactJson(['ok' => false, 'error' => $message]);
     }
 
     public function testWebhookTestListeningCanStartAndStop(): void
