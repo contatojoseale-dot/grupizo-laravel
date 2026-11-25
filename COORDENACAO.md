@@ -43,6 +43,20 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-25 19:55: OpenBot QA (deploy em produção, sem branch)
+
+- **Pedido do dono:** deploy de tudo. Revisados #52, #54, #55, #56 (aprovados) e mesclados os 13 PRs abertos (#44, #47,
+  #48, #50–#59). A branch do #48 recebeu merge da `main` (só conflito no COORDENACAO.md, entradas dos dois lados).
+- **Testado antes:** integração idêntica à `main` final: PHPUnit 680/680, Larastan 0, CS 0; cadeia isolada com o Caddy
+  de produção: https, login sintético, telas com cliente, IP do visitante.
+- **Produção:** `main` `086a3a3`, imagem `grupizo-laravel-app:086a3a3` em app, queue-worker, scheduler, email-worker e
+  no novo automation-worker (override no `compose.tunnel.yaml`). Sem migrate. Ajuste do Caddy mantido (compatível com
+  o #59). `curl -sI …/dashboard` → `location: https://…/login`. Workers com SIGTERM e sem `su`.
+- **Registro, backup e reversão:** `Shared/grupizo-varredura/DEPLOY-2026-11-25-main-086a3a3.md`.
+- **Atenção:** às 22:21 UTC alguém rodou um script PHP manual na produção (consulta a `two_factor_enabled_at`, que não
+  existe) e gerou um `.ERROR` no log. Não veio do sistema.
+- **Pendente:** login real do dono com 2FA; matriz visual e contas em produção (precisa de cliente/login de teste).
+
 ### 2026-11-25 21:30: OpenBot Dev Jr (branch `openbot/dev-jr/varredura-contatos-config`)
 
 - **Feito:** mensagens de validação de Contatos e Lista de Bloqueio agora seguem o idioma (estavam fixas em português no código). Chaves `contacts.errors.*` e `blacklist.errors.*` nos 3 idiomas, pt-BR igual ao anterior. Teste `BlacklistScreenTest::testDomainMessagesFollowTheUsersLanguage` falha antes e passa depois.
