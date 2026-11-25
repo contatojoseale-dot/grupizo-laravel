@@ -41,7 +41,8 @@
 .sidebar.is-collapsed .sidebar-client-workspace-icon { transform: none; }
 .sidebar.is-collapsed .sidebar-client-copy,
 .sidebar.is-collapsed .sidebar-client-chevron { width: 0; max-width: 0; flex-basis: 0; opacity: 0; transform: translateX(-4px); transition: opacity 70ms ease, transform 100ms var(--sidebar-ease-out); }
-@media (max-width: 760px) {
+/* Mesma quebra do trilho de ícones do menu (dashboard-shell.css). */
+@media (max-width: 960px) {
   .sidebar-client-switcher { justify-content: center; min-height: 50px; gap: 0; padding: 7px; }
   .sidebar.is-collapsed .sidebar-client-workspace-icon { transform: none; }
   .sidebar-client-copy, .sidebar-client-chevron { width: 0; max-width: 0; flex-basis: 0; opacity: 0; transform: translateX(-5px); }

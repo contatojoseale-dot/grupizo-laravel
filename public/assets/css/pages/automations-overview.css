@@ -4,9 +4,7 @@
  * isolado em automation-graph.css e os modais-base em automations.css.
  */
 
-.automations-main { box-sizing: border-box; width: min(100%, 1560px); min-width: 0; padding: 38px clamp(28px, 4vw, 72px) 80px; }
 .automations-hero { align-items: flex-end; margin-bottom: 25px; }
-.automations-hero h1 { margin: 7px 0; font-size: clamp(34px, 3.2vw, 48px); }
 .automation-new-button { min-height: 44px; border-radius: 10px; }
 
 /* Métricas compactas no padrão de um painel operacional. */
@@ -178,7 +176,6 @@
 }
 
 @media (max-width: 780px) {
-  .automations-main { width: 100%; padding: 26px 16px 60px; }
   .automations-hero { align-items: flex-start; }
   .automation-summary { grid-template-columns: 1fr 1fr; }
   .automation-summary > article { border-bottom: 1px solid var(--line); }
@@ -317,7 +314,6 @@ body.is-dragging-workflow .automation-folder-entry { border-style: dashed; }
 }
 
 @media (max-width: 780px) {
-  .automations-main { width: auto; min-width: 0; flex: 1 1 auto; margin: 0 13px; }
   .automations-hero-actions { width: 100%; }
   .automations-hero-actions > button { flex: 1; }
   .automation-list-label small { display: none; }

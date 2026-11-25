@@ -123,7 +123,9 @@ document.querySelectorAll('[data-sidebar]').forEach((sidebar) => {
   document.body.append(tooltip);
 
   let activeTooltipTarget = null;
-  const tooltipMedia = window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
+  // O menu vira trilho de ícones até 960px (mesma quebra do dashboard-shell.css); lá os rótulos somem e a dica aparece.
+  const railMedia = window.matchMedia('(max-width: 960px)');
+  const tooltipMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
   const tooltipTargets = sidebar.querySelectorAll('nav a, .sidebar-client-switcher, .sidebar-profile-trigger');
   const profileTrigger = sidebar.querySelector('[data-sidebar-profile-trigger]');
   const profileMenu = document.querySelector('[data-sidebar-profile-menu]');
@@ -150,7 +152,8 @@ document.querySelectorAll('[data-sidebar]').forEach((sidebar) => {
   };
 
   const showTooltip = (target) => {
-    if (!sidebar.classList.contains('is-collapsed') || !tooltipMedia.matches) return;
+    const compact = sidebar.classList.contains('is-collapsed') || railMedia.matches;
+    if (!compact || !tooltipMedia.matches) return;
 
     const label = target.dataset.sidebarTooltip;
     if (!label) return;
@@ -187,7 +190,7 @@ document.querySelectorAll('[data-sidebar]').forEach((sidebar) => {
     const menuBounds = profileMenu.getBoundingClientRect();
     const inset = 8;
     const gap = 10;
-    const sideOpening = sidebar.classList.contains('is-collapsed') || window.innerWidth <= 760;
+    const sideOpening = sidebar.classList.contains('is-collapsed') || railMedia.matches;
     const left = sideOpening
       ? Math.min(sidebarBounds.right + gap, window.innerWidth - menuBounds.width - inset)
       : Math.min(Math.max(inset, triggerBounds.left), window.innerWidth - menuBounds.width - inset);

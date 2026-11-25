@@ -23,11 +23,53 @@
   --sidebar-ease-out: cubic-bezier(.23, 1, .32, 1);
   --sidebar-ease-drawer: cubic-bezier(.32, .72, 0, 1);
   --sidebar-motion-duration: 250ms;
+
+  /* Layout das páginas do painel: um só dono para largura, gutter e respiro de cada tela. */
+  --page-max-width: 1440px;
+  --page-gutter: clamp(24px, 3.5vw, 56px);
+  --page-pad-top: 48px;
+  --page-pad-bottom: 80px;
+  --page-title-size: 46px;
+  --page-title-leading: 1.06;
 }
 
 .dashboard-body { display: flex; min-height: 100vh; font-family: var(--dashboard-font); background: radial-gradient(circle at 86% -8%, rgba(58,123,255,.12), transparent 30rem), radial-gradient(circle at 8% 102%, rgba(123,92,255,.08), transparent 31rem), var(--dashboard-bg); }
 .sidebar { position: sticky; z-index: 90; top: 0; align-self: flex-start; display: flex; flex-direction: column; width: auto; height: 100vh; height: 100dvh; flex: 0 0 260px; min-height: 100vh; min-height: 100dvh; padding: 20px 12px 14px; overflow: visible; border-right: 1px solid var(--dashboard-line); border-radius: 0 22px 22px 0; background: #0b0f16; box-shadow: 18px 0 50px rgba(0,0,0,.08); transition: flex-basis var(--sidebar-motion-duration) cubic-bezier(.22,1,.36,1); }
 .sidebar:not(.is-ready), .sidebar:not(.is-ready) * { transition-duration: 0s !important; }
+
+/*
+ * Container comum das telas do painel. Antes cada página tinha largura, margem e padding próprios
+ * (de 1180 a 1580px), e o conteúdo mudava de lugar ao trocar de tela. O editor de automações e a
+ * visualização do relatório ocupam a tela inteira e ficam de fora.
+ */
+.dashboard-body > :is(.dashboard-main, .accounts-main, .numbers-main, .groups-main, .campaigns-main, .campaign-detail-main,
+  .contacts-main, .blacklist-main, .automations-main, .reports-main, .settings-main:not(.mcp-consent-main, .mcp-result-main)) {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: calc(var(--page-max-width) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding: var(--page-pad-top) var(--page-gutter) var(--page-pad-bottom);
+}
+
+.dashboard-body > :is(.dashboard-main, .accounts-main, .numbers-main, .groups-main, .campaigns-main, .campaign-detail-main,
+  .contacts-main, .blacklist-main, .automations-main, .reports-main, .settings-main:not(.mcp-consent-main, .mcp-result-main)) h1 {
+  margin: 0 0 8px;
+  font-family: Sora, sans-serif;
+  font-size: var(--page-title-size);
+  font-weight: 600;
+  line-height: var(--page-title-leading);
+  letter-spacing: -.055em;
+}
+
+@media (max-width: 960px) {
+  :root { --page-pad-top: 32px; --page-pad-bottom: 56px; --page-title-size: 36px; }
+}
+
+@media (max-width: 480px) {
+  :root { --page-gutter: 16px; --page-pad-top: 24px; --page-pad-bottom: 44px; --page-title-size: 30px; }
+}
 .sidebar::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 7px 21px; }
 .sidebar .brand { min-width: 0; margin: 0; color: var(--dashboard-text); font-family: Sora, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -.045em; white-space: nowrap; }
@@ -134,7 +176,8 @@
 }
 .sidebar-floating-tooltip.is-visible { opacity: 1; transform: translateX(0) scale(1); }
 
-@media (max-width: 760px) {
+/* Trilho de ícones em tablets e celulares: com o menu aberto, o conteúdo não cabia em 768px. */
+@media (max-width: 960px) {
   .sidebar { flex-basis: 74px; padding-inline: 10px; }
   .sidebar-header { flex-direction: column; justify-content: center; gap: 14px; margin-inline: 0; }
   .sidebar .brand { position: static; gap: 0; }

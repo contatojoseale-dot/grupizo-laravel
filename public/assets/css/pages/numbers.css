@@ -6,16 +6,15 @@
  * See ../README.md (or ../../README.md inside components/pages).
  */
 
-.numbers-main { flex: 1; min-width: 0; padding: clamp(32px, 6vw, 78px); }
-.back-link { display: inline-flex; align-items: center; gap: 8px; max-width: 1180px; margin: 0 auto 24px; color: #9bb4c7; font-size: 11px; font-weight: 600; text-decoration: none; }
+.back-link { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 24px; color: #9bb4c7; font-size: 11px; font-weight: 600; text-decoration: none; }
 .back-link:hover, .back-link:focus-visible { color: #dff8ff; }
 .back-link span { font-size: 16px; transition: transform .18s ease; }
 .back-link:hover span { transform: translateX(-3px); }
-.numbers-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; max-width: 1180px; margin: 0 auto 36px; }
-.numbers-header h1 { max-width: 680px; margin: 0; color: var(--dashboard-text); font-family: Sora, sans-serif; font-size: clamp(30px, 4vw, 46px); font-weight: 600; letter-spacing: -.07em; line-height: 1.13; }
+.numbers-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin: 0 0 36px; }
+.numbers-header h1 { max-width: 680px; color: var(--dashboard-text); }
 .numbers-header > div > p:last-child { max-width: 640px; margin: 16px 0 0; color: var(--dashboard-muted); font-size: 13px; line-height: 1.7; }
-.numbers-main > .alert { max-width: 1180px; margin: -16px auto 26px; }
-.number-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; max-width: 1180px; margin: 0 auto; }
+.numbers-main > .alert { margin: -16px 0 26px; }
+.number-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; margin: 0 0; }
 .number-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 216px; padding: 22px; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(255,255,255,.024); }
 .number-card-header { display: flex; min-height: 48px; align-items: center; gap: 16px; min-width: 0; }
 .number-settings-icon { width: 19px; height: 19px; }
@@ -117,13 +116,11 @@
 .bulk-confirm-button { border-color: rgba(0,212,255,.45); background: #0f766e; }
 .bulk-confirm-button:hover, .bulk-confirm-button:focus-visible { background: #0d9488; }
 @media (max-width: 760px) {
-  .numbers-main { padding: 48px 24px; }
   .numbers-header { align-items: flex-start; flex-direction: column; }
   .number-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 480px) {
-  .numbers-main { padding: 34px 16px; }
   .number-grid { grid-template-columns: 1fr; }
   .numbers-toolbar-actions { width: 100%; justify-content: stretch; }
   .numbers-toolbar-actions > * { flex: 1 1 190px; }

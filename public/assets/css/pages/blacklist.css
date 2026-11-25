@@ -1,7 +1,6 @@
 /* Lista de bloqueio global da conta: composição exclusiva desta página. */
-.blacklist-main { box-sizing: border-box; width: min(100%, 1450px); min-width: 0; margin: 0 auto; padding: 48px clamp(28px,4vw,72px) 80px; color: var(--dashboard-text); }
+.blacklist-main { color: var(--dashboard-text)}
 .blacklist-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
-.blacklist-header h1 { margin: 7px 0 8px; font-family: Sora,sans-serif; font-size: clamp(34px,4vw,54px); font-weight: 600; letter-spacing: -.065em; }
 .blacklist-header p:last-child { max-width: 760px; margin: 0; color: var(--dashboard-muted); font-size: 14px; line-height: 1.65; }
 .blacklist-header p strong { color: #e2e8f0; }
 .blacklist-header .client-add-button { min-width: 168px; }
@@ -39,5 +38,5 @@
 .blacklist-dialog .field small { color: #68778b; font-size: 9px; font-weight: 600; }
 .blacklist-global-note { display: grid; gap: 3px; padding: 12px 14px; border-left: 2px solid #3a7bff; border-radius: 0 9px 9px 0; color: #dbeafe; background: rgba(58,123,255,.065); }
 .blacklist-global-note strong { font-size: 11px; }.blacklist-global-note span { color: #8796a9; font-size: 10px; }
-@media(max-width:800px){.blacklist-main{padding:34px 20px 60px}.blacklist-header{align-items:flex-start;flex-direction:column}.blacklist-protection{grid-template-columns:1fr}.blacklist-protection>span{grid-column:1/-1;width:max-content}.blacklist-card>header{display:none}.blacklist-card{border:0;background:transparent}.blacklist-card ol{display:grid;gap:10px}.blacklist-card li{grid-template-columns:1fr auto;gap:12px;padding:17px;border:1px solid var(--dashboard-line);border-radius:13px;background:rgba(18,23,32,.74)}.blacklist-person,.blacklist-card li>p{grid-column:1/-1}.blacklist-remove{min-width:90px}}
+@media(max-width:800px){.blacklist-header{align-items:flex-start;flex-direction:column}.blacklist-protection{grid-template-columns:1fr}.blacklist-protection>span{grid-column:1/-1;width:max-content}.blacklist-card>header{display:none}.blacklist-card{border:0;background:transparent}.blacklist-card ol{display:grid;gap:10px}.blacklist-card li{grid-template-columns:1fr auto;gap:12px;padding:17px;border:1px solid var(--dashboard-line);border-radius:13px;background:rgba(18,23,32,.74)}.blacklist-person,.blacklist-card li>p{grid-column:1/-1}.blacklist-remove{min-width:90px}}
 @media(max-width:520px){.blacklist-search{align-items:stretch;flex-wrap:wrap}.blacklist-search label{flex-basis:100%}.blacklist-search button,.blacklist-search a{flex:1}.blacklist-card li{grid-template-columns:1fr}.blacklist-remove{width:100%}}
