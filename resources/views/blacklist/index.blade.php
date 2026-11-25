@@ -25,7 +25,7 @@
         <div><strong>{{ __('blacklist.protection.title') }}</strong><p>{{ __('blacklist.protection.description') }}</p></div>
         <span>{{ trans_choice('blacklist.protection.count', $total, ['count' => number_format($total, 0, ',', '.')]) }}</span>
     </section>
-    @foreach ($errors->get('action') as $error)<div class="alert alert-error" role="alert">{{ $error }}</div>@endforeach
+    @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
     <form class="blacklist-search" method="get" action="{{ route('blacklist.index') }}" role="search">
         <label class="floating-field" data-floating-field data-filled="{{ $search !== '' ? 'true' : 'false' }}"><input
             class="floating-field__input"

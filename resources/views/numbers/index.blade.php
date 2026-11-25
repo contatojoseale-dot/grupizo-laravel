@@ -42,9 +42,8 @@
         </div>
     </header>
 
-    @if (is_string($successMessage) && $successMessage !== '')<div class="alert {{ $isQrInstruction ? 'alert-info' : 'alert-success' }}" role="status">
-        <span aria-hidden="true">{{ $isQrInstruction ? 'i' : '✓' }}</span>{{ $successMessage }}</div>@endif
-    @foreach ($errors->get('action') as $error)<div class="alert alert-error" role="alert">{{ $error }}</div>@endforeach
+    @if (is_string($successMessage) && $successMessage !== '')<x-alert :type="$isQrInstruction ? 'info' : 'success'">{{ $successMessage }}</x-alert>@endif
+    @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     @if ($selectedConnection !== null)
         @php [$copyBefore, $copyAfter] = $split(__('accounts.qr.initial_copy'), ':name'); @endphp

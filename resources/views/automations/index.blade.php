@@ -24,9 +24,9 @@
         </div>
     </header>
 
-    @if (is_string($successMessage) && $successMessage !== '')<div class="alert alert-success" role="status"><span aria-hidden="true">✓</span>{{ $successMessage }}</div>@endif
-    @if (is_string($errorMessage) && $errorMessage !== '')<div class="alert alert-error" role="alert">{{ $errorMessage }}</div>@endif
-    @foreach ($errors->get('action') as $error)<div class="alert alert-error" role="alert">{{ $error }}</div>@endforeach
+    @if (is_string($successMessage) && $successMessage !== '')<x-alert type="success">{{ $successMessage }}</x-alert>@endif
+    @if (is_string($errorMessage) && $errorMessage !== '')<x-alert type="error">{{ $errorMessage }}</x-alert>@endif
+    @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     <section class="automation-summary" aria-label="{{ __('automations.access.summary') }}">
         <article><span>{{ __('automations.ui.execucoes_feitas') }}</span><strong>{{ number_format($summary['executions'], 0, ',', '.') }}</strong><small>{{ __('automations.ui.mes_atual') }}</small></article>

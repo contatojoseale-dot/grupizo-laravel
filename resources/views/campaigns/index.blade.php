@@ -46,8 +46,8 @@
         <div class="campaign-plan-card"><span>{{ __('installation.access') }}</span><strong>{{ trans_choice('campaigns.header.count', $campaignTotal) }}</strong></div>
     </header>
 
-    @if (is_string($successMessage) && $successMessage !== '')<div class="alert alert-success" role="status"><span aria-hidden="true">✓</span>{{ $successMessage }}</div>@endif
-    @foreach ($errors->get('action') as $error)<div class="alert alert-error" role="alert">{{ $error }}</div>@endforeach
+    @if (is_string($successMessage) && $successMessage !== '')<x-alert type="success">{{ $successMessage }}</x-alert>@endif
+    @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     <section class="campaign-toolbar" aria-label="{{ __('campaigns.toolbar.label') }}">
         <div><h2>{{ __('campaigns.toolbar.title') }}</h2><p>{{ __('campaigns.toolbar.description') }}</p></div>

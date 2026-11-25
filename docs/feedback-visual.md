@@ -53,6 +53,7 @@ Os nomes da coluna "Conceito" são os do pedido original; a coluna "Na Grupizo" 
 | TaskProgress, TaskCenter | central "Tarefas" no menu lateral | task-center.js |
 | EmptyState, ErrorState | `<x-feedback.state type="empty\|error\|offline">`, `GrupizoFeedback.state`, `errorState` | feedback.js |
 | StatusIndicator | `<x-feedback.status state label>`, `.gz-status` | feedback.css |
+| Alert (aviso fixo) | `<x-alert type="error\|success\|pending\|info">` | feedback.css |
 
 ### Botão ocupado (LoadingButton)
 
@@ -165,6 +166,14 @@ popover e aparece por cima de diálogos abertos.
 
 `<x-feedback.status state="idle|processing|success|warning|error|offline" :label="…" />`: ponto + texto; o ponto
 pulsa só em `processing`.
+
+### Aviso fixo na página
+
+`<x-alert type="error|success|pending|info">mensagem</x-alert>`: o resultado de um formulário que recarregou a página
+(erro de validação, login bloqueado, sucesso ao salvar). Ícone Lucide por tipo (`circle-alert`, `circle-check`,
+`loader-circle`, `info`), `role="alert"` só no erro e `role="status"` nos demais; o ícone de `pending` gira, e para
+com movimento reduzido. Funciona no login e no painel. Não escreva `!`, `✓` ou `i` como ícone em texto: nos círculos
+de nota, use `<x-lucide-… class="note-icon" />`.
 
 ### Central de tarefas
 
