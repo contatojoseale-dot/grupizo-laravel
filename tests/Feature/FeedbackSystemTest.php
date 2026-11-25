@@ -107,6 +107,30 @@ final class FeedbackSystemTest extends TestCase
         self::assertStringContainsString('Sincronizando', $html);
     }
 
+    public function testAlertComponentPairsEachTypeWithAnIconAndRole(): void
+    {
+        $error = Blade::render('<x-alert>Muitas tentativas.</x-alert>');
+        self::assertStringContainsString('class="alert alert-error" role="alert"', $error);
+        self::assertStringContainsString('<div class="alert-message">Muitas tentativas.</div>', $error);
+        self::assertMatchesRegularExpression('/<svg[^>]*class="alert-icon"/', $error);
+
+        $pending = Blade::render('<x-alert type="pending">Sincronizando</x-alert>');
+        self::assertStringContainsString('class="alert alert-pending" role="status"', $pending);
+    }
+
+    public function testViewsUseIconsInsteadOfTextGlyphsInNotices(): void
+    {
+        $views = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
+        foreach ($views as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+            $source = (string) file_get_contents($file->getPathname());
+            self::assertDoesNotMatchRegularExpression('/<span aria-hidden="true">(!|✓|i)<\/span>/u', $source, $file->getPathname());
+            self::assertStringNotContainsString('class="alert alert-', $source, $file->getPathname());
+        }
+    }
+
     public function testLayoutsShipTheToastIcons(): void
     {
         $this->get('/login')->assertOk()->assertSee('id="grupizo-toast-icons"', false)->assertSee('data-toast-icon="processing"', false);
@@ -120,5 +144,7 @@ final class FeedbackSystemTest extends TestCase
         foreach (['.gz-spinner', '.gz-busy-indicator', '.gz-skeleton', '.gz-progress.is-indeterminate', '.gz-nav-progress', '.gz-circular', '.gz-overlay', '.gz-status'] as $selector) {
             self::assertStringContainsString($selector, $reduced, $selector);
         }
+        // Spinner e anel do botão não param: girar devagar é o que mostra que a tela não travou.
+        self::assertMatchesRegularExpression('/\\.gz-busy-indicator::before[^{]*\\{\\s*animation-duration: var\\(--motion-spin-reduced\\)/', $reduced);
     }
 }

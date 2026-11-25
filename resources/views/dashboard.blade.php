@@ -10,7 +10,7 @@
         </header>
 
         @if (is_string($flashSuccess) && $flashSuccess !== '')
-            <div class="alert alert-success" role="status"><span aria-hidden="true">✓</span>{{ $flashSuccess }}</div>
+            <x-alert type="success">{{ $flashSuccess }}</x-alert>
         @endif
 
         <section class="dashboard-welcome" aria-labelledby="welcome-title">

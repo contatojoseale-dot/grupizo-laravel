@@ -11,6 +11,7 @@
   --motion-slow: 300ms;
   /* Ciclos de indicadores contínuos. */
   --motion-spin: 900ms;
+  --motion-spin-reduced: 2400ms;
   --motion-shimmer: 1500ms;
   --motion-indeterminate: 1400ms;
   /* Espera antes de mostrar um indicador, para respostas rápidas não piscarem. */
@@ -114,6 +115,35 @@ form[aria-busy="true"] { cursor: progress; }
   --feedback-accent: var(--busy-color, #fff);
 }
 .gz-busy-indicator.has-progress .gz-busy-label { font-variant-numeric: tabular-nums; }
+
+/* Aviso fixo na página (x-alert): ícone Lucide na cor do tipo, texto e moldura tingidos. Carregado no login e no painel. */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--alert-border);
+  border-radius: 12px;
+  color: var(--alert-text);
+  background: var(--alert-bg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.alert-icon { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; color: var(--alert-accent); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.alert-message { min-width: 0; overflow-wrap: anywhere; }
+.alert-message p { margin: 0; }
+.alert-message p + p { margin-top: 4px; }
+.alert-success { --alert-text: #bbf7d0; --alert-bg: rgba(34, 197, 94, .1); --alert-border: rgba(74, 222, 128, .24); --alert-accent: #4ade80; }
+.alert-error { --alert-text: #fecaca; --alert-bg: rgba(239, 68, 68, .1); --alert-border: rgba(248, 113, 113, .28); --alert-accent: #f87171; }
+.alert-pending { --alert-text: var(--text-secondary, #b8c8df); --alert-bg: rgba(59, 130, 246, .1); --alert-border: rgba(96, 165, 250, .28); --alert-accent: #93c5fd; }
+.alert-info { --alert-text: #cfe3ff; --alert-bg: rgba(59, 130, 246, .08); --alert-border: rgba(96, 165, 250, .24); --alert-accent: #93c5fd; }
+/* Pendente: o ícone gira enquanto a operação está em andamento no backend. */
+.alert-pending .alert-icon { animation: gz-spin var(--motion-spin) linear infinite; }
+
+/* Ícone dentro dos círculos de nota (campanhas): substitui caracteres como "!", "✓" e "i". */
+.note-icon { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Skeleton: só para conteúdo que chega por requisição e tem forma conhecida. */
 .gz-skeleton {
@@ -231,18 +261,19 @@ form[aria-busy="true"] { cursor: progress; }
 .gz-sync[data-state="error"] { color: var(--feedback-error); }
 
 @media (prefers-reduced-motion: reduce) {
-  .gz-spinner, .gz-busy-indicator::before, .gz-sync[data-state="running"] .gz-sync__icon {
-    animation: none;
+  /* Rotação pequena e contínua é o próprio sinal de espera, não um deslocamento na tela: com movimento reduzido ela
+     continua, só mais lenta, para o usuário não achar que a tela travou. Os demais efeitos param. */
+  .gz-spinner, .gz-busy-indicator::before, .gz-sync[data-state="running"] .gz-sync__icon,
+  .gz-circular.is-indeterminate > svg, .alert-pending .alert-icon {
+    animation-duration: var(--motion-spin-reduced);
   }
-  .gz-spinner { border-style: dotted; border-right-color: currentColor; }
-  .gz-busy-indicator::before { border-style: dotted; border-right-color: var(--busy-color, currentColor); }
   .gz-busy-indicator { opacity: 1; animation: none; }
   .gz-skeleton { animation: none; background: var(--skeleton-highlight); }
   .gz-reveal { animation: none; }
   .gz-progress__bar { transition: none; }
   .gz-progress.is-indeterminate .gz-progress__bar { width: 100%; opacity: .55; animation: none; }
   .gz-nav-progress.is-active { animation-duration: .01ms; }
-  .gz-circular.is-indeterminate > svg, .gz-status[data-state="processing"]::before { animation: none; }
+  .gz-status[data-state="processing"]::before { animation: none; }
   .gz-circular__value { transition: none; }
   .gz-overlay { opacity: 1; animation: none; }
 }

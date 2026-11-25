@@ -42,7 +42,7 @@
                         </div>
                     @endforeach
                 </div>
-                <p class="campaign-whatsapp-weight-help"><span aria-hidden="true">i</span>{{ __('campaigns.number_distribution.help') }}</p>
+                <p class="campaign-whatsapp-weight-help"><span aria-hidden="true"><x-lucide-info class="note-icon" /></span>{{ __('campaigns.number_distribution.help') }}</p>
                 <input type="hidden" name="action" value="update_campaign_whatsapp_weights">@csrf
             </form>
         @endif
@@ -87,7 +87,7 @@
             @endforeach
             @if ($eligibleAccounts === [])<p class="campaign-whatsapp-choice-empty">{{ __('campaigns.number_distribution.empty') }}</p>@endif
             </fieldset>
-            <p class="campaign-whatsapp-admin-note"><span aria-hidden="true">i</span>{{ __('campaigns.number_distribution.admin_note') }}</p>
+            <p class="campaign-whatsapp-admin-note"><span aria-hidden="true"><x-lucide-info class="note-icon" /></span>{{ __('campaigns.number_distribution.admin_note') }}</p>
             <input type="hidden" name="action" value="add_campaign_whatsapp_account">@csrf
             <div class="campaign-whatsapp-provision-progress" data-campaign-whatsapp-provision-progress hidden role="status"><strong>{{ __('campaigns.detail.interface.incluindo_o_numero_na_campanha') }}</strong><small>{{ __('campaigns.detail.interface.o_whatsapp_esta_verificando_os_destinos_e_as_permissoes_de_a') }}</small></div>
         </div>

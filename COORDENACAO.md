@@ -39,6 +39,37 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-25 15:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** o anel de "Entrando…" aparecia parado e pontilhado para quem tem animações desligadas no sistema
+  (`prefers-reduced-motion`), e a pessoa achou que faltava animação. Com movimento reduzido, os indicadores que giram
+  (`.gz-spinner`, anel do botão ocupado, `.gz-circular` indeterminado, ícone de sincronização e `alert-pending`) agora
+  continuam girando, mais devagar (token novo `--motion-spin-reduced`, 2400 ms). Skeleton, barra indeterminada,
+  overlay e o ponto de status seguem parados. Docs em `docs/feedback-visual.md`.
+- **Testado:** Playwright com `reducedMotion: reduce` (anel sólido, 2,4 s, girando) e sem (0,9 s);
+  `FeedbackSystemTest` exige a duração lenta no anel do botão. Testes de feedback OK, CS sem desvios.
+- **Pendente:** nada. Vai no mesmo PR #45.
+
+### 2026-11-25 15:20: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** avisos fixos da página ("!Muitas tentativas…" sem estilo no login da VPS). Causa: o CSS de `.alert` estava
+  só em `components/controls.css`, que o layout de login não carrega, e o ícone era o caractere "!" num `<span>`.
+  - Componente novo `resources/views/components/alert.blade.php` (`<x-alert type="error|success|pending|info">`), com
+    ícone Lucide por tipo e `role="alert"` só no erro. As 29 ocorrências de `<div class="alert …">` nas views viraram
+    `<x-alert>`.
+  - Estilo movido de `controls.css` para `components/feedback.css` (carregado nos dois layouts), com cores por variável
+    (`--alert-text/bg/border/accent`) e variante clara no tema `sky` em `themes.css`. O ícone de `pending` gira e para
+    com movimento reduzido.
+  - Os círculos de nota das campanhas ("!", "✓", "i" em `campaign-safe-note`, `community-model-impact`,
+    `community-settings-note`, `existing-group-footer`, `campaign-whatsapp-*`) usam `<x-lucide-… class="note-icon">`.
+  - Catálogo em `docs/feedback-visual.md` e exemplo em `/dev/feedback` (chaves `dev_feedback.alert*` nos 3 idiomas).
+- **Testado:** Playwright no login com erro (1280 e 375 px) e no painel (dark e sky), ícones centrados nos círculos dos
+  diálogos da campanha. `FeedbackSystemTest` ganhou o teste do componente e o que impede glifos de texto e
+  `class="alert alert-` cru nas views; `CampaignScreenTest` ajustado à marcação nova. Larastan 0 erros, CS 0 desvios,
+  suíte completa 607 testes OK.
+- **Arquivei** as 5 entradas mais antigas do Diário em `docs/coordenacao/2026-11.md` (passava de 30).
+- **Pendente:** nada desta tarefa. Em produção, aparece depois do próximo deploy da `main` na VPS.
+
 ### 2026-11-25 14:35: Codex (branch `codex/etapa-11-troca-vps`)
 
 - **Corte concluído:** backup final com PostgreSQL, storage, Redis e configuração verificado. A árvore antiga saiu
@@ -440,117 +471,3 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Onde parou:** Etapa 7 (telas) e os callbacks da Etapa 5 completos na branch. Falta abrir o PR desta branch (junto ou
   depois do PR do domínio do MCP, `claude/etapa-9-mcp-dominio`, que está mesclado nela). Próximas etapas: telas de
   Automações (8), telas e servidor do MCP/OAuth (9) e troca na VPS (11).
-
-### 2026-11-22 16:12: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito:** telas da Etapa 7 completas na branch (ainda fora da `main`):
-  - `bea2636` disparos, enquetes e agendamentos (`BroadcastActions`, `PollActions`, `ScheduleActions`; a entrega comum ao
-    conector fica em `BroadcastDispatcher`);
-  - `e0b6a7e` contatos e grupo de entrada (`ContactActions`, `GroupActions`);
-  - `56c48c2` Comunidades (`CommunityActions`, 10 ações). As 29 ações do mapa `$campaignActionFiles` do original estão
-    em `CampaignController::ACTION_HANDLERS` (conferido por diff);
-  - `f8dc77a` link público (`/join?c=token` e `/{slug}`, sem sessão nem CSRF, slug registrado por último em
-    `routes/web.php`); lógica em `App\Domain\Campaigns\Join\CampaignJoinResolver`.
-- **Mudança de comportamento (registrada no commit):** a mensagem de sessão `error` passa a aparecer na tela da campanha.
-  No original ela não era exibida ali (só na próxima página com toasts).
-- **Lacuna encontrada fora da minha área:** os callbacks assinados do conector **não existem** no Laravel, embora a
-  Etapa 5 conste como concluída. Faltam `whatsapp-broadcast-status.php`, `whatsapp-community-member-event.php` (métricas
-  de membros, captura de contatos, lista de bloqueio, status de conexão, eventos de automação),
-  `whatsapp-poll-response.php`, `whatsapp-engagement-event.php` e `mcp-schedule-dispatch-guard.php`, todos em
-  `public/api/` do original; o `whatsapp-connector/.env.example` daqui ainda aponta para esses caminhos `.php`. Sem eles,
-  disparos ficam sem confirmação e as métricas/contatos/automações não recebem eventos. Próximo passo sugerido: portar
-  em `routes/api.php` mantendo os caminhos `.php` (como já foi feito com `/api/worker/*.php`).
-- **Observação de teste:** `CampaignLinkBurstTest` deixa chaves no Redis com TTL de ~4 min; rodá-lo de novo antes disso
-  falha. No CI (Redis novo, uma execução) passa. Não mexi no teste.
-- **Testado:** suíte completa com 478 testes e cobertura 71,18% (Redis local esvaziado antes); Larastan 0 erros; PSR-12 ok.
-
-### 2026-11-22 02:18: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito:** `cb83e05` POST da tela da campanha (`POST /campaign`, rota `campaigns.act`, mesma URL do GET). Cada grupo de
-  `includes/campaign/actions/*.php` vira uma classe em `app/Domain/Campaigns/Panel/` que implementa
-  `CampaignPanelAction` e devolve `CampaignActionResult` (mensagens de sessão e query de volta) ou lança `LogicException`
-  com a mensagem para o usuário. O mapa ação → classe fica em `CampaignController::ACTION_HANDLERS`.
-  Portados: `LinkActions`, `NumberActions` (inclui o JSON de `add_campaign_whatsapp_account`), `ModelDraftActions`,
-  `WelcomeActions`. Apoio: `CampaignPanelInput` (campos, arquivos e `operationId()`), `CampaignPanelMedia` (os
-  `stageCampaign*` do original), `CampaignPanelConnections` (`connectedCampaignConnection` e
-  `synchronizeCampaignSenderStatuses`), `ManagedMedia::stageUploadedVoiceNote`.
-- **Decisão:** o original derivava IDs de operação de `hash(usuário|campanha|ação|csrf_token)` com token rotativo por
-  formulário. No Laravel o token é fixo na sessão; `CampaignPanelInput::operationId()` usa um nonce de sessão
-  (`campaign_operation_nonce`) que o controller troca depois de cada ação concluída. Mesmo efeito: envio duplicado da
-  mesma página repete o ID, nova ação recebe outro.
-- **Onde parou / próximo passo:** faltam as classes de `broadcasts.php` (create/execute/delete de disparo e rascunho),
-  `polls.php`, `schedules.php`, `contacts.php`, `groups.php` e `communities.php` (11 ações, a maior). Para cada uma:
-  criar a classe em `Panel/`, registrar as ações em `ACTION_HANDLERS` e trazer testes. Os helpers que faltam no
-  domínio (`cancelScheduledEntryForReplacement`, `campaignProvisioningFailureMessage`, `communitySettingsForCampaign`,
-  `provisionCampaignSecondariesForTarget`) estão em `includes/campaign/helpers.php` do original. Depois: `join.php`.
-- **Testado:** suítes `tests/Feature/Campaigns` e `tests/Feature/Groups` com 82 testes passando; Larastan 0 erros; PSR-12
-  ok. A suíte completa rodou por último antes da tela da campanha (437 testes, cobertura 70,72%); rodar de novo com
-  cobertura antes de abrir o PR. Correção da entrada anterior: lá saiu "446 testes", o número certo era 437.
-- **Commits desta sessão:** `5463624`, `1b7afc5`, `ec2c333`, `cb83e05` (e os do quadro).
-
-### 2026-11-22 02:12: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Base:** a branch mescla `claude/etapa-9-mcp-dominio` (domínio do MCP, ainda fora da `main`), porque a tela de
-  campanhas depende dele. Integrar o PR do MCP antes ou junto com esta branch.
-- **Feito (Etapa 7, telas):**
-  - `5463624` lista de Campanhas (`CampaignsController`, `campaigns/index.blade.php`): filtros, paginação, criar, editar
-    e excluir, imagem privada. O ramo "plano Free" do original some (no self-host `Plan::current` é sempre self_hosted).
-  - `1b7afc5` APIs, mídias e exportações da tela da campanha (`CampaignDataController`, `CampaignBroadcastController`,
-    `CampaignEngagementController`, `CampaignTargetsController`, `CampaignMediaController`, `CampaignPollExportController`),
-    todas em `/campaigns/...` com nomes `campaigns.*`. `OperationProgress` e `AdminExport` (→ `App\Domain\Exports\SpreadsheetExport`)
-    portados. **Mudança transversal:** `App\Http\Middleware\PreventRequestForgery` substitui o CSRF do Laravel no grupo
-    `web` e aceita também o campo `csrf_token`, que os JS copiados do original enviam (formulário e JSON).
-  - `ec2c333` tela da campanha (`CampaignController@show`, `campaigns/show.blade.php` + 17 parciais em
-    `campaigns/partials/`), dados em `App\Domain\Campaigns\CampaignPage` (porte de `includes/campaign/data.php`).
-    As parciais foram convertidas do PHP original para Blade por script e revisadas; o markup é o mesmo.
-- **Onde parou:** falta o POST da tela da campanha (rota `POST /campaign`, mesma URL do GET, porque os formulários do
-  original não têm `action`). São as 29 ações de `includes/campaign/actions/*.php` (números, link, enquetes, disparos,
-  rascunhos, agendamentos, contatos, boas-vindas, Comunidades, grupos) e o JSON de `add_campaign_whatsapp_account`.
-  Em erro, redirecionar de volta com `withErrors(['action' => ...])` e `withInput($request->only('action'))`: as
-  parciais usam `old('action')` para reabrir o diálogo certo. Mensagens de sessão usadas pelas parciais: `success`,
-  `pending`, `operation_progress` (JSON), `contact_sync_result` (JSON), `contact_manager_return`.
-  Depois: `join.php` (página pública do link inteligente) e as telas de Automações e MCP.
-- **Testado:** 446 testes, Larastan 0 erros, PSR-12 ok, cobertura 70,72% (antes da tela da campanha). Ambiente local:
-  PHP 8.4 compilado em `/opt/php84`, PostgreSQL 16 e Redis locais. Capturas da lista e da tela da campanha conferidas.
-- **Dica de ambiente (nuvem):** o proxy bloqueia os zips do GitHub; `composer install --prefer-source` funciona, menos
-  `phpstan/phpstan` (só tem dist): clonar o repositório dele e apontar o `dist.url` para o zip local num lock temporário.
-
-### 2026-11-19 01:16: Claude Code (branch `claude/etapa-9-mcp-dominio`)
-
-- **Feito:** domínio do MCP portado em `app/Domain/Mcp/` (61 classes: ferramentas de leitura e escrita, aprovações,
-  execução aprovada, idempotência, conteúdo, agendamentos, OAuth). Os arquivos do original com várias classes
-  (entidades e repositórios OAuth) foram separados, uma classe por arquivo.
-- **Pacotes novos:** `mcp/sdk`, `league/oauth2-server`, `nyholm/psr7`, `nyholm/psr7-server`.
-- **Correção importante em todos os domínios portados:** o código antigo abria transações direto no PDO; quando chamava
-  um repositório no estilo Laravel (ex.: `ContactRepository` dentro das ferramentas do MCP), o `DB::transaction()`
-  tentava abrir outra transação e quebrava. Agora usa `LegacyDb::begin/commit/rollBack`, que passam pelo contador do
-  Laravel (a transação interna vira savepoint). **Quem portar código novo do original deve usar esses três métodos.**
-- **Outras mudanças:** `ManagedMedia::stageVoiceNoteBytes` (mensagem de voz com ffmpeg); `McpProtocolSessionStore` usa o
-  Redis do Laravel; o CI instala ffmpeg; `TruncatesDatabase` coloca as sequences em 100000 (os testes portados usam IDs
-  fixos sem avançar a sequence).
-- **Testes:** 38 smoke tests do MCP convertidos e 4 testes novos (leituras, escopos, contexto do token/cancelamentos,
-  configuração de Comunidades) e mais um do motor de automações. Cobertura do CI: 70,31%.
-- **Ficaram de fora (20 testes do MCP do original):** os de concorrência no PostgreSQL isolado e os que montavam
-  esquemas SQLite próprios ou dependiam de fixtures HTTP. A lista está nos nomes `mcp_postgres_*`, `mcp_oauth*`,
-  `mcp_schedule_edit*`, `mcp_schedule_route*`, `mcp_community_permissions`, `mcp_http_read_tools` etc. do original.
-- **Próximo passo:** telas de Campanhas (`campaigns.php`, `campaign.php`, APIs `campaign-*`/`community-*`, `join.php`),
-  depois Automações e MCP (servidor `/mcp`, OAuth, consentimento e configurações).
-
-
-### 2026-11-19 00:35: Codex (branch `codex/etapa-10-email-template-queue`)
-
-- **Feito:** `EmailTemplateQueue` valida o destinatário, bloqueia leitura concorrente de edição do modelo
-  durante a inserção e grava a mensagem cifrada na fila existente. O assunto com código de acesso não vai para
-  metadados de mensagens sensíveis. O destinatário normalizado prevalece sobre a variável de e-mail do chamador.
-- **Validado:** 49 testes de e-mail (3 novos); VPS isolada com 362 testes, 3.098 asserções e cobertura PCOV 70,84%.
-  Larastan, PSR-12 e migrations passaram. Transporte não acionado; sem deploy ou acesso ao banco operacional.
-- **Próximo passo:** reserva concorrente de tarefas e transições de execução, ainda sem iniciar transporte SMTP.
-
-### 2026-11-18 22:20: Codex (branch `codex/etapa-10-email-template-queue`)
-
-- **Início:** renderização do PR #24 integrada após CI verde. Conferidos `EmailService::queueTemplate`,
-  `EmailDeliveryRepository::enqueue` da referência e a tabela `email_logs` no Laravel. Reutilizar a tabela
-  e a criptografia de dados existente; não incluir corpo, HTML ou códigos de recuperação nos logs.
-- **Próximo passo:** implementar o enfileiramento explícito com destinatário válido e modelo habilitado,
-  persistência cifrada e testes isolados. Não publicar código de envio nem mexer no sistema operacional da VPS.
-

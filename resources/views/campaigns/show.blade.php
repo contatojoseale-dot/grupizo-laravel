@@ -156,12 +156,12 @@
         <div class="campaign-detail-header-actions"><a class="campaign-report-link" href="{{ route('reports.index', ['campaign' => $campaignId]) }}"><x-lucide-file-chart-column aria-hidden="true" />{{ __('campaigns.detail.interface.gerar_relatorio') }}</a><span class="campaign-status is-{{ (string) $campaign['status'] }}"><i aria-hidden="true"></i>{{ $statusLabels[(string) $campaign['status']] ?? __('campaigns.status.undefined') }}</span></div>
     </header>
 
-    @if (is_string($successMessage) && $successMessage !== '')<div class="alert alert-success" role="status"><span aria-hidden="true">✓</span>{{ $successMessage }}</div>@endif
-    @if (is_string($pendingMessage) && $pendingMessage !== '')<div class="alert alert-pending" role="status"><span aria-hidden="true">…</span>{{ $pendingMessage }}</div>@endif
-    @if (is_array($configurationProgress))<div class="alert alert-pending" role="status"><span aria-hidden="true">…</span>{{ __('campaigns.detail.feedback.community_configuration_progress', ['completed' => count(array_filter($configurationProgress['communities'], static fn (array $row): bool => $row['status'] === 'completed')),'total' => count($configurationProgress['communities'])]) }}</div>@endif
-    @if ($hasPendingModelTransition)<div class="alert alert-pending" role="status"><span aria-hidden="true">…</span>{{ __('campaigns.detail.feedback.model_transition_pending') }}</div>@endif
-    @if (is_string($errorMessage) && $errorMessage !== '')<div class="alert alert-error" role="alert">{{ $errorMessage }}</div>@endif
-    @foreach ($errors->get('action') as $error)<div class="alert alert-error" role="alert">{{ $error }}</div>@endforeach
+    @if (is_string($successMessage) && $successMessage !== '')<x-alert type="success">{{ $successMessage }}</x-alert>@endif
+    @if (is_string($pendingMessage) && $pendingMessage !== '')<x-alert type="pending">{{ $pendingMessage }}</x-alert>@endif
+    @if (is_array($configurationProgress))<x-alert type="pending">{{ __('campaigns.detail.feedback.community_configuration_progress', ['completed' => count(array_filter($configurationProgress['communities'], static fn (array $row): bool => $row['status'] === 'completed')),'total' => count($configurationProgress['communities'])]) }}</x-alert>@endif
+    @if ($hasPendingModelTransition)<x-alert type="pending">{{ __('campaigns.detail.feedback.model_transition_pending') }}</x-alert>@endif
+    @if (is_string($errorMessage) && $errorMessage !== '')<x-alert type="error">{{ $errorMessage }}</x-alert>@endif
+    @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     <section class="campaign-summary-card {{ $hasCommunity ? 'is-linked' : '' }}" aria-labelledby="community-template-title">
         <header class="campaign-summary-heading"><span>{{ __('campaigns.detail.interface.resumo_da_campanha') }}</span></header>
@@ -185,7 +185,7 @@
         <header><span id="campaign-quick-actions-title">{{ __('campaigns.detail.interface.acoes_rapidas') }}</span></header>
         @foreach ($pendingCommunityCreations as $pendingCreation)
             <form method="post" class="campaign-safe-note is-warning campaign-creation-recovery">
-                <span aria-hidden="true">!</span>
+                <span aria-hidden="true"><x-lucide-triangle-alert class="note-icon" /></span>
                 <p>{{ __('campaigns.detail.feedback.community_creation_pending_reconciliation') }}</p>
                 <input type="hidden" name="action" value="resume_community_creation">
                 <input type="hidden" name="operation_id" value="{{ (int) $pendingCreation['id'] }}">
@@ -195,7 +195,7 @@
         @endforeach
         @if ($pendingCommunityImports !== [])
             <form method="post" class="campaign-safe-note is-warning campaign-creation-recovery">
-                <span aria-hidden="true">!</span>
+                <span aria-hidden="true"><x-lucide-triangle-alert class="note-icon" /></span>
                 <p>{{ trans_choice('campaigns.detail.feedback.community_imports_pending', count($pendingCommunityImports)) }}</p>
                 <input type="hidden" name="action" value="resume_community_imports">
                 @csrf

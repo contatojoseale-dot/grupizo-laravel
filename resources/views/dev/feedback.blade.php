@@ -82,6 +82,13 @@
         </section>
 
         <section class="dev-feedback-card">
+            <h2>{{ $t('alerts') }}</h2>
+            @foreach (['error', 'success', 'pending', 'info'] as $type)
+                <x-alert :type="$type">{{ $t('alert_' . $type) }}</x-alert>
+            @endforeach
+        </section>
+
+        <section class="dev-feedback-card">
             <h2>{{ $t('toasts') }}</h2>
             <div class="dev-feedback-row">
                 @foreach (['success', 'error', 'info', 'warning'] as $type)

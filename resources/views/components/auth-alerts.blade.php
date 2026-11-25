@@ -12,5 +12,5 @@
     }
 @endphp
 @if ($resolvedMessages !== [])
-    <div class="alert alert-error" role="alert"><span aria-hidden="true">!</span>{{ $resolvedMessages[0] }}</div>
+    <x-alert type="error">{{ $resolvedMessages[0] }}</x-alert>
 @endif

@@ -918,8 +918,11 @@
 :root[data-theme="dark"] .dashboard-body :is(.community-instance-search, .existing-group-search) { background: var(--field-bg); }
 :root[data-theme="sky"] .dashboard-body :is(.group-message-dialog form, .campaign-message-dialog form) { color: var(--text-primary); border-color: var(--border-color); background: var(--surface-elevated); }
 :root[data-theme="sky"] .dashboard-body :is(.group-message-dialog textarea, .campaign-message-dialog textarea) { color: var(--text-primary); border-color: var(--border-color); background: var(--field-bg); }
-:root[data-theme="sky"] .dashboard-body :is(.alert-success, .client-context-toast.is-success) { color: #166534; background: #ecfdf3; }
-:root[data-theme="sky"] .dashboard-body :is(.alert-error, .client-context-toast.is-error) { color: #991b1b; background: #fff1f2; }
+:root[data-theme="sky"] .dashboard-body .client-context-toast.is-success { color: #166534; background: #ecfdf3; }
+:root[data-theme="sky"] .dashboard-body .client-context-toast.is-error { color: #991b1b; background: #fff1f2; }
+:root[data-theme="sky"] .dashboard-body .alert-success { --alert-text: #166534; --alert-bg: #ecfdf3; --alert-border: #bbf7d0; --alert-accent: #16a34a; }
+:root[data-theme="sky"] .dashboard-body .alert-error { --alert-text: #991b1b; --alert-bg: #fff1f2; --alert-border: #fecdd3; --alert-accent: #dc2626; }
+:root[data-theme="sky"] .dashboard-body :is(.alert-pending, .alert-info) { --alert-text: #1e3a8a; --alert-bg: #eff6ff; --alert-border: #bfdbfe; --alert-accent: #2563eb; }
 :root[data-theme="sky"] .dashboard-body .feature-lock::before,
 :root[data-theme="sky"] .dashboard-body .feature-lock::after { color: var(--text-primary); background: var(--surface-elevated); }
 
@@ -1057,10 +1060,7 @@
   color: var(--connection-info-text);
   background: var(--connection-info-bg);
 }
-:root[data-theme] .dashboard-body .numbers-main .alert-info span {
-  color: var(--connection-panel-bg);
-  background: var(--connection-info-text);
-}
+:root[data-theme] .dashboard-body .numbers-main .alert-info .alert-icon { color: var(--connection-info-text); }
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme] .dashboard-body .numbers-main .number-connection-action.is-disconnect { transition: none; }

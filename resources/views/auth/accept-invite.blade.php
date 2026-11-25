@@ -15,11 +15,11 @@
         </p>
     </div>
     @if ($errorsList !== [])
-        <div class="alert alert-error" role="alert">
-            @foreach ($errorsList as $error)
+        <x-alert type="error">
+@foreach ($errorsList as $error)
                 <p>{{ $error }}</p>
             @endforeach
-        </div>
+</x-alert>
     @endif
     @if (is_array($invite))
         <form method="post" action="{{ route('invite.accept.store') }}" class="auth-form">

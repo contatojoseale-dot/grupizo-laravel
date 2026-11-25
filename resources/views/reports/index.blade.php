@@ -26,8 +26,8 @@
         <button class="reports-generate-button" type="button" data-report-dialog-open><x-lucide-plus aria-hidden="true" />{{ __('reports.hero.generate') }}</button>
     </header>
 
-    @if (is_string($successMessage) && $successMessage !== '')<div class="alert alert-success" role="status"><span aria-hidden="true">✓</span>{{ $successMessage }}</div>@endif
-    @if (is_string($errorMessage) && $errorMessage !== '')<div class="alert alert-error" role="alert">{{ $errorMessage }}</div>@endif
+    @if (is_string($successMessage) && $successMessage !== '')<x-alert type="success">{{ $successMessage }}</x-alert>@endif
+    @if (is_string($errorMessage) && $errorMessage !== '')<x-alert type="error">{{ $errorMessage }}</x-alert>@endif
 
     <section class="reports-overview" aria-label="{{ __('reports.overview.label') }}">
         <article>
