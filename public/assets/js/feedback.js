@@ -486,8 +486,11 @@
     if (event.effectiveDirective !== 'form-action') return;
     const pending = document.querySelectorAll('form[data-submitting="true"]');
     if (pending.length === 0) return;
-    pending.forEach((form) => releaseForm(form, null));
-    document.querySelectorAll('[data-busy-pending], [data-busy]').forEach(unmarkBusy);
+    // Só os botões do formulário bloqueado (form.elements inclui os de fora com form="id"); fetch em andamento seguem.
+    pending.forEach((form) => {
+      [...form.elements].filter((el) => el.matches('[data-busy-pending], [data-busy]')).forEach(unmarkBusy);
+      releaseForm(form, null);
+    });
     toast('error', t('common.feedback.blocked'));
   });
 
