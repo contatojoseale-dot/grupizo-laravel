@@ -71,7 +71,7 @@ services:
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8080}:80"
-    environment:
+    environment: &app-environment
       APP_NAME: ${APP_NAME:-Grupizo}
       APP_ENV: ${APP_ENV:-local}
       APP_KEY: ${APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
@@ -106,6 +106,19 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+
+  automation-worker:
+    image: grupizo-laravel-app:dev
+    command: ["php", "artisan", "grupizo:automation-worker"]
+    init: true
+    restart: unless-stopped
+    environment: *app-environment
+    depends_on:
+      app:
+        condition: service_healthy
+    stop_grace_period: 90s
+    volumes:
+      - grupizo_dev_storage:/var/www/grupizo/storage
 
   whatsapp:
     build:

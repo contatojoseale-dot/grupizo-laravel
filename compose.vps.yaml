@@ -172,6 +172,23 @@ services:
     cpus: 0.25
     pids_limit: 64
 
+  automation-worker:
+    <<: *app-base
+    command: ["php", "artisan", "grupizo:automation-worker"]
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 90s
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 128
+
   scheduler:
     <<: *app-base
     command: ["php", "artisan", "schedule:work"]
