@@ -127,6 +127,9 @@ jobs:
       - name: External worker syntax check
         run: python3 -m py_compile public/worker/grupizo-worker.py && bash -n public/worker/install.sh && bash -n docker/php/entrypoint.sh
 
+      - name: PHP entrypoint privilege and shutdown check
+        run: bash tests/check-php-entrypoint.sh
+
       - name: Connector isolated integration scripts (no network)
         working-directory: whatsapp-connector
         env:
