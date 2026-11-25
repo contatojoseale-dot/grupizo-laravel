@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Inventariar e validar o backup protegido; não desligar nem remover a versão legada sem aprovação explícita. |
 
 ## Perguntas abertas
 
