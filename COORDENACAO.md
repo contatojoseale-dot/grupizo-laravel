@@ -27,6 +27,10 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | Claude Code | 2026-11-25 16:20 | `claude/admiring-galileo-gxz1s2` | `bootstrap/app.php`, `config/trustedproxy.php` | Login que trava e menu que não navega na VPS: redirecionamentos saem em `http://` atrás do Caddy/Cloudflare |
+| OpenBot Dev Sr 2 | 2026-11-25 17:55 | `openbot/dev-sr-2/varredura` | Números, WhatsApp, Workers, Automações e MCP | Conferir paridade com o legado e corrigir regressões em PRs pequenos. |
+| OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
+| OpenBot Dev Sr 1 | 2026-11-25 17:55 | `openbot/dev-sr-1/varredura-campanhas-grupos` | Campanhas (criar, editar, Comunidades, link e reserva de vagas, rascunhos, agendamentos, disparos, enquetes, modelo de comunidade) e Grupos e Comunidades (listagem, sincronização) | Varredura comparando Laravel com o legado; bugs corrigidos com teste e PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
+| OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
