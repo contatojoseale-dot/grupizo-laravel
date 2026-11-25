@@ -1,5 +1,8 @@
 FROM composer:2 AS php-dependencies
 
+RUN apk add --no-cache icu-dev \
+    && docker-php-ext-install -j"$(nproc)" intl
+
 WORKDIR /build/grupizo
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-autoloader --no-scripts
@@ -47,6 +50,7 @@ RUN apt-get update \
 
 COPY . /var/www/grupizo
 RUN chmod 0755 /var/www/grupizo /var/www/grupizo/artisan \
+    && chmod 0644 /var/www/grupizo/composer.json /var/www/grupizo/composer.lock \
     && find /var/www/grupizo/app /var/www/grupizo/bootstrap /var/www/grupizo/config /var/www/grupizo/database /var/www/grupizo/lang /var/www/grupizo/resources /var/www/grupizo/routes /var/www/grupizo/public -type d -exec chmod 0755 {} + \
     && find /var/www/grupizo/app /var/www/grupizo/bootstrap /var/www/grupizo/config /var/www/grupizo/database /var/www/grupizo/lang /var/www/grupizo/resources /var/www/grupizo/routes /var/www/grupizo/public -type f -exec chmod 0644 {} + \
     && chmod 0755 /var/www/grupizo/artisan
