@@ -1,5 +1,12 @@
 {
+    "agents": [
+        "claude_code",
+        "codex"
+    ],
     "cloud": false,
+    "guidelines": true,
+    "mcp": false,
+    "nightwatch": false,
     "skills": [
         "infer-conventions",
         "laravel-best-practices",

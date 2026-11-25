@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (`ecossistema-desenvolvimento`) | 2026-11-25 13:10 | `codex/ecossistema-desenvolvimento` | Configuração de agentes, dependências dev e documentação | Instalar e validar ferramentas de desenvolvimento sem modificar aplicação, infraestrutura operacional ou publicação |
 
 ## Perguntas abertas
 
@@ -37,6 +36,12 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 13:29: Codex (branch `codex/ecossistema-desenvolvimento`)
+
+- **Feito:** catálogo e manifesto de skills, MCPs locais de Boost e Playwright, JSCPD, Impeccable manual sem hooks e 12 skills Grupizo. Veja `docs/development/skills-catalog.md`.
+- **Coordenação:** base atualizada após o PR #41; preservados o lock do Boost, a demo e as regras de feedback. Nenhuma mudança de aplicação, CI operacional, VPS ou banco real.
+- **Validado localmente:** Larastan, estilo do config, inventário de skills, smoke MCP e auditorias Composer/npm. A suíte Windows não substitui o CI PostgreSQL. Os MCPs de projeto precisam da aprovação de confiança no Codex; teste no Claude Code depende do cliente.
 
 ### 2026-11-25 13:09: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 

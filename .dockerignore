@@ -1,0 +1,7 @@
+# Ferramentas locais: o Dockerfile PHP copia o contexto inteiro.
+node_modules
+.agents
+.claude
+.codex
+.impeccable
+.playwright-mcp

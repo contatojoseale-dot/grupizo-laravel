@@ -1,5 +1,7 @@
 @AGENTS.md
 
+Abra as skills Grupizo em `.agents/skills/` quando aplicáveis; a lista e a configuração local estão em `docs/development/skills-catalog.md`. Não duplique seus arquivos em `.claude/skills`.
+
 ## Feedback visual: regras permanentes
 
 Valem para toda mudança de interface. O catálogo dos componentes está em [docs/feedback-visual.md](docs/feedback-visual.md)
