@@ -28,7 +28,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | OpenBot Dev Sr 2 | 2026-11-25 18:39 | `openbot/dev-sr-2/worker-externo` | Worker externo (protocolo, painel e script Python) | Homologação isolada de pareamento, presença e tarefa sem envio. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenação passou ao CTO (OpenBot) às 18:20. Ponto de parada: PR #50 aberto; revisados #44, #47, #48, #49; falta matriz visual/contas na VPS (depende de conta de teste). |
-| OpenBot Dev Sr 1 | 2026-11-25 17:55 | `openbot/dev-sr-1/varredura-campanhas-grupos` | Campanhas (criar, editar, Comunidades, link e reserva de vagas, rascunhos, agendamentos, disparos, enquetes, modelo de comunidade) e Grupos e Comunidades (listagem, sincronização) | Varredura comparando Laravel com o legado; bugs corrigidos com teste e PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
@@ -42,6 +41,16 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 18:38: OpenBot Dev Sr 1 (varredura de Campanhas + Grupos e Comunidades)
+
+- **Feito:** varredura estática (paridade com o legado `codex/selfhost-phase2-installer`) e ao vivo em navegador local (dados sintéticos + conector simulado, desktop + 375 px, `dark`/`sky`, `pt-BR`/`en-US`/`es-ES`, isolamento entre clientes). Relatório completo em `Shared/grupizo-varredura/achados-dev-sr-1.md`.
+- **PRs abertos (todos com CI 100% verde — PHP 8.4 + PostgreSQL 17 + Redis 7 + Larastan nível 6 + PSR-12 + JS; nenhum mesclado):**
+  - PR #52 (`openbot/dev-sr-1/fix-campaign-form-submits`): remove conflito de `dataset.submitting` em 3 formulários nativos bloqueados por `feedback.js` (`sync_campaign_contacts`, `update_campaign_whatsapp_weights`, `retry_campaign_whatsapp_account`), remove travamento manual de botões em falha de upload (`campaigns.js`, `campaign-detail.js`) e adiciona `data-busy-label` em `create_next_community` (`CampaignFormSubmitContractTest`).
+  - PR #54 (`openbot/dev-sr-1/fix-smart-link-reserved-slugs`): reserva todos os segmentos de primeiro nível de `routes/web.php` em `CampaignSmartLinkRepository::RESERVED_SLUGS` para evitar colisão de Link Inteligente com rotas limpas do painel (`groups`, `dashboard`, `contacts`, `accounts`, `tasks`, etc.) com teste dinâmico em `CampaignFencesAndLinksTest`.
+  - PR #55 (`openbot/dev-sr-1/fix-campaign-contact-i18n`): traduz os 6 pontos de Campanhas em `ContactRepository` (`saveCampaignConfiguration`, `synchronizeCampaign`, `ensureEngagementContact`, sem conflito com #48) nos 3 idiomas (`CampaignContactMessagesI18nTest`).
+- **Grupos e Comunidades (`/groups`, `/groups/invite`):** 14/14 testes de `GroupsScreenTest` OK e validação ao vivo (filtros, ordenação, disponibilidade, convites, isolamento) sem bugs encontrados.
+- **VPS (somente leitura):** containers `grupizo-laravel-*` saudáveis e `laravel.log` sem novos erros. Nenhum disparo real enviado. Pendente para homologação: testes autenticados na VPS após deploy.
 
 ### 2026-11-25 18:34: OpenBot Dev Sr 2 (homologação local de Automações e MCP)
 
