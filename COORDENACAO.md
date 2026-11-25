@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code | 2026-11-25 04:10 | `claude/busy-hamilton-xjna5f` | `composer.json`, `composer.lock`, configs do Laravel Boost, skills de agente | Instalar Laravel Boost, skills `laravel-specialist` e `jscpd`, rodar jscpd em `app` |
 
 ## Perguntas abertas
 
