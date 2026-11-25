@@ -12,7 +12,7 @@ if (themeTrigger && themeMenu) {
     const gap = 8;
     const roomOnRight = profileRect.right + gap + width <= window.innerWidth - inset;
     const roomOnLeft = profileRect.left - gap - width >= inset;
-    const besideProfile = window.innerWidth > 760 && (roomOnRight || roomOnLeft);
+    const besideProfile = window.innerWidth > 960 && (roomOnRight || roomOnLeft);
     const left = besideProfile
       ? (roomOnRight ? profileRect.right + gap : profileRect.left - width - gap)
       : Math.max(inset, Math.min(triggerRect.left, window.innerWidth - width - inset));

@@ -51,7 +51,6 @@ return [
     'login' => [
         'title' => 'Entrar',
         'description' => 'Acesse sua central de automações.',
-        'welcome' => 'BEM-VINDO DE VOLTA',
         'heading' => 'Acesse sua conta',
         'intro' => 'Entre para gerenciar suas campanhas, grupos e automações.',
         'password_placeholder' => 'Sua senha',
@@ -126,7 +125,6 @@ return [
     'forgot' => [
         'title' => 'Recuperar senha',
         'description' => 'Redefina com segurança o acesso à sua conta.',
-        'kicker' => 'ACESSO SEGURO',
         'heading' => 'Recupere sua senha',
         'intro' => 'Informe seu e-mail e enviaremos um link seguro para você criar uma nova senha.',
         'email' => 'E-mail da conta',
@@ -137,7 +135,6 @@ return [
     ],
     'reset' => [
         'title' => 'Nova senha',
-        'kicker' => 'NOVA SENHA',
         'description' => 'Defina uma nova senha segura.',
         'heading' => 'Crie uma nova senha',
         'intro' => 'Escolha uma senha longa, exclusiva e que você não utilize em outros serviços.',

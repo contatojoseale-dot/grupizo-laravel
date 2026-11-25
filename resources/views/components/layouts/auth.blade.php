@@ -84,17 +84,12 @@
 </div>
 <x-auth-toasts />
 <main class="auth-layout">
-    <section class="brand-panel" aria-label="{{ $appName }}">
+    {{-- Cabeçalho e conteúdo dividem o mesmo grid: a marca alinha com o texto e o idioma com a borda do painel. --}}
+    <header class="auth-header">
         <a class="brand" href="{{ route('login') }}" aria-label="{{ __('auth.brand.login_label', ['app' => $appName]) }}">
             <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/app-icon.svg" alt="" width="42" height="42" decoding="async"></span>
             <span>{{ $appName }}</span>
         </a>
-        <div class="brand-copy">
-            <h1>{{ __('auth.brand.lead') }}<br><em>{{ __('auth.brand.emphasis') }}</em></h1>
-            <p>{{ __('auth.brand.description') }}</p>
-        </div>
-    </section>
-    <section class="form-panel">
         @if (!$authHideLocale)
             <div class="auth-language" data-auth-language>
                 <button class="auth-language-trigger" type="button" popovertarget="auth-language-menu" data-auth-locale-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="auth-language-menu" aria-label="{{ __('common.language.title') . ': ' . ($authLocaleLabels[$currentUiLocale] ?? $currentUiLocale) }}">
@@ -116,11 +111,17 @@
                 </div>
             </div>
         @endif
+    </header>
+    <section class="brand-copy" aria-label="{{ $appName }}">
+        <h1>{{ __('auth.brand.lead') }}<br><em>{{ __('auth.brand.emphasis') }}</em></h1>
+        <p>{{ __('auth.brand.description') }}</p>
+    </section>
+    <section class="form-panel">
         <div class="form-panel-inner">
             {{ $slot }}
         </div>
-        <p class="auth-footer">{{ __('auth.footer', ['year' => date('Y'), 'app' => $appName]) }}</p>
     </section>
+    <p class="auth-footer">{{ __('auth.footer', ['year' => date('Y'), 'app' => $appName]) }}</p>
 </main>
 <script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('toasts.js') }}" defer></script>
 <script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('auth.js') }}" defer></script>

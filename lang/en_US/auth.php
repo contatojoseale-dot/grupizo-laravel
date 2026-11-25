@@ -53,7 +53,6 @@ return [
     'login' => [
         'title' => 'Sign in',
         'description' => 'Access your automation hub.',
-        'welcome' => 'WELCOME BACK',
         'heading' => 'Sign in to your account',
         'intro' => 'Sign in to manage your campaigns, groups, and automations.',
         'password_placeholder' => 'Your password',
@@ -132,7 +131,6 @@ return [
     'forgot' => [
         'title' => 'Reset password',
         'description' => 'Securely restore access to your account.',
-        'kicker' => 'SECURE ACCESS',
         'heading' => 'Reset your password',
         'intro' => 'Enter your email and we’ll send you a secure link to create a new password.',
         'email' => 'Account email',
@@ -144,7 +142,6 @@ return [
 
     'reset' => [
         'title' => 'New password',
-        'kicker' => 'NEW PASSWORD',
         'description' => 'Set a new secure password.',
         'heading' => 'Create a new password',
         'intro' => 'Choose a long, unique password that you don’t use on other services.',

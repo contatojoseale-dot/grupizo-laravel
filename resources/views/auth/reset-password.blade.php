@@ -1,6 +1,5 @@
 <x-layouts.auth :page-title="__('auth.reset.title')" :page-description="__('auth.reset.description')">
     <div class="form-heading">
-        <p class="eyebrow mobile-only"><span></span> {{ __('auth.reset.kicker') }}</p>
         <h2>{{ __('auth.reset.heading') }}</h2>
         <p>{{ __('auth.reset.intro') }}</p>
     </div>

@@ -6,11 +6,10 @@
  * See ../README.md (or ../../README.md inside components/pages).
  */
 
-.campaign-detail-main { flex: 1; min-width: 0; max-width: 1240px; padding: 42px 52px 68px; }
 .campaign-back-link { display: inline-flex; align-items: center; min-height: 30px; color: #8ca6c0; font-size: 11px; font-weight: 600; text-decoration: none; transition: color .18s ease; }
 .campaign-back-link:hover { color: #d6ebff; }
 .campaign-detail-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 14px 0 28px; padding-bottom: 27px; border-bottom: 1px solid rgba(255,255,255,.08); }
-.campaign-detail-header h1 { max-width: 800px; margin: 0; color: #edf3fa; font-family: Sora, sans-serif; font-size: clamp(31px, 4.6vw, 50px); font-weight: 600; letter-spacing: -.075em; line-height: 1.08; }
+.campaign-detail-header h1 { max-width: 800px; color: #edf3fa; }
 .campaign-detail-header p:not(.dashboard-kicker) { margin: 13px 0 0; color: #8593a6; font-size: 12px; line-height: 1.65; }
 .campaign-detail-header p strong { color: #b8d5e9; font-weight: 700; }
 .community-template-card { display: grid; grid-template-columns: 138px minmax(0, 1fr) auto; gap: 20px; padding: 21px; border: 1px solid rgba(58,123,255,.25); border-radius: 20px; background: linear-gradient(135deg, rgba(58,123,255,.085), rgba(123,92,255,.075) 52%, rgba(255,255,255,.018)); box-shadow: inset 0 1px rgba(255,255,255,.045), 0 18px 46px rgba(0,0,0,.11); }
@@ -123,7 +122,6 @@
 .group-image-crop-zoom input { width: 100%; accent-color: #3a7bff; }
 
 /* Community control center */
-.campaign-detail-main { max-width: 1320px; }
 .campaign-detail-header { margin-bottom: 31px; }
 .community-template-card { position: relative; gap: 22px; overflow: hidden; border-color: rgba(104,211,255,.21); border-radius: 23px; background: linear-gradient(140deg, rgba(13,36,52,.9), rgba(14,22,36,.95) 48%, rgba(20,17,41,.9)); box-shadow: inset 0 1px rgba(255,255,255,.055), 0 24px 70px rgba(0,0,0,.2); }
 .community-template-card::before { position: absolute; z-index: -1; inset: -180px auto auto -90px; width: 400px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(58,123,255,.14), transparent 68%); content: ''; pointer-events: none; }
@@ -258,9 +256,7 @@
 .community-instance-dialog .client-add-button { min-width: 151px; border-color: rgba(0,212,255,.5); background: linear-gradient(135deg, #147a74, #1688a7); }
 .community-instance-dialog .client-add-button:hover, .community-instance-dialog .client-add-button:focus-visible { border-color: #85f6e8; background: linear-gradient(135deg, #119187, #1b9fc3); }
 
-
 @media (max-width: 800px) {
-  .campaign-detail-main { padding: 28px 20px 48px; }
   .campaign-detail-header { align-items: flex-start; flex-direction: column; }
   .community-template-card { grid-template-columns: 112px minmax(0, 1fr); }
   .community-template-actions { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
@@ -298,7 +294,6 @@
 .community-model-permissions > header > strong { color: #e8f4ff; font-size: 12px; }
 .community-model-permissions > header > small { color: #8fa5b7; font-size: 10px; line-height: 1.45; }
 .community-model-permissions .field { gap: 6px; }
-
 
 @media (max-width: 520px) {
   .community-template-card { grid-template-columns: 1fr; gap: 15px; padding: 16px; }
@@ -935,13 +930,6 @@
 
 /* The detail screen is a constrained flex item. Auto margins keep that constraint
    visually centered when the navigation changes between full and compact modes. */
-.campaign-detail-main {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: clamp(32px, 4vw, 56px) clamp(22px, 4vw, 52px) clamp(52px, 6vw, 76px);
-}
-
 .campaign-detail-header {
   margin-top: 16px;
   margin-bottom: 34px;
@@ -1042,7 +1030,6 @@
 .community-instance-card { min-height: 238px; padding: 16px; }
 
 @media (max-width: 980px) {
-  .campaign-detail-main { padding-inline: 28px; }
   .community-template-card { grid-template-columns: 116px minmax(0, 1fr); padding: 22px; }
   .community-template-cover { width: 116px; height: 116px; }
   .community-template-actions { align-items: stretch; flex-direction: column; }
@@ -1051,7 +1038,6 @@
 }
 
 @media (max-width: 640px) {
-  .campaign-detail-main { padding: 28px 16px 48px; }
   .campaign-detail-header { margin-bottom: 26px; padding-bottom: 24px; }
   .community-template-card { grid-template-columns: 1fr; gap: 17px; padding: 17px; border-radius: 19px; }
   .community-template-cover { justify-self: start; width: min(132px, 100%); height: auto; min-height: 0; aspect-ratio: 1; }
@@ -1458,10 +1444,6 @@
 /* Campaign detail — restrained visual system
    The workspace deliberately uses graphite surfaces and one cool-blue interaction
    color. Statuses keep their semantic meaning, but no longer tint large areas. */
-.campaign-detail-main {
-  max-width: 1440px;
-}
-
 .campaign-detail-header {
   margin-top: 12px;
   margin-bottom: 30px;
@@ -1474,7 +1456,6 @@
 .community-instance-list .dashboard-kicker {
   color: #7eb9d3;
 }
-
 
 .community-template-card,
 .community-template-card.is-linked {
@@ -1671,11 +1652,6 @@
 }
 
 /* Campaign workspace — concise operating dashboard */
-.campaign-detail-main {
-  max-width: 1360px;
-  padding-top: 28px;
-}
-
 .campaign-breadcrumb {
   display: flex;
   align-items: center;
@@ -1697,13 +1673,17 @@
 .campaign-breadcrumb strong { overflow: hidden; max-width: 360px; color: #d7e0e8; text-overflow: ellipsis; white-space: nowrap; }
 
 .campaign-detail-header {
-  align-items: center;
   margin: 10px 0 14px;
   padding: 0 0 16px;
 }
 
+/* Centraliza na vertical só com o cabeçalho em linha; empilhado (até 800px), o título fica à esquerda. */
+@media (min-width: 801px) {
+  .campaign-detail-header { align-items: center; }
+}
+
 .campaign-detail-header .dashboard-kicker { display: none; }
-.campaign-detail-header h1 { font-size: clamp(28px, 3vw, 36px); letter-spacing: -.065em; }
+
 .campaign-detail-header p:not(.dashboard-kicker) { margin-top: 5px; font-size: 11px; }
 .campaign-detail-header .campaign-status { align-self: center; margin-bottom: 4px; }
 
@@ -2237,9 +2217,9 @@
   .community-instance-header-actions .profile-number-button { width: 100%; min-width: 0; white-space: normal; }
 }
 
-/* Campaign Community grid: four cards per desktop row, twelve per page. */
+/* Grade de Comunidades pelo espaço disponível (mínimo de 280px por cartão, para o nome não ser cortado); 12 por página. */
 .community-instance-list > ol {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 12px;
 }
 .community-instance-card[hidden] { display: none !important; }
@@ -2303,17 +2283,7 @@
 
 .community-instance-page-ellipsis { width: 16px; color: #738697; font-size: 14px; font-weight: 600; text-align: center; }
 
-@media (max-width: 1100px) {
-  .community-instance-list > ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (max-width: 780px) {
-  .community-instance-list > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 560px) {
-  .community-instance-list > ol { grid-template-columns: 1fr; }
-  .community-instance-list > ol { grid-template-columns: minmax(0, 1fr); }
   .community-instance-pagination { gap: 5px; }
   .community-instance-pagination > button { min-width: 0; padding-inline: 9px; }
 }
