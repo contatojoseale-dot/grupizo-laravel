@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code | 2026-11-25 03:54 | `claude/admiring-galileo-gxz1s2` | `public/assets/js/form-submit-feedback.js`, `components/forms.css`, olho da senha em `pages/auth.css` e `pages/settings.css`, layouts | Movimento de estado (`/impeccable animate`): resposta ao envio de formulário e troca do olho da senha |
 
 ## Perguntas abertas
 
