@@ -99,14 +99,14 @@
                                             @csrf
                                             <input type="hidden" name="action" value="resend">
                                             <input type="hidden" name="member_id" value="{{ $member['id'] }}">
-                                            <button type="submit">{{ __('installation.new_link') }}</button>
+                                            <button data-busy-label="{{ __('common.feedback.actions.generating') }}" type="submit">{{ __('installation.new_link') }}</button>
                                         </form>
                                         @if ($member['status'] === 'pending')
                                             <form method="post" action="{{ route('settings.team.update') }}">
                                                 @csrf
                                                 <input type="hidden" name="action" value="revoke_invite">
                                                 <input type="hidden" name="member_id" value="{{ $member['id'] }}">
-                                                <button class="settings-danger" type="submit">{{ __('installation.revoke_invite') }}</button>
+                                                <button data-busy-label="{{ __('common.feedback.actions.revoking') }}" class="settings-danger" type="submit">{{ __('installation.revoke_invite') }}</button>
                                             </form>
                                         @endif
                                     @endif
@@ -144,8 +144,8 @@
                 <div class="team-danger-zone" data-team-danger hidden>
                     <p>{{ __('settings.team.access_changes') }}</p>
                     <div>
-                        <button class="settings-secondary" type="submit" data-team-status-button>{{ __('settings.team.disable_access') }}</button>
-                        <button class="settings-danger" type="submit" data-team-remove>{{ __('settings.team.remove_member') }}</button>
+                        <button data-busy-label="{{ __('common.feedback.actions.disabling') }}" class="settings-secondary" type="submit" data-team-status-button>{{ __('settings.team.disable_access') }}</button>
+                        <button data-busy-label="{{ __('common.feedback.actions.removing') }}" class="settings-danger" type="submit" data-team-remove>{{ __('settings.team.remove_member') }}</button>
                     </div>
                     <input type="hidden" name="status" value="disabled" data-team-status>
                 </div>
@@ -154,7 +154,7 @@
             <input type="hidden" name="action" value="invite" data-team-action>
             <footer>
                 <button class="settings-secondary" type="button" data-team-close>{{ __('common.cancel') }}</button>
-                <button class="settings-primary" type="submit" data-team-submit>{{ __('installation.new_link') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.generating') }}" class="settings-primary" type="submit" data-team-submit>{{ __('installation.new_link') }}</button>
             </footer>
         </form>
     </dialog>

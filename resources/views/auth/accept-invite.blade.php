@@ -32,7 +32,7 @@
             @endif
             <input type="hidden" name="selector" value="{{ $selector }}">
             <input type="hidden" name="token" value="{{ $token }}">
-            <button class="button button-primary" type="submit">{{ __('auth.invite.submit') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.confirming') }}" class="button button-primary" type="submit">{{ __('auth.invite.submit') }}</button>
         </form>
     @endif
     <p class="form-switch"><a href="{{ route('login') }}">{{ __('auth.invite.back') }}</a></p>

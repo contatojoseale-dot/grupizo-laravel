@@ -110,6 +110,34 @@
 
   const indicators = new WeakMap();
 
+  // Região única anunciada a leitores de tela: "Salvando…", "Enviando arquivo: 40%".
+  let announcer = null;
+  const announce = (message) => {
+    if (!message) return;
+    if (!announcer) {
+      announcer = Object.assign(document.createElement('div'), { className: 'gz-visually-hidden' });
+      announcer.setAttribute('aria-live', 'polite');
+      document.body.append(announcer);
+    }
+    announcer.textContent = message;
+  };
+
+  /** Texto da ação em andamento: data-busy-label do botão; sem ele, o anel sozinho. */
+  const busyLabelOf = (button) => {
+    const label = (button.dataset.busyLabel || '').trim();
+    const hasVisibleText = [...button.childNodes].some((node) => node.nodeType === Node.TEXT_NODE ? node.textContent.trim() !== '' : node instanceof HTMLElement && node.tagName !== 'svg' && node.textContent.trim() !== '');
+    return label !== '' && hasVisibleText ? label : '';
+  };
+
+  const setIndicatorText = (indicator, text) => {
+    let span = indicator.querySelector('.gz-busy-label');
+    if (!text) { span?.remove(); return; }
+    if (!span) { span = Object.assign(document.createElement('span'), { className: 'gz-busy-label' }); indicator.append(span); }
+    span.textContent = text;
+    // O botão não muda de tamanho: se o texto não cabe, fica só o anel (o texto continua anunciado).
+    if (span.scrollWidth > span.clientWidth + 1) span.remove();
+  };
+
   const showIndicator = (button) => {
     if (!button.isConnected || indicators.has(button)) return indicators.get(button);
     const style = getComputedStyle(button);
@@ -124,6 +152,9 @@
     button.append(indicator);
     button.setAttribute('data-busy', '');
     indicators.set(button, indicator);
+    const label = busyLabelOf(button);
+    setIndicatorText(indicator, label);
+    announce(label);
     return indicator;
   };
 
@@ -307,25 +338,34 @@
     xhr.setRequestHeader(UPLOAD_HEADER, '1');
 
     let bar = null;
+    let indicator = null;
+    const busyLabel = submitter instanceof HTMLButtonElement ? busyLabelOf(submitter) : '';
     if (submitter instanceof HTMLButtonElement) {
       markBusy(submitter);
-      const indicator = showIndicator(submitter);
+      indicator = showIndicator(submitter);
       bar = createProgress(t('common.feedback.uploading', { percent: 0 }));
       indicator.classList.add('has-progress');
       indicator.removeAttribute('aria-hidden');
       indicator.append(bar);
     }
+    let lastAnnounced = -1;
     xhr.upload.addEventListener('progress', (event) => {
-      if (!bar) return;
+      if (!bar || !indicator) return;
       if (!event.lengthComputable) { progress(bar, null); return; }
-      const ratio = event.loaded / event.total;
-      progress(bar, ratio);
-      bar.setAttribute('aria-label', t('common.feedback.uploading', { percent: Math.round(ratio * 100) }));
+      const percent = Math.round((event.loaded / event.total) * 100);
+      progress(bar, event.loaded / event.total);
+      bar.setAttribute('aria-label', t('common.feedback.uploading', { percent }));
+      setIndicatorText(indicator, busyLabel ? `${busyLabel} ${percent}%` : `${percent}%`);
+      // A cada 25%, para o leitor de tela não ser inundado.
+      if (Math.floor(percent / 25) !== Math.floor(lastAnnounced / 25)) { announce(t('common.feedback.uploading', { percent })); lastAnnounced = percent; }
     });
     // Arquivo enviado: agora é o servidor processando, sem porcentagem para mostrar.
     xhr.upload.addEventListener('load', () => {
-      const indicator = submitter instanceof HTMLButtonElement ? indicators.get(submitter) : null;
-      if (indicator) { indicator.classList.remove('has-progress'); indicator.setAttribute('aria-hidden', 'true'); bar?.remove(); }
+      if (!indicator) return;
+      indicator.classList.remove('has-progress');
+      indicator.setAttribute('aria-hidden', 'true');
+      bar?.remove();
+      setIndicatorText(indicator, busyLabel);
     });
     xhr.addEventListener('load', () => {
       let payload = null;

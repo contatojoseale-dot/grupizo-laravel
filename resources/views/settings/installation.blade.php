@@ -65,7 +65,7 @@
                             <input type="checkbox" name="enabled" value="true" @if (!empty($email['enabled'])) checked @endif>{{ __('installation.enable_smtp') }}
                         </label>
                     </div>
-                    <footer><button type="submit" class="settings-primary">{{ __('installation.save') }}</button></footer>
+                    <footer><button data-busy-label="{{ __('common.feedback.actions.saving') }}" type="submit" class="settings-primary">{{ __('installation.save') }}</button></footer>
                 </form>
             </section>
 

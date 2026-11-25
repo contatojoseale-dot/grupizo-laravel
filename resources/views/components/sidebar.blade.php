@@ -143,7 +143,7 @@
         @endif
         <form method="post" action="{{ route('logout') }}" role="none">
             @csrf
-            <button class="is-danger" type="submit" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="logout" aria-hidden="true"><x-lucide-log-out /></span>{{ __('sidebar.logout') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.signing_out') }}" class="is-danger" type="submit" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="logout" aria-hidden="true"><x-lucide-log-out /></span>{{ __('sidebar.logout') }}</button>
         </form>
     </div>
 </div>
@@ -168,7 +168,7 @@
                             <input type="hidden" name="action" value="select">
                             <input type="hidden" name="client_id" value="{{ $sidebarClient['id'] }}">
                             <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-                            <button type="submit" class="client-context-select" @if ($isActiveSidebarClient) aria-current="true" @endif>
+                            <button data-busy-label="{{ __('common.feedback.actions.switching') }}" type="submit" class="client-context-select" @if ($isActiveSidebarClient) aria-current="true" @endif>
                                 <span class="client-context-monogram" aria-hidden="true">{{ mb_strtoupper(mb_substr($sidebarClient['name'], 0, 1, 'UTF-8'), 'UTF-8') }}</span>
                                 <span><strong>{{ $sidebarClient['name'] }}</strong><small>{{ trans_choice('sidebar.clients.registered_numbers', $sidebarClient['accounts_count']) }}</small></span>
                                 @if ($isActiveSidebarClient)
@@ -207,7 +207,7 @@
         <label class="field"><span>{{ __('sidebar.clients.name') }}</span><input type="text" name="client_name" required minlength="2" maxlength="120" autocomplete="organization" placeholder="{{ __('sidebar.clients.name_placeholder') }}"></label>
         <input type="hidden" name="action" value="create">
         <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit">{{ __('sidebar.clients.add') }}</button></div>
+        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.creating') }}" class="client-add-button" type="submit">{{ __('sidebar.clients.add') }}</button></div>
     </form>
 </dialog>
 
@@ -221,7 +221,7 @@
         <input type="hidden" name="client_id" data-client-context-edit-id>
         <input type="hidden" name="action" value="update">
         <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit">{{ __('common.save_changes') }}</button></div>
+        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('common.save_changes') }}</button></div>
     </form>
 </dialog>
 
@@ -233,6 +233,6 @@
         <input type="hidden" name="client_id" data-client-context-delete-id>
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button class="confirm-delete" type="submit">{{ __('sidebar.clients.delete') }}</button></div>
+        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.deleting') }}" class="confirm-delete" type="submit">{{ __('sidebar.clients.delete') }}</button></div>
     </form>
 </dialog>

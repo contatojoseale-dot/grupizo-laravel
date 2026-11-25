@@ -36,7 +36,7 @@
                 </div>
                 <p class="settings-hint">{{ __('settings.security.requirements') }}</p>
                 <input type="hidden" name="action" value="change_password">
-                <footer><button class="settings-primary" type="submit">{{ __('settings.security.change_password') }}</button></footer>
+                <footer><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="settings-primary" type="submit">{{ __('settings.security.change_password') }}</button></footer>
             </form>
 
             <section class="settings-card settings-two-factor" id="two-factor">
@@ -65,14 +65,14 @@
                                 <input type="hidden" name="action" value="totp_regenerate">
                                 <label><span>{{ __('settings.security.current_password') }}</span><input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
                                 <label><span>{{ __('settings.security.two_factor_code_or_recovery') }}</span><input name="code" autocomplete="one-time-code" required maxlength="20" spellcheck="false"></label>
-                                <button class="settings-secondary" type="submit">{{ __('settings.security.two_factor_renew_codes') }}</button>
+                                <button data-busy-label="{{ __('common.feedback.actions.generating') }}" class="settings-secondary" type="submit">{{ __('settings.security.two_factor_renew_codes') }}</button>
                             </form>
                             <form class="settings-form" method="post" action="{{ route('settings.security.update') }}">
                                 @csrf
                                 <input type="hidden" name="action" value="totp_disable">
                                 <label><span>{{ __('settings.security.current_password') }}</span><input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
                                 <label><span>{{ __('settings.security.two_factor_code_or_recovery') }}</span><input name="code" autocomplete="one-time-code" required maxlength="20" spellcheck="false"></label>
-                                <button class="settings-danger" type="submit">{{ __('settings.security.two_factor_disable') }}</button>
+                                <button data-busy-label="{{ __('common.feedback.actions.disabling') }}" class="settings-danger" type="submit">{{ __('settings.security.two_factor_disable') }}</button>
                             </form>
                         </div>
                     </div>
@@ -91,7 +91,7 @@
                                 <input type="hidden" name="action" value="totp_confirm">
                                 <label><span>{{ __('settings.security.two_factor_code') }}</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required maxlength="7"></label>
                                 <label><span>{{ __('settings.security.current_password') }}</span><input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
-                                <footer><button class="settings-primary" type="submit">{{ __('settings.security.two_factor_confirm') }}</button></footer>
+                                <footer><button data-busy-label="{{ __('common.feedback.actions.confirming') }}" class="settings-primary" type="submit">{{ __('settings.security.two_factor_confirm') }}</button></footer>
                             </form>
                             <form method="post" action="{{ route('settings.security.update') }}">
                                 @csrf
@@ -105,7 +105,7 @@
                         @csrf
                         <input type="hidden" name="action" value="totp_start">
                         <p class="settings-hint">{{ __('settings.security.two_factor_apps') }}</p>
-                        <footer><button class="settings-primary" type="submit">{{ __('settings.security.two_factor_enable') }}</button></footer>
+                        <footer><button data-busy-label="{{ __('common.feedback.actions.enabling') }}" class="settings-primary" type="submit">{{ __('settings.security.two_factor_enable') }}</button></footer>
                     </form>
                 @endif
             </section>
@@ -117,7 +117,7 @@
                         <form method="post" action="{{ route('settings.security.update') }}" data-session-disconnect data-session-current="false">
                             @csrf
                             <input type="hidden" name="action" value="disconnect_others">
-                            <button class="settings-secondary" type="submit">{{ __('settings.security.disconnect_others') }}</button>
+                            <button data-busy-label="{{ __('common.feedback.actions.disconnecting') }}" class="settings-secondary" type="submit">{{ __('settings.security.disconnect_others') }}</button>
                         </form>
                     @endif
                 </div>
@@ -131,7 +131,7 @@
                                 @csrf
                                 <input type="hidden" name="action" value="disconnect_session">
                                 <input type="hidden" name="session_id" value="{{ $session['id'] }}">
-                                <button class="settings-session-disconnect" type="submit">{{ __('settings.security.disconnect') }}</button>
+                                <button data-busy-label="{{ __('common.feedback.actions.disconnecting') }}" class="settings-session-disconnect" type="submit">{{ __('settings.security.disconnect') }}</button>
                             </form>
                         </article>
                     @endforeach

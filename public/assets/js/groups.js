@@ -11,7 +11,6 @@
   const messageImage = document.querySelector('[data-group-message-image]');
   const previewText = document.querySelector('[data-group-preview-text]');
   const previewImage = document.querySelector('[data-group-preview-image]');
-  const syncForm = document.querySelector('[data-groups-sync-form]');
   let previewImageUrl = null;
   let activeEntityType = 'group';
 
@@ -19,16 +18,6 @@
     const showInitial = () => image.remove();
     image.addEventListener('error', showInitial, { once: true });
     if (image.complete && image.naturalWidth === 0) showInitial();
-  });
-
-  syncForm?.addEventListener('submit', () => {
-    const button = syncForm.querySelector('[data-groups-sync-button]');
-    const label = syncForm.querySelector('[data-groups-sync-label]');
-    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
-    button.disabled = true;
-    button.classList.add('is-loading');
-    button.setAttribute('aria-busy', 'true');
-    if (label) label.textContent = GrupizoI18n.t('groups.sync.loading');
   });
 
   const closeDialog = (dialog) => dialog instanceof HTMLDialogElement && dialog.close();

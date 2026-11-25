@@ -57,7 +57,7 @@
         </fieldset>
       </section>
 
-      <footer class="mcp-consent-footer"><div class="mcp-consent-security"><span aria-hidden="true"><x-lucide-shield-check /></span><div><strong>{{ __('settings.mcp.consent_security_title') }}</strong><p>{{ __('settings.mcp.consent_security_description') }}</p></div></div><div class="mcp-consent-actions"><button type="submit" name="decision" value="deny" class="settings-secondary">{{ __('settings.mcp.cancel') }}</button><button type="submit" name="decision" value="approve" class="settings-primary"><x-lucide-shield-check aria-hidden="true" />{{ __('settings.mcp.authorize') }}</button></div></footer>
+      <footer class="mcp-consent-footer"><div class="mcp-consent-security"><span aria-hidden="true"><x-lucide-shield-check /></span><div><strong>{{ __('settings.mcp.consent_security_title') }}</strong><p>{{ __('settings.mcp.consent_security_description') }}</p></div></div><div class="mcp-consent-actions"><button type="submit" name="decision" value="deny" class="settings-secondary">{{ __('settings.mcp.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.authorizing') }}" type="submit" name="decision" value="approve" class="settings-primary"><x-lucide-shield-check aria-hidden="true" />{{ __('settings.mcp.authorize') }}</button></div></footer>
     </form>
   </div>
 </main>

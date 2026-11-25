@@ -69,7 +69,7 @@
     @csrf
     <input type="hidden" name="action" value="create">
     <label><span>{{ $i18n('workers_name') }}</span><input name="name" maxlength="80" placeholder="{{ $i18n('workers_name_placeholder') }}"></label>
-    <button type="submit" class="settings-primary">{{ $i18n('workers_generate') }}</button>
+    <button data-busy-label="{{ __('common.feedback.actions.generating') }}" type="submit" class="settings-primary">{{ $i18n('workers_generate') }}</button>
   </form>
   @if ($workers === [])
     <p class="workers-empty">{{ $i18n('workers_none') }}</p>
@@ -125,7 +125,7 @@
           @csrf
           <input type="hidden" name="action" value="revoke">
           <input type="hidden" name="worker_id" value="{{ (int) $worker['id'] }}">
-          <button type="submit" class="worker-revoke">{{ $i18n('workers_revoke') }}</button>
+          <button data-busy-label="{{ __('common.feedback.actions.revoking') }}" type="submit" class="worker-revoke">{{ $i18n('workers_revoke') }}</button>
         </form>
       </footer>
     </article>
@@ -170,7 +170,7 @@
         <input type="hidden" name="action" value="assign_whatsapp">
         <input type="hidden" name="connection_id" value="{{ $connectionId }}">
         <select name="worker_id" aria-label="{{ $i18n('workers_whatsapp_move') }}">@foreach ($tunnelWorkers as $tunnelWorker)<option value="{{ (int) ($tunnelWorker['id'] ?? 0) }}"{{ (int) ($tunnelWorker['id'] ?? 0) === $assigned ? ' selected' : '' }}>{{ (string) ($tunnelWorker['name'] ?? '') }}</option>@endforeach</select>
-        <button type="submit" class="settings-secondary">{{ $i18n('workers_whatsapp_move') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.moving') }}" type="submit" class="settings-secondary">{{ $i18n('workers_whatsapp_move') }}</button>
       </form>
     </li>
     @endforeach
@@ -186,7 +186,7 @@
     <div><strong>{{ $i18n('workers_fallback_title') }}</strong><span>{{ $i18n('workers_fallback') }}</span><small>{{ $i18n('workers_fallback_help') }}</small></div>
     <span class="workers-switch is-large"><input type="checkbox" name="allow_direct_fallback" value="true"{{ $fallback ? ' checked' : '' }}><span aria-hidden="true"></span></span>
   </label>
-  <footer><button type="submit" class="settings-secondary">{{ $i18n('workers_fallback_save') }}</button></footer>
+  <footer><button data-busy-label="{{ __('common.feedback.actions.saving') }}" type="submit" class="settings-secondary">{{ $i18n('workers_fallback_save') }}</button></footer>
 </form>
 </section>
 </main>

@@ -69,13 +69,20 @@ form[aria-busy="true"] { cursor: progress; }
 .gz-busy-indicator {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 10px;
+  overflow: hidden;
+  color: var(--busy-color, currentColor);
+  white-space: nowrap;
   opacity: 0;
   animation: gz-fade-in var(--motion-fast) 120ms var(--ease-out) forwards;
   pointer-events: none;
 }
 .gz-busy-indicator::before {
+  flex: 0 0 auto;
   width: var(--spinner-size);
   height: var(--spinner-size);
   box-sizing: border-box;
@@ -85,10 +92,18 @@ form[aria-busy="true"] { cursor: progress; }
   content: '';
   animation: gz-spin var(--motion-spin) linear infinite;
 }
-/* Upload em andamento: o anel dá lugar a uma barra com a porcentagem real enviada. */
-.gz-busy-indicator.has-progress { padding-inline: 14px; }
+/* Texto da ação em andamento ("Salvando…"). Se não couber na largura original, feedback.js tira o texto e fica o anel. */
+.gz-busy-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Upload: o anel dá lugar à porcentagem real enviada, com a barra fina na base do botão. */
 .gz-busy-indicator.has-progress::before { display: none; }
-.gz-busy-indicator .gz-progress { width: min(100%, 160px); --progress-height: 4px; --feedback-track: color-mix(in srgb, var(--busy-color, #fff) 24%, transparent); --feedback-accent: var(--busy-color, #fff); }
+.gz-busy-indicator .gz-progress {
+  position: absolute;
+  inset: auto 10px 5px;
+  --progress-height: 3px;
+  --feedback-track: color-mix(in srgb, var(--busy-color, #fff) 24%, transparent);
+  --feedback-accent: var(--busy-color, #fff);
+}
+.gz-busy-indicator.has-progress .gz-busy-label { font-variant-numeric: tabular-nums; }
 
 /* Skeleton: só para conteúdo que chega por requisição e tem forma conhecida. */
 .gz-skeleton {

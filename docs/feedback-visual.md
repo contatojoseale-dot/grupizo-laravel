@@ -67,7 +67,20 @@ Automático em formulários que recarregam a página. Para ações por `fetch`:
 await GrupizoFeedback.busy(button, () => GrupizoFeedback.json(url, { method: 'POST', json: payload }));
 ```
 
-O texto do botão some sem mudar a largura e um anel na mesma cor ocupa o lugar (`.gz-busy-indicator`). Se a ação
+O texto do botão some sem mudar a largura, e no lugar entram um anel e o texto da ação na mesma cor
+(`.gz-busy-indicator`). O texto vem de `data-busy-label`, sempre de `common.feedback.actions.*`:
+
+```blade
+<button data-busy-label="{{ __('common.feedback.actions.saving') }}" type="submit">{{ __('common.save_changes') }}</button>
+```
+
+Ações disponíveis: `signing_in`, `signing_out`, `saving`, `creating`, `creating_campaign`, `adding`, `registering`,
+`generating`, `deleting`, `removing`, `syncing`, `connecting`, `disconnecting`, `importing`, `sending`, `applying`,
+`verifying`, `filtering`, `searching`, `revoking`, `pausing`, `resuming`, `retrying`, `confirming`, `enabling`,
+`disabling`, `duplicating`, `moving`, `rejecting`, `approving`, `switching`, `publishing`, `running`, `authorizing`,
+`opening`, `processing`. Falta uma? Acrescente nos 3 idiomas. Se o texto não couber na largura original, fica só o
+anel (o texto continua anunciado a leitores de tela). Sem `data-busy-label`, fica só o anel. `BusyLabelsTest` falha se
+um botão de envio com texto ficar sem rótulo. Se a ação
 recarrega a página ao terminar, mantenha o botão ocupado até a página trocar
 (`await new Promise(() => {})` depois do `location.reload()`, como em `campaign-broadcasts.js`).
 

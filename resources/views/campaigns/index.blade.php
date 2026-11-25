@@ -83,7 +83,7 @@
             <option value="group" @selected($filters['structure'] === 'group')>{{ __('campaigns.structure.group') }}</option>
             <option value="community" @selected($filters['structure'] === 'community')>{{ __('campaigns.structure.community') }}</option>
         </select></label>
-        <div class="campaign-filter-actions"><button class="profile-number-button" type="submit">{{ __('campaigns.actions.filter') }}</button>@if ($hasActiveFilters)<a href="{{ route('campaigns.index') }}">{{ __('campaigns.actions.clear') }}</a>@endif</div>
+        <div class="campaign-filter-actions"><button data-busy-label="{{ __('common.feedback.actions.filtering') }}" class="profile-number-button" type="submit">{{ __('campaigns.actions.filter') }}</button>@if ($hasActiveFilters)<a href="{{ route('campaigns.index') }}">{{ __('campaigns.actions.clear') }}</a>@endif</div>
     </form>
     <p class="campaign-results-summary">{{ trans_choice('campaigns.results', $total, ['shown' => count($campaigns), 'page' => $filters['page'], 'pages' => $totalPages]) }}</p>
     @endif
@@ -156,7 +156,7 @@
             <label class="field"><span>{{ __('campaigns.name.label') }}</span><input type="text" name="name" required minlength="2" maxlength="120" autocomplete="off" placeholder="{{ __('campaigns.name.placeholder') }}" data-campaign-name><small>{{ __('campaigns.name.create_help') }}</small></label>
             <section class="profile-photo-field campaign-photo-field" aria-labelledby="campaign-image-label"><div><strong id="campaign-image-label">{{ __('campaigns.image.label') }} <em>{{ __('campaigns.image.optional') }}</em></strong><small>{{ __('campaigns.image.create_help') }}</small></div><input id="campaign-image-input" class="profile-picture-input" type="file" name="campaign_image" accept="image/jpeg,image/png,image/webp" data-campaign-image-input><label class="profile-upload-dropzone" for="campaign-image-input" data-campaign-image-dropzone><span class="profile-upload-icon" aria-hidden="true">↑</span><span class="profile-upload-copy"><strong data-campaign-image-title>{{ __('campaigns.image.add_campaign') }}</strong><small data-campaign-image-name>{{ __('campaigns.image.types') }}</small></span><span class="profile-upload-action">{{ __('campaigns.actions.choose') }}</span></label></section>
             <input type="hidden" name="action" value="create_campaign">
-            <div class="dialog-actions"><button class="confirm-cancel" type="button" data-campaign-previous>{{ __('common.back') }}</button><button class="client-add-button" type="submit">{{ __('campaigns.actions.create') }}</button></div>
+            <div class="dialog-actions"><button class="confirm-cancel" type="button" data-campaign-previous>{{ __('common.back') }}</button><button data-busy-label="{{ __('common.feedback.actions.creating_campaign') }}" class="client-add-button" type="submit">{{ __('campaigns.actions.create') }}</button></div>
         </section>
     </form>
 </dialog>
@@ -179,10 +179,10 @@
 
         <input type="hidden" name="action" value="edit_campaign">
         <input type="hidden" name="campaign_id" data-edit-campaign-id>
-        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-edit-campaign-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit" data-edit-campaign-submit>{{ __('common.save_changes') }}</button></div>
+        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-edit-campaign-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit" data-edit-campaign-submit>{{ __('common.save_changes') }}</button></div>
     </form>
 </dialog>
-<dialog class="confirm-dialog" data-delete-campaign-dialog aria-labelledby="delete-campaign-title"><form method="post" action="{{ route('campaigns.update') }}">@csrf<h2 id="delete-campaign-title">{{ __('campaigns.delete.title') }}</h2><p>{{ __('campaigns.delete.description') }}</p><input type="hidden" name="action" value="delete_campaign"><input type="hidden" name="campaign_id" data-delete-campaign-id><div class="confirm-actions"><button type="button" class="confirm-cancel" data-delete-campaign-close>{{ __('common.cancel') }}</button><button type="submit" class="confirm-delete">{{ __('campaigns.delete.confirm') }}</button></div></form></dialog>
+<dialog class="confirm-dialog" data-delete-campaign-dialog aria-labelledby="delete-campaign-title"><form method="post" action="{{ route('campaigns.update') }}">@csrf<h2 id="delete-campaign-title">{{ __('campaigns.delete.title') }}</h2><p>{{ __('campaigns.delete.description') }}</p><input type="hidden" name="action" value="delete_campaign"><input type="hidden" name="campaign_id" data-delete-campaign-id><div class="confirm-actions"><button type="button" class="confirm-cancel" data-delete-campaign-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.deleting') }}" type="submit" class="confirm-delete">{{ __('campaigns.delete.confirm') }}</button></div></form></dialog>
 @push('scripts')
     <script src="{{ \App\Support\AssetVersion::scriptUrl('campaigns.js') }}" defer></script>
 @endpush

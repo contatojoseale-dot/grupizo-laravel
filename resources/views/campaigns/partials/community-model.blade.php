@@ -29,7 +29,7 @@
                     <label class="field community-model-schedule" data-model-update-schedule hidden><span>{{ __('campaigns.detail.interface.data_e_horario') }}</span><input type="datetime-local" name="model_update_scheduled_at" step="1" disabled required data-model-update-scheduled-at><small>{{ __('campaigns.detail.interface.horario_de_brasilia_gmt_3_2') }}</small></label>
                 </section>
                 <section class="community-model-impact"><span aria-hidden="true">!</span><div><strong data-community-model-impact-title>{{ __('campaigns.detail.interface.esta_alteracao_sera_aplicada_no_whatsapp') }}</strong><p data-community-model-impact-copy>{{ __('campaigns.detail.interface.ao_confirmar_as_alteracoes_seguem_para_todas_as_comunidades') }}</p></div></section>
-                <div class="dialog-actions"><button class="confirm-cancel" type="button" data-community-model-back>{{ __('common.back') }}</button><button class="client-add-button" type="submit" data-community-model-submit>{{ __('campaigns.detail.interface.revisar_e_aplicar') }}</button></div>
+                <div class="dialog-actions"><button class="confirm-cancel" type="button" data-community-model-back>{{ __('common.back') }}</button><button data-busy-label="{{ __('common.feedback.actions.applying') }}" class="client-add-button" type="submit" data-community-model-submit>{{ __('campaigns.detail.interface.revisar_e_aplicar') }}</button></div>
             </section>
         @else
             <section class="community-model-initial-step" data-community-model-initial-step="2" hidden>
@@ -43,7 +43,7 @@
                     <label class="field"><span>{{ __('campaigns.detail.interface.aprovacao_de_entrada') }}</span><select name="community_join_approval"><option value="on" {{ ($communitySettings['joinApproval'] ?? 'on') === 'on' ? 'selected' : '' }}>{{ __('campaigns.detail.interface.aprovar_novas_entradas') }}</option><option value="off" {{ ($communitySettings['joinApproval'] ?? '') === 'off' ? 'selected' : '' }}>{{ __('campaigns.detail.interface.permitir_entrada_direta') }}</option></select></label>
                 </section>
                 <section class="community-model-impact"><span aria-hidden="true">!</span><div><strong>{{ __('campaigns.detail.interface.salvar_ainda_nao_cria_uma_comunidade') }}</strong><p>{{ __('campaigns.detail.interface.voce_confirma_a_criacao_em_uma_etapa_separada') }}</p></div></section>
-                <div class="dialog-actions"><button class="confirm-cancel" type="button" data-community-model-initial-back>{{ __('common.back') }}</button><button class="client-add-button" type="submit">{{ __('campaigns.detail.interface.salvar_modelo') }}</button></div>
+                <div class="dialog-actions"><button class="confirm-cancel" type="button" data-community-model-initial-back>{{ __('common.back') }}</button><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('campaigns.detail.interface.salvar_modelo') }}</button></div>
             </section>
         @endif
     </form>

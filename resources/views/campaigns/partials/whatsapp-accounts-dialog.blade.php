@@ -55,7 +55,7 @@
         @if ($failedCampaignAccounts !== [])
             <div class="campaign-whatsapp-failed-list">
                 @foreach ($failedCampaignAccounts as $account)
-                    <form method="post" data-campaign-whatsapp-provisioning-form><span><strong>{{ (string) (($account['display_name'] ?? '') ?: \App\Domain\Phone\PhoneFormatter::display((string) ($account['phone_number'] ?? ''))) }}</strong><small>{{ (string) (($account['last_error'] ?? '') ?: __('campaigns.detail.feedback.a_inclusao_nao_foi_confirmada_em_todos_os_destinos')) }}</small></span><input type="hidden" name="whatsapp_account_id" value="{{ (int) $account['whatsapp_account_id'] }}"><input type="hidden" name="action" value="retry_campaign_whatsapp_account">@csrf<button type="submit" data-campaign-whatsapp-provisioning-submit>{{ __('campaigns.detail.interface.tentar_novamente') }}</button><div class="campaign-whatsapp-provision-progress" data-campaign-whatsapp-provision-progress hidden><span><strong>{{ __('campaigns.detail.interface.tentando_incluir_e_promover_o_numero') }}</strong><small>{{ __('campaigns.detail.interface.o_whatsapp_esta_verificando_todos_os_destinos_nao_feche_esta') }}</small></span><div class="campaign-whatsapp-provision-track" role="progressbar" aria-label="{{ __('campaigns.detail.interface.inclusao_do_numero_no_whatsapp') }}" aria-valuetext="{{ __('campaigns.detail.interface.processing') }}"><i></i></div></div></form>
+                    <form method="post" data-campaign-whatsapp-provisioning-form><span><strong>{{ (string) (($account['display_name'] ?? '') ?: \App\Domain\Phone\PhoneFormatter::display((string) ($account['phone_number'] ?? ''))) }}</strong><small>{{ (string) (($account['last_error'] ?? '') ?: __('campaigns.detail.feedback.a_inclusao_nao_foi_confirmada_em_todos_os_destinos')) }}</small></span><input type="hidden" name="whatsapp_account_id" value="{{ (int) $account['whatsapp_account_id'] }}"><input type="hidden" name="action" value="retry_campaign_whatsapp_account">@csrf<button data-busy-label="{{ __('common.feedback.actions.retrying') }}" type="submit" data-campaign-whatsapp-provisioning-submit>{{ __('campaigns.detail.interface.tentar_novamente') }}</button><div class="campaign-whatsapp-provision-progress" data-campaign-whatsapp-provision-progress hidden><span><strong>{{ __('campaigns.detail.interface.tentando_incluir_e_promover_o_numero') }}</strong><small>{{ __('campaigns.detail.interface.o_whatsapp_esta_verificando_todos_os_destinos_nao_feche_esta') }}</small></span><div class="campaign-whatsapp-provision-track" role="progressbar" aria-label="{{ __('campaigns.detail.interface.inclusao_do_numero_no_whatsapp') }}" aria-valuetext="{{ __('campaigns.detail.interface.processing') }}"><i></i></div></div></form>
                 @endforeach
             </div>
         @endif
@@ -64,7 +64,7 @@
         <footer class="campaign-whatsapp-accounts-footer dialog-actions">
             <button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button>
             @if ($activeCampaignWhatsappAccounts !== [])
-                <button class="client-add-button" type="submit" form="campaign-whatsapp-weights-form" data-campaign-whatsapp-weight-submit{{ $campaignWhatsappDistributionMode === 'equal' || $campaignWhatsappWeightTotal === 100 ? '' : ' disabled' }}>{{ __('campaigns.detail.interface.salvar_distribuicao') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit" form="campaign-whatsapp-weights-form" data-campaign-whatsapp-weight-submit{{ $campaignWhatsappDistributionMode === 'equal' || $campaignWhatsappWeightTotal === 100 ? '' : ' disabled' }}>{{ __('campaigns.detail.interface.salvar_distribuicao') }}</button>
             @endif
         </footer>
     </section>
@@ -91,6 +91,6 @@
             <input type="hidden" name="action" value="add_campaign_whatsapp_account">@csrf
             <div class="campaign-whatsapp-provision-progress" data-campaign-whatsapp-provision-progress hidden role="status"><strong>{{ __('campaigns.detail.interface.incluindo_o_numero_na_campanha') }}</strong><small>{{ __('campaigns.detail.interface.o_whatsapp_esta_verificando_os_destinos_e_as_permissoes_de_a') }}</small></div>
         </div>
-        <footer class="dialog-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit" disabled data-campaign-whatsapp-provisioning-submit>{{ __('campaigns.number_distribution.add_confirm') }}</button></footer>
+        <footer class="dialog-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.adding') }}" class="client-add-button" type="submit" disabled data-campaign-whatsapp-provisioning-submit>{{ __('campaigns.number_distribution.add_confirm') }}</button></footer>
     </form>
 </dialog>

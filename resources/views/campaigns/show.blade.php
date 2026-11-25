@@ -190,7 +190,7 @@
                 <input type="hidden" name="action" value="resume_community_creation">
                 <input type="hidden" name="operation_id" value="{{ (int) $pendingCreation['id'] }}">
                 @csrf
-                <button class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_creation_resume') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.resuming') }}" class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_creation_resume') }}</button>
             </form>
         @endforeach
         @if ($pendingCommunityImports !== [])
@@ -199,7 +199,7 @@
                 <p>{{ trans_choice('campaigns.detail.feedback.community_imports_pending', count($pendingCommunityImports)) }}</p>
                 <input type="hidden" name="action" value="resume_community_imports">
                 @csrf
-                <button class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_imports_resume') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.resuming') }}" class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_imports_resume') }}</button>
             </form>
         @endif
         <div class="community-template-actions">
@@ -230,7 +230,7 @@
                     <label><span>{{ __('campaigns.detail.interface.endereco') }}</span><span class="campaign-smart-link-input"><b>https://{{ $campaignLinkHostname }}/</b><input type="text" name="campaign_slug" required minlength="2" maxlength="64" pattern="[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?" value="{{ $campaignLinkSlug }}" autocomplete="off" spellcheck="false" data-campaign-slug></span></label>
                     <small data-campaign-link-feedback>{{ $smartLink === null ? __('campaigns.detail.feedback.salve_para_publicar_este_endereco') : __('campaigns.detail.feedback.link_ativo_e_pronto_para_compartilhar') }}</small>
                     <input type="hidden" name="action" value="save_campaign_link">@csrf
-                    <button class="client-add-button campaign-link-save" type="submit"><span>{{ $smartLink === null ? __('campaigns.detail.feedback.publicar_link') : __('campaigns.detail.feedback.salvar_link') }}</span></button>
+                    <button data-busy-label="{{ __('common.feedback.actions.publishing') }}" class="client-add-button campaign-link-save" type="submit"><span>{{ $smartLink === null ? __('campaigns.detail.feedback.publicar_link') : __('campaigns.detail.feedback.salvar_link') }}</span></button>
                 </form>
                 @if ($smartLink !== null)<button class="client-add-button campaign-link-copy" type="button" data-copy-campaign-link data-campaign-link="{{ $smartLink }}"><x-lucide-copy class="campaign-copy-icon" aria-hidden="true" /><span>{{ __('campaigns.detail.interface.copiar') }}</span></button>@endif
             </article>

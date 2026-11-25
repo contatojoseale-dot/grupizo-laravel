@@ -115,7 +115,6 @@ return [
         'never' => 'Aún no realizada',
         'title' => 'Sincronizar grupos',
         'connect_hint' => 'Conecta un número para sincronizar',
-        'loading' => 'Sincronizando...',
         'partial' => [
             'one' => ':count número sincronizado; :failed no han respondido.',
             'other' => ':count números sincronizados; :failed no han respondido.',

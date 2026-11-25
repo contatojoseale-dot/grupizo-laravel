@@ -144,7 +144,7 @@
         @csrf
         <footer class="report-dialog-actions">
             <button class="report-secondary-action" type="button" data-report-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="report-primary-action" type="submit" data-report-submit>{{ __('reports.hero.generate') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.generating') }}" class="report-primary-action" type="submit" data-report-submit>{{ __('reports.hero.generate') }}</button>
         </footer>
     </form>
 </dialog>

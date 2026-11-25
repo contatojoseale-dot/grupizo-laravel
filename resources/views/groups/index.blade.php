@@ -1,6 +1,6 @@
 @php
     $groupsTranslationKeys = [
-        'groups.sync.loading', 'groups.invite.first', 'groups.invite.copied', 'groups.invite.copy_failed',
+        'groups.invite.first', 'groups.invite.copied', 'groups.invite.copy_failed',
         'groups.invite.loading', 'groups.invite.unavailable', 'groups.invite.updated', 'groups.invite.failed',
         'groups.type.community', 'groups.type.group_lower', 'groups.edit.named', 'groups.edit.kicker_community',
         'groups.edit.kicker', 'groups.edit.name_community', 'groups.edit.name_group', 'groups.send.kicker_community',
@@ -57,7 +57,7 @@
                     <strong>{{ __('groups.sync.never') }}</strong>
                     @endif
                 </span>
-                <button
+                <button data-busy-label="{{ __('common.feedback.actions.syncing') }}"
                     type="submit"
                     data-groups-sync-button
                     @if ($connectedCount < 1)
@@ -119,7 +119,7 @@
             <option value="recent"@selected($filters['sort'] === 'recent')>{{ __('groups.filters.recent') }}</option>
             <option value="number"@selected($filters['sort'] === 'number')>{{ __('groups.filters.by_number') }}</option>
         </select>
-        <button type="submit">{{ __('groups.filters.apply') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.filtering') }}" type="submit">{{ __('groups.filters.apply') }}</button>
     </form>
     @if ($hasFilters)<a class="groups-clear" href="{{ route('groups.index') }}">{{ __('groups.filters.clear') }}</a>@endif
     @if ($groups === [])<section class="groups-empty">
@@ -319,7 +319,7 @@
         @csrf
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-group-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('common.save_changes') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('common.save_changes') }}</button>
         </div>
     </form>
 </dialog>
@@ -390,7 +390,7 @@
             @csrf
             <div class="dialog-actions">
                 <button class="confirm-cancel" type="button" data-group-dialog-close>{{ __('common.cancel') }}</button>
-                <button class="client-add-button" type="submit">{{ __('groups.send.now') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.sending') }}" class="client-add-button" type="submit">{{ __('groups.send.now') }}</button>
             </div>
         </form>
         <x-whatsapp-preview :config="[
@@ -423,7 +423,7 @@
         @csrf
         <div class="confirm-actions">
             <button class="confirm-cancel" type="button" data-group-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="confirm-delete" type="submit">{{ __('groups.remove.confirm') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.removing') }}" class="confirm-delete" type="submit">{{ __('groups.remove.confirm') }}</button>
         </div>
     </form>
 </dialog>

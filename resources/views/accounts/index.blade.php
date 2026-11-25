@@ -176,7 +176,7 @@
         </label>
         <input type="hidden" name="action" value="create_client">
         @csrf
-        <button class="client-add-button" type="submit">{{ __('sidebar.clients.add') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.creating') }}" class="client-add-button" type="submit">{{ __('sidebar.clients.add') }}</button>
     </form>
 </dialog>
 <dialog class="confirm-dialog" data-delete-client-dialog aria-labelledby="delete-client-title">
@@ -188,7 +188,7 @@
         @csrf
         <div class="confirm-actions">
             <button type="button" class="confirm-cancel" data-delete-client-close>{{ __('common.cancel') }}</button>
-            <button type="submit" class="confirm-delete">{{ __('sidebar.clients.delete') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.deleting') }}" type="submit" class="confirm-delete">{{ __('sidebar.clients.delete') }}</button>
         </div>
     </form>
 </dialog>
@@ -226,7 +226,7 @@
         <input type="hidden" name="client_id" data-number-client-id>
         <input type="hidden" name="action" value="register_number">
         @csrf
-        <button class="client-add-button" type="submit">{{ __('accounts.register') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.registering') }}" class="client-add-button" type="submit">{{ __('accounts.register') }}</button>
     </form>
 </dialog>
 
