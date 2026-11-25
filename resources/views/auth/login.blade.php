@@ -1,6 +1,5 @@
 <x-layouts.auth :page-title="__('auth.login.title')" :page-description="__('auth.login.description')" :auth-uses-captcha="true">
     <div class="form-heading">
-        <p class="eyebrow mobile-only"><span></span> {{ __('auth.login.welcome') }}</p>
         <h2>{{ __('auth.login.heading') }}</h2>
         <p>{{ __('auth.login.intro') }}</p>
     </div>

@@ -18,7 +18,7 @@
 .sidebar-language-menu button:not(:disabled):hover, .sidebar-language-menu button:focus-visible { background: var(--dashboard-panel-hover); }
 .sidebar-language-menu p { margin: 8px; color: var(--dashboard-muted); line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { body:not(.motion-demo) .sidebar-language-menu { transform: none; transition: none; } }
-.auth-language { position: fixed; z-index: 1200; top: var(--auth-header-top); right: max(24px, calc((100vw - 1200px) / 2)); color: #b8c7d8; font: 600 12px Inter, sans-serif; }
+.auth-language { color: #b8c7d8; font: 600 12px Inter, sans-serif; }
 .auth-language-trigger { display: flex; min-height: 42px; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid rgba(148,163,184,.24); border-radius: 10px; color: #dce6f2; background: rgba(16, 24, 37, .86); font: inherit; cursor: pointer; backdrop-filter: blur(12px); transition: border-color 150ms ease, background 150ms ease; }
 .auth-language-trigger:hover, .auth-language-trigger:focus-visible, .auth-language-trigger[aria-expanded="true"] { border-color: rgba(121,174,255,.58); background: #172231; }
 .auth-language-globe { width: 17px; height: 17px; fill: none; stroke: #8eb6ff; stroke-width: 1.6; stroke-linecap: round; }
@@ -37,5 +37,5 @@
 .auth-language-menu button svg[hidden] { display: none; }
 .auth-language-menu [data-locale-error] { margin: 7px 8px 5px; color: #ffb2b2; font-size: 11px; line-height: 1.45; }
 @media (max-width: 850px) { .auth-language { right: max(20px, calc((100vw - 510px) / 2 + 5px)); } }
-@media (max-width: 460px) { .auth-language { right: 20px; }.auth-language-full { display: none; }.auth-language-short { display: inline; }.auth-language-trigger { min-height: 42px; padding-inline: 10px; } }
+@media (max-width: 460px) {.auth-language-full { display: none; }.auth-language-short { display: inline; }.auth-language-trigger { min-height: 42px; padding-inline: 10px; } }
 @media (prefers-reduced-motion: reduce) { body:not(.motion-demo) .auth-language-menu, body:not(.motion-demo) .auth-language-chevron { transform: none; transition: none; } }

@@ -51,7 +51,6 @@ return [
     'login' => [
         'title' => 'Iniciar sesión',
         'description' => 'Accede a tu panel de automatizaciones.',
-        'welcome' => 'TE DAMOS LA BIENVENIDA DE NUEVO',
         'heading' => 'Accede a tu cuenta',
         'intro' => 'Inicia sesión para gestionar tus campañas, grupos y automatizaciones.',
         'password_placeholder' => 'Tu contraseña',
@@ -126,7 +125,6 @@ return [
     'forgot' => [
         'title' => 'Recuperar contraseña',
         'description' => 'Restablece el acceso a tu cuenta de forma segura.',
-        'kicker' => 'ACCESO SEGURO',
         'heading' => 'Recupera tu contraseña',
         'intro' => 'Introduce tu correo electrónico y te enviaremos un enlace seguro para crear una nueva contraseña.',
         'email' => 'Correo electrónico de la cuenta',
@@ -137,7 +135,6 @@ return [
     ],
     'reset' => [
         'title' => 'Nueva contraseña',
-        'kicker' => 'NUEVA CONTRASEÑA',
         'description' => 'Establece una nueva contraseña segura.',
         'heading' => 'Crea una nueva contraseña',
         'intro' => 'Elige una contraseña larga y única que no utilices en otros servicios.',

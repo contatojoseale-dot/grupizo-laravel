@@ -6,7 +6,8 @@
  * See ../README.md (or ../../README.md inside components/pages).
  */
 
-.auth-body { --auth-header-top: 54px; overflow-x: hidden; }
+/* Medidas do login em tokens: gutter da página, distância entre as colunas e respiro entre as linhas do grid. */
+.auth-body { --auth-header-top: 40px; --auth-gutter: 32px; --auth-column-gap: clamp(40px, 6vw, 96px); --auth-row-gap: 32px; overflow-x: hidden; }
 .auth-backdrop { position: fixed; z-index: -1; inset: 0; overflow: hidden; background: radial-gradient(circle at 16% 8%, #102447 0, transparent 27rem), linear-gradient(125deg, #080c18 12%, #0b1120 57%, #080c18 100%); }
 .auth-backdrop::before { content: ""; position: absolute; inset: 0; opacity: .27; background-image: linear-gradient(rgba(58, 123, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(58, 123, 255, .045) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(to bottom, black, transparent 70%); }
 .orb { position: absolute; border-radius: 50%; filter: blur(12px); opacity: .28; }
@@ -26,30 +27,30 @@
 .orb-cyan { background: #00d4ff; opacity: .16; }
 .orb-violet { background: #7b5cff; opacity: .15; }
 
-.eyebrow,
 .brand-copy h1 em { color: #8eb6ff; }
 
-.eyebrow span { background: #00d4ff; box-shadow: 0 0 8px rgba(0,212,255,.7); }
-
-.auth-layout { min-height: 100vh; width: min(1200px, calc(100% - 48px)); margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(430px, 510px); align-items: stretch; }
-.brand-panel { display: flex; flex-direction: column; padding: 54px 64px 45px 20px; min-height: 720px; }
-.brand-panel > .brand { gap: 12px; font-size: 21px; font-weight: 700; letter-spacing: -.045em; }
-.brand-panel > .brand .brand-mark { width: 46px; height: 46px; flex: 0 0 46px; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.brand-panel > .brand .brand-mark img { object-fit: contain; border-radius: 0; transform: none; }
-.brand-copy { margin: auto 0; max-width: 510px; }
-.eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; color: #93c5fd; font-size: 11px; font-weight: 700; letter-spacing: .15em; }
-.eyebrow span { width: 21px; height: 1px; background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+/*
+ * Uma grade só para o cabeçalho e o conteúdo: duas colunas (texto e painel) e três linhas (cabeçalho, conteúdo,
+ * rodapé). O cabeçalho usa subgrid, então a marca começa na coluna do texto e o idioma termina na borda do painel.
+ * Texto e painel ficam centralizados na mesma linha, por isso compartilham o centro vertical.
+ */
+.auth-layout { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(430px, 510px); grid-template-rows: auto 1fr auto; column-gap: var(--auth-column-gap); row-gap: var(--auth-row-gap); width: min(1200px, 100%); min-height: 100vh; min-height: 100svh; margin-inline: auto; padding: var(--auth-header-top) var(--auth-gutter); }
+.auth-header { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.auth-header > .brand { grid-column: 1; justify-self: start; gap: 12px; font-size: 21px; font-weight: 700; letter-spacing: -.045em; }
+.auth-header > .brand .brand-mark { width: 46px; height: 46px; flex: 0 0 46px; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.auth-header > .brand .brand-mark img { object-fit: contain; border-radius: 0; transform: none; }
+.auth-header > .auth-language { grid-column: 2; justify-self: end; }
+.brand-copy { align-self: center; max-width: 510px; }
 .brand-copy h1, .form-heading h2 { margin: 0; font-family: Sora, sans-serif; letter-spacing: -.055em; }
 .brand-copy h1 { max-width: 580px; font-size: clamp(37px, 4.1vw, 57px); line-height: 1.16; }
 .brand-copy h1 em { font-style: normal; color: #8eb6ff; }
-.brand-copy > p:not(.eyebrow) { max-width: 430px; margin: 24px 0 0; color: var(--soft); font-size: 16px; line-height: 1.75; }
+.brand-copy > p { max-width: 430px; margin: 24px 0 0; color: var(--soft); font-size: 16px; line-height: 1.75; }
 
-.form-panel { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 30px 0; }
+.form-panel { grid-column: 2; align-self: center; }
 .form-panel-inner { width: 100%; padding: 42px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.035)); box-shadow: 0 24px 80px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.08); backdrop-filter: blur(18px); }
 .form-heading { margin-bottom: 27px; }
 .form-heading h2 { font-size: 28px; line-height: 1.25; }
-.form-heading > p:not(.eyebrow) { color: var(--muted); margin: 10px 0 0; line-height: 1.6; font-size: 14px; }
-.mobile-only { display: none; }
+.form-heading > p { color: var(--muted); margin: 10px 0 0; line-height: 1.6; font-size: 14px; }
 .auth-form { display: grid; gap: 18px; }
 .registration-progress { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: 8px; margin-bottom: 2px; }
 .registration-progress > div { display: grid; justify-items: center; gap: 5px; color: #64748b; font-size: 10px; font-weight: 600; }
@@ -121,7 +122,7 @@
 .button-secondary:hover { color: white; background: rgba(255,255,255,.09); }
 .form-switch { margin: 24px 0 0; color: var(--muted); text-align: center; font-size: 13px; }
 .form-switch a { font-weight: 600; }
-.auth-footer { margin: 18px 0 0; color: #64748b; text-align: center; font-size: 10px; }
+.auth-footer { grid-column: 2; margin: 0; color: var(--muted); text-align: center; font-size: 12px; }
 .captcha-note { margin: -2px 0 0; color: #fcd34d; font-size: 11px; line-height: 1.4; }
 .auth-form .google-recaptcha { display: flex; width: 100%; min-height: 70px; align-items: flex-start; justify-content: center; overflow: hidden; border-radius: 4px; }
 .auth-form .google-recaptcha .g-recaptcha { width: 296px; height: 70px; overflow: hidden; border-radius: 4px; }
@@ -132,17 +133,28 @@
 
 .auth-body .grupizo-toast-container { top: var(--auth-header-top); }
 
+/* Uma coluna: cabeçalho com marca e idioma nas pontas, painel logo abaixo, sem o texto institucional. */
 @media (max-width: 850px) {
-  .auth-body { --auth-header-top: 30px; }
-  .auth-layout { width: min(510px, calc(100% - 32px)); display: block; }
-  .brand-panel { min-height: auto; padding: 30px 5px 24px; }
+  .auth-body { --auth-header-top: 24px; --auth-row-gap: 24px; }
+  .auth-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; width: min(574px, 100%); }
+  .auth-header { grid-template-columns: minmax(0, 1fr) auto; }
   .brand-copy { display: none; }
-  .form-panel { display: block; padding: 0 0 26px; }
-  .mobile-only { display: flex; margin-bottom: 11px; }
+  .form-panel, .auth-footer { grid-column: 1; }
+  .form-panel { align-self: start; }
+  .auth-footer { align-self: end; }
   .form-panel-inner { padding: 29px 24px; border-radius: 16px; }
 }
 @media (max-width: 460px) {
-  .auth-layout { width: 100%; }.brand-panel { padding: 30px 20px 96px; }.brand-panel > .brand .brand-mark { width: 42px; height: 42px; flex-basis: 42px; }.form-panel { padding: 0 12px 20px; }.form-panel-inner { padding: 28px 20px; }.form-links { align-items: flex-start; gap: 12px; flex-direction: column; }.form-row { grid-template-columns: 1fr; }.step-actions { flex-direction: column-reverse; align-items: stretch; }.step-actions .button { width: 100%; }.cf-turnstile { transform: scale(.92); transform-origin: left top; width: 100%; height: 62px; }.auth-form .google-recaptcha { min-height: 63px; }.auth-form .google-recaptcha .g-recaptcha { transform: scale(.78); transform-origin: center top; }
+  .auth-body { --auth-gutter: 16px; }
+  .auth-header > .brand .brand-mark { width: 42px; height: 42px; flex-basis: 42px; }
+  .form-panel-inner { padding: 28px 20px; }
+  .form-links { align-items: flex-start; gap: 12px; flex-direction: column; }
+  .form-row { grid-template-columns: 1fr; }
+  .step-actions { flex-direction: column-reverse; align-items: stretch; }
+  .step-actions .button { width: 100%; }
+  .cf-turnstile { transform: scale(.92); transform-origin: left top; width: 100%; height: 62px; }
+  .auth-form .google-recaptcha { min-height: 63px; }
+  .auth-form .google-recaptcha .g-recaptcha { transform: scale(.78); transform-origin: center top; }
   .auth-body .grupizo-toast-container { top: calc(var(--auth-header-top) + 54px); }
 }
 
