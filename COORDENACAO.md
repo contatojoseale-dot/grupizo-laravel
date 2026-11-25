@@ -25,7 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code | 2026-11-25 04:10 | `claude/busy-hamilton-xjna5f` | `composer.json`, `composer.lock`, configs do Laravel Boost, skills de agente | Instalar Laravel Boost, skills `laravel-specialist` e `jscpd`, rodar jscpd em `app` |
+| Claude Code | 2026-11-25 04:10 | `claude/busy-hamilton-xjna5f` | configs do Laravel Boost (`boost.json`, `.mcp.json`, guidelines) | Parado: falta só `php artisan boost:install` (ver Diário de 2026-11-25 05:00) |
 
 ## Perguntas abertas
 
@@ -36,6 +36,28 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 05:00: Claude Code (branch `claude/busy-hamilton-xjna5f`)
+
+- **Pedido da pessoa:** instalar `laravel/boost` (dev) e rodar `boost:install`; skills `laravel-specialist`
+  (jeffallan/claude-skills) e `kucherenko/jscpd`; rodar `npx jscpd app`; instalar Larastan.
+- **Feito:**
+  - `267ee14` skills copiadas (não link, por causa do Windows) em `.claude/skills` e `.agents/skills`, com
+    `skills-lock.json`. O pacote do jscpd traz 5 skills: `jscpd`, `dry-refactoring`, `codebase-refactoring`,
+    `code-migration`, `compare-codebases`. Conteúdo lido antes do commit.
+  - `laravel/boost ^2.10` (v2.10.4) em `require-dev`; o lock acrescenta só `laravel/boost`, `laravel/mcp`,
+    `laravel/roster` e `symfony/yaml`. `composer validate` ok.
+  - Larastan já estava (`larastan/larastan ^3.0`); nada a fazer.
+- **jscpd em `app`:** 701 clones, 5.887 linhas (9,86%). Maiores: dentro de `WhatsApp/WhatsAppConnector.php` (264),
+  dentro de `Campaigns/CampaignRepository.php` (196), `Mcp/McpScheduleEditTools` x `McpScheduleRouteTools` (170),
+  dentro de `Mcp/McpWriteTools.php` (161), `McpCampaignBroadcastTools` x `McpPollSendTools` (134),
+  `McpCommunityTextSendTools` x `McpDirectMessageTools` (125). Parte vem do original (regra de copiar lógica difícil);
+  refatorar só com teste da versão copiada passando.
+- **Onde parou:** `php artisan boost:install` não rodou. O proxy desta sessão na nuvem responde 403 a qualquer
+  repositório do GitHub fora de `grupizo-laravel`, então o `composer install` não baixa os pacotes (sem `vendor/`).
+  Pela mesma razão, testes, Larastan e PSR-12 não rodaram localmente; o CI do push confere.
+- **Próximo passo:** numa máquina com acesso ao GitHub, `composer install` e `php artisan boost:install`
+  (escolher Claude Code e Codex), revisar os arquivos gerados e commitar.
 
 ### 2026-11-25 03:39: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
