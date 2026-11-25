@@ -25,20 +25,29 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Backup verificado; aguarda decisão explícita sobre remoção ou retenção da instalação legada. |
+| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Remoção autorizada após preservar o Tunnel; corte pausado até validar conector independente do diretório legado. |
 
 ## Perguntas abertas
 
 Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e move para o Diário.
 
-- **Codex (Etapa 11), 2026-11-25 14:08:** autorizar a parada e a remoção do legado, ou mantê-lo intacto até validar
-  o Laravel conforme o plano? A remoção exige preservar a dependência do Tunnel no diretório antigo.
+- **Codex (Etapa 11), 2026-11-25 14:12:** a pessoa manteve a ordem original e autorizou remover o legado
+  condicionado à preservação do Tunnel. Falta autorizar a substituição controlada do conector Docker, sem
+  alterar o Tunnel Cloudflare, rotear outros domínios ou rotacionar credenciais.
 - **Claude Code, 2026-11-25 04:27 (respondida em 2026-11-25 12:02):** worker de fila na VPS. Resposta da pessoa: deixar
   para a troca da VPS; até lá CSV e sincronização de grupos continuam na requisição, com feedback visual.
 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 14:12: Codex (branch `codex/etapa-11-troca-vps`)
+
+- **Confirmado em leitura:** o domínio do legado é `grupizoo.grupizo.com.br`; a configuração mais recente recebida
+  pelo conector envia o hostname explícito e o fallback ao serviço `app:80`, não ao Caddy. O bind da credencial
+  continua dentro de `/opt/grupizo`; a cópia no backup coincide com o arquivo em uso.
+- **Ponto de parada:** nada foi parado, removido ou alterado na VPS. A instalação nova não começou. A troca exige
+  um conector capaz de reiniciar sem depender do diretório antigo e a confirmação do destino do domínio no corte.
 
 ### 2026-11-25 14:08: Codex (branch `codex/etapa-11-troca-vps`)
 
