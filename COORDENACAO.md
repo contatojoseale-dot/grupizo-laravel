@@ -25,21 +25,29 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Remoção autorizada após preservar o Tunnel; corte pausado até validar conector independente do diretório legado. |
+| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Conector independente validado; legado ativo. Corte aguarda decisão sobre configuração SMTP ausente. |
 
 ## Perguntas abertas
 
 Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e move para o Diário.
 
-- **Codex (Etapa 11), 2026-11-25 14:12:** a pessoa manteve a ordem original e autorizou remover o legado
-  condicionado à preservação do Tunnel. Falta autorizar a substituição controlada do conector Docker, sem
-  alterar o Tunnel Cloudflare, rotear outros domínios ou rotacionar credenciais.
+- **Codex (Etapa 11), 2026-11-25 14:16:** a pessoa autorizou a réplica e a remoção controlada. Como o legado não tem
+  SMTP configurado, decidir se o corte segue com envio desabilitado ou se o provedor será configurado antes.
 - **Claude Code, 2026-11-25 04:27 (respondida em 2026-11-25 12:02):** worker de fila na VPS. Resposta da pessoa: deixar
   para a troca da VPS; até lá CSV e sincronização de grupos continuam na requisição, com feedback visual.
 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 14:16: Codex (branch `codex/etapa-11-troca-vps`)
+
+- **Feito:** criada e validada réplica do mesmo Tunnel com arquivo protegido independente de `/opt/grupizo`, mesma
+  imagem e mesma rota. Quatro conexões registradas, sem reinício. Conector original segue ativo; sem mudança de DNS ou
+  configuração do Tunnel no painel.
+- **Feito:** cópia privada da `main` pré-corte (`164a68a`) transferida como bundle Git e validada por SHA-256.
+- **Ponto de parada:** SMTP não está configurado no legado (nem variável de credencial, nem configuração ativa no banco).
+  Legado saudável, rota pública `/health.php` retornou 200. Não houve parada, remoção, instalação ou testes ponta a ponta.
 
 ### 2026-11-25 14:12: Codex (branch `codex/etapa-11-troca-vps`)
 
