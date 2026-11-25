@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code (`admiring-galileo`) | 2026-11-25 03:11 | `claude/admiring-galileo-gxz1s2` | Layout do painel e do login: `public/assets/css/`, `resources/views/components/layouts/auth.blade.php` | Auditoria visual (impeccable + frontend-design): containers, alinhamento, espaçamentos, tipografia de títulos e responsividade de 375 a 1920px, sem mudar a identidade visual |
 
 ## Perguntas abertas
 
@@ -36,6 +35,25 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 03:39: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Pedido da pessoa:** auditoria visual com as skills `impeccable` e `frontend-design`, sem mudar a identidade
+  (cores, fontes, logo, brilhos). PR #39 (ícones Lucide) mesclado antes de começar.
+- **Feito:** `c29550f` login em um grid só (cabeçalho em subgrid, texto e painel com o mesmo centro, idioma fora do
+  `position: fixed`); `4c6c57a` container comum do painel com tokens em `components/dashboard-shell.css`
+  (`--page-max-width`, `--page-gutter`, `--page-pad-*`, `--page-title-*`) e regra única para o `main` de 10 telas;
+  regras de container das páginas removidas; menu em trilho até 960px (CSS, `client-context.css` e os três JS);
+  grades por `auto-fill` em Campanhas, Comunidades e filtros.
+- **Regra para quem mexer em tela do painel:** não defina largura, margem lateral ou padding no `main` da página nem
+  `max-width` + `margin: auto` em blocos internos; use os tokens. O título da página vem da regra comum.
+- **Validado:** Playwright em 1920, 1440, 1280, 1024, 768 e 375px em 13 telas e na campanha de demonstração. Conteúdo
+  começa no mesmo x em todas as telas por largura (antes até 6 posições), nenhum estouro horizontal (antes Grupos em
+  375 e Campanhas em 1024). Detector do impeccable no login: 16 para 5 achados (os restantes são os brilhos da
+  identidade e o aviso de reCAPTCHA de desenvolvimento). Suíte com 577 testes, Larastan e PSR-12 sem erros.
+- **Não feito (anotado):** `public/assets/css/pages/setup.css` não é usado por nenhuma view; regras antigas de
+  `.community-instance-list ol` e `.settings-main` ficam sobrescritas em `campaign.css`/`settings.css` (já eram);
+  detector aponta barras laterais coloridas e Arial no PDF do relatório, fora do escopo.
 
 ### 2026-11-25 02:55: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
