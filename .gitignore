@@ -5,7 +5,13 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
-/.codex
+/.codex/*
+!/.codex/config.toml
+/.agents/skills/*
+!/.agents/skills/grupizo-*/
+/.claude/skills/
+/.playwright-mcp/
+/.impeccable/config.local.json
 /.cursor/
 /.idea
 /.nova

@@ -1,0 +1,13 @@
+{
+  "minLines": 8,
+  "minTokens": 80,
+  "reporters": ["console"],
+  "ignore": [
+    "**/vendor/**",
+    "**/node_modules/**",
+    "**/storage/**",
+    "**/bootstrap/cache/**",
+    "**/public/build/**",
+    "**/*.min.*"
+  ]
+}

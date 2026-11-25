@@ -2,12 +2,27 @@
 
 declare(strict_types=1);
 
-/*
- * Ajustes do Laravel Boost (ferramenta de desenvolvimento). O Laravel junta estas chaves com a configuração do pacote.
- *
- * O vigia de logs do navegador injeta um <script> inline sem nonce, que o CSP do painel bloqueia
- * (App\Http\Middleware\SecurityHeaders). Fica desligado por padrão para o console não acusar a violação.
- */
+use Laravel\Boost\Mcp\Tools\BrowserLogs;
+use Laravel\Boost\Mcp\Tools\DatabaseConnections;
+use Laravel\Boost\Mcp\Tools\DatabaseQuery;
+use Laravel\Boost\Mcp\Tools\DatabaseSchema;
+use Laravel\Boost\Mcp\Tools\GetAbsoluteUrl;
+use Laravel\Boost\Mcp\Tools\LastError;
+use Laravel\Boost\Mcp\Tools\ReadLogEntries;
+use Laravel\Boost\Mcp\Tools\RecordRule;
+use Laravel\Boost\Mcp\Tools\Tinker;
+
 return [
-    'browser_logs_watcher' => env('BOOST_BROWSER_LOGS_WATCHER', false),
+    'enabled' => env('APP_ENV') === 'local' && (bool) env('BOOST_ENABLED', false),
+    // O script inline do watcher não tem o nonce exigido pelo CSP.
+    'browser_logs_watcher' => false,
+    'rules' => ['enabled' => false],
+    'mcp' => [
+        'tools' => [
+            'exclude' => [
+                BrowserLogs::class, DatabaseConnections::class, DatabaseQuery::class, DatabaseSchema::class,
+                GetAbsoluteUrl::class, LastError::class, ReadLogEntries::class, RecordRule::class, Tinker::class,
+            ],
+        ],
+    ],
 ];

@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (`ecossistema-desenvolvimento`) | 2026-11-25 13:10 | `codex/ecossistema-desenvolvimento` | Configuração de agentes, dependências dev e documentação | Instalar e validar ferramentas de desenvolvimento sem modificar aplicação, infraestrutura operacional ou publicação |
 
 ## Perguntas abertas
 
@@ -53,9 +52,15 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   campos de 44 px, vazios de 280 px. Sem rolagem horizontal em 375/768/1440 px nos temas `dark` e `sky`, sem erros de
   JavaScript. Capturas em `.impeccable/review/` (fora do git).
 - **Testado:** suíte completa sem falhas, Larastan e CS limpos. Teste novo: `PagePatternsTest`.
-- **Atenção, Codex:** o `AGENTS.md` ganhou a seção "Padrões de página" (acima de "Feedback visual obrigatório"). Se a
-  sua branch `codex/ecossistema-desenvolvimento` mexer no `AGENTS.md`, preserve essa seção.
+- **Coordenação:** a `main` com o PR #42 (Codex, ferramentas de desenvolvimento) foi mesclada nesta branch; o
+  `AGENTS.md` uniu sem conflito as duas mudanças (seção "Padrões de página" e as do Codex).
 - **Pendente:** rótulos em maiúsculas dentro de diálogos ficaram (o texto muda por JavaScript ou indica um passo real).
+
+### 2026-11-25 13:29: Codex (branch `codex/ecossistema-desenvolvimento`)
+
+- **Feito:** catálogo e manifesto de skills, MCPs locais de Boost e Playwright, JSCPD, Impeccable manual sem hooks e 12 skills Grupizo. Veja `docs/development/skills-catalog.md`.
+- **Coordenação:** base atualizada após o PR #41; preservados o lock do Boost, a demo e as regras de feedback. Nenhuma mudança de aplicação, CI operacional, VPS ou banco real.
+- **Validado localmente:** Larastan, estilo do config, inventário de skills, smoke MCP e auditorias Composer/npm. A suíte Windows não substitui o CI PostgreSQL. Os MCPs de projeto precisam da aprovação de confiança no Codex; teste no Claude Code depende do cliente.
 
 ### 2026-11-25 13:09: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -495,15 +500,4 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   e a criptografia de dados existente; não incluir corpo, HTML ou códigos de recuperação nos logs.
 - **Próximo passo:** implementar o enfileiramento explícito com destinatário válido e modelo habilitado,
   persistência cifrada e testes isolados. Não publicar código de envio nem mexer no sistema operacional da VPS.
-
-### 2026-11-18 22:16: Codex (branch `codex/etapa-10-email-template-render`)
-
-- **Feito:** renderizador de modelo salvo compõe assunto, texto e HTML. O modo texto mantém layout, chamada para ação
-  e rodapé da referência, usando a marca já versionada e a URL da instalação, sem o asset privado histórico.
-  O modo HTML retorna fragmento limpo, com variáveis escapadas para não virarem marcação e URLs conferidas após interpolação.
-  Não preenche dados do destinatário com exemplos nem conecta o transporte.
-- **Validado:** 46 testes de e-mail, 5 novos; suíte isolada na VPS com 359 testes, 3.068 asserções e cobertura PCOV 70,78%.
-  Larastan, PSR-12, migrations e prévia Chrome/Playwright a 900 e 390 px passaram. O runner PHP precisou de mais
-  memória para executar a suíte completa com PCOV; sem mudança no ambiente operacional.
-- **Próximo passo:** enfileirar mensagens sem ligar SMTP; não alterar autenticação ou enviar e-mails reais.
 
