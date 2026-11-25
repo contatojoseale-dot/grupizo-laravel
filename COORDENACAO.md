@@ -27,7 +27,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
-| OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
+| OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Ponto de parada: PR #48 aberto (CI verde), aguarda revisão do QA. Não tocar `feedback.js`, `task-center.js` nem login. |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
@@ -40,6 +40,14 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 21:30: OpenBot Dev Jr (branch `openbot/dev-jr/varredura-contatos-config`)
+
+- **Feito:** mensagens de validação de Contatos e Lista de Bloqueio agora seguem o idioma (estavam fixas em português no código). Chaves `contacts.errors.*` e `blacklist.errors.*` nos 3 idiomas, pt-BR igual ao anterior. Teste `BlacklistScreenTest::testDomainMessagesFollowTheUsersLanguage` falha antes e passa depois.
+- **Rodada 2:** 2FA (iniciar, confirmar, desativar, com código errado e certo) e aceite de convite testados em ambiente local com usuário sintético e e-mail fictício. Detalhes em `Shared/grupizo-varredura/achados-dev-jr.md`.
+- **Testado:** CI do PR #48 verde (PHP com PostgreSQL e conector). Local: suíte com as mesmas falhas de ambiente da linha de base (triggers PostgreSQL, Redis, Python para PDF); nenhuma falha nova.
+- **Ponto de parada:** PR #48 aberto, aguardando revisão independente do QA e merge do dono. Não fiz merge nem deploy.
+- **Pendente:** Campanhas (Dev Sr 1) tem mensagens fixas em `ContactRepository` (`saveCampaignConfiguration`, `synchronizeCampaign`, `ensureEngagementContact`); PDF só na imagem Linux (QA); 2FA com desafio de login e códigos de backup ainda não testados; Relatórios e PDF não rodaram local (falta Python real).
 
 ### 2026-11-25 15:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
