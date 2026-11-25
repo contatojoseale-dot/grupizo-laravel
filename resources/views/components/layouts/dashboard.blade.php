@@ -33,6 +33,7 @@
         [
             'components/themes.css',
             'components/animated-icons.css',
+            'components/page-patterns.css',
         ]
     );
 
