@@ -25,7 +25,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code | 2026-11-25 12:02 | `claude/admiring-galileo-gxz1s2` | `public/assets/js/feedback.js`, `toasts.js`, `components/feedback.css`, `resources/views/components/feedback`, botões de envio nas views, `lang/*/common.php`, nova área `app/Domain/Tasks` | Fases 1 a 7 de `docs/plano-feedback-visual.md` (botões com texto, componentes, demo, áreas assíncronas, microinterações, navegação, central de tarefas) |
 
 ## Perguntas abertas
 
@@ -37,6 +36,40 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 13:09: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Pedido da pessoa:** feedback visual como estrutura da Grupizo (botões com texto, skeletons, progresso real,
+  anéis, overlay, toasts, central de tarefas, microinterações, estados obrigatórios, demo, regras no `CLAUDE.md`).
+  Plano em `docs/plano-feedback-visual.md`; decisões dela: central e demo aprovadas, fila fica para a troca da VPS,
+  skeleton só onde há requisição, consulta periódica em vez de Reverb.
+- **Feito (commits nesta ordem):**
+  - `dd3f570` botões de envio com `data-busy-label` (vocabulário em `common.feedback.actions`, 3 idiomas);
+    `BusyLabelsTest` exige rótulo em todo botão de envio com texto.
+  - `c131732` anel (`x-feedback.circular`), overlay local, estados vazio/erro/sem conexão (`x-feedback.state`,
+    `GrupizoFeedback.state/errorState`), status (`x-feedback.status`), toast "processando" com `update()`, ícones
+    Lucide nos toasts, spinner a 900 ms.
+  - `aa7ff67` `/dev/feedback` (só `app()->isLocal()`), com correções do botão ocupado achadas nela.
+  - `3ec2b33` áreas assíncronas restantes no feedback global (listas do WhatsApp com skeleton em grid e nova
+    tentativa, contagem de membros, tag do engajamento, convites, editor de automações via `automation-editor/api.js`,
+    status de conexão, progresso de operação). POSTs de adicionar número e apagar/reenviar disparo ficam com `fetch`
+    direto, comentado: abortar pode marcar como falha uma ação já gravada.
+  - `88ba085` ~350 durações e as curvas de 26 CSS nos tokens de movimento.
+  - `9e79864` View Transitions e `972edc9` revertidas: descarte instável com `InvalidStateError` a cada navegação
+    (investigação no plano).
+  - `a36ba03` central de tarefas: `App\Domain\Tasks\BackgroundTasks` (disparos e enquetes, filtro
+    `effective_client_access` + cliente atual, contagem agregada, ao vivo para em andamento), `GET /tasks`, painel no
+    menu lateral, índice novo em `campaign_broadcasts.updated_at`.
+  - `37f2114` catálogo em `docs/feedback-visual.md`, regras no `CLAUDE.md` e no `AGENTS.md`.
+- **Testado:** suíte completa sem falhas (avisos são a falta de `.env` no contêiner), Larastan e CS limpos,
+  `node --check` em todos os JS. Testes novos: `BusyLabelsTest`, `DevFeedbackPageTest`, `TaskCenterTest`, casos novos em
+  `FeedbackSystemTest`. Playwright: carregando, sucesso, erro HTTP, timeout, queda, offline, rede 3G, operações
+  simultâneas, envio duplicado, navegação durante upload, recarga com tarefa em andamento, 375/768/1440 px, temas
+  `dark` e `sky`, movimento reduzido; central conferida com disparo real na base de desenvolvimento (60% = 3 de 5,
+  toast ao concluir). Capturas em `.impeccable/review/` (fora do git).
+- **Pendente:** fase 8 (Jobs para CSV e sincronização de grupos, quando a VPS tiver `queue:work`); outros tipos de
+  tarefa na central (modelo e configuração de Comunidades, criação de grupos) se a pessoa quiser; retomar View
+  Transitions a partir do que está no plano.
 
 ### 2026-11-25 04:27: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -462,14 +495,4 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   histórico via `email-asset.php`; não introduzir dependência da instalação antiga nem URL externa fixa.
 - **Critérios:** resultado determinístico para assunto/texto/HTML, identidade do original, variáveis e links
   validados, sem transporte ou mudanças no fluxo real de autenticação. Nenhum código novo de renderização foi publicado.
-
-### 2026-11-18 21:54: Codex (branch `codex/etapa-10-email-template-catalog`)
-
-- **Feito:** catálogo com 15 modelos padrão de conta, equipe e relatórios em pt-BR, en-US e es-ES, sem modelos
-  comerciais. `grupizo:provision-email-templates` usa o idioma da instalação ou `--locale` e só insere chaves ausentes.
-  Replicação do comando não modifica personalizações, status ou histórico. Sem disparo de e-mail ou seed automático.
-- **Validado:** 41 testes de e-mail (4 novos); na VPS isolada, 343 testes totais, 2.968 asserções e cobertura
-  PCOV de 74,18%. PHP 8.4.27, PostgreSQL 17.11 e Redis 7.4.12. Estilo, Larastan e ciclo de migrations também passaram.
-- **Próximo passo:** renderização do documento de e-mail com paridade do original, sem ligar o transporte.
-  A suíte da VPS foi rodada antes da integração do domínio de Automações na main; o CI do PR valida a base atual.
 
