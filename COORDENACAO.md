@@ -42,6 +42,21 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-25 19:15: OpenBot QA (deploy em produção, sem branch)
+
+- **Feito (instrução do dono via CTO):** produção serve a `main` `49f19a8` (inclui #45, #46, #49). Imagem
+  `grupizo-laravel-app:49f19a8` (git archive + patch local de build da VPS) em app, queue-worker, scheduler e
+  email-worker; checkout da VPS em `49f19a8` por bundle (ajustes locais preservados). Sem migrate, sem PR mesclado.
+- **Ajuste operacional reversível:** `caddy-tunnel.conf` (fora do git) troca `header_up CF-Connecting-IP {client_ip}`
+  por `header_up -CF-Connecting-IP` nas duas rotas do app. Motivo: o Apache usa `RemoteIPHeader CF-Connecting-IP` e
+  trocava o par (Caddy) pelo IP do visitante, então o `TrustProxies` do #46 não confiava no proxy e os redirects saíam
+  `http://`. Agora `curl -sI …/dashboard` → `location: https://…/login`; a app registra o IP do visitante via XFF.
+- **Incidente:** um `docker compose up` sem `-p grupizo-laravel` criou por ~1 min contêineres no projeto `grupizo`;
+  removidos. Volumes `grupizo_*` e rede `grupizo_backend` já existiam (não removidos). Use sempre `-p grupizo-laravel`.
+- **Registro completo, backup e reversão:** `Shared/grupizo-varredura/DEPLOY-2026-11-25-main-49f19a8.md` (fora do repo);
+  backup em `/var/backups/grupizo/deploy-main-20261125T2207Z`.
+- **Pendente:** correção versionada (#59 ou equivalente) e alinhar o Caddyfile versionado; login real do dono com 2FA.
+
 ### 2026-11-25 18:38: OpenBot Dev Sr 1 (varredura de Campanhas + Grupos e Comunidades)
 
 - **Feito:** varredura estática (paridade com o legado `codex/selfhost-phase2-installer`) e ao vivo em navegador local (dados sintéticos + conector simulado, desktop + 375 px, `dark`/`sky`, `pt-BR`/`en-US`/`es-ES`, isolamento entre clientes). Relatório completo em `Shared/grupizo-varredura/achados-dev-sr-1.md`.
