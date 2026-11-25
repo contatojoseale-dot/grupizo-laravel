@@ -18,7 +18,6 @@ const campaignReviewOrigin = campaignDialog?.querySelector('[data-campaign-revie
 const campaignReviewName = campaignDialog?.querySelector('[data-campaign-review-name]');
 const campaignReviewGroup = campaignDialog?.querySelector('[data-campaign-review-group]');
 const campaignReviewMessage = campaignDialog?.querySelector('[data-campaign-review-message]');
-const campaignSubmitButton = campaignDialog?.querySelector('button[type="submit"]');
 
 const showCampaignStep = (step) => {
   campaignSteps.forEach((section) => { section.hidden = section.dataset.campaignStep !== step; });
@@ -94,12 +93,6 @@ document.querySelectorAll('[data-campaign-modal-open]').forEach((button) => butt
 campaignDialog?.querySelectorAll('[data-campaign-modal-close]').forEach((button) => button.addEventListener('click', () => campaignDialog.close()));
 campaignMessage?.addEventListener('input', updateCampaignMessageCount);
 campaignStructure?.addEventListener('change', updateCampaignStructureHelp);
-campaignForm?.addEventListener('submit', () => {
-  if (campaignForm.checkValidity() && campaignSubmitButton) {
-    campaignSubmitButton.disabled = true;
-    campaignSubmitButton.textContent = GrupizoI18n.t('campaigns.loading.creating');
-  }
-});
 
 const setupCampaignImageInput = (inputSelector, dropzoneSelector, titleSelector, nameSelector, defaultTitle) => {
   const input = campaignDialog?.querySelector(inputSelector);
@@ -142,7 +135,6 @@ const editCampaignImageName = editCampaignDialog?.querySelector('[data-edit-camp
 const editCampaignImageHelp = editCampaignDialog?.querySelector('[data-edit-campaign-image-help]');
 const editCampaignRemoveWrap = editCampaignDialog?.querySelector('[data-edit-campaign-remove-wrap]');
 const editCampaignRemove = editCampaignDialog?.querySelector('[data-edit-campaign-remove]');
-const editCampaignSubmit = editCampaignDialog?.querySelector('[data-edit-campaign-submit]');
 
 const resetEditCampaignImageCopy = (hasImage = false) => {
   const file = editCampaignImageInput?.files?.[0];
@@ -177,12 +169,6 @@ editCampaignRemove?.addEventListener('change', () => {
 });
 
 editCampaignDialog?.querySelectorAll('[data-edit-campaign-close]').forEach((button) => button.addEventListener('click', () => editCampaignDialog.close()));
-editCampaignForm?.addEventListener('submit', () => {
-  if (editCampaignForm.checkValidity() && editCampaignSubmit) {
-    editCampaignSubmit.disabled = true;
-    editCampaignSubmit.textContent = GrupizoI18n.t('campaigns.loading.saving');
-  }
-});
 
 const deleteCampaignDialog = document.querySelector('[data-delete-campaign-dialog]');
 const deleteCampaignId = deleteCampaignDialog?.querySelector('[data-delete-campaign-id]');

@@ -86,15 +86,18 @@ const updateContactCommunitySelection = () => {
 contactSettingsForm?.querySelectorAll('[data-contact-monitor-mode]').forEach((input) => input.addEventListener('change', updateContactCommunitySelection));
 updateContactCommunitySelection();
 
-document.querySelectorAll('[data-contact-sync-submit]').forEach((button) => button.closest('form')?.addEventListener('submit', (event) => {
-  const form=button.closest('form');
-  if(form.dataset.submitting==='true'){event.preventDefault();return;}
-  form.dataset.submitting='true';form.setAttribute('aria-busy','true');
-  const progress=form.querySelector('[data-contact-manual-progress]');
-  if(progress)progress.hidden=false;
-  button.disabled = true;
-  button.textContent = GrupizoI18n.t('campaigns.detail.interaction.sincronizando');
-}));
+document.querySelectorAll('[data-contact-sync-submit]').forEach((button) => {
+  const form = button.closest('form');
+  form?.addEventListener('submit', (event) => {
+    if (event.defaultPrevented || form.dataset.submitting === 'true') return;
+    const progress = form.querySelector('[data-contact-manual-progress]');
+    if (progress) progress.hidden = false;
+  });
+  window.addEventListener('pageshow', () => {
+    const progress = form?.querySelector('[data-contact-manual-progress]');
+    if (progress) progress.hidden = true;
+  });
+});
 const contactManagerDialog=document.querySelector('#campaign-contact-sync-dialog');
 const contactConfigurationDialog=document.querySelector('#campaign-contact-settings-dialog');
 if(contactManagerDialog?.hasAttribute('data-contact-manager-return')) contactManagerDialog.showModal();
@@ -340,14 +343,7 @@ if (welcomeAutomationDialog && welcomeAutomationForm) {
     if (welcomeStep !== stages[stages.length - 1]) {
       event.preventDefault();
       advanceWelcomeStep();
-      return;
     }
-    welcomeSubmitButtons.forEach((button) => {
-      if (button instanceof HTMLButtonElement) {
-        button.disabled = true;
-        button.textContent = GrupizoI18n.t('campaigns.loading.saving');
-      }
-    });
   });
   welcomeAutomationForm.querySelectorAll('[data-welcome-preview-time]').forEach((element) => {
     element.textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
@@ -634,14 +630,6 @@ document.querySelector('[data-community-crop-apply]')?.addEventListener('click',
   }, 'image/jpeg', 0.92);
 });
 
-document.querySelectorAll('dialog form:not([data-community-model-form]):not([data-community-settings-form]):not([data-broadcast-form]):not([data-poll-form]):not([data-welcome-automation-form])').forEach((form) => form.addEventListener('submit', () => {
-  if (!form.checkValidity()) return;
-  const button = form.querySelector('button[type="submit"]');
-  if (!button) return;
-  button.disabled = true;
-  button.textContent = button.textContent?.includes(GrupizoI18n.t('campaigns.metrics.communities.one')) ? GrupizoI18n.t('campaigns.detail.interaction.criando_comunidade') : button.textContent?.includes('grupo') ? GrupizoI18n.t('campaigns.detail.interaction.criando_grupo') : GrupizoI18n.t('campaigns.loading.saving');
-}));
-
 const communityModelForm = document.querySelector('[data-community-model-form]');
 const communityModelDialog = document.querySelector('#community-template-dialog');
 const communityModelConfirmDialog = document.querySelector('#community-model-confirm-dialog');
@@ -795,22 +783,7 @@ communityModelForm?.addEventListener('submit', (event) => {
   if (!scheduleEditReady(communityModelForm, communityModelScheduleId, communityModelForm.querySelector('[data-community-model-schedule-edit-intent]'))) { event.preventDefault(); return; }
   if (!communityModelForm.checkValidity()) return;
   const deliveryMode = communityModelDeliveryInputs.find((input) => input.checked)?.value || 'now';
-  if (deliveryMode === 'draft') {
-    const button = communityModelForm.querySelector('[data-community-model-submit]');
-    if (button) {
-      button.disabled = true;
-      button.textContent = GrupizoI18n.t('campaigns.detail.interaction.salvando_rascunho');
-    }
-    return;
-  }
-  if (communityModelConfirmation?.value === 'accepted') {
-    const button = communityModelForm.querySelector('button[type="submit"]');
-    if (button) {
-      button.disabled = true;
-      button.textContent = GrupizoI18n.t('campaigns.detail.interaction.aplicando_modelo');
-    }
-    return;
-  }
+  if (deliveryMode === 'draft' || communityModelConfirmation?.value === 'accepted') return;
   if (!communityModelConfirmDialog?.showModal) return;
   event.preventDefault();
   const scheduled = deliveryMode === 'scheduled';
@@ -861,15 +834,6 @@ document.querySelector('[data-community-settings-next]')?.addEventListener('clic
 });
 document.querySelector('[data-community-settings-back]')?.addEventListener('click', () => showCommunitySettingsStep(1));
 document.querySelectorAll('[data-dialog-open="community-settings-dialog"]').forEach((button) => button.addEventListener('click', () => showCommunitySettingsStep(1)));
-
-communitySettingsForm?.addEventListener('submit', () => {
-  if (!communitySettingsForm.checkValidity()) return;
-  const submit = communitySettingsForm.querySelector('button[type="submit"]');
-  if (submit instanceof HTMLButtonElement) {
-    submit.disabled = true;
-    submit.textContent = GrupizoI18n.t('campaigns.loading.saving');
-  }
-});
 
 document.querySelectorAll('[data-copy-campaign-link]').forEach((button) => button.addEventListener('click', async () => {
   const link = button.dataset.campaignLink || '';
@@ -1881,11 +1845,6 @@ if (broadcastDialog && broadcastForm) {
       event.preventDefault();
       showBroadcastStep(broadcastSelected().length === 0 ? 1 : 2);
       if (invalidAudioCombination) showBroadcastAudioFeedback(GrupizoI18n.t('campaigns.detail.interaction.a_mensagem_de_voz_deve_ser_enviada_sozinha_sem_texto_ou_imag'));
-      return;
-    }
-    if (broadcastSubmit instanceof HTMLButtonElement) {
-      broadcastSubmit.disabled = true;
-      broadcastSubmit.textContent = GrupizoI18n.t('campaigns.detail.interaction.processando');
     }
   });
   if (broadcastPreviewTime) broadcastPreviewTime.textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
@@ -2514,11 +2473,6 @@ if (pollDialog instanceof HTMLDialogElement && pollForm instanceof HTMLFormEleme
       event.preventDefault();
       if (pollValidation) pollValidation.textContent = error;
       showPollStep(pollSelected().length === 0 ? 1 : 2);
-      return;
-    }
-    if (pollSubmit instanceof HTMLButtonElement) {
-      pollSubmit.disabled = true;
-      pollSubmit.textContent = GrupizoI18n.t('campaigns.detail.interaction.processando');
     }
   });
   pollDialog.addEventListener('close', () => {
@@ -2943,23 +2897,8 @@ campaignWhatsappWeightsForm?.querySelectorAll('[data-campaign-whatsapp-weight]')
   input.addEventListener('input', refreshCampaignWhatsappWeightTotal);
 });
 refreshCampaignWhatsappWeightTotal();
-campaignWhatsappWeightsForm?.addEventListener('submit', (event) => {
-  if (campaignWhatsappWeightsForm.dataset.submitting === 'true') { event.preventDefault(); return; }
-  campaignWhatsappWeightsForm.dataset.submitting = 'true';
-  campaignWhatsappWeightsForm.setAttribute('aria-busy', 'true');
-  const button = document.querySelector('#campaign-whatsapp-accounts-dialog [data-campaign-whatsapp-weight-submit]');
-  if (button instanceof HTMLButtonElement) {
-    button.dataset.originalLabel = button.textContent;
-    button.textContent = GrupizoI18n.t('campaigns.loading.saving');
-  }
-  refreshCampaignWhatsappWeightTotal();
-});
 window.addEventListener('pageshow', () => {
   if (!campaignWhatsappWeightsForm) return;
-  delete campaignWhatsappWeightsForm.dataset.submitting;
-  campaignWhatsappWeightsForm.removeAttribute('aria-busy');
-  const button = document.querySelector('#campaign-whatsapp-accounts-dialog [data-campaign-whatsapp-weight-submit]');
-  if (button instanceof HTMLButtonElement && button.dataset.originalLabel) button.textContent = button.dataset.originalLabel;
   refreshCampaignWhatsappWeightTotal();
 });
 
@@ -3218,39 +3157,17 @@ if (numberOperation) startNumberProgress(numberOperation);
 const resetCampaignWhatsappProvisioningForm = (form) => {
   if (!(form instanceof HTMLFormElement)) return;
   form.classList.remove('is-submitting');
-  form.removeAttribute('aria-busy');
-  delete form.dataset.submitting;
   const progress = form.querySelector('[data-campaign-whatsapp-provision-progress]');
   if (progress instanceof HTMLElement) progress.hidden = true;
-  const submit = form.querySelector('[data-campaign-whatsapp-provisioning-submit]');
-  if (submit instanceof HTMLButtonElement) {
-    submit.removeAttribute('aria-disabled');
-    if (submit.dataset.idleLabel) submit.textContent = submit.dataset.idleLabel;
-  }
 };
 
 campaignWhatsappProvisioningForms.forEach((form) => {
   if (!(form instanceof HTMLFormElement)) return;
-  const submit = form.querySelector('[data-campaign-whatsapp-provisioning-submit]');
-  if (submit instanceof HTMLButtonElement) submit.dataset.idleLabel = submit.textContent.trim();
-
   form.addEventListener('submit', (event) => {
-    if (event.defaultPrevented) return;
-    if (form.dataset.submitting === 'true') {
-      event.preventDefault();
-      return;
-    }
-    form.dataset.submitting = 'true';
+    if (event.defaultPrevented || form.dataset.submitting === 'true') return;
     form.classList.add('is-submitting');
-    form.setAttribute('aria-busy', 'true');
     const progress = form.querySelector('[data-campaign-whatsapp-provision-progress]');
     if (progress instanceof HTMLElement) progress.hidden = false;
-    if (submit instanceof HTMLButtonElement) {
-      submit.setAttribute('aria-disabled', 'true');
-      submit.textContent = form.querySelector('input[name="action"]')?.value === 'retry_campaign_whatsapp_account'
-        ? GrupizoI18n.t('campaigns.detail.interaction.tentando_novamente_2')
-        : GrupizoI18n.t('campaigns.detail.interaction.adding');
-    }
   });
 });
 
