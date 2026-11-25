@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Mcp;
 
 use App\Domain\Mcp\McpAuthorizationRepository;
+use App\Domain\Mcp\McpOAuthClient;
+use App\Domain\Mcp\McpScopes;
 use App\Support\LegacyDb;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\CampaignFixtures;
 use Tests\Support\McpOAuthKeys;
 use Tests\Support\TruncatesDatabase;
@@ -83,6 +86,32 @@ final class McpSettingsAndConsentTest extends TestCase
             ->assertStatus(400)->assertSee(\__('settings.mcp.consent_invalid_request'));
         $this->get('/oauth/authorize.php?' . http_build_query([...$this->oauthQuery(), 'resource' => 'https://outro.example/mcp']))
             ->assertStatus(400);
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testConsentOffersWriteModeOnlyWhenRequested(bool $requestsWrite): void
+    {
+        $requestedScopes = [McpScopes::READ_ACCOUNT];
+        if ($requestsWrite) {
+            $requestedScopes[] = McpScopes::EDIT_CONTACTS;
+        }
+        $view = $this->view('mcp.consent', [
+            'pending' => ['nonce' => 'fixture'],
+            'oauthClient' => new McpOAuthClient('https://cliente.example/app.json', 'Cliente MCP local', ['https://cliente.example/callback']),
+            'verifiedApp' => null,
+            'displayName' => 'Cliente MCP local',
+            'requestedScopes' => $requestedScopes,
+            'scopeCatalog' => app(McpScopes::class),
+            'availableClients' => [['id' => 10, 'name' => 'Cliente sintético']],
+        ]);
+
+        $view->assertSee('Cliente MCP local')->assertSee('Cliente sintético')->assertSee('value="read"', false);
+        if ($requestsWrite) {
+            $view->assertSee('value="write"', false)->assertSee('value="contacts:edit"', false);
+        } else {
+            $view->assertDontSee('value="write"', false)->assertDontSee('value="contacts:edit"', false);
+        }
     }
 
     public function testGuestIsSentToLoginAndBroughtBackAfterwards(): void

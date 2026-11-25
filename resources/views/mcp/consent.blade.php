@@ -1,3 +1,4 @@
+@php($requestsWrite = array_any($requestedScopes, $scopeCatalog->isWrite(...)))
 <x-layouts.dashboard :page-title="__('settings.mcp.consent_title')" active-page="Configurações" :page-styles="['pages/settings.css', 'pages/settings-mcp.css', 'pages/mcp-consent.css']" :body-class="'dashboard-body settings-page mcp-consent-page'">
 <main class="settings-main mcp-consent-main">
   <div class="mcp-consent-shell">
@@ -51,7 +52,8 @@
         <div class="mcp-consent-section-heading"><div><h2 id="mcp-consent-clients-title">{{ __('settings.mcp.consent_clients_title') }}</h2><p>{{ __('settings.mcp.consent_clients_description') }}</p></div></div>
         @if (count($availableClients) > 10)<label class="mcp-consent-search"><span>{{ __('settings.mcp.consent_search_clients') }}</span><input type="search" data-mcp-client-search autocomplete="off" placeholder="{{ __('settings.mcp.consent_search_placeholder') }}"></label>@endif
         <fieldset class="mcp-consent-list mcp-consent-client-list" aria-labelledby="mcp-consent-clients-title">
-          @php foreach ($availableClients as $client): $clientName = (string) $client['name']; @endphp
+          @foreach ($availableClients as $client)
+            @php($clientName = (string) $client['name'])
             <label class="mcp-consent-option" data-mcp-client-name="{{ mb_strtolower($clientName, 'UTF-8') }}"><input type="checkbox" name="client_ids[]" value="{{ (int) $client['id'] }}"><span class="mcp-consent-client-avatar" aria-hidden="true">{{ mb_substr(trim($clientName), 0, 1, 'UTF-8') ?: '?' }}</span><span class="mcp-consent-option-copy"><strong>{{ $clientName }}</strong><small>{{ __('settings.mcp.consent_client_label') }}</small></span></label>
           @endforeach
         </fieldset>
