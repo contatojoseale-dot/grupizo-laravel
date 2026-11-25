@@ -40,16 +40,16 @@
     $navigation[] = [route('reports.index'), 'Relatórios', 'reports', 'sidebar.navigation.reports'];
 
     $icons = [
-        'dashboard' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>',
-        'accounts' => '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.8-3.2 3.1-5 7-5s6.2 1.8 7 5"></path></svg>',
-        'groups' => '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="10" r="2.5"></circle><path d="M3.5 20c.6-3.2 2.5-5 5.5-5 3.1 0 5 1.8 5.6 5M15 15.4c3 .1 4.8 1.7 5.5 4.6"></path></svg>',
-        'campaigns' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h4l8 4V6l-8 4H4z"></path><path d="M8 14l1.4 4.5H12M19 9.5a4 4 0 0 1 0 5"></path></svg>',
-        'contacts' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 3v18M12 8h4M12 12h4M12 16h3"></path></svg>',
-        'blacklist' => \App\Support\AssetVersion::projectIconSvg('lista-de-bloqueio.svg'),
-        'automations' => \App\Support\AssetVersion::projectIconSvg('automacao.svg'),
-        'reports' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"></path><path d="M9 16v-3M12 16V9M15 16v-5"></path></svg>',
-        'workspace' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5"></path><path d="m3 16 9 5 9-5"></path></svg>',
-        'client' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="13" rx="3"></rect><path d="M9 6V4h6v2M8 12h8M12 9v6"></path></svg>',
+        'dashboard' => svg('lucide-layout-dashboard', '', ['aria-hidden' => 'true'])->toHtml(),
+        'accounts' => svg('lucide-user', '', ['aria-hidden' => 'true'])->toHtml(),
+        'groups' => svg('lucide-users', '', ['aria-hidden' => 'true'])->toHtml(),
+        'campaigns' => svg('lucide-megaphone', '', ['aria-hidden' => 'true'])->toHtml(),
+        'contacts' => svg('lucide-book-user', '', ['aria-hidden' => 'true'])->toHtml(),
+        'blacklist' => svg('lucide-shield-ban', '', ['aria-hidden' => 'true'])->toHtml(),
+        'automations' => svg('lucide-workflow', '', ['aria-hidden' => 'true'])->toHtml(),
+        'reports' => svg('lucide-file-chart-column', '', ['aria-hidden' => 'true'])->toHtml(),
+        'workspace' => svg('lucide-layers', '', ['aria-hidden' => 'true'])->toHtml(),
+        'client' => svg('lucide-briefcase', '', ['aria-hidden' => 'true'])->toHtml(),
     ];
 
     $userName = $appName;
@@ -97,14 +97,14 @@
     <div class="sidebar-header">
         <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark" aria-hidden="true"><img src="/assets/brand/app-icon.svg" alt="" width="1254" height="1254" decoding="async"></span><span class="brand-name">{{ $appName }}</span></a>
         <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="{{ __('sidebar.collapse_menu') }}" aria-expanded="true" title="{{ __('sidebar.collapse_menu') }}">
-            <svg class="toggle-icon toggle-collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M19 4H5M14 8l-4 4 4 4"></path></svg>
-            <svg class="toggle-icon toggle-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M5 4h14M10 8l4 4-4 4"></path></svg>
+            <x-lucide-panel-left-close class="toggle-icon toggle-collapse" aria-hidden="true" />
+            <x-lucide-panel-left-open class="toggle-icon toggle-expand" aria-hidden="true" />
         </button>
     </div>
     <button class="sidebar-client-switcher{{ $sidebarSelectionRequired ? ' is-empty' : '' }}" type="button" data-client-context-open data-sidebar-tooltip="{{ $sidebarActiveClient !== null ? __('sidebar.clients.active_tooltip', ['name' => $sidebarActiveClient['name']]) : __('sidebar.select_client') }}" aria-haspopup="dialog" title="{{ __($sidebarSelectionRequired ? 'sidebar.select_client' : 'sidebar.switch_client') }}">
         <span class="sidebar-client-workspace-icon" data-icon-motion="stack" aria-hidden="true">{!! $icons['workspace'] !!}</span>
         <span class="sidebar-client-copy"><small>{{ __('sidebar.active_client') }}</small><strong>{{ $sidebarActiveClient !== null ? $sidebarActiveClient['name'] : __('sidebar.select_client') }}</strong></span>
-        <svg class="sidebar-client-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"></path></svg>
+        <x-lucide-chevron-down class="sidebar-client-chevron" aria-hidden="true" />
     </button>
     <div class="sidebar-navigation-scroll">
         <nav>
@@ -119,7 +119,7 @@
         <button class="sidebar-profile-trigger" type="button" data-sidebar-profile-trigger data-sidebar-tooltip="{{ __('sidebar.profile.tooltip', ['name' => $userName]) }}" aria-haspopup="menu" aria-expanded="false" aria-controls="sidebar-profile-menu" aria-label="{{ __('sidebar.profile.open', ['name' => $userName]) }}" title="{{ $userName }}">
             <span class="sidebar-profile-avatar" aria-hidden="true">@if ($sidebarProfileImageUrl !== null)<img src="{{ $sidebarProfileImageUrl }}" alt="">@else{{ $userInitials }}@endif</span>
             <span class="sidebar-profile-copy"><strong>{{ $userName }}</strong><small>{{ __('installation.independent') }}</small></span>
-            <svg class="sidebar-profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"></path></svg>
+            <x-lucide-chevron-down class="sidebar-profile-chevron" aria-hidden="true" />
         </button>
     </footer>
 </aside>
@@ -130,7 +130,7 @@
         <span><strong>{{ $userName }}</strong><small>{{ __('installation.independent') }}</small></span>
     </header>
     <div class="sidebar-profile-menu-list">
-        <a href="{{ route('settings.account') }}" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="gear" aria-hidden="true"><span class="sidebar-settings-icon"></span></span>{{ __('sidebar.profile.settings') }}</a>
+        <a href="{{ route('settings.account') }}" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="gear" aria-hidden="true"><x-lucide-settings class="sidebar-settings-icon" /></span>{{ __('sidebar.profile.settings') }}</a>
         @auth
             <x-theme-selector />
         @endauth
@@ -139,11 +139,11 @@
             <a href="{{ route('settings.installation') }}" role="menuitem">{{ __('installation.title') }}</a>
         @endif
         @if ($supportEmail !== '')
-            <a href="mailto:{{ $supportEmail }}" role="menuitem"><span class="sidebar-profile-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-3"></path><path d="M4 13v4a2 2 0 0 0 2 2h1v-7H4M20 13v4a2 2 0 0 1-2 2h-1v-7h3"></path></svg></span>{{ __('sidebar.profile.help') }}</a>
+            <a href="mailto:{{ $supportEmail }}" role="menuitem"><span class="sidebar-profile-menu-icon" aria-hidden="true"><x-lucide-headphones /></span>{{ __('sidebar.profile.help') }}</a>
         @endif
         <form method="post" action="{{ route('logout') }}" role="none">
             @csrf
-            <button class="is-danger" type="submit" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="logout" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10"></path></svg></span>{{ __('sidebar.logout') }}</button>
+            <button class="is-danger" type="submit" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="logout" aria-hidden="true"><x-lucide-log-out /></span>{{ __('sidebar.logout') }}</button>
         </form>
     </div>
 </div>
@@ -178,8 +178,8 @@
                         </form>
                         @if ($sidebarIsOwner)
                             <div class="client-context-option-actions">
-                                <button type="button" data-client-context-edit data-client-id="{{ $sidebarClient['id'] }}" data-client-name="{{ $sidebarClient['name'] }}" aria-label="{{ __('sidebar.clients.edit_named', ['name' => $sidebarClient['name']]) }}" title="{{ __('sidebar.clients.edit') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.5 4 4-.5L18.7 8.8l-3.5-3.5Z"></path><path d="m13.8 6.7 3.5 3.5"></path></svg></button>
-                                <button type="button" class="is-danger" data-client-context-delete data-client-id="{{ $sidebarClient['id'] }}" data-client-name="{{ $sidebarClient['name'] }}" aria-label="{{ __('sidebar.clients.delete_named', ['name' => $sidebarClient['name']]) }}" title="{{ __('sidebar.clients.delete') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg></button>
+                                <button type="button" data-client-context-edit data-client-id="{{ $sidebarClient['id'] }}" data-client-name="{{ $sidebarClient['name'] }}" aria-label="{{ __('sidebar.clients.edit_named', ['name' => $sidebarClient['name']]) }}" title="{{ __('sidebar.clients.edit') }}"><x-lucide-pencil aria-hidden="true" /></button>
+                                <button type="button" class="is-danger" data-client-context-delete data-client-id="{{ $sidebarClient['id'] }}" data-client-name="{{ $sidebarClient['name'] }}" aria-label="{{ __('sidebar.clients.delete_named', ['name' => $sidebarClient['name']]) }}" title="{{ __('sidebar.clients.delete') }}"><x-lucide-trash-2 aria-hidden="true" /></button>
                             </div>
                         @endif
                     </article>

@@ -31,7 +31,7 @@
                 <div class="settings-card-heading"><div><h2>{{ __('settings.security.change_password') }}</h2><p>{{ __('settings.security.password_hint') }}</p></div></div>
                 <div class="settings-password-grid">
                     @foreach ($passwordFields as [$name, $label, $autocomplete])
-                        <label><span>{{ $label }}</span><span class="settings-password-control"><input id="{{ $name }}" type="password" name="{{ $name }}" autocomplete="{{ $autocomplete }}" required @if ($name !== 'current_password') minlength="8" @endif maxlength="128"><button type="button" data-settings-password-toggle="{{ $name }}" aria-label="{{ __('settings.security.show_password', ['label' => mb_strtolower($label, 'UTF-8')]) }}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.6"></circle><path class="settings-eye-slash" d="m4 4 16 16"></path></svg></button></span></label>
+                        <label><span>{{ $label }}</span><span class="settings-password-control"><input id="{{ $name }}" type="password" name="{{ $name }}" autocomplete="{{ $autocomplete }}" required @if ($name !== 'current_password') minlength="8" @endif maxlength="128"><button type="button" data-settings-password-toggle="{{ $name }}" aria-label="{{ __('settings.security.show_password', ['label' => mb_strtolower($label, 'UTF-8')]) }}" aria-pressed="false"><x-lucide-eye class="settings-eye-open" aria-hidden="true" /><x-lucide-eye-off class="settings-eye-closed" aria-hidden="true" /></button></span></label>
                     @endforeach
                 </div>
                 <p class="settings-hint">{{ __('settings.security.requirements') }}</p>
@@ -124,7 +124,7 @@
                 <div class="settings-session-list">
                     @foreach ($sessions as $session)
                         <article class="session-row">
-                            <span class="session-device" aria-hidden="true"><svg viewBox="0 0 24 24">@if ($session['device_mobile'])<rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M10.5 18.5h3"></path>@else<rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path>@endif</svg></span>
+                            <span class="session-device" aria-hidden="true">@if ($session['device_mobile'])<x-lucide-smartphone />@else<x-lucide-monitor />@endif</span>
                             <div><strong>{{ $session['device_label'] }}</strong><small>{{ __('settings.security.last_activity', ['time' => $session['formatted_last_seen']]) }}</small></div>
                             <em class="{{ $session['is_current'] ? 'is-current' : '' }}">{{ $session['is_current'] ? __('settings.security.current_session') : __('settings.security.active') }}</em>
                             <form method="post" action="{{ route('settings.security.update') }}" data-session-disconnect data-session-current="{{ $session['is_current'] ? 'true' : 'false' }}">

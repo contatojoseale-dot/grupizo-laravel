@@ -70,10 +70,7 @@
                 placeholder=" "
                 aria-label="{{ __('contacts.filters.search') }}"
                 data-floating-field-input
-            ><span class="floating-field__label"><svg class="floating-field__icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="10.5" cy="10.5" r="6"></circle>
-                        <path d="m15 15 5 5"></path>
-                    </svg><span>{{ __('contacts.filters.search') }}</span></span></label>
+            ><span class="floating-field__label"><x-lucide-search class="floating-field__icon" aria-hidden="true" /><span>{{ __('contacts.filters.search') }}</span></span></label>
             <select name="campaign" aria-label="{{ __('contacts.filters.campaign') }}">
                 <option value="">{{ __('contacts.filters.all_campaigns') }}</option>
                 @foreach ($filterOptions['campaigns'] as $option)

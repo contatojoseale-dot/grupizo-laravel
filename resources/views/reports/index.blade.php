@@ -23,7 +23,7 @@
             <h1>{{ __('reports.title') }}</h1>
             <p>{{ __('reports.hero.description') }}</p>
         </div>
-        <button class="reports-generate-button" type="button" data-report-dialog-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{ __('reports.hero.generate') }}</button>
+        <button class="reports-generate-button" type="button" data-report-dialog-open><x-lucide-plus aria-hidden="true" />{{ __('reports.hero.generate') }}</button>
     </header>
 
     @if (is_string($successMessage) && $successMessage !== '')<div class="alert alert-success" role="status"><span aria-hidden="true">✓</span>{{ $successMessage }}</div>@endif

@@ -37,7 +37,7 @@
 .sidebar-toggle:hover, .sidebar-toggle:focus-visible { border-color: rgba(100,159,255,.42); color: #dce8fb; background: rgba(58,123,255,.09); }
 .sidebar-toggle:active { transform: scale(.96); }
 .sidebar-toggle svg, .sidebar-nav-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.sidebar-settings-icon { display: block; width: 19px; height: 19px; background: currentColor; -webkit-mask: url('/assets/icons/gear.svg') center / contain no-repeat; mask: url('/assets/icons/gear.svg') center / contain no-repeat; }
+.sidebar-settings-icon { display: block; width: 19px; height: 19px; }
 .sidebar-toggle .toggle-icon { position: absolute; transition: opacity 130ms ease, transform 180ms var(--sidebar-ease-out); }
 .toggle-collapse { opacity: 1; transform: rotate(0deg) scale(1); }
 .toggle-expand { display: block; opacity: 0; transform: rotate(-35deg) scale(.84); }

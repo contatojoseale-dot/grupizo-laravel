@@ -64,11 +64,7 @@
                     disabled
                     title="{{ __('groups.sync.connect_hint') }}"
                     @endif
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20 7v5h-5"></path>
-                        <path d="M4 17v-5h5"></path>
-                        <path d="M6.1 9a7 7 0 0 1 11.5-2.6L20 9M4 15l2.4 2.6A7 7 0 0 0 17.9 15"></path>
-                    </svg><span data-groups-sync-label>{{ __('groups.sync.title') }}</span></button>
+                ><x-lucide-refresh-cw aria-hidden="true" /><span data-groups-sync-label>{{ __('groups.sync.title') }}</span></button>
             </form>
         </div>
     </header>
@@ -89,10 +85,7 @@
             placeholder=" "
             aria-label="{{ __('groups.filters.search') }}"
             data-floating-field-input
-        ><span class="floating-field__label"><svg class="floating-field__icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m16 16 5 5"></path>
-                </svg><span>{{ __('groups.filters.search') }}</span></span></label>
+        ><span class="floating-field__label"><x-lucide-search class="floating-field__icon" aria-hidden="true" /><span>{{ __('groups.filters.search') }}</span></span></label>
         <select name="type" aria-label="{{ __('groups.filters.type') }}">
             <option value="">{{ __('groups.filters.all_types') }}</option>
             <option value="group"@selected($filters['entity_type'] === 'group')>{{ __('groups.filters.groups') }}</option>
@@ -188,7 +181,7 @@
                         disabled
                         title="{{ __('groups.edit.reconnect') }}"
                         @endif
-                    ><span class="group-settings-icon" aria-hidden="true"></span></button>
+                    ><x-lucide-settings class="group-settings-icon" aria-hidden="true" /></button>
                     <button
                         class="is-danger"
                         type="button"
@@ -203,33 +196,20 @@
                         disabled
                         title="{{ __('groups.remove.reconnect') }}"
                         @endif
-                    ><svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M4 7h16M9 7V4h6v3"></path>
-                            <path d="m18 7-1 13H7L6 7m4 4v5m4-5v5"></path>
-                        </svg></button>
+                    ><x-lucide-trash-2 aria-hidden="true" /></button>
                 </div>
             </div>
             <p class="group-card-description">{{ (string) ($group['group_description'] ?: ($isCommunity ? __('groups.description.community') : __('groups.description.group'))) }}</p>
             <div class="group-card-meta">
                 <span>
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="9" cy="8" r="3"></circle>
-                        <circle cx="17" cy="10" r="2.5"></circle>
-                        <path d="M3.5 20c.6-3.2 2.5-5 5.5-5 3.1 0 5 1.8 5.6 5M15 15.4c3 .1 4.8 1.7 5.5 4.6"></path>
-                    </svg>{{ trans_choice('groups.members', (int) $group['member_count']) }}</span>
+                    <x-lucide-users />{{ trans_choice('groups.members', (int) $group['member_count']) }}</span>
                 <span title="{{ (string) $group['account_phone'] }}">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="7" y="2" width="10" height="20" rx="2"></rect>
-                        <path d="M10 5h4M11 18h2"></path>
-                    </svg>{{ $accountLabel }}</span>
+                    <x-lucide-smartphone />{{ $accountLabel }}</span>
                 @if ($isCommunity)
                 <span class="group-engagement">
                     <b>{{ __('groups.engagement.label') }} {{ (int) ($group['engagement_participant_count'] ?? 0) > 0 ? number_format((float) $group['engagement_score'], 0, ',', '.') . '%' : '—' }}</b>
                     <button type="button" aria-label="{{ __('campaigns.detail.interface.como_o_engajamento_e_calculado') }}">i<span role="tooltip">
-                            <strong><svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 20V15M7 20v-8M11 20v-5M15 20V9M19 20V5"></path>
-                                    <path d="m3 11 5-4 4 2 8-6M16 3h4v4"></path>
-                                </svg>{{ __('campaigns.detail.interface.como_o_engajamento_e_calculado') }}</strong>
+                            <strong><x-lucide-trending-up aria-hidden="true" />{{ __('campaigns.detail.interface.como_o_engajamento_e_calculado') }}</strong>
                             <em>{{ __('campaigns.detail.interface.calculado_com_base_em_leituras_reacoes_e_respostas_em_enquet') }}</em>
                         </span></button>
                 </span>
@@ -264,10 +244,7 @@
                             aria-label="{{ __('groups.invite.copy') }}"
                             title="{{ __('groups.invite.copy') }}"
                             @disabled($inviteUrl === '')
-                        ><svg viewBox="0 0 24 24" aria-hidden="true">
-                                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
-                                <path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"></path>
-                            </svg></button>
+                        ><x-lucide-copy aria-hidden="true" /></button>
                         <button
                             type="button"
                             data-group-refresh-invite
@@ -275,11 +252,7 @@
                             aria-label="{{ __('groups.invite.refresh') }}"
                             title="{{ __('groups.invite.refresh') }}"
                             @disabled(!$connected)
-                        ><svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M20 7v5h-5"></path>
-                                <path d="M4 17v-5h5"></path>
-                                <path d="M6.1 9a7 7 0 0 1 11.5-2.6L20 9M4 15l2.4 2.6A7 7 0 0 0 17.9 15"></path>
-                            </svg></button>
+                        ><x-lucide-refresh-cw aria-hidden="true" /></button>
                     </div>
                 </div>
                 <span class="group-invite-feedback" data-group-invite-feedback aria-live="polite"></span>

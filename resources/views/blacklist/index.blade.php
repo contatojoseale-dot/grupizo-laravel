@@ -35,10 +35,7 @@
             placeholder=" "
             aria-label="{{ __('blacklist.search.placeholder') }}"
             data-floating-field-input
-        ><span class="floating-field__label"><svg class="floating-field__icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m16 16 5 5"></path>
-                </svg><span>{{ __('blacklist.search.placeholder') }}</span></span></label>
+        ><span class="floating-field__label"><x-lucide-search class="floating-field__icon" aria-hidden="true" /><span>{{ __('blacklist.search.placeholder') }}</span></span></label>
         <button type="submit">{{ __('blacklist.search.action') }}</button>
         @if ($search !== '')<a href="{{ route('blacklist.index') }}">{{ __('blacklist.search.clear') }}</a>@endif
     </form>

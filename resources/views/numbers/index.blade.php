@@ -144,10 +144,7 @@
                                         data-connection-id="{{ $accountConnectionId }}"
                                         data-number-name="{{ $accountName }}"
                                         aria-label="{{ __('accounts.rename.named', ['name' => $accountLabel]) }}"
-                                    ><svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M21.17 6.81a2.82 2.82 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.36a.5.5 0 0 0 .62.62L7 20.66a2 2 0 0 0 .83-.5L21.17 6.81Z"/>
-                                            <path d="m15 5 4 4"/>
-                                        </svg></button>
+                                    ><x-lucide-pencil aria-hidden="true" /></button>
                                 </div>
                                 <p>{{ \App\Domain\Phone\PhoneFormatter::display($account['phone_number'] ?? null, __('accounts.phone_missing')) }}</p>
                             </div>
@@ -161,11 +158,7 @@
                                 aria-expanded="false"
                                 aria-controls="number-card-menu-{{ (int) $account['id'] }}"
                                 aria-label="{{ __('accounts.card_actions.open') }}"
-                            ><svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="5" cy="12" r="1.5"/>
-                                    <circle cx="12" cy="12" r="1.5"/>
-                                    <circle cx="19" cy="12" r="1.5"/>
-                                </svg></button>
+                            ><x-lucide-ellipsis aria-hidden="true" /></button>
                             <div
                                 class="number-card-menu-popover"
                                 id="number-card-menu-{{ (int) $account['id'] }}"
@@ -180,7 +173,7 @@
                                     data-connection-id="{{ $accountConnectionId }}"
                                     data-number-name="{{ $accountName }}"
                                     data-number-phone="{{ (string) ($account['phone_number'] ?: '') }}"
-                                ><span class="number-card-menu-icon number-settings-icon" aria-hidden="true"></span>{{ __('accounts.card_actions.settings') }}</button>
+                                ><x-lucide-settings class="number-card-menu-icon number-settings-icon" aria-hidden="true" />{{ __('accounts.card_actions.settings') }}</button>
                                 <button
                                     class="is-danger"
                                     type="button"
@@ -188,37 +181,23 @@
                                     data-delete-number-open
                                     data-connection-id="{{ $accountConnectionId }}"
                                     data-number-name="{{ $accountLabel }}"
-                                ><svg class="number-card-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path d="M4 7h16M9 7V4h6v3"/>
-                                        <path d="m18 7-1 13H7L6 7m4 4v5m4-5v5"/>
-                                    </svg>{{ __('accounts.card_actions.remove') }}</button>
+                                ><x-lucide-trash-2 class="number-card-menu-icon" aria-hidden="true" />{{ __('accounts.card_actions.remove') }}</button>
                             </div>
                         </div>
                     </div>
                     <dl class="number-card-metrics" aria-label="{{ __('accounts.metrics.label') }}">
                         <div>
-                            <span class="number-card-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
-                                    <rect x="4" y="4" width="6" height="6" rx="1"></rect>
-                                    <rect x="14" y="4" width="6" height="6" rx="1"></rect>
-                                    <rect x="4" y="14" width="6" height="6" rx="1"></rect>
-                                    <rect x="14" y="14" width="6" height="6" rx="1"></rect>
-                                </svg></span>
+                            <span class="number-card-metric-icon" aria-hidden="true"><x-lucide-layout-grid /></span>
                             <dt>{{ __('accounts.metrics.communities') }}</dt>
                             <dd>{{ number_format((int) $stats['community_count'], 0, ',', '.') }}</dd>
                         </div>
                         <div>
-                            <span class="number-card-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
-                                    <path d="M4 14h4l8 4V6l-8 4H4z"></path>
-                                    <path d="m8 14 1.5 4.5H12M19 9.5a4 4 0 0 1 0 5"></path>
-                                </svg></span>
+                            <span class="number-card-metric-icon" aria-hidden="true"><x-lucide-megaphone /></span>
                             <dt>{{ __('accounts.metrics.campaigns') }}</dt>
                             <dd>{{ number_format((int) $stats['campaign_count'], 0, ',', '.') }}</dd>
                         </div>
                         <div>
-                            <span class="number-card-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
-                                    <path d="M5 5h14v11H9l-4 3z"></path>
-                                    <path d="M8 9h8M8 12h5"></path>
-                                </svg></span>
+                            <span class="number-card-metric-icon" aria-hidden="true"><x-lucide-message-square-text /></span>
                             <dt>{{ __('accounts.metrics.messages') }}</dt>
                             <dd>{{ number_format((int) $stats['message_count'], 0, ',', '.') }}</dd>
                         </div>

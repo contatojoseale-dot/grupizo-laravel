@@ -1,2 +1,2 @@
 {{-- Endereço do servidor MCP com botão de copiar (antes $renderAddress em public/settings-mcp.php). --}}
-<div class="mcp-address" data-mcp-url="{{ $url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.2-1.2"/></svg><code>{{ $url }}</code><button type="button" data-mcp-copy>{{ __('settings.mcp.copy') }}</button></div>
+<div class="mcp-address" data-mcp-url="{{ $url }}"><x-lucide-link aria-hidden="true" /><code>{{ $url }}</code><button type="button" data-mcp-copy>{{ __('settings.mcp.copy') }}</button></div>

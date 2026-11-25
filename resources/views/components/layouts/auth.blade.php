@@ -98,9 +98,9 @@
         @if (!$authHideLocale)
             <div class="auth-language" data-auth-language>
                 <button class="auth-language-trigger" type="button" popovertarget="auth-language-menu" data-auth-locale-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="auth-language-menu" aria-label="{{ __('common.language.title') . ': ' . ($authLocaleLabels[$currentUiLocale] ?? $currentUiLocale) }}">
-                    <svg class="auth-language-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"></path></svg>
+                    <x-lucide-globe class="auth-language-globe" aria-hidden="true" />
                     <span class="auth-language-current"><span class="auth-language-full">{{ $authLocaleLabels[$currentUiLocale] ?? $currentUiLocale }}</span><span class="auth-language-short">{{ $authLocaleShortLabels[$currentUiLocale] ?? $currentUiLocale }}</span></span>
-                    <svg class="auth-language-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                    <x-lucide-chevron-down class="auth-language-chevron" aria-hidden="true" />
                 </button>
                 <div id="auth-language-menu" class="auth-language-menu" popover="auto" role="menu" aria-label="{{ __('common.language.title') }}">
                     <form method="post" action="{{ route('preferences.locale') }}" data-locale-form>
@@ -108,7 +108,7 @@
                         @foreach ($authLocaleLabels as $value => $label)
                             <button type="submit" name="locale" value="{{ $value }}" role="menuitemradio" aria-checked="{{ $currentUiLocale === $value ? 'true' : 'false' }}">
                                 <span>{{ $label }}</span>
-                                <svg viewBox="0 0 24 24" aria-hidden="true" @if ($currentUiLocale !== $value) hidden @endif><path d="m5 12 4 4L19 6"></path></svg>
+                                <x-lucide-check aria-hidden="true" :hidden="$currentUiLocale !== $value" />
                             </button>
                         @endforeach
                     </form>

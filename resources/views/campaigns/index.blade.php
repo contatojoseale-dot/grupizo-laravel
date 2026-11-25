@@ -63,7 +63,7 @@
         <div class="campaign-search-field floating-field" data-floating-field data-filled="{{ $filters['search'] !== '' ? 'true' : 'false' }}">
             <input id="campaign-filter-search" class="floating-field__input" type="search" name="q" value="{{ $filters['search'] }}" maxlength="120" placeholder=" " aria-label="{{ __('campaigns.filters.search') }}" autocomplete="off" data-floating-field-input>
             <label class="floating-field__label" for="campaign-filter-search">
-                <svg class="floating-field__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4.5 4.5"></path></svg>
+                <x-lucide-search class="floating-field__icon" aria-hidden="true" />
                 <span>{{ __('campaigns.filters.search') }}</span>
             </label>
         </div>
@@ -111,10 +111,10 @@
                     @if ($hasImage)<img class="campaign-card-image" src="{{ route('campaigns.image', ['campaign' => $campaignId, 'v' => (string) ($campaign['updated_at'] ?? '1')]) }}" alt="{{ __('campaigns.image.alt', ['name' => (string) $campaign['name']]) }}" loading="lazy" decoding="async">@endif
                     <h2>{{ $campaign['name'] }}</h2>
                     <section class="campaign-card-metrics" aria-label="{{ __('campaigns.card.metrics_label') }}">
-                        <article><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h6v6H4zM14 5.5h6v6h-6zM4 15.5h6v3H4zM14 15.5h6v3h-6z"/></svg></span><div><strong>{{ $communityCount }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityCount) }}</small></div></article>
-                        <article><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3.5 19v-1.3c0-2.3 2.2-4.2 5-4.2s5 1.9 5 4.2V19M16 11a2.5 2.5 0 1 0 0-5M15.5 14c2.8 0 5 1.7 5 3.8V19"/></svg></span><div><strong>{{ number_format($memberCount, 0, ',', '.') }}</strong><small>{{ trans_choice('campaigns.metrics.members', $memberCount) }}</small></div></article>
-                        <article><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 8a7.5 7.5 0 1 0 1 6M19 4v4h-4"/><path d="m9 9 6 6m0-6-6 6"/></svg></span><div><strong>{{ number_format($evasionRate, $evasionRate > 0 && $evasionRate < 1 ? 1 : 0, ',', '.') }}%</strong><small>{{ __('campaigns.card.evasion') }}</small></div></article>
-                        <article><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v3m12-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"/><path d="M8 13h3v3H8z"/></svg></span><div><strong>{{ $scheduleCount }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $scheduleCount) }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-layout-grid /></span><div><strong>{{ $communityCount }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityCount) }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-users /></span><div><strong>{{ number_format($memberCount, 0, ',', '.') }}</strong><small>{{ trans_choice('campaigns.metrics.members', $memberCount) }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-refresh-cw-off /></span><div><strong>{{ number_format($evasionRate, $evasionRate > 0 && $evasionRate < 1 ? 1 : 0, ',', '.') }}%</strong><small>{{ __('campaigns.card.evasion') }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-calendar /></span><div><strong>{{ $scheduleCount }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $scheduleCount) }}</small></div></article>
                     </section>
                     <footer>
                         <a class="profile-number-button" href="{{ $campaignUrl($campaignId) }}">{{ __('campaigns.actions.open') }}</a>

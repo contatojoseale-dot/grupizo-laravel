@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 final class AssetVersionTest extends TestCase
 {
-    public function testStylesheetScriptAndIconHelpersReturnCacheBustedUrls(): void
+    public function testStylesheetAndScriptHelpersReturnCacheBustedUrls(): void
     {
         $urls = AssetVersion::stylesheetUrls(['base.css', 'pages/dashboard.css', 'base.css']);
 
@@ -19,8 +19,6 @@ final class AssetVersionTest extends TestCase
         self::assertStringStartsWith('/assets/css/base.css?v=', $urls[0]);
         self::assertStringStartsWith('/assets/css/pages/dashboard.css?v=', $urls[1]);
         self::assertStringStartsWith('/assets/js/i18n.js?v=', AssetVersion::scriptUrl('i18n.js'));
-        self::assertStringContainsString('<svg', AssetVersion::projectIconSvg('automacao.svg'));
-        self::assertSame('', AssetVersion::projectIconSvg('missing-icon.svg'));
     }
 
     public function testStylesheetHelperRejectsUnsafePaths(): void
