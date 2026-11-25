@@ -17,7 +17,8 @@ tudo antes de começar e atualize ao parar.
   - 42 arquivos de tradução em `lang/{pt_BR,en_US,es_ES}` com paridade total entre os 3 idiomas.
   - 17 testes unitários e 14 scripts de integração isolados (`unshare --net`) do conector WhatsApp passando no CI.
 - **Repositório de referência:** `contatojoseale-dot/grupizo` (pasta local `D:\codigo\grupizo-selfhost-phase2-installer`,
-  branch `codex/selfhost-phase2-installer`). Continua rodando na VPS até a troca. Fica congelado: só recebe correções.
+  branch `codex/selfhost-phase2-installer`). Continua congelado como referência de comportamento. A instalação na
+  VPS foi substituída pelo Laravel em `/opt/grupizo-laravel`; cópia do legado preservada para recuperação.
 
 ## Em andamento
 
@@ -25,20 +26,39 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS, versão legada e instalação Laravel | Conector independente validado; legado ativo. Corte aguarda decisão sobre configuração SMTP ausente. |
+| Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
 
 Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e move para o Diário.
 
-- **Codex (Etapa 11), 2026-11-25 14:16:** a pessoa autorizou a réplica e a remoção controlada. Como o legado não tem
-  SMTP configurado, decidir se o corte segue com envio desabilitado ou se o provedor será configurado antes.
 - **Claude Code, 2026-11-25 04:27 (respondida em 2026-11-25 12:02):** worker de fila na VPS. Resposta da pessoa: deixar
   para a troca da VPS; até lá CSV e sincronização de grupos continuam na requisição, com feedback visual.
 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 14:35: Codex (branch `codex/etapa-11-troca-vps`)
+
+- **Corte concluído:** backup final com PostgreSQL, storage, Redis e configuração verificado. A árvore antiga saiu
+  de `/opt/grupizo` e ficou no backup; contêineres e cinco volumes legados removidos. A instalação limpa não
+  reaproveitou o banco antigo. O contêiner alheio `gl-pg` permaneceu em execução.
+- **Versão:** `d57f682` (PRs #41–#43), mais correções de instalação: `intl` no estágio Composer, permissão pública
+  nos manifestos do Composer, contexto Docker sem .env e URLs efetivas dos callbacks no override Compose local.
+  Imagem do PHP: `sha256:fedd80e786e24d7b4958bf16998d08040d754bcca3aa67a1d3813c2fd5d555f2`.
+- **Operação:** migration saiu 0; app, PostgreSQL, Redis e WhatsApp saudáveis; queue-worker, scheduler e
+  email-worker com processos ativos; Caddy sem portas publicadas. Tunnel sem DNS/rota remota alterados, usando
+  Caddy como origem pela rede dedicada. Mantida também a conexão Docker antiga no Tunnel: removê-la resultou em
+  502; a conexão foi reanexada e só o novo conector reiniciado; três respostas públicas sem cache deram 200.
+- **Configuração:** chaves de instalação novas e Turnstile novo. Proprietário inicial criado pelo Artisan. SMTP
+  ficou sem envio por decisão da pessoa. Logs preservam uma falha histórica de permissão do primeiro bootstrap;
+  nenhuma outra ocorrência de erro na checagem pós-correção.
+- **Testes:** login público HTTP 200 com Turnstile/CSRF, oito rotas de smoke presentes e PDF sintético válido na
+  imagem. Login com 2FA, criação de campanha, agendamento e enquete na central, link de campanha, execução de
+  webhook, disparo MCP, importação CSV com progresso, sincronização de grupos e PDF pelo painel ainda não
+  executados na instalação nova. Faltam primeiro login e TOTP, leitura de dois QR Codes, reinstalação de Teste 1
+  no host do worker e reconexão OAuth no Claude.
 
 ### 2026-11-25 14:16: Codex (branch `codex/etapa-11-troca-vps`)
 
