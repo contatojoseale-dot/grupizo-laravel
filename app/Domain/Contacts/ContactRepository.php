@@ -197,13 +197,13 @@ final class ContactRepository
     ): void {
         $campaign = $this->campaignForUser($campaignId, $userId);
         if ($campaign === null) {
-            throw new LogicException('Campanha não encontrada.');
+            throw new LogicException(__('campaigns.errors.not_found'));
         }
 
         $clientId = (int) $campaign['client_id'];
         $mode = $mode === 'selected' ? 'selected' : 'all';
         if ($tagId !== null && !$this->tagOwnedByClient($tagId, $clientId, $userId)) {
-            throw new LogicException('A tag selecionada não pertence a este cliente.');
+            throw new LogicException(__('campaigns.errors.contact_tag_not_owned'));
         }
 
         $communityIds = array_values(array_unique(array_filter(
@@ -211,7 +211,7 @@ final class ContactRepository
             static fn (int $id): bool => $id > 0
         )));
         if ($mode === 'selected' && $communityIds === []) {
-            throw new LogicException('Selecione ao menos uma Comunidade para monitorar.');
+            throw new LogicException(__('campaigns.errors.monitor_community_required'));
         }
 
         $pdo = $this->pdo();
@@ -223,7 +223,7 @@ final class ContactRepository
             $statement->execute([$campaignId, ...$communityIds]);
             $ownedIds = array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
             if (count($ownedIds) !== count($communityIds)) {
-                throw new LogicException('Uma das Comunidades selecionadas não pertence à campanha.');
+                throw new LogicException(__('campaigns.errors.monitor_community_not_owned'));
             }
         }
 
@@ -289,7 +289,7 @@ final class ContactRepository
         $clientId = (int) $campaign['client_id'];
         $userId = (int) $campaign['user_id'];
         if ($tagId !== null && !$this->tagOwnedByClient($tagId, $clientId, $userId)) {
-            throw new LogicException('A tag selecionada não pertence a este cliente.');
+            throw new LogicException(__('campaigns.errors.contact_tag_not_owned'));
         }
 
         $pdo = $this->pdo();
@@ -710,7 +710,7 @@ final class ContactRepository
         $context = $statement->fetch(PDO::FETCH_ASSOC);
         $normalized = self::normalizePhone($phone);
         if (!is_array($context) || $normalized === null) {
-            throw new LogicException('Participante não disponível para esta campanha.');
+            throw new LogicException(__('campaigns.errors.engagement_participant_unavailable'));
         }
 
         $contactId = $this->upsertContact($clientId, $normalized, self::validName($name, $normalized));
