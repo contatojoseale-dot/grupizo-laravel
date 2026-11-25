@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     'title' => 'Contatos',
     'header' => [
-        'kicker' => 'Biblioteca de contatos',
         'description_before_client' => 'Todos os contatos salvos através das campanhas e Comunidades de',
         'unique' => [
             'one' => 'contato único',
@@ -53,7 +52,6 @@ return [
             'other' => ':count existentes atualizados.',
         ],
         'button' => 'Importar contatos',
-        'heading' => 'Adicione uma lista existente',
         'csv_before_columns' => 'Use um CSV com as colunas',
         'column_conjunction' => 'e',
         'column_name' => 'nome',
@@ -85,7 +83,6 @@ return [
         'add_tag' => 'Adicionar tag',
         'remove_tag' => 'Remover tag',
         'create_broadcast' => 'Criar disparo',
-        'organization' => 'Organização em massa',
         'description' => 'A alteração será aplicada somente aos contatos selecionados.',
         'select_tag' => 'Selecione uma tag',
         'apply_tag' => 'Aplicar tag',
@@ -131,7 +128,6 @@ return [
         'saved_at' => 'Salvo em :date',
     ],
     'name' => [
-        'kicker' => 'Identificação do contato',
         'edit' => 'Editar nome',
         'description' => 'Use esta opção para contatos antigos cujo nome não foi disponibilizado pelo WhatsApp.',
         'label' => 'Nome do contato',
@@ -145,7 +141,6 @@ return [
         'example' => 'Ex.: Clientes antigos',
     ],
     'broadcast' => [
-        'kicker' => 'Novo disparo',
         'heading' => 'Mensagem para os contatos',
         'recipients' => [
             'one' => 'destinatário único selecionado. A deduplicação será refeita antes do envio.',
@@ -159,7 +154,6 @@ return [
         'send_now' => 'Enviar agora',
     ],
     'delete' => [
-        'kicker' => 'Remover contatos',
         'heading' => 'Excluir os contatos selecionados?',
         'description' => 'Os contatos serão removidos da biblioteca deste cliente. Esta ação não altera campanhas ou Comunidades no WhatsApp.',
         'button' => 'Excluir contatos',

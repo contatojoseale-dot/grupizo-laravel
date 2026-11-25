@@ -150,7 +150,6 @@
     <nav class="campaign-breadcrumb" aria-label="{{ __('campaigns.detail.interface.navegacao_da_campanha') }}"><a href="{{ route('campaigns.index') }}">{{ __('campaigns.title') }}</a><span aria-hidden="true">›</span><strong>{{ (string) $campaign['name'] }}</strong></nav>
     <header class="campaign-detail-header">
         <div>
-            <p class="dashboard-kicker">{{ __('campaigns.detail.header.campaign_client', ['client' => (string) $campaign['client_name']]) }}</p>
             <h1>{{ (string) $campaign['name'] }}</h1>
             <p>{{ trans_choice('campaigns.detail.header.active_numbers', count($activeCampaignWhatsappAccounts)) }}. {{ __('campaigns.detail.header.primary') }} <strong>{{ (string) ($campaign['whatsapp_name'] ?: $campaign['whatsapp_phone']) }}</strong>.</p>
         </div>
@@ -170,21 +169,20 @@
             @if ($hasCommunityCover)<img src="{{ route('campaigns.community-image', ['campaign' => $campaignId, 'v' => (string) ($campaign['updated_at'] ?? '1')]) }}" alt="" width="640" height="640" decoding="async" fetchpriority="high">@else<span>{{ __('campaigns.metrics.communities.one') }}</span>@endif
         </div>
         <div class="community-template-copy">
-            <p class="dashboard-kicker">{{ __('campaigns.detail.feedback.modelo_de_comunidade') }}</p>
-            <h2 id="community-template-title">{{ $hasCommunityTemplate ? ($communityTemplateName) : __('campaigns.detail.feedback.configure_a_base_da_sua_comunidade') }}</h2>
+            <h2 id="community-template-title">{{ $hasCommunityTemplate ? ($communityTemplateName) : __('campaigns.detail.feedback.modelo_de_comunidade') }}</h2>
             <p>{{ $communityTemplateDescription !== '' ? ($communityTemplateDescription) : __('campaigns.detail.feedback.defina_nome_capa_e_descricao_este_modelo_sera_reutilizado_na') }}</p>
             <span class="community-template-status {{ $hasCommunity ? 'is-linked' : '' }}"><i aria-hidden="true"></i>{{ $hasCommunity ? __('campaigns.detail.feedback.comunidade_1_vinculada_ao_whatsapp') : ($hasCommunityTemplate ? __('campaigns.detail.feedback.modelo_salvo_e_pronto_para_criar') : __('campaigns.detail.feedback.modelo_ainda_nao_configurado')) }}</span>
         </div>
         <div class="campaign-summary-metrics" aria-label="{{ __('campaigns.card.metrics_label') }}">
-            <article><span class="campaign-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h10M7 12h10M7 17h6"></path><path d="M4 4h16v16H4z"></path></svg></span><div><strong>{{ $communityInstanceCount }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityInstanceCount) }}</small></div></article>
-            <article><span class="campaign-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 20c.5-3.3 2.4-5.2 5.5-5.2s5 1.9 5.5 5.2M16 7.5a2.5 2.5 0 0 1 0 5M17 14.8c2.1.5 3.3 2.1 3.7 4.7"></path></svg></span><div><strong data-campaign-member-total>—</strong><small>{{ __('campaigns.metrics.members.other') }}</small></div></article>
-            <article><span class="campaign-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14.8-4.2M20 12a8 8 0 0 1-14.8 4.2"></path><path d="M19 4v4h-4M5 20v-4h4"></path></svg></span><div><strong data-campaign-evasion-rate data-campaign-evasion-url="{{ route('campaigns.evasion', ['campaign' => $campaignId]) }}" data-campaign-live-metrics-url="{{ route('campaigns.live-metrics', ['campaign' => $campaignId]) }}">—</strong><small>{{ __('campaigns.detail.interface.taxa_de_evasao_30_dias') }}</small></div></article>
-            <article><span class="campaign-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3.2 2M8 3v2M16 3v2"></path></svg></span><div><strong>{{ $pendingScheduleCount }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $pendingScheduleCount) }}</small></div></article>
+            <article><div><strong>{{ $communityInstanceCount }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityInstanceCount) }}</small></div></article>
+            <article><div><strong data-campaign-member-total>—</strong><small>{{ __('campaigns.metrics.members.other') }}</small></div></article>
+            <article><div><strong data-campaign-evasion-rate data-campaign-evasion-url="{{ route('campaigns.evasion', ['campaign' => $campaignId]) }}" data-campaign-live-metrics-url="{{ route('campaigns.live-metrics', ['campaign' => $campaignId]) }}">—</strong><small>{{ __('campaigns.detail.interface.taxa_de_evasao_30_dias') }}</small></div></article>
+            <article><div><strong>{{ $pendingScheduleCount }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $pendingScheduleCount) }}</small></div></article>
         </div>
     </section>
 
     <section class="campaign-quick-actions" aria-labelledby="campaign-quick-actions-title">
-        <header><span id="campaign-quick-actions-title">{{ __('campaigns.detail.interface.acoes_rapidas') }}</span><small>{{ __('campaigns.detail.interface.controle_sua_operacao_sem_sair_da_campanha') }}</small></header>
+        <header><span id="campaign-quick-actions-title">{{ __('campaigns.detail.interface.acoes_rapidas') }}</span></header>
         @foreach ($pendingCommunityCreations as $pendingCreation)
             <form method="post" class="campaign-safe-note is-warning campaign-creation-recovery">
                 <span aria-hidden="true">!</span>
@@ -227,7 +225,7 @@
         @if ($hasLinkTarget && (string) $campaign['status'] === 'active')
             <article class="community-smart-link-card is-editable" aria-label="{{ __('campaigns.detail.interface.link_inteligente_da_campanha') }}">
                 <div class="community-smart-link-icon" data-icon-motion="link" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.2 13.8a4.1 4.1 0 0 0 5.8 0l2.7-2.7a4.1 4.1 0 0 0-5.8-5.8l-1.5 1.5"></path><path d="M13.8 10.2a4.1 4.1 0 0 0-5.8 0l-2.7 2.7a4.1 4.1 0 0 0 5.8 5.8l1.5-1.5"></path></svg></div>
-                <div class="community-smart-link-copy"><p class="dashboard-kicker">{{ __('campaigns.detail.interface.link_da_campanha') }}</p><h3>{{ __('campaigns.detail.interface.entrada_principal') }}</h3><p>{{ __('campaigns.detail.interface.o_grupizo_direciona_cada_pessoa_para_a_proxima_comunidade_co') }}</p></div>
+                <div class="community-smart-link-copy"><h3>{{ __('campaigns.detail.interface.link_da_campanha') }}</h3><p>{{ __('campaigns.detail.interface.o_grupizo_direciona_cada_pessoa_para_a_proxima_comunidade_co') }}</p></div>
                 <form class="campaign-smart-link-editor" method="post" data-campaign-link-form data-availability-url="{{ route('campaigns.link-availability', ['campaign' => $campaignId]) }}">
                     <label><span>{{ __('campaigns.detail.interface.endereco') }}</span><span class="campaign-smart-link-input"><b>https://{{ $campaignLinkHostname }}/</b><input type="text" name="campaign_slug" required minlength="2" maxlength="64" pattern="[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?" value="{{ $campaignLinkSlug }}" autocomplete="off" spellcheck="false" data-campaign-slug></span></label>
                     <small data-campaign-link-feedback>{{ $smartLink === null ? __('campaigns.detail.feedback.salve_para_publicar_este_endereco') : __('campaigns.detail.feedback.link_ativo_e_pronto_para_compartilhar') }}</small>
@@ -239,7 +237,7 @@
         @endif
         @if ($communityInstances !== [])
             <section class="community-instance-list" aria-label="{{ __('campaigns.detail.interface.comunidades_criadas_nesta_campanha') }}">
-                <header><div class="community-instance-list-summary"><small>{{ __('campaigns.detail.interface.comunidades_desta_campanha') }}</small><strong><b>{{ count($communityInstances) }}</b><span>{{ trans_choice('campaigns.detail.counts.communities_created', count($communityInstances)) }}</span></strong><p>{{ __('campaigns.detail.interface.cada_comunidade_possui_suas_proprias_informacoes_link_e_edic') }}</p></div><div class="community-instance-header-actions">@if ($hasCommunity && $hasCommunityTemplate)<button class="client-add-button" type="button" data-dialog-open="community-add-dialog"><span class="community-add-icon" aria-hidden="true">+</span>{{ __('campaigns.detail.interface.nova_comunidade') }}</button>@endif @if ($canAddExistingCommunity)<button class="profile-number-button existing-community-trigger" type="button" data-dialog-open="existing-community-dialog"><svg class="community-import-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"></path><path d="m8 10 4 4 4-4"></path><path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"></path></svg>{{ __('campaigns.detail.interface.importar_comunidade') }}</button>@endif</div></header>
+                <header><div class="community-instance-list-summary"><strong><b>{{ count($communityInstances) }}</b><span>{{ trans_choice('campaigns.detail.counts.communities_created', count($communityInstances)) }}</span></strong></div><div class="community-instance-header-actions">@if ($hasCommunity && $hasCommunityTemplate)<button class="client-add-button" type="button" data-dialog-open="community-add-dialog"><span class="community-add-icon" aria-hidden="true">+</span>{{ __('campaigns.detail.interface.nova_comunidade') }}</button>@endif @if ($canAddExistingCommunity)<button class="profile-number-button existing-community-trigger" type="button" data-dialog-open="existing-community-dialog"><svg class="community-import-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"></path><path d="m8 10 4 4 4-4"></path><path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"></path></svg>{{ __('campaigns.detail.interface.importar_comunidade') }}</button>@endif</div></header>
                 <div class="community-instance-toolbar" aria-label="{{ __('campaigns.detail.interface.busca_de_comunidades') }}">
                     <label class="community-instance-search floating-field" data-floating-field data-filled="false"><input class="floating-field__input" type="search" autocomplete="off" placeholder=" " aria-label="{{ __('campaigns.detail.interface.buscar_comunidade') }}" data-community-grid-search data-floating-field-input><span class="floating-field__label"><svg class="floating-field__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"></circle><path d="m15.2 15.2 4.3 4.3"></path></svg><span>{{ __('campaigns.detail.interface.buscar_comunidade') }}</span></span></label>
                 </div>

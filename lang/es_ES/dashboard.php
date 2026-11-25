@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'Panel de control',
-    'overview' => 'Vista general',
     'greeting' => 'Hola, :name.',
     'account_active' => 'Cuenta activa',
-    'welcome_label' => 'CENTRAL GRUPIZO',
-    'welcome_heading' => 'Todo listo para organizar tus :connections',
-    'welcome_connections' => 'conexiones.',
-    'welcome_description' => 'Crea una operación más cercana, con grupos, campañas y automatizaciones en un solo lugar.',
     'onboarding' => [
         'step1_title' => 'Todo listo para organizar tus conexiones.',
         'step1_description' => 'Empieza añadiendo tu primer número de WhatsApp.',
@@ -19,7 +14,7 @@ return [
         'step3_title' => 'Tu conexión ya está lista.',
         'step3_description' => 'Crea tu primera campaña para empezar a operar.',
         'complete_title' => 'Tu configuración inicial está lista.',
-        'complete_description' => 'Ahora puedes gestionar cuentas, campañas y automatizaciones en un mismo lugar.',
+        'complete_description' => 'Ya puedes crear campañas y automatizaciones.',
     ],
     'current_plan' => 'Tu plan actual',
     'plan_free' => 'Free',
@@ -38,17 +33,16 @@ return [
     ],
     'roadmap' => [
         'accounts_title' => 'Cuentas',
-        'accounts_description' => 'Conecta tus números de WhatsApp y gestiona tus conexiones.',
+        'accounts_description' => 'Registra y conecta los números de WhatsApp.',
         'accounts_action' => 'Abrir Cuentas',
         'campaigns_title' => 'Campañas',
-        'campaigns_description' => 'Organiza tus comunidades y gestiona campañas en un solo lugar.',
+        'campaigns_description' => 'Comunidades, enlace y envíos de cada campaña.',
         'campaigns_action' => 'Abrir Campañas',
         'automations_title' => 'Automatizaciones',
-        'automations_description' => 'Crea flujos automáticos para agilizar tu operación.',
+        'automations_description' => 'Flujos que se ejecutan a partir de eventos de WhatsApp y webhooks.',
         'automations_action' => 'Abrir Automatizaciones',
     ],
     'operational' => [
-        'subtitle' => 'Sigue tu operación en un solo lugar.',
         'general' => [
             'label' => 'Indicadores del cliente activo',
             'accounts' => 'Cuentas conectadas', 'accounts_hint' => 'Números del cliente',

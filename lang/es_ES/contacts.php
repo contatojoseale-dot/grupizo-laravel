@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     'title' => 'Contactos',
     'header' => [
-        'kicker' => 'Biblioteca de contactos',
         'description_before_client' => 'Todos los contactos guardados a través de las campañas y Comunidades de',
         'unique' => [
             'one' => 'contacto único',
@@ -53,7 +52,6 @@ return [
             'other' => ':count contactos existentes actualizados.',
         ],
         'button' => 'Importar contactos',
-        'heading' => 'Añade una lista existente',
         'csv_before_columns' => 'Usa un CSV con las columnas',
         'column_conjunction' => 'y',
         'column_name' => 'nome',
@@ -85,7 +83,6 @@ return [
         'add_tag' => 'Añadir etiqueta',
         'remove_tag' => 'Quitar etiqueta',
         'create_broadcast' => 'Crear envío',
-        'organization' => 'Organización masiva',
         'description' => 'El cambio solo se aplicará a los contactos seleccionados.',
         'select_tag' => 'Selecciona una etiqueta',
         'apply_tag' => 'Aplicar etiqueta',
@@ -131,7 +128,6 @@ return [
         'saved_at' => 'Guardado el :date',
     ],
     'name' => [
-        'kicker' => 'Identificación del contacto',
         'edit' => 'Editar nombre',
         'description' => 'Usa esta opción para contactos antiguos cuyo nombre no haya facilitado WhatsApp.',
         'label' => 'Nombre del contacto',
@@ -145,7 +141,6 @@ return [
         'example' => 'Ej.: Clientes antiguos',
     ],
     'broadcast' => [
-        'kicker' => 'Nuevo envío',
         'heading' => 'Mensaje para los contactos',
         'recipients' => [
             'one' => 'destinatario único seleccionado. Se volverá a comprobar la deduplicación antes del envío.',
@@ -159,7 +154,6 @@ return [
         'send_now' => 'Enviar ahora',
     ],
     'delete' => [
-        'kicker' => 'Eliminar contactos',
         'heading' => '¿Eliminar los contactos seleccionados?',
         'description' => 'Los contactos se eliminarán de la biblioteca de este cliente. Esta acción no modifica las campañas ni las Comunidades en WhatsApp.',
         'button' => 'Eliminar contactos',

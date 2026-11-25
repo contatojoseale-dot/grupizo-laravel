@@ -98,7 +98,6 @@ return [
         'label' => 'WhatsApp message preview',
         'today' => 'TODAY',
     ],
-    'kicker' => 'Client hub',
     'summary' => [
         'items' => 'items found',
         'online' => 'numbers online',

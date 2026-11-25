@@ -19,7 +19,6 @@
     <section class="campaign-whatsapp-accounts-shell">
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <header class="campaign-whatsapp-accounts-header">
-            <p class="dashboard-kicker">{{ __('campaigns.detail.interface.numeros_da_campanha') }}</p>
             <h2 id="campaign-whatsapp-title">{{ __('campaigns.number_distribution.title') }}</h2>
             <p id="campaign-whatsapp-description">{{ __('campaigns.number_distribution.description') }}</p>
         </header>

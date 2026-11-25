@@ -154,7 +154,6 @@
             <button class="dialog-close" type="button" data-client-context-close aria-label="{{ __('common.close') }}">×</button>
         @endif
         <header class="client-context-header">
-            <p class="dashboard-kicker">{{ __('sidebar.clients.workspace') }}</p>
             <h2 id="client-context-title">{{ __($sidebarClients === [] ? 'sidebar.clients.first' : 'sidebar.clients.select_heading') }}</h2>
             <p>{{ __('sidebar.clients.intro') }}</p>
         </header>
@@ -187,7 +186,7 @@
                 @endforeach
             </div>
         @else
-            <div class="client-context-empty"><span aria-hidden="true">{!! $icons['client'] !!}</span><strong>{{ __('sidebar.clients.empty_title') }}</strong><p>{{ __('sidebar.clients.empty_description') }}</p></div>
+            <div class="client-context-empty"><strong>{{ __('sidebar.clients.empty_title') }}</strong><p>{{ __('sidebar.clients.empty_description') }}</p></div>
         @endif
 
         <footer class="client-context-footer">
@@ -203,8 +202,7 @@
     <form method="post" action="{{ route('client-context.update') }}">
         @csrf
         <button class="dialog-close" type="button" data-client-context-form-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('sidebar.clients.new') }}</p>
-        <h2 id="client-context-add-title">{{ __('sidebar.clients.create_heading') }}</h2>
+        <h2 id="client-context-add-title">{{ __('sidebar.clients.new') }}</h2>
         <p>{{ __('sidebar.clients.create_description') }}</p>
         <label class="field"><span>{{ __('sidebar.clients.name') }}</span><input type="text" name="client_name" required minlength="2" maxlength="120" autocomplete="organization" placeholder="{{ __('sidebar.clients.name_placeholder') }}"></label>
         <input type="hidden" name="action" value="create">
@@ -217,8 +215,7 @@
     <form method="post" action="{{ route('client-context.update') }}">
         @csrf
         <button class="dialog-close" type="button" data-client-context-form-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('sidebar.clients.edit') }}</p>
-        <h2 id="client-context-edit-title">{{ __('sidebar.clients.edit_heading') }}</h2>
+        <h2 id="client-context-edit-title">{{ __('sidebar.clients.edit') }}</h2>
         <p>{{ __('sidebar.clients.edit_description') }}</p>
         <label class="field"><span>{{ __('sidebar.clients.name') }}</span><input type="text" name="client_name" required minlength="2" maxlength="120" autocomplete="organization" data-client-context-edit-name></label>
         <input type="hidden" name="client_id" data-client-context-edit-id>
@@ -231,7 +228,6 @@
 <dialog class="confirm-dialog client-context-delete-dialog" data-client-context-delete-dialog aria-labelledby="client-context-delete-title">
     <form method="post" action="{{ route('client-context.update') }}">
         @csrf
-        <p class="dashboard-kicker">{{ __('sidebar.clients.irreversible') }}</p>
         <h2 id="client-context-delete-title">{{ __('sidebar.clients.delete_heading') }}</h2>
         <p>{{ $deleteBeforeName }}<strong data-client-context-delete-name></strong>{{ $deleteAfterName }}</p>
         <input type="hidden" name="client_id" data-client-context-delete-id>

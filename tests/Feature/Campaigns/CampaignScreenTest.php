@@ -59,7 +59,7 @@ final class CampaignScreenTest extends TestCase
         $this->asOwner($workspace)->get(route('campaigns.show', ['campaign' => $campaign]))
             ->assertOk()
             ->assertSee('Rascunho novo')
-            ->assertSee(__('campaigns.detail.feedback.configure_a_base_da_sua_comunidade'));
+            ->assertSee(__('campaigns.detail.feedback.modelo_de_comunidade'));
     }
 
     public function testFlashedErrorsAreShownOnThePage(): void

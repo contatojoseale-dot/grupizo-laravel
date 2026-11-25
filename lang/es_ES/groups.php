@@ -98,7 +98,6 @@ return [
         'label' => 'Vista previa del mensaje en WhatsApp',
         'today' => 'HOY',
     ],
-    'kicker' => 'Panel del cliente',
     'summary' => [
         'items' => 'elementos encontrados',
         'online' => 'números conectados',

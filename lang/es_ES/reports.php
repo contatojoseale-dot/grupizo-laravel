@@ -5,8 +5,7 @@ declare(strict_types=1);
 return [
     'title' => 'Informes',
     'hero' => [
-        'performance_for' => 'Rendimiento de :client',
-        'description' => 'Convierte los datos de la operación en una presentación clara y lista para el cliente.',
+        'description' => 'Informes en PDF con los datos de las campañas, listos para enviar al cliente.',
         'generate' => 'Generar informe',
     ],
     'feedback' => [
@@ -50,7 +49,6 @@ return [
     ],
     'dialog' => [
         'new_report' => 'Nuevo informe',
-        'title' => 'Define qué verá el cliente',
         'description' => 'El informe utilizará solo los datos vinculados a la campaña elegida. Si una sección está vacía, se omitirá.',
         'active_client' => 'Cliente activo',
         'client_context' => 'Todos los indicadores respetarán este contexto.',
@@ -81,7 +79,7 @@ return [
         'contacts' => ['label' => 'Contactos', 'description' => 'Captación, origen y aprovechamiento'],
         'broadcasts' => ['label' => 'Envíos', 'description' => 'Envíos confirmados y fallos'],
         'health' => ['label' => 'Estado de la operación', 'description' => 'Disponibilidad y puntos de atención'],
-        'incidents' => ['label' => 'Incidencias', 'description' => 'Acontecimientos realmente relevantes'],
+        'incidents' => ['label' => 'Incidencias', 'description' => 'Acontecimientos relevantes'],
         'insights' => ['label' => 'Conclusiones', 'description' => 'Aspectos destacados de los datos'],
     ],
     'view' => [

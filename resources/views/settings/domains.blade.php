@@ -20,7 +20,6 @@
         <section class="settings-content domains-content">
             <header class="domains-hero">
                 <div>
-                    <p class="dashboard-kicker">{{ __('settings.domains.kicker') }}</p>
                     <h2>{{ __('settings.domains.title') }}</h2>
                     <p>{{ __('settings.domains.description') }}</p>
                 </div>
@@ -119,7 +118,6 @@
         <form method="post" action="{{ route('settings.domains.update') }}">
             @csrf
             <header>
-                <p class="dashboard-kicker">{{ __('settings.domains.client_domain') }}</p>
                 <h2 data-domain-dialog-title>{{ __('settings.domains.configure') }}</h2>
                 <p>{{ __('settings.domains.address_instruction_before') }} <strong>https://</strong> {{ __('settings.domains.address_instruction_after') }}</p>
                 <button type="button" data-domain-dialog-close aria-label="{{ __('common.close') }}">×</button>
@@ -141,7 +139,6 @@
         <form method="post" action="{{ route('settings.domains.update') }}">
             @csrf
             <header>
-                <p class="dashboard-kicker">{{ __('settings.domains.remove_domain') }}</p>
                 <h2>{{ __('settings.domains.deactivate_address') }}</h2>
                 <p>{{ __('settings.domains.remove_warning') }}</p>
                 <button type="button" data-domain-remove-close aria-label="{{ __('common.close') }}">×</button>

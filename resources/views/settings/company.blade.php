@@ -3,7 +3,6 @@
         <x-settings-nav section="company" />
         <section class="settings-content">
             <header class="settings-hero">
-                <p class="dashboard-kicker">{{ __('settings.nav.company') }}</p>
                 <h1>{{ __('settings.company.title') }}</h1>
                 <p>{{ __('settings.company.description') }}</p>
             </header>
@@ -18,7 +17,6 @@
             <form class="settings-card settings-form" method="post" action="{{ route('settings.company.update') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="settings-card-heading">
-                    <span class="settings-card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M9 8h2m2 0h2M9 12h2m2 0h2m-5 8v-4h4v4"></path></svg></span>
                     <div>
                         <h2>{{ __('settings.company.identification') }}</h2>
                         <p>{{ __('settings.company.owner_only') }}</p>

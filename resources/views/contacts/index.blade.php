@@ -45,7 +45,6 @@
 <main class="contacts-main">
     <header class="contacts-header">
         <div>
-            <p class="dashboard-kicker">{{ __('contacts.header.kicker') }}</p>
             <h1>{{ __('contacts.title') }}</h1>
             <p>{{ __('contacts.header.description_before_client') }} <strong>{{ $activeClient['name'] }}</strong>.</p>
         </div>
@@ -126,7 +125,7 @@
                 <span>{{ __('contacts.list.tags') }}</span>
                 <span>{{ __('contacts.list.saved_at') }}</span>
             </header>
-            @if ($contacts === [])<div class="contacts-empty"><span aria-hidden="true">☷</span><h2>{{ __('contacts.empty.title') }}</h2><p>{{ __('contacts.empty.description') }}</p></div>@else<ol>@foreach ($contacts as $contact)@php
+            @if ($contacts === [])<div class="contacts-empty"><h2>{{ __('contacts.empty.title') }}</h2><p>{{ __('contacts.empty.description') }}</p></div>@else<ol>@foreach ($contacts as $contact)@php
                 $tagNames = is_string($contact['tag_names'] ?? null) && $contact['tag_names'] !== '' ? explode('||', $contact['tag_names']) : [];
                 $contactName = (string) ($contact['name'] ?? '');
                 $savedAt = strtotime((string) $contact['created_at']);
@@ -200,7 +199,6 @@
 <dialog class="client-dialog contact-action-dialog" id="contact-name-dialog">
     <form method="post" action="{{ route('contacts.update') }}">
         <button class="dialog-close" type="button" data-contacts-dialog-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('contacts.name.kicker') }}</p>
         <h2>{{ __('contacts.name.edit') }}</h2>
         <p>{{ __('contacts.name.description') }}</p>
         <label class="field">
@@ -219,8 +217,7 @@
 <dialog class="client-dialog contact-action-dialog" id="contact-import-dialog">
     <form method="post" action="{{ route('contacts.update') }}" enctype="multipart/form-data">
         <button class="dialog-close" type="button" data-contacts-dialog-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('contacts.import.button') }}</p>
-        <h2>{{ __('contacts.import.heading') }}</h2>
+        <h2>{{ __('contacts.import.button') }}</h2>
         <p>{{ __('contacts.import.csv_before_columns') }} <strong>{{ __('contacts.import.column_name') }}</strong> {{ __('contacts.import.column_conjunction') }} <strong>{{ __('contacts.import.column_phone') }}</strong>{{ __('contacts.import.csv_after_columns') }}</p>
         <label class="contact-file-drop">
             <input type="file" name="contacts_csv" accept=".csv,text/csv" required>
@@ -252,7 +249,6 @@
 <dialog class="client-dialog contact-action-dialog" id="contact-tag-dialog">
     <form method="post" action="{{ route('contacts.update') }}" data-contact-bulk-action-form>
         <button class="dialog-close" type="button" data-contacts-dialog-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('contacts.bulk.organization') }}</p>
         <h2 data-contact-tag-title>{{ __('contacts.bulk.add_tag') }}</h2>
         <p>{{ __('contacts.bulk.description') }}</p>
         <label class="field">
@@ -280,7 +276,6 @@
 <dialog class="client-dialog contact-action-dialog contact-broadcast-dialog" id="contact-broadcast-dialog">
     <form method="post" action="{{ route('contacts.update') }}" data-contact-bulk-action-form>
         <button class="dialog-close" type="button" data-contacts-dialog-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('contacts.broadcast.kicker') }}</p>
         <h2>{{ __('contacts.broadcast.heading') }}</h2>
         <p><strong data-contact-broadcast-count>0</strong> <span data-contact-broadcast-summary>{{ trans_choice('contacts.broadcast.recipients', 0) }}</span></p>
         <label class="field">
@@ -308,7 +303,6 @@
 </dialog>
 <dialog class="confirm-dialog" id="contact-delete-dialog">
     <form method="post" action="{{ route('contacts.update') }}" data-contact-bulk-action-form>
-        <p class="dashboard-kicker">{{ __('contacts.delete.kicker') }}</p>
         <h2>{{ __('contacts.delete.heading') }}</h2>
         <p>{{ __('contacts.delete.description') }}</p>
         <input type="hidden" name="action" value="bulk_delete">

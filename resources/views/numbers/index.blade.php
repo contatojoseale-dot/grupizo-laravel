@@ -36,7 +36,6 @@
         <div>
             <p class="dashboard-kicker">{{ __('accounts.client_numbers') }}</p>
             <h1>{{ $client['name'] }}</h1>
-            <p>{{ __('accounts.subtitle') }}</p>
         </div>
         <div class="client-limit">
             <span>{{ __('installation.access') }}</span>
@@ -100,7 +99,6 @@
 
     @if ($accounts === [])
         <section class="clients-empty">
-            <span aria-hidden="true">+</span>
             <h2>{{ __('accounts.empty.title') }}</h2>
             <p>{{ __('accounts.empty.description', ['name' => (string) $client['name']]) }}</p>
             <button
@@ -230,7 +228,7 @@
                             <a
                                 class="whatsapp-connect-button is-pending"
                                 href="{{ route('numbers.index', ['connection' => $accountConnectionId]) }}"
-                            >{{ __('accounts.qr.open') }} <span aria-hidden="true">↗</span></a>
+                            >{{ __('accounts.qr.open') }}</a>
                         @endif
                         <div class="number-card-footer">
                             <span class="number-connection-status is-{{ $status }}">{{ $statusLabels[$status] ?? __('accounts.status.undefined') }}</span>
@@ -256,7 +254,6 @@
 <dialog class="client-dialog" data-number-dialog aria-labelledby="number-dialog-title">
     <form method="post" action="{{ route('numbers.update') }}">
         <button class="dialog-close" type="button" data-number-modal-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('accounts.register_kicker') }}</p>
         <h2 id="number-dialog-title">{{ __('accounts.register') }}</h2>
         <p>{{ $registerBefore }}<strong data-number-client-name></strong>{{ $registerAfter }}</p>
         <label class="field">
@@ -297,7 +294,6 @@
 >
     <form method="post" action="{{ route('numbers.update') }}">
         <button class="dialog-close" type="button" data-rename-number-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('accounts.rename.kicker') }}</p>
         <h2 id="rename-number-title">{{ __('accounts.rename.title') }}</h2>
         <p>{{ __('accounts.rename.description') }}</p>
         <label class="field">
@@ -326,7 +322,6 @@
         <button class="dialog-close" type="button" data-whatsapp-profile-close aria-label="{{ __('common.close') }}">×</button>
         <header class="whatsapp-profile-header">
             <div class="whatsapp-profile-header-copy">
-                <p class="dashboard-kicker">{{ __('accounts.profile.configure') }}</p>
                 <h2 id="whatsapp-profile-title">{{ __('accounts.profile.title') }}</h2>
                 <p>{{ __('accounts.profile.description') }}</p>
             </div>
@@ -481,7 +476,6 @@
     aria-labelledby="bulk-confirm-title"
 >
     <form method="dialog">
-        <p class="dashboard-kicker">{{ __('accounts.bulk.confirm_kicker') }}</p>
         <h2 id="bulk-confirm-title">{{ __('accounts.bulk.confirm_title') }}</h2>
         <p>{{ $bulkConfirmBefore }}<strong data-bulk-confirm-count>{{ trans_choice('accounts.number_count', 0) }}</strong>{{ $bulkConfirmAfter }}</p>
         <div class="confirm-actions">
@@ -492,7 +486,6 @@
 </dialog>
 <dialog class="confirm-dialog" data-delete-number-dialog aria-labelledby="delete-number-title">
     <form method="post" action="{{ route('numbers.update') }}">
-        <p class="dashboard-kicker">{{ __('accounts.delete.kicker') }}</p>
         <h2 id="delete-number-title">{{ __('accounts.delete.title') }}</h2>
         <p>{{ $deleteBefore }}<strong data-delete-number-name></strong>{{ $deleteAfter }}</p>
         <input type="hidden" name="action" value="delete_number">

@@ -9,7 +9,7 @@
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <div data-polls-list-view>
             <header class="campaign-polls-header">
-                <div><p class="dashboard-kicker">{{ __('campaigns.detail.interface.enquetes_da_campanha') }}</p><h2>{{ __('campaigns.detail.interface.resultados_e_respostas') }}</h2><p>{{ __('campaigns.detail.interface.consulte_as_enquetes_enviadas_as_comunidades_e_acompanhe_a_p') }}</p></div>
+                <div><h2>{{ __('campaigns.detail.interface.enquetes_da_campanha') }}</h2><p>{{ __('campaigns.detail.interface.consulte_as_enquetes_enviadas_as_comunidades_e_acompanhe_a_p') }}</p></div>
                 <button class="client-add-button campaign-polls-create" type="button" data-poll-create><span aria-hidden="true">＋</span>{{ __('campaigns.detail.interface.nova_enquete') }}</button>
             </header>
             <div class="campaign-polls-summary" data-polls-summary aria-live="polite"></div>

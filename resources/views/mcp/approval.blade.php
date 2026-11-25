@@ -2,7 +2,7 @@
 <main class="settings-main">
   <x-settings-nav section="mcp" />
   <section class="settings-content mcp-content">
-    <header class="settings-hero mcp-hero"><p class="dashboard-kicker">{{ __('settings.mcp.page_kicker') }}</p><h1>{{ __('settings.mcp.approval_title') }}</h1><p>{{ __('settings.mcp.approval_description') }}</p></header>
+    <header class="settings-hero mcp-hero"><h1>{{ __('settings.mcp.approval_title') }}</h1><p>{{ __('settings.mcp.approval_description') }}</p></header>
     @if (is_string(session('mcp_approval_success')))<p role="status" class="mcp-notice is-success">{{ session('mcp_approval_success') }}</p>@endif
     @if (is_string(session('mcp_approval_error')))<p role="alert" class="mcp-notice is-error">{{ session('mcp_approval_error') }}</p>@endif
     <section class="settings-card mcp-card mcp-approval-card" aria-labelledby="mcp-approval-app">

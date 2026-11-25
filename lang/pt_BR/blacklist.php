@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     'title' => 'Lista de Bloqueio',
     'header' => [
-        'kicker' => 'Proteção global da conta',
         'description_before_emphasis' => 'Bloqueie uma pessoa uma única vez. Ela será removida automaticamente dos grupos e Comunidades de',
         'description_emphasis' => 'todos os seus clientes',
         'add_person' => 'Adicionar pessoa',
@@ -46,7 +45,6 @@ return [
         'page_of' => 'Página :page de :total',
     ],
     'add' => [
-        'kicker' => 'Nova proteção',
         'heading' => 'Adicionar à lista de bloqueio',
         'description' => 'O telefone será bloqueado em todos os clientes e números conectados desta conta.',
         'phone' => 'Telefone',

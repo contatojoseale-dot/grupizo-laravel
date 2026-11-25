@@ -98,7 +98,6 @@ return [
         'label' => 'Prévia da mensagem no WhatsApp',
         'today' => 'HOJE',
     ],
-    'kicker' => 'Central do cliente',
     'summary' => [
         'items' => 'itens encontrados',
         'online' => 'números online',

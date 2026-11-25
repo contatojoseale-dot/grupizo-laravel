@@ -80,7 +80,6 @@
 
     @if ($clients === [])
         <section class="clients-empty">
-            <span aria-hidden="true">+</span>
             <h2>{{ __('accounts.center.empty_title') }}</h2>
             <p>{{ __('accounts.center.empty_description') }}</p>
             <button class="client-add-button" type="button" data-client-modal-open>{{ __('sidebar.clients.add') }}</button>
@@ -129,7 +128,7 @@
                                     @csrf
                                     <input type="hidden" name="action" value="connect_whatsapp">
                                     <input type="hidden" name="connection_id" value="{{ $account['connection_id'] }}">
-                                    <button class="connect-whatsapp-button" type="submit">{{ __('accounts.center.connect_number', ['name' => (string) ($account['display_name'] ?: 'WhatsApp')]) }}<span aria-hidden="true">↗</span></button>
+                                    <button class="connect-whatsapp-button" type="submit">{{ __('accounts.center.connect_number', ['name' => (string) ($account['display_name'] ?: 'WhatsApp')]) }}</button>
                                 </form>
                             @endif
                         @endforeach
@@ -161,8 +160,7 @@
 <dialog class="client-dialog" data-client-dialog aria-labelledby="client-dialog-title">
     <form method="post" action="{{ route('accounts.update') }}">
         <button class="dialog-close" type="button" data-client-modal-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('sidebar.clients.new') }}</p>
-        <h2 id="client-dialog-title">{{ __('accounts.center.who') }}</h2>
+        <h2 id="client-dialog-title">{{ __('sidebar.clients.new') }}</h2>
         <p>{{ __('accounts.center.separation') }}</p>
         <label class="field">
             <span>{{ __('sidebar.clients.name') }}</span>
@@ -183,7 +181,6 @@
 </dialog>
 <dialog class="confirm-dialog" data-delete-client-dialog aria-labelledby="delete-client-title">
     <form method="post" action="{{ route('accounts.update') }}">
-        <p class="dashboard-kicker">{{ __('accounts.delete.kicker') }}</p>
         <h2 id="delete-client-title">{{ __('sidebar.clients.delete_heading') }}</h2>
         <p>{{ $deleteBefore }}<strong data-delete-client-name></strong>{{ $deleteAfter }}</p>
         <input type="hidden" name="action" value="delete_client">
@@ -198,7 +195,6 @@
 <dialog class="client-dialog" data-number-dialog aria-labelledby="number-dialog-title">
     <form method="post" action="{{ route('accounts.update') }}">
         <button class="dialog-close" type="button" data-number-modal-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('accounts.register_kicker') }}</p>
         <h2 id="number-dialog-title">{{ __('accounts.register') }}</h2>
         <p>{{ $numberBefore }}<strong data-number-client-name></strong>{{ $numberAfter }}</p>
         <label class="field">

@@ -23,7 +23,6 @@
         <section class="settings-content">
             <header class="settings-hero settings-hero-action">
                 <div>
-                    <p class="dashboard-kicker">{{ __('settings.nav.company') }}</p>
                     <h1>{{ __('settings.nav.team') }}</h1>
                     <p>{{ __('settings.team.description') }}</p>
                 </div>

@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'Dashboard',
-    'overview' => 'Overview',
     'greeting' => 'Hello, :name.',
     'account_active' => 'Account active',
-    'welcome_label' => 'GRUPIZO HUB',
-    'welcome_heading' => 'You\'re ready to organize your :connections',
-    'welcome_connections' => 'connections.',
-    'welcome_description' => 'Bring groups, campaigns, and automations together for a more connected operation.',
     'onboarding' => [
         'step1_title' => 'Ready to organize your connections.',
         'step1_description' => 'Start by adding your first WhatsApp number.',
@@ -19,7 +14,7 @@ return [
         'step3_title' => 'Your connection is ready.',
         'step3_description' => 'Create your first campaign to get started.',
         'complete_title' => 'Your initial setup is ready.',
-        'complete_description' => 'You can now manage accounts, campaigns, and automations in one place.',
+        'complete_description' => 'You can now create campaigns and automations.',
     ],
     'current_plan' => 'Your current plan',
     'plan_free' => 'Free',
@@ -38,17 +33,16 @@ return [
     ],
     'roadmap' => [
         'accounts_title' => 'Accounts',
-        'accounts_description' => 'Connect your WhatsApp numbers and manage your connections.',
+        'accounts_description' => 'Register and connect WhatsApp numbers.',
         'accounts_action' => 'Open Accounts',
         'campaigns_title' => 'Campaigns',
-        'campaigns_description' => 'Organize your communities and manage campaigns in one place.',
+        'campaigns_description' => 'Communities, link and broadcasts for each campaign.',
         'campaigns_action' => 'Open Campaigns',
         'automations_title' => 'Automations',
-        'automations_description' => 'Create automated workflows to streamline your operation.',
+        'automations_description' => 'Flows that run from WhatsApp events and webhooks.',
         'automations_action' => 'Open Automations',
     ],
     'operational' => [
-        'subtitle' => 'Keep track of your operation in one place.',
         'general' => [
             'label' => 'Active client indicators',
             'accounts' => 'Connected accounts', 'accounts_hint' => 'Client numbers',

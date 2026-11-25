@@ -13,7 +13,7 @@
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <div data-broadcasts-list-view>
         <header class="campaign-polls-header">
-            <div><p class="dashboard-kicker">{{ __('campaigns.detail.interface.broadcasts_kicker') }}</p><h2>{{ __('campaigns.detail.interface.broadcasts_title') }}</h2><p>{{ __('campaigns.detail.interface.broadcasts_description') }}</p></div>
+            <div><h2>{{ __('campaigns.detail.interface.broadcasts_title') }}</h2><p>{{ __('campaigns.detail.interface.broadcasts_description') }}</p></div>
             <button class="client-add-button campaign-polls-create" type="button" data-dialog-open="campaign-broadcast-dialog" data-broadcast-create><span aria-hidden="true">＋</span>{{ __('campaigns.detail.interface.new_broadcast') }}</button>
         </header>
         <div class="campaign-polls-summary" data-broadcasts-summary aria-live="polite"></div>
@@ -59,7 +59,6 @@
 <dialog class="confirm-dialog campaign-detail-dialog" id="campaign-broadcast-revoke-dialog" aria-labelledby="campaign-broadcast-revoke-title">
     <form method="dialog">
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('campaigns.detail.interface.broadcasts_kicker') }}</p>
         <h2 id="campaign-broadcast-revoke-title" data-revoke-title>{{ __('campaigns.detail.interface.broadcast_revoke_title') }}</h2>
         <p data-revoke-text>{{ __('campaigns.detail.interface.broadcast_revoke_text') }}</p>
         <div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button campaign-broadcast-revoke-confirm" type="button" data-broadcast-revoke-confirm>{{ __('campaigns.detail.interface.broadcast_revoke') }}</button></div>
@@ -69,7 +68,6 @@
 <dialog class="confirm-dialog campaign-detail-dialog" id="campaign-broadcast-retry-dialog" aria-labelledby="campaign-broadcast-retry-title">
     <form method="dialog">
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('campaigns.detail.interface.broadcasts_kicker') }}</p>
         <h2 id="campaign-broadcast-retry-title">{{ __('campaigns.detail.interface.broadcast_retry_title') }}</h2>
         <p data-retry-text></p>
         <div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="button" data-broadcast-retry-confirm>{{ __('campaigns.detail.interface.broadcast_retry_confirm') }}</button></div>

@@ -4,7 +4,7 @@
     data-engagement-csrf="{{ csrf_token() }}">
     <section class="campaign-engagement-shell">
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
-        <header class="campaign-engagement-header"><div><p class="dashboard-kicker">{{ __('campaigns.detail.interface.engajamento_da_campanha') }}</p><h2>{{ __('campaigns.detail.interface.quem_esta_realmente_engajado') }}</h2><p>{{ __('campaigns.detail.interface.compare_comunidades_e_transforme_leituras_reacoes_e_resposta') }}</p></div><span>{{ __('campaigns.detail.interface.atualizacao_automatica') }}</span></header>
+        <header class="campaign-engagement-header"><div><h2>{{ __('campaigns.detail.interface.engajamento_da_campanha') }}</h2><p>{{ __('campaigns.detail.interface.compare_comunidades_e_transforme_leituras_reacoes_e_resposta') }}</p></div><span>{{ __('campaigns.detail.interface.atualizacao_automatica') }}</span></header>
         <div class="campaign-engagement-filters">
             <label><span>{{ __('campaigns.metrics.communities.one') }}</span><select data-engagement-community><option value="">{{ __('campaigns.detail.interface.todas_as_comunidades') }}</option></select></label>
             <label><span>{{ __('campaigns.detail.interface.classificacao') }}</span><select data-engagement-classification><option value="">{{ __('campaigns.detail.interface.todos') }}</option><option value="high">{{ __('campaigns.detail.interface.alto_engajamento') }}</option><option value="medium">{{ __('campaigns.detail.interface.medio_engajamento') }}</option><option value="low">{{ __('campaigns.detail.interface.baixo_engajamento') }}</option></select></label>

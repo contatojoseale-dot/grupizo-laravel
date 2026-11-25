@@ -137,7 +137,7 @@ return [
         'intro' => 'Enter your email and we’ll send you a secure link to create a new password.',
         'email' => 'Account email',
         'submit' => 'Send recovery link',
-        'back_login' => '← Back to login',
+        'back_login' => 'Back to login',
         'success' => 'If an account exists with this email, you’ll receive instructions to reset your password.',
         'failed' => 'We couldn’t process your request right now. Please try again in a few moments.',
     ],
@@ -191,9 +191,9 @@ return [
         'confirm_check' => 'Confirm that this password does not appear in known data breaches.',
         'require_strong' => 'Use a strong password before continuing.',
         'checking' => 'Checking for breaches…',
-        'safe' => 'Password is safe — no known breaches found.',
+        'safe' => 'No known breaches for this password.',
         'breached_error' => 'This password has appeared in known data breaches.',
-        'breached' => 'Breached password — choose another one.',
+        'breached' => 'This password has been breached. Choose another one.',
         'security_unavailable' => 'We couldn’t check password security right now.',
         'check_unavailable' => 'We couldn’t check the password right now.',
     ],
@@ -204,12 +204,12 @@ return [
 
     'brand' => [
         'login_label' => ':app, go to login',
-        'lead' => 'Connect groups.',
-        'emphasis' => 'Multiply results.',
-        'description' => 'A secure, organized hub for turning conversations into campaigns that move forward.',
+        'lead' => 'WhatsApp campaigns,',
+        'emphasis' => 'from link to broadcast.',
+        'description' => 'Spread people who join through the link across your Communities, schedule broadcasts and polls, and see who takes part.',
     ],
 
-    'footer' => '© :year :app · Advanced technology without the complexity.',
+    'footer' => '© :year :app',
 
     'meta' => [
         'description' => 'Automation hub for groups.',
