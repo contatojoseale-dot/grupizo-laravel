@@ -103,7 +103,11 @@
 .info-popover { position: absolute; z-index: 4; left: 0; top: calc(100% + 7px); width: min(320px, 100%); padding: 10px; border: 1px solid rgba(58,123,255,.27); border-radius: 9px; color: var(--soft); background: #111827; box-shadow: 0 14px 30px rgba(0,0,0,.38); font-size: 10px; line-height: 1.5; }
 .password-wrap { position: relative; display: block; }
 .password-wrap input { padding-right: 47px; }
-.password-toggle { position: absolute; width: 38px; right: 3px; inset-block: 3px; border: 0; color: var(--muted); background: transparent; font-size: 15px; }
+.password-toggle { position: absolute; display: grid; place-items: center; width: 38px; right: 3px; inset-block: 3px; border: 0; color: var(--muted); background: transparent; }
+.password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Com a senha escondida, o olho aberto convida a mostrar; com a senha visível, o olho cortado convida a esconder. */
+.password-toggle .password-toggle-hide, .password-toggle[aria-pressed="true"] .password-toggle-show { display: none; }
+.password-toggle[aria-pressed="true"] .password-toggle-hide { display: block; }
 .password-toggle:hover { color: var(--blue); }
 .form-links { display: flex; justify-content: space-between; align-items: center; margin-top: -2px; font-size: 12px; }
 .form-links-end { justify-content: flex-end; }

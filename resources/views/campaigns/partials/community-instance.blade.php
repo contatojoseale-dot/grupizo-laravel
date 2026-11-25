@@ -7,7 +7,7 @@
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <h2 id="community-instance-remove-title">{{ __('campaigns.detail.interface.remover_esta_comunidade') }}</h2>
         <p>{{ __('campaigns.detail.interface.esta_acao_remove_somente_o_vinculo_desta_comunidade_com_a_ca') }}</p>
-        <section class="community-instance-remove-note"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v4M12 16h.01"></path><circle cx="12" cy="12" r="9"></circle></svg></span><div><strong data-community-instance-remove-name>{{ __('campaigns.detail.feedback.comunidade_selecionada_2') }}</strong><small>{{ __('campaigns.detail.interface.a_comunidade_continuara_existindo_no_whatsapp_para_apaga_la') }}</small></div></section>
+        <section class="community-instance-remove-note"><span aria-hidden="true"><x-lucide-circle-alert /></span><div><strong data-community-instance-remove-name>{{ __('campaigns.detail.feedback.comunidade_selecionada_2') }}</strong><small>{{ __('campaigns.detail.interface.a_comunidade_continuara_existindo_no_whatsapp_para_apaga_la') }}</small></div></section>
         <div class="field" data-primary-replacement hidden>
             <label for="primary-community-replacement">{{ __('campaigns.detail.interface.primary_replacement_label') }}</label>
             <select id="primary-community-replacement" name="replacement_community_instance_id" data-primary-replacement-select disabled>

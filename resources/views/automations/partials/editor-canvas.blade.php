@@ -25,11 +25,11 @@
         <div class="graph-canvas-toolbar"><button type="button" data-add-node-main><span>+</span> {{ __('automations.editor.ui.adicionar_no') }}</button></div>
         <div class="graph-canvas-execute">
             <button type="button" data-execute-workflow title="{{ __('automations.editor.ui.executar_o_workflow_completo_e_acompanhar_pelo_canvas') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg>
+                <x-lucide-play aria-hidden="true" />
                 <span>{{ __('automations.editor.ui.executar_workflow') }}</span>
             </button>
             <button type="button" class="is-stop" data-stop-workflow title="{{ __('automations.editor.ui.parar_a_execucao_atual') }}" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg>
+                <x-lucide-square aria-hidden="true" />
                 <span>{{ __('automations.editor.ui.parar_execucao') }}</span>
             </button>
             <span class="graph-awaiting-trigger" data-awaiting-trigger role="status" hidden>{{ __('automations.editor.execution.waiting_for_event') }}</span>

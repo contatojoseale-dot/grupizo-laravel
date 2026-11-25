@@ -13,16 +13,16 @@
       <section class="settings-card mcp-consent-app" aria-labelledby="mcp-consent-app-name">
         <div class="mcp-consent-app-main">
           <span class="mcp-consent-app-logo{{ $verifiedApp ? ' is-verified' : '' }}" aria-hidden="true">
-            @if ($verifiedApp)<img src="{{ $verifiedApp['logo'] }}" alt="" width="96" height="96">@else<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8m-4-4v8"/></svg>@endif
+            @if ($verifiedApp)<img src="{{ $verifiedApp['logo'] }}" alt="" width="96" height="96">@else<x-lucide-square-plus />@endif
           </span>
           <div class="mcp-consent-app-copy">
             <span class="mcp-consent-eyebrow">{{ __('settings.mcp.consent_request_label') }}</span>
             <div class="mcp-consent-app-name-row"><h2 id="mcp-consent-app-name">{{ $displayName }}</h2>
-              @if ($verifiedApp)<span class="mcp-consent-verified" role="img" tabindex="0" aria-label="{{ __('settings.mcp.consent_verified_tooltip') }}" data-tooltip="{{ __('settings.mcp.consent_verified_tooltip') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.3 1.6 2.8-.1 1.1 2.5 2.4 1.4-.3 2.8 1.7 2.2-1.7 2.2.3 2.8-2.4 1.4-1.1 2.5-2.8-.1L12 22l-2.3-1.6-2.8.1-1.1-2.5-2.4-1.4.3-2.8L2 11.6l1.7-2.2-.3-2.8 2.4-1.4 1.1-2.5 2.8.1z"/><path d="m8.6 11.9 2.2 2.1 4.7-4.8"/></svg></span>@endif
+              @if ($verifiedApp)<span class="mcp-consent-verified" role="img" tabindex="0" aria-label="{{ __('settings.mcp.consent_verified_tooltip') }}" data-tooltip="{{ __('settings.mcp.consent_verified_tooltip') }}"><x-lucide-badge-check aria-hidden="true" /></span>@endif
             </div>
             <p class="mcp-consent-developer">{{ $verifiedApp['developer'] ?? __('settings.mcp.consent_unverified') }}</p>
             <p class="mcp-consent-app-description">{{ __('settings.mcp.consent_app_request', ['app' => $displayName]) }}</p>
-            <a class="mcp-consent-app-id" href="{{ $oauthClient->getIdentifier() }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9"/><path d="M19 13v6H5V5h6"/></svg><span>{{ $oauthClient->getIdentifier() }}</span></a>
+            <a class="mcp-consent-app-id" href="{{ $oauthClient->getIdentifier() }}" target="_blank" rel="noopener noreferrer"><x-lucide-external-link aria-hidden="true" /><span>{{ $oauthClient->getIdentifier() }}</span></a>
           </div>
         </div>
         <dl class="mcp-consent-app-details">
@@ -57,7 +57,7 @@
         </fieldset>
       </section>
 
-      <footer class="mcp-consent-footer"><div class="mcp-consent-security"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5zM9 12l2 2 4-4"/></svg></span><div><strong>{{ __('settings.mcp.consent_security_title') }}</strong><p>{{ __('settings.mcp.consent_security_description') }}</p></div></div><div class="mcp-consent-actions"><button type="submit" name="decision" value="deny" class="settings-secondary">{{ __('settings.mcp.cancel') }}</button><button type="submit" name="decision" value="approve" class="settings-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5zM9 12l2 2 4-4"/></svg>{{ __('settings.mcp.authorize') }}</button></div></footer>
+      <footer class="mcp-consent-footer"><div class="mcp-consent-security"><span aria-hidden="true"><x-lucide-shield-check /></span><div><strong>{{ __('settings.mcp.consent_security_title') }}</strong><p>{{ __('settings.mcp.consent_security_description') }}</p></div></div><div class="mcp-consent-actions"><button type="submit" name="decision" value="deny" class="settings-secondary">{{ __('settings.mcp.cancel') }}</button><button type="submit" name="decision" value="approve" class="settings-primary"><x-lucide-shield-check aria-hidden="true" />{{ __('settings.mcp.authorize') }}</button></div></footer>
     </form>
   </div>
 </main>

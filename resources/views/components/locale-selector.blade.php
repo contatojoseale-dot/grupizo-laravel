@@ -9,8 +9,8 @@
 @endphp
 <div class="sidebar-language">
     <button class="sidebar-language-trigger" type="button" role="menuitem" data-locale-trigger popovertarget="sidebar-language-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="sidebar-language-menu" aria-label="{{ __('common.language.title') . ': ' . $localeLabel }}" title="{{ $localeLabel }}">
-        <span class="sidebar-profile-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"></path></svg></span>
-        <span>{{ $localeLabel }}</span><svg class="sidebar-language-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        <span class="sidebar-profile-menu-icon" aria-hidden="true"><x-lucide-globe /></span>
+        <span>{{ $localeLabel }}</span><x-lucide-chevron-right class="sidebar-language-chevron" aria-hidden="true" />
     </button>
     <div id="sidebar-language-menu" class="sidebar-language-menu" popover="auto" role="menu" aria-label="{{ __('common.language.title') }}">
         <strong>{{ __('common.language.title') }}</strong>

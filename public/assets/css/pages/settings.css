@@ -96,8 +96,8 @@
 .settings-password-control>button{position:absolute;top:50%;right:7px;display:grid;place-items:center;width:35px;height:35px;padding:0;border:0;border-radius:8px;background:transparent;color:#8393a8;cursor:pointer;transform:translateY(-50%)}
 .settings-password-control>button:hover,.settings-password-control>button:focus-visible{background:#172235;color:#d8e6f7}
 .settings-password-control>button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
-.settings-password-control .settings-eye-slash{display:none}
-.settings-password-control>button.is-visible .settings-eye-slash{display:block}
+.settings-password-control .settings-eye-closed,.settings-password-control>button.is-visible .settings-eye-open{display:none}
+.settings-password-control>button.is-visible .settings-eye-closed{display:block}
 .settings-sessions-card{overflow:hidden}
 .settings-sessions-card>.settings-card-heading>form{flex:0 0 auto;margin:0}
 .settings-session-list{display:grid}

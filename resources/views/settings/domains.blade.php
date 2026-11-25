@@ -23,7 +23,7 @@
                     <h2>{{ __('settings.domains.title') }}</h2>
                     <p>{{ __('settings.domains.description') }}</p>
                 </div>
-                <span class="domains-owner-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.6 8 7 10 4.4-2 7-5.4 7-10V6Z"></path><path d="m9 12 2 2 4-5"></path></svg>{{ __('settings.domains.owners_only') }}</span>
+                <span class="domains-owner-note"><x-lucide-shield-check aria-hidden="true" />{{ __('settings.domains.owners_only') }}</span>
             </header>
 
             @if (is_string($flashSuccess) && $flashSuccess !== '')
@@ -34,7 +34,7 @@
             @endforeach
 
             <section class="domain-guide" aria-labelledby="domain-guide-title">
-                <span class="domain-guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"></path></svg></span>
+                <span class="domain-guide-icon" aria-hidden="true"><x-lucide-link /></span>
                 <div>
                     <h3 id="domain-guide-title">{{ __('settings.domains.one_per_client') }}</h3>
                     <p>{{ __('settings.domains.guide') }} <strong>CNAME</strong> {{ __('settings.domains.guide_after_cname') }}</p>

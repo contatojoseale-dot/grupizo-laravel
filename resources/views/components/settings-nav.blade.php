@@ -22,17 +22,17 @@
     };
 
     $settingsTabs = [
-        ['account', route('settings.account'), __('settings.nav.account'), '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.8-3.4 3.1-5.2 7-5.2s6.2 1.8 7 5.2"></path></svg>'],
+        ['account', route('settings.account'), __('settings.nav.account'), svg('lucide-user', '', [])->toHtml()],
     ];
     if ($settingsIsOwner) {
-        $settingsTabs[] = ['company', route('settings.company'), __('settings.nav.company'), '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 7h2M14 7h2M8 11h2M14 11h2M9 21v-5h6v5"></path></svg>'];
-        $settingsTabs[] = ['team', route('settings.team'), __('settings.nav.team'), '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="10" r="2.5"></circle><path d="M3.5 20c.6-3.2 2.5-5 5.5-5 3.1 0 5 1.8 5.6 5M15 15.4c3 .1 4.8 1.7 5.5 4.6"></path></svg>'];
+        $settingsTabs[] = ['company', route('settings.company'), __('settings.nav.company'), svg('lucide-building-2', '', [])->toHtml()];
+        $settingsTabs[] = ['team', route('settings.team'), __('settings.nav.team'), svg('lucide-users', '', [])->toHtml()];
     }
-    $settingsTabs[] = ['integrations', route('settings.integrations'), __('settings.nav.integrations'), '<svg viewBox="0 0 24 24"><path d="M8 3v4M16 3v4M5 7h14v3a7 7 0 0 1-7 7 7 7 0 0 1-7-7Z"></path><path d="M12 17v4M9 21h6"></path></svg>'];
+    $settingsTabs[] = ['integrations', route('settings.integrations'), __('settings.nav.integrations'), svg('lucide-plug', '', [])->toHtml()];
     if ($settingsIsOwner) {
-        $settingsTabs[] = ['domains', route('settings.domains'), __('settings.nav.domains'), '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"></path></svg>'];
+        $settingsTabs[] = ['domains', route('settings.domains'), __('settings.nav.domains'), svg('lucide-link', '', [])->toHtml()];
         if ($isAdministrator) {
-            $settingsTabs[] = ['installation', route('settings.installation'), __('installation.title'), '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4Z"/></svg>'];
+            $settingsTabs[] = ['installation', route('settings.installation'), __('installation.title'), svg('lucide-server', '', [])->toHtml()];
         }
     }
 

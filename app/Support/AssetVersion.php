@@ -50,20 +50,4 @@ final class AssetVersion
 
         return '/assets/js/' . $script . '?v=' . (int) filemtime($absolutePath);
     }
-
-    public static function projectIconSvg(string $filename): string
-    {
-        if (preg_match('#^[a-z0-9_-]+\.svg$#iD', $filename) !== 1) {
-            throw new LogicException('Invalid icon filename: ' . $filename);
-        }
-
-        $path = public_path('assets/icons/' . $filename);
-        if (!is_file($path)) {
-            return '';
-        }
-
-        $contents = file_get_contents($path);
-
-        return is_string($contents) ? $contents : '';
-    }
 }

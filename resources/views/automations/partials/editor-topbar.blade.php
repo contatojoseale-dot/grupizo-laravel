@@ -2,7 +2,7 @@
 /** @var int $automationId */ @endphp
 <header class="graph-editor-topbar">
     <div class="graph-editor-identity">
-        <a href="{{ route('automations.index') }}" aria-label="{{ __('automations.editor.ui.voltar_para_automacoes') }}"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></a>
+        <a href="{{ route('automations.index') }}" aria-label="{{ __('automations.editor.ui.voltar_para_automacoes') }}"><x-lucide-chevron-left /></a>
         <div><input type="text" name="name" value="{{ (string) $automation['name'] }}" minlength="2" maxlength="120" required aria-label="{{ __('automations.editor.ui.nome_da_automacao') }}"><input type="text" name="description" value="{{ (string) ($automation['description'] ?? '') }}" maxlength="240" placeholder="{{ __('automations.editor.ui.descreva_o_objetivo_desta_automacao') }}" aria-label="{{ __('automations.editor.ui.descricao_da_automacao') }}"></div>
     </div>
     <nav class="graph-editor-tabs" aria-label="{{ __('automations.editor.ui.visualizacao_da_automacao') }}"><button type="button" class="is-active" data-editor-tab="editor">{{ __('automations.editor.ui.editor') }}</button><button type="button" data-editor-tab="executions">{{ __('automations.editor.ui.execucoes') }}</button></nav>

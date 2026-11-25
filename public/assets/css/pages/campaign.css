@@ -723,10 +723,6 @@
 
 .community-action-card.is-poll { border-color: rgba(34,211,238,.34); background: linear-gradient(135deg, rgba(13,116,144,.25), rgba(30,41,89,.58)); }
 .community-action-card.is-poll .community-action-icon { border-color: rgba(103,232,249,.42); color: #baf7ff; background: rgba(6,182,212,.14); }
-.campaign-poll-icon,
-.campaign-engagement-icon { display: block; width: 18px; height: 18px; background: currentColor; }
-.campaign-poll-icon { -webkit-mask: url('/assets/icons/enquete.svg') center / contain no-repeat; mask: url('/assets/icons/enquete.svg') center / contain no-repeat; }
-.campaign-engagement-icon { -webkit-mask: url('/assets/icons/engajamento.svg') center / contain no-repeat; mask: url('/assets/icons/engajamento.svg') center / contain no-repeat; }
 .campaign-poll-composer { gap: 15px; }
 .campaign-poll-question-field { gap: 7px; }
 .campaign-poll-question-field > span { color: #dcebf4; font-size: 11px; font-weight: 600; }
@@ -1186,8 +1182,6 @@
 /* Multiple WhatsApp senders */
 .community-action-card.is-numbers { border-color: rgba(77, 178, 221, .3); background: linear-gradient(145deg, #172a36, #111a23); }
 .community-action-card.is-numbers .community-action-icon { border-color: rgba(91, 196, 237, .34); color: #8bdcf7; background: #153242; }
-.campaign-numbers-icon { display: block; width: 18px; height: 18px; background: currentColor; -webkit-mask: url('/assets/icons/numeros.svg') center / contain no-repeat; mask: url('/assets/icons/numeros.svg') center / contain no-repeat; }
-.campaign-schedules-icon { display: block; width: 18px; height: 18px; background: currentColor; -webkit-mask: url('/assets/icons/agendamentos.svg') center / contain no-repeat; mask: url('/assets/icons/agendamentos.svg') center / contain no-repeat; }
 
 .campaign-whatsapp-accounts-dialog { width: min(100% - 32px, 720px); }
 .campaign-whatsapp-accounts-dialog .campaign-whatsapp-accounts-shell { display: grid; gap: 20px; padding: 34px; }
@@ -1815,10 +1809,6 @@
 
 .campaign-quick-actions .community-action-icon { width: 32px; height: 32px; border-radius: 9px; }
 .campaign-quick-actions .community-action-icon svg { width: 16px; height: 16px; }
-.campaign-quick-actions .campaign-poll-icon,
-.campaign-quick-actions .campaign-engagement-icon,
-.campaign-quick-actions .campaign-numbers-icon,
-.campaign-quick-actions .campaign-schedules-icon { width: 16px; height: 16px; }
 .campaign-quick-actions .community-action-card strong { font-size: 10px; }
 .campaign-quick-actions .community-action-card small { font-size: 8px; }
 
