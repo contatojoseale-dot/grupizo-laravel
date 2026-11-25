@@ -21,12 +21,12 @@
     padding: clamp(42px, 6vh, 66px) clamp(14px, 2vw, 34px) clamp(14px, 2.5vh, 30px);
     color: var(--node-editor-text);
     background: rgba(8, 11, 16, .78);
-    animation: node-editor-backdrop-in .16s ease both;
+    animation: node-editor-backdrop-in var(--motion-fast) ease both;
 }
 .node-editor-overlay[hidden],.node-editor-overlay [hidden] { display: none !important; }
 .node-editor-back { position: absolute; top: max(10px, 1.7vh); left: clamp(16px, 2.4vw, 38px); display: inline-flex; height: 32px; align-items: center; gap: 7px; padding: 0 8px; border: 0; border-radius: 6px; color: var(--node-editor-text-secondary); background: transparent; font-size: 12px; font-weight: 650; cursor: pointer; }
 .node-editor-back:hover { color: var(--node-editor-text); background: rgba(255, 255, 255, .04); }
-.node-editor-modal { position: relative; display: grid; width: min(97vw, 1760px); height: min(89vh, 940px); min-height: min(660px, calc(100vh - 74px)); grid-template-rows: 72px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--node-editor-border); border-radius: 10px; background: var(--node-editor-bg); box-shadow: 0 28px 80px rgba(0, 0, 0, .52); animation: node-editor-modal-in .18s cubic-bezier(.2, .78, .2, 1) both; }
+.node-editor-modal { position: relative; display: grid; width: min(97vw, 1760px); height: min(89vh, 940px); min-height: min(660px, calc(100vh - 74px)); grid-template-rows: 72px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--node-editor-border); border-radius: 10px; background: var(--node-editor-bg); box-shadow: 0 28px 80px rgba(0, 0, 0, .52); animation: node-editor-modal-in var(--motion-base) var(--ease-out) both; }
 .node-editor-header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 22px; border-bottom: 1px solid var(--node-editor-border); background: var(--node-editor-bg); }
 .node-editor-identity,.node-editor-header-actions { display: flex; align-items: center; gap: 12px; }
 .node-editor-mobile-tabs { display: none; }

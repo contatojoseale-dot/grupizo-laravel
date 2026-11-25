@@ -18,7 +18,7 @@
 .blacklist-card > header,.blacklist-card li { display: grid; grid-template-columns: minmax(260px,1.3fr) minmax(230px,1fr) 170px 90px; align-items: center; gap: 20px; }
 .blacklist-card > header { min-height: 46px; padding: 0 20px; border-bottom: 1px solid var(--dashboard-line); color: #748195; font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .blacklist-card ol { margin: 0; padding: 0; list-style: none; }
-.blacklist-card li { min-height: 78px; padding: 13px 20px; border-bottom: 1px solid rgba(230,232,236,.065); transition: background .16s ease; }
+.blacklist-card li { min-height: 78px; padding: 13px 20px; border-bottom: 1px solid rgba(230,232,236,.065); transition: background var(--motion-fast) ease; }
 .blacklist-card li:last-child { border-bottom: 0; }
 .blacklist-card li:hover { background: rgba(58,123,255,.035); }
 .blacklist-person { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -27,7 +27,7 @@
 .blacklist-person strong { overflow: hidden; color: #edf2f7; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .blacklist-person small,.blacklist-card time { color: #8794a6; font-size: 11px; }
 .blacklist-card li > p { overflow: hidden; margin: 0; color: #9aa7b7; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.blacklist-remove { min-height: 35px; border: 1px solid rgba(248,113,113,.22); border-radius: 9px; color: #fda4af; background: rgba(248,113,113,.055); font-size: 10px; font-weight: 600; cursor: pointer; transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease; }
+.blacklist-remove { min-height: 35px; border: 1px solid rgba(248,113,113,.22); border-radius: 9px; color: #fda4af; background: rgba(248,113,113,.055); font-size: 10px; font-weight: 600; cursor: pointer; transition: border-color var(--motion-fast) ease, color var(--motion-fast) ease, background-color var(--motion-fast) ease; }
 .blacklist-remove:focus-visible { outline: 2px solid var(--action-primary-bg, #2563eb); outline-offset: 2px; }
 .blacklist-empty { display: grid; place-items: center; min-height: 320px; padding: 44px; text-align: center; }
 .blacklist-empty > span { display: grid; place-items: center; width: 47px; height: 47px; border: 1px solid rgba(58,123,255,.22); border-radius: 14px; color: #8eb6ff; background: rgba(58,123,255,.07); font-size: 19px; }

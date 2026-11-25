@@ -1005,7 +1005,7 @@
   color: var(--numbers-disconnect-text);
   background: var(--numbers-disconnect-bg);
   box-shadow: none;
-  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
 }
 :root[data-theme] .dashboard-body .numbers-main .number-connection-action.is-disconnect:is(:hover, :focus-visible) {
   border-color: var(--numbers-disconnect-hover-border);
@@ -1453,7 +1453,7 @@
   background: var(--campaign-card-bg);
   box-shadow: var(--campaign-component-shadow);
   transform: none;
-  transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
+  transition: border-color var(--motion-base) ease, background-color var(--motion-base) ease, box-shadow var(--motion-base) ease;
 }
 :root[data-theme] .dashboard-body .campaign-quick-actions .community-action-card:not(:disabled):hover,
 :root[data-theme] .dashboard-body .campaign-quick-actions .community-action-card:not(:disabled):focus-visible,
@@ -1495,7 +1495,7 @@
   border-color: var(--campaign-icon-border);
   color: var(--campaign-icon-color);
   background: var(--campaign-icon-bg);
-  transition: border-color 170ms ease, color 170ms ease, background-color 170ms ease;
+  transition: border-color var(--motion-base) ease, color var(--motion-base) ease, background-color var(--motion-base) ease;
 }
 :root[data-theme] .dashboard-body .campaign-contacts-action-buttons button:not(:disabled):hover {
   border-color: var(--campaign-card-border-hover);
@@ -1523,7 +1523,7 @@
   background: var(--campaign-card-bg);
   box-shadow: var(--campaign-component-shadow);
   transform: none;
-  transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
+  transition: border-color var(--motion-base) ease, background-color var(--motion-base) ease, box-shadow var(--motion-base) ease;
 }
 :root[data-theme] .dashboard-body .community-instance-card:hover {
   border-color: var(--campaign-card-border-hover);
@@ -1627,7 +1627,7 @@
   background: var(--campaign-link-copy-bg);
   opacity: 1;
   box-shadow: none;
-  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, color var(--motion-fast) ease;
 }
 :root[data-theme] .dashboard-body .community-smart-link-card .campaign-link-copy:not(:disabled):not(.is-locked):is(:hover, :focus-visible) {
   border-color: var(--campaign-link-copy-hover-border);
@@ -1789,7 +1789,7 @@
 .dashboard-body dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog) {
   opacity: 0;
   transform: translateY(9px);
-  transition: opacity 180ms ease, transform 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+  transition: opacity var(--motion-base) ease, transform var(--motion-base) ease, display var(--motion-base) allow-discrete, overlay var(--motion-base) allow-discrete;
 }
 .dashboard-body dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog)[open] { opacity: 1; transform: translateY(0); }
 @starting-style {
@@ -1797,7 +1797,7 @@
 }
 .dashboard-body dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog)::backdrop {
   opacity: 0;
-  transition: opacity 170ms ease, display 170ms allow-discrete, overlay 170ms allow-discrete;
+  transition: opacity var(--motion-base) ease, display var(--motion-base) allow-discrete, overlay var(--motion-base) allow-discrete;
 }
 .dashboard-body dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog)[open]::backdrop { opacity: 1; }
 @starting-style {
@@ -1807,15 +1807,15 @@
 /* Campaign number dialogs: a small centered dissolve, not the generic vertical slide. */
 .dashboard-body dialog.campaign-whatsapp-add-dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog) {
   transform: scale(.985);
-  transition: opacity 200ms cubic-bezier(.23,1,.32,1), transform 200ms cubic-bezier(.23,1,.32,1), display 200ms allow-discrete, overlay 200ms allow-discrete;
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out), display var(--motion-base) allow-discrete, overlay var(--motion-base) allow-discrete;
 }
 .dashboard-body dialog.campaign-whatsapp-add-dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog)[open] {
   transform: scale(1);
-  transition-duration: 240ms;
+  transition-duration: var(--motion-slow);
 }
 .dashboard-body dialog.campaign-whatsapp-add-dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog)::backdrop {
   backdrop-filter: none;
-  transition: opacity 200ms cubic-bezier(.23,1,.32,1), display 200ms allow-discrete, overlay 200ms allow-discrete;
+  transition: opacity var(--motion-base) var(--ease-out), display var(--motion-base) allow-discrete, overlay var(--motion-base) allow-discrete;
 }
 @starting-style {
   .dashboard-body dialog.campaign-whatsapp-add-dialog:not(.contact-drawer):not(.campaign-broadcast-dialog):not(.welcome-automation-dialog)[open] { opacity:0; transform:scale(.985); }
@@ -1835,7 +1835,7 @@
   .number-card, .group-card, .campaign-card, .contacts-table, .blacklist-card,
   .automation-card, .automation-library, .reports-library, .settings-card, input, select, textarea) {
   transition-property: background-color, background, color, border-color, box-shadow;
-  transition-duration: 210ms;
+  transition-duration: var(--motion-base);
   transition-timing-function: ease;
 }
 

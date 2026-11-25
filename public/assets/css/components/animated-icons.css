@@ -10,7 +10,7 @@
 .profile-upload-dropzone .profile-upload-icon {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 180ms cubic-bezier(.77,0,.175,1), opacity 180ms ease;
+  transition: transform var(--motion-base) var(--ease-in-out), opacity var(--motion-base) ease;
 }
 
 [data-number-card-menu-trigger] { padding-bottom: 0; }
