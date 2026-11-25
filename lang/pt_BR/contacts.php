@@ -86,7 +86,6 @@ return [
         'description' => 'A alteração será aplicada somente aos contatos selecionados.',
         'select_tag' => 'Selecione uma tag',
         'apply_tag' => 'Aplicar tag',
-        'processing' => 'Processando…',
     ],
     'list' => [
         'label' => 'Contatos salvos',

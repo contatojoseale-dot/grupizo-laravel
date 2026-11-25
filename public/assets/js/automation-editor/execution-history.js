@@ -64,13 +64,13 @@ export function initExecutionHistory(meta, callbacks = {}) {
     if (!drawer || !content) return null; const serial = ++requestSerial; drawer.hidden = false; title.textContent = GrupizoI18n.t('automations.editor.dynamic.execution_number', { id: executionId }); summary.textContent = GrupizoI18n.t('automations.editor.ui.carregando_dados'); content.replaceChildren(element('div', 'graph-execution-empty', GrupizoI18n.t('automations.editor.js.consultando_logs')));
     try { const result = await load(executionId); if (serial === requestSerial) renderSummary(result); return result; } catch (error) { if (serial === requestSerial) { summary.textContent = GrupizoI18n.t('automations.editor.js.falha_ao_carregar'); content.replaceChildren(element('div', 'graph-execution-empty is-error', error.message)); } return null; }
   };
-  const openNode = async (nodeId, result = currentResult) => { try { const fresh = result || await load(currentExecutionId); renderRun(fresh, nodeId, 0); } catch (error) { window.alert(error.message); } };
+  const openNode = async (nodeId, result = currentResult) => { try { const fresh = result || await load(currentExecutionId); renderRun(fresh, nodeId, 0); } catch (error) { window.GrupizoToast.show('error', error.message); } };
 
   document.querySelectorAll('[data-run-open]').forEach((button) => button.addEventListener('click', () => { const executionId = Number(button.dataset.executionId); if (typeof callbacks.openViewer === 'function') callbacks.openViewer(executionId); else openDetails(executionId); }));
   retryActions?.querySelectorAll('[data-execution-retry]').forEach((button) => button.addEventListener('click', async () => {
     if (!currentExecutionId) return; button.disabled = true;
     try { const response = await fetch('/api/automation-execution-retry.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, execution_id: currentExecutionId, strategy: button.dataset.executionRetry, csrf_token: meta.csrfToken }) }); const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_reexecutar')); close(); callbacks.openViewer?.(Number(result.execution_id)); }
-    catch (error) { window.alert(error instanceof Error ? error.message : GrupizoI18n.t('automations.editor.js.nao_foi_possivel_reexecutar')); } finally { button.disabled = false; }
+    catch (error) { window.GrupizoToast.show('error', error instanceof Error ? error.message : GrupizoI18n.t('automations.editor.js.nao_foi_possivel_reexecutar')); } finally { button.disabled = false; }
   }));
   const update = (result) => { currentResult = result; if (!drawer?.hidden) { if (currentNodeId) renderRun(result, currentNodeId, 0); else renderSummary(result); } };
   return { load, open: (executionId) => callbacks.openViewer?.(Number(executionId)) ?? openDetails(executionId), openDetails, openNode, renderSummary, update, close, current: () => currentResult };

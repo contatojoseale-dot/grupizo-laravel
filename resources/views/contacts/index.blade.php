@@ -3,7 +3,6 @@
         'contacts.broadcast.recipients.one',
         'contacts.broadcast.recipients.other',
         'contacts.bulk.add_tag',
-        'contacts.bulk.processing',
         'contacts.bulk.remove_tag',
         'contacts.bulk.selected.one',
         'contacts.bulk.selected.other',

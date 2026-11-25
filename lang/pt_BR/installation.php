@@ -45,6 +45,7 @@ return [
  'workers_summary_numbers' => 'Números pelos workers',
  'workers_list_help' => 'Uso de cada máquina em tempo real. Se um worker ficar perto do limite, adicione outro para dividir a carga.',
  'workers_auto_refresh' => 'Atualizar automaticamente',
+ 'workers_sync_failed' => 'Sem resposta do servidor. Os números podem estar desatualizados; tentando de novo.',
  'workers_seen_ago' => 'último contato há :time',
  'workers_cores' => 'núcleos',
  'workers_of' => 'de',

@@ -142,20 +142,21 @@
     const request = ++sequence;
     currentPage = page;
     showList();
-    list.replaceChildren();
-    state.hidden = false;
-    state.textContent = text('loading');
+    state.hidden = true;
     pagination.hidden = true;
+    const finishLoading = GrupizoFeedback.skeleton(list, { rows: 4, label: text('loading') });
     try {
       const separator = data.broadcastsUrl.includes('?') ? '&' : '?';
-      const response = await fetch(`${data.broadcastsUrl}${separator}page=${encodeURIComponent(page)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(String(response.status));
-      const result = await response.json();
-      if (request === sequence) renderList(result);
-    } catch (_) {
+      const result = await GrupizoFeedback.json(`${data.broadcastsUrl}${separator}page=${encodeURIComponent(page)}`, { cache: 'no-store' });
       if (request !== sequence) return;
+      finishLoading();
+      renderList(result);
+    } catch (error) {
+      if (request !== sequence) return;
+      finishLoading();
+      list.replaceChildren();
       state.hidden = false;
-      state.textContent = text('error');
+      state.textContent = error instanceof GrupizoFeedback.RequestError && error.kind !== 'http' ? GrupizoFeedback.messageFor(error) : text('error');
     }
   };
 
@@ -188,25 +189,21 @@
     detailView.hidden = false;
     detailBody.hidden = true;
     detailState.hidden = false;
-    detailState.textContent = text('broadcastLoadingDetail');
+    const finishLoading = GrupizoFeedback.skeleton(detailState, { rows: 3, label: text('broadcastLoadingDetail') });
     try {
-      const response = await fetch(`${data.detailUrl}&broadcast=${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(String(response.status));
-      renderDetail(await response.json());
+      renderDetail(await detailOf(id));
+      finishLoading();
       detailBody.hidden = false;
       detailState.hidden = true;
-    } catch (_) {
-      detailState.textContent = text('error');
+    } catch (error) {
+      finishLoading();
+      detailState.textContent = error instanceof GrupizoFeedback.RequestError && error.kind !== 'http' ? GrupizoFeedback.messageFor(error) : text('error');
     }
   };
 
   // Shared with the polls dialog (polls are broadcasts with options): delete for everyone, resend the failed ones.
   let pending = null;
-  const detailOf = async (id) => {
-    const response = await fetch(`${data.detailUrl}&broadcast=${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-    if (!response.ok) throw new Error(String(response.status));
-    return response.json();
-  };
+  const detailOf = (id) => GrupizoFeedback.json(`${data.detailUrl}&broadcast=${encodeURIComponent(id)}`, { cache: 'no-store' });
   const post = async (id, action) => {
     const body = new FormData();
     body.append('action', action);
@@ -240,9 +237,8 @@
   confirmButton?.addEventListener('click', async () => {
     if (!pending) return;
     const { id, done } = pending;
-    confirmButton.disabled = true;
     try {
-      const { ok, result } = await post(id, 'revoke');
+      const { ok, result } = await GrupizoFeedback.busy(confirmButton, () => post(id, 'revoke'));
       confirmDialog.close();
       if (!ok) { done?.({ message: result.message || text('broadcastRevokeFailed') }); return; }
       done?.({ refresh: true, message: Number(result.failed) > 0
@@ -252,7 +248,6 @@
       confirmDialog.close();
       done?.({ message: text('broadcastRevokeFailed') });
     } finally {
-      confirmButton.disabled = false;
       pending = null;
     }
   });
@@ -260,17 +255,19 @@
   retryConfirm?.addEventListener('click', async () => {
     if (!pending) return;
     const { id, done } = pending;
-    retryConfirm.disabled = true;
     try {
-      const { ok, result } = await post(id, 'retry');
-      if (ok) { window.location.reload(); return; } // the progress modal follows the resend
+      const { result } = await GrupizoFeedback.busy(retryConfirm, async () => {
+        const response = await post(id, 'retry');
+        // The progress modal follows the resend; the button stays busy until the reloaded page replaces it.
+        if (response.ok) { window.location.reload(); await new Promise(() => {}); }
+        return response;
+      });
       retryDialog.close();
       done?.({ message: result.message || text('broadcastRetryFailed') });
     } catch (_) {
       retryDialog.close();
       done?.({ message: text('broadcastRetryFailed') });
     } finally {
-      retryConfirm.disabled = false;
       pending = null;
     }
   });

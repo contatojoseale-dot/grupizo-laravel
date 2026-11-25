@@ -103,3 +103,4 @@
 :root[data-theme="sky"] .workers-add input,:root[data-theme="sky"] .workers-numbers select{border-color:#d6e2f2;background:#f5f8fc;color:#0f1c2e}
 :root[data-theme="sky"] .workers-number-avatar,:root[data-theme="sky"] .workers-switch > span{background:#eef3fa}
 :root[data-theme="sky"] .workers-fallback > footer{border-color:#e3ebf5;background:#f8fafd}
+.workers-sync{margin:0 0 14px;font-size:12px;line-height:1.5}

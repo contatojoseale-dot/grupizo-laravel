@@ -119,7 +119,7 @@
         'campaigns.detail.interface.aplicar_em_todas', 'campaigns.detail.interface.aplicar_este_modelo_em_todas',
         'campaigns.detail.interface.aplicar_tag', 'campaigns.detail.interface.baixo_engajamento',
         'campaigns.detail.interface.carregando_as_comunidades_do_whatsapp',
-        'campaigns.detail.interface.carregando_engajamento', 'campaigns.detail.interface.carregando_enquetes',
+        'campaigns.detail.interface.carregando_enquetes',
         'campaigns.detail.interface.carregando_os_grupos_do_whatsapp',
         'campaigns.detail.interface.carregando_resultados', 'campaigns.detail.interface.criar_nova_tag',
         'campaigns.detail.interface.defina_a_capacidade_e_quem_pode_mudar_os_dados_da_comunidade',
@@ -349,7 +349,7 @@
         <span class="operation-progress-icon" aria-hidden="true"><svg class="op-icon-running" viewBox="0 0 24 24">{!! $progressIcons[$progressKind] !!}</svg><x-lucide-check class="op-icon-done" /><x-lucide-circle-alert class="op-icon-issues" /></span>
         <div><strong data-op-count>{{ str_replace(['{done}', '{total}'], ['0', '…'], __('campaigns.progress.count_template')) }}</strong><small data-op-percent>{{ __('campaigns.progress.waiting') }}</small></div>
       </div>
-      <div class="operation-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-op-bar-wrap><i data-op-bar></i></div>
+      <x-feedback.progress class="operation-progress-bar" :label="__('campaigns.progress.waiting')" data-op-bar-wrap />
     </section>
     <dl class="operation-progress-stats">
       <div class="is-success"><dt>{{ __('campaigns.progress.succeeded') }}</dt><dd data-op-succeeded>0</dd></div>

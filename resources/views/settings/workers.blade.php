@@ -55,6 +55,7 @@
   data-label-per-second="{{ $i18n('workers_per_second') }}"
   data-label-last-minute="{{ $i18n('workers_last_minute') }}"
   data-label-numbers="{{ $i18n('workers_numbers_connections') }}"
+  data-label-sync-failed="{{ $i18n('workers_sync_failed') }}"
 >
   <header class="settings-card-heading">
     <div>
@@ -63,6 +64,7 @@
     </div>
     <label class="workers-switch"><input type="checkbox" data-workers-auto-refresh checked><span aria-hidden="true"></span>{{ $i18n('workers_auto_refresh') }}</label>
   </header>
+  <p class="gz-sync workers-sync" data-workers-sync data-state="error" role="status" aria-live="polite" hidden></p>
   <form method="post" action="{{ route('settings.workers.update') }}" class="workers-add">
     @csrf
     <input type="hidden" name="action" value="create">

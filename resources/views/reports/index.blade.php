@@ -89,7 +89,7 @@
                                 <div class="report-row-actions">
                                     @if ($report['status'] === 'completed')
                                         <a class="is-primary" href="{{ route('reports.show', ['report' => (int) $report['id']]) }}">{{ __('reports.library.view') }}</a>
-                                        <a href="{{ route('reports.pdf', ['report' => (int) $report['id']]) }}">PDF</a>
+                                        <a href="{{ route('reports.pdf', ['report' => (int) $report['id']]) }}" download>PDF</a>
                                     @else
                                         <span>{{ __('reports.library.unavailable') }}</span>
                                     @endif

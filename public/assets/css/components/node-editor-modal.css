@@ -40,7 +40,7 @@
 .node-editor-test { display: inline-flex; min-width: 116px; align-items: center; justify-content: center; gap: 7px; padding: 0 15px; border: 1px solid var(--node-editor-accent); color: #fff; background: var(--node-editor-accent); }
 .node-editor-test:hover { border-color: var(--node-editor-accent-hover); background: var(--node-editor-accent-hover); }
 .node-editor-test:disabled { opacity: .78; cursor: wait; }
-.node-editor-test[data-running="true"]::before { width: 11px; height: 11px; border: 2px solid rgba(255,255,255,.38); border-top-color: #fff; border-radius: 50%; content: ''; animation: node-editor-spin .7s linear infinite; }
+.node-editor-test[data-running="true"]::before { width: 11px; height: 11px; border: 2px solid rgba(255,255,255,.38); border-top-color: #fff; border-radius: 50%; content: ''; animation: gz-spin var(--motion-spin) linear infinite; }
 .node-editor-test.is-error { border-color: #b94554; color: #ffe4e8; background: #9f3344; }
 .node-editor-close { width: 38px; padding: 0; border: 1px solid var(--node-editor-border); color: var(--node-editor-text-secondary); background: transparent; font-size: 20px; }
 .node-editor-close:hover { color: var(--node-editor-text); background: rgba(255, 255, 255, .045); }
@@ -181,7 +181,6 @@
 body.has-node-editor { overflow: hidden; }
 @keyframes node-editor-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes node-editor-modal-in { from { opacity: 0; transform: translateY(7px) scale(.995); } to { opacity: 1; transform: none; } }
-@keyframes node-editor-spin { to { transform: rotate(360deg); } }
 @media (max-width: 1080px) {
     .node-editor-modal { width: 97vw; }
     .node-editor-workspace { grid-template-columns: minmax(215px, 28%) minmax(360px, 44%) minmax(215px, 28%); }

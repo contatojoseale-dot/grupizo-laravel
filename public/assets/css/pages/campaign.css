@@ -2447,7 +2447,7 @@
   stroke-linejoin: round;
 }
 .community-instance-link-actions button.is-copied { color: #81d8aa; }
-.community-instance-link-actions [data-refresh-community-link].is-loading svg { animation: community-invite-spin .8s linear infinite; }
+.community-instance-link-actions [data-refresh-community-link].is-loading svg { animation: gz-spin var(--motion-spin) linear infinite; }
 .community-instance-link-feedback {
   position: absolute;
   top: -1px;
@@ -2458,7 +2458,6 @@
 .community-instance-link-feedback[data-state="success"] { color: #7ed6a8 !important; }
 .community-instance-link-feedback[data-state="error"] { color: #ec97a2 !important; }
 
-@keyframes community-invite-spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .community-instance-link-actions button { transition: none; }

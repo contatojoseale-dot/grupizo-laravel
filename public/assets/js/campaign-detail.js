@@ -1,6 +1,6 @@
 const dialogs = new Map([...document.querySelectorAll('dialog[id]')].map((dialog) => [dialog.id, dialog]));
 const validScheduleId = (value) => /^[1-9]\d*$/.test(String(value || ''));
-const invalidScheduleSelection = () => window.alert(GrupizoI18n.t('campaigns.detail.feedback.agendamento_invalido'));
+const invalidScheduleSelection = () => window.GrupizoToast.show('warning', GrupizoI18n.t('campaigns.detail.feedback.agendamento_invalido'));
 const scheduleEditReady = (form, idInput, intentInput) => {
   if (intentInput?.value !== '1' && !form.dataset.scheduleEditId) return true;
   if (validScheduleId(form.dataset.scheduleEditId) && idInput?.value === form.dataset.scheduleEditId) return true;
@@ -1932,11 +1932,12 @@ const campaignPollDate = (value) => {
   }).format(parsed).replace('.', '');
 };
 
-const campaignPollRequest = async (url) => {
-  const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-  if (!response.ok) throw new Error(GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_carregar_as_enquetes'));
-  return response.json();
-};
+// Falhas de rede e prazo esgotado ganham a mensagem do feedback global; erros HTTP mantêm o texto da tela.
+const campaignLoadErrorMessage = (error, fallbackKey) => (
+  error instanceof GrupizoFeedback.RequestError && error.kind !== 'http' ? GrupizoFeedback.messageFor(error) : GrupizoI18n.t(fallbackKey)
+);
+
+const campaignPollRequest = (url) => GrupizoFeedback.json(url, { cache: 'no-store' });
 
 const campaignPollPaginationTokens = (page, pages) => {
   if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
@@ -2084,14 +2085,12 @@ const showCampaignPollDetail = async (pollId) => {
     link.removeAttribute('href');
     link.setAttribute('aria-disabled', 'true');
   });
-  if (pollDetailState) {
-    pollDetailState.hidden = false;
-    pollDetailState.textContent = GrupizoI18n.t('campaigns.detail.interface.carregando_resultados');
-  }
+  if (pollDetailState) pollDetailState.hidden = true;
+  const finishDetailLoading = pollDetailBody ? GrupizoFeedback.skeleton(pollDetailBody, { rows: 3, label: GrupizoI18n.t('campaigns.detail.interface.carregando_resultados') }) : () => {};
   try {
     const separator = pollsDialog.dataset.pollDetailsUrl.includes('?') ? '&' : '?';
     const poll = await campaignPollRequest(`${pollsDialog.dataset.pollDetailsUrl}${separator}poll=${encodeURIComponent(pollId)}`);
-    if (pollDetailState) pollDetailState.hidden = true;
+    finishDetailLoading();
     const exportBase = pollsDialog.dataset.pollExportUrl || '';
     pollsDialog.querySelectorAll('[data-poll-export]').forEach((link) => {
       const format = link.dataset.pollExport || 'csv';
@@ -2147,9 +2146,10 @@ const showCampaignPollDetail = async (pollId) => {
     pollDetailBody?.append(heading, results, note);
     campaignPollDetailActions(poll.id);
   } catch (error) {
+    finishDetailLoading();
     if (pollDetailState) {
       pollDetailState.hidden = false;
-      pollDetailState.textContent = error instanceof Error ? error.message : GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_carregar_os_resultados');
+      pollDetailState.textContent = campaignLoadErrorMessage(error, 'campaigns.detail.interaction.nao_foi_possivel_carregar_os_resultados');
     }
   }
 };
@@ -2158,16 +2158,14 @@ const loadCampaignPolls = async (page = 1) => {
   if (!(pollsDialog instanceof HTMLDialogElement) || !pollsDialog.dataset.pollsUrl) return;
   const requestSequence = ++pollsRequestSequence;
   showCampaignPollList();
-  if (pollsList) pollsList.replaceChildren();
-  if (pollsState) {
-    pollsState.hidden = false;
-    pollsState.textContent = GrupizoI18n.t('campaigns.detail.interface.carregando_enquetes');
-  }
+  if (pollsState) pollsState.hidden = true;
   if (pollsPagination) pollsPagination.hidden = true;
+  const finishPollsLoading = pollsList ? GrupizoFeedback.skeleton(pollsList, { rows: 4, label: GrupizoI18n.t('campaigns.detail.interface.carregando_enquetes') }) : () => {};
   try {
     const separator = pollsDialog.dataset.pollsUrl.includes('?') ? '&' : '?';
     const data = await campaignPollRequest(`${pollsDialog.dataset.pollsUrl}${separator}page=${encodeURIComponent(page)}`);
     if (requestSequence !== pollsRequestSequence) return;
+    finishPollsLoading();
     if (pollsSummary) {
       pollsSummary.textContent = GrupizoI18n.t(Number(data.total) === 1 ? 'campaigns.detail.interaction.polls_summary.one' : 'campaigns.detail.interaction.polls_summary.other', { count: data.total });
     }
@@ -2220,9 +2218,10 @@ const loadCampaignPolls = async (page = 1) => {
     renderCampaignPollPagination(data, loadCampaignPolls);
   } catch (error) {
     if (requestSequence !== pollsRequestSequence) return;
+    finishPollsLoading();
     if (pollsState) {
       pollsState.hidden = false;
-      pollsState.textContent = error instanceof Error ? error.message : GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_carregar_as_enquetes');
+      pollsState.textContent = campaignLoadErrorMessage(error, 'campaigns.detail.interaction.nao_foi_possivel_carregar_as_enquetes');
     }
   }
 };
@@ -3384,17 +3383,16 @@ if (engagementDialog instanceof HTMLDialogElement) {
   const load = async (page = 1) => {
     const sequence = ++requestSequence;
     selected.clear(); updateSelection(); updateExports();
-    if (rows) rows.replaceChildren();
-    if (state) { state.hidden = false; state.textContent = GrupizoI18n.t('campaigns.detail.interface.carregando_engajamento'); }
+    if (state) state.hidden = true;
+    const finishLoading = rows ? GrupizoFeedback.skeleton(rows, { rows: 5 }) : () => {};
     const current = filters();
     const params = new URLSearchParams({ page: String(page) });
     if (current.community) params.set('community', current.community);
     if (current.classification) params.set('classification', current.classification);
     try {
-      const response = await fetch(`${engagementDialog.dataset.engagementUrl}&${params}`, { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error(GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_carregar_o_engajamento'));
-      const data = await response.json();
+      const data = await GrupizoFeedback.json(`${engagementDialog.dataset.engagementUrl}&${params}`);
       if (sequence !== requestSequence) return;
+      finishLoading();
       if (!communitiesLoaded && communityFilter instanceof HTMLSelectElement) {
         data.communities.forEach((community) => communityFilter.add(new Option(community.community_name, String(community.id))));
         communitiesLoaded = true;
@@ -3402,8 +3400,10 @@ if (engagementDialog instanceof HTMLDialogElement) {
       renderSummary(data.summary); renderRows(data.items); renderPagination(data); updateSelection();
       if (state) { state.hidden = data.items.length > 0; state.textContent = data.total > 0 ? '' : GrupizoI18n.t('campaigns.detail.interaction.ainda_nao_ha_interacoes_registradas_para_estes_filtros'); }
     } catch (error) {
-      if (sequence !== requestSequence || !state) return;
-      state.hidden = false; state.textContent = error instanceof Error ? error.message : GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_carregar_o_engajamento');
+      if (sequence !== requestSequence) return;
+      finishLoading();
+      if (!state) return;
+      state.hidden = false; state.textContent = campaignLoadErrorMessage(error, 'campaigns.detail.interaction.nao_foi_possivel_carregar_o_engajamento');
     }
   };
 

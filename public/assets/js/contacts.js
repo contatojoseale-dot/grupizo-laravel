@@ -174,30 +174,24 @@
     document.querySelectorAll('[data-contact-details]').forEach((button) => {
         button.addEventListener('click', async () => {
             if (!drawer || !drawerContent) return;
-            drawerContent.textContent = GrupizoI18n.t('contacts.detail.loading');
+            const finishLoading = GrupizoFeedback.skeleton(drawerContent, { rows: 4, label: GrupizoI18n.t('contacts.detail.loading') });
             drawer.showModal();
             try {
-                const response = await fetch(`${drawer?.dataset.contactDetailsUrl || '/contacts/details'}?contact=${encodeURIComponent(button.dataset.contactId || '')}`, {
-                    headers: { Accept: 'application/json' },
-                    credentials: 'same-origin',
-                });
-                const payload = await response.json();
-                if (!response.ok || !payload.contact) throw new Error('not_found');
+                const payload = await GrupizoFeedback.json(`${drawer?.dataset.contactDetailsUrl || '/contacts/details'}?contact=${encodeURIComponent(button.dataset.contactId || '')}`);
+                if (!payload?.contact) throw new GrupizoFeedback.RequestError('http', { status: 404 });
+                finishLoading();
                 renderDrawer(payload.contact);
-            } catch {
-                drawerContent.textContent = GrupizoI18n.t('contacts.errors.load_contact');
+            } catch (error) {
+                finishLoading();
+                // Falha de rede ou prazo esgotado ganham a mensagem própria; o resto mantém o texto da tela.
+                const generic = !(error instanceof GrupizoFeedback.RequestError) || error.kind === 'http';
+                drawerContent.textContent = generic ? GrupizoI18n.t('contacts.errors.load_contact') : GrupizoFeedback.messageFor(error);
             }
         });
     });
 
     document.querySelectorAll('[data-contact-bulk-action-form]').forEach((form) => {
-        form.addEventListener('submit', (event) => {
-            populateSelectedInputs(form.closest('dialog'));
-            const submit = event.submitter;
-            if (submit) {
-                submit.disabled = true;
-                submit.textContent = GrupizoI18n.t('contacts.bulk.processing');
-            }
-        });
+        // O estado de envio (anel no botão e trava de clique duplo) vem do feedback global.
+        form.addEventListener('submit', () => populateSelectedInputs(form.closest('dialog')));
     });
 })();
