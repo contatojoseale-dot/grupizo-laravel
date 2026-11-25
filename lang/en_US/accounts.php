@@ -26,7 +26,6 @@ return [
         'status_connected' => 'connected',
         'status_disconnected' => 'disconnected',
         'undefined' => 'undefined',
-        'kicker' => 'Account hub',
         'heading' => 'Clients and numbers',
         'description' => 'Each client has its own WhatsApp numbers.',
         'clients' => 'Your clients',
@@ -137,7 +136,6 @@ return [
     ],
     'unnamed' => 'Unnamed number',
     'phone_missing' => 'Phone number not provided',
-    'client_numbers' => 'Client numbers',
     'connect' => 'Connect',
     'disconnect' => 'Disconnect',
     'card_actions' => [

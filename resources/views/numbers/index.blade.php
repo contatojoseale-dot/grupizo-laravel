@@ -34,7 +34,6 @@
 <main class="numbers-main" data-connection-status-endpoint="{{ route('numbers.connection-status') }}">
     <header class="numbers-header">
         <div>
-            <p class="dashboard-kicker">{{ __('accounts.client_numbers') }}</p>
             <h1>{{ $client['name'] }}</h1>
         </div>
         <div class="client-limit">
