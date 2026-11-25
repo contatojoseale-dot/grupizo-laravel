@@ -66,7 +66,7 @@
                         <label><span>{{ __('settings.security.two_factor_code_or_recovery') }}</span><input name="code" maxlength="20" autocomplete="one-time-code" spellcheck="false"></label>
                     @endif
                 </div>
-                <footer><button class="settings-primary" type="submit">{{ __('common.save_changes') }}</button></footer>
+                <footer><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="settings-primary" type="submit">{{ __('common.save_changes') }}</button></footer>
             </form>
 
             <section class="settings-card settings-language-card">
@@ -90,7 +90,7 @@
                         </label>
                     </div>
                     <p data-locale-error role="alert" hidden></p>
-                    <footer><button class="settings-primary" type="submit">{{ __('common.save_changes') }}</button></footer>
+                    <footer><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="settings-primary" type="submit">{{ __('common.save_changes') }}</button></footer>
                 </form>
             </section>
         </section>

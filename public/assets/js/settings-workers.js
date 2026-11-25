@@ -80,11 +80,15 @@
   };
 
   let timer = null;
+  const syncStatus = card.querySelector('[data-workers-sync]');
+  // Keeps the last values on failure, but says so: the next tick tries again.
   const refresh = async () => {
     try {
-      const response = await fetch(data.workersStatusUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (response.ok) render(await response.json());
-    } catch (_) { /* keep the last values; the next tick tries again */ }
+      render(await GrupizoFeedback.json(data.workersStatusUrl, { cache: 'no-store', timeout: 8000 }));
+      if (syncStatus) syncStatus.hidden = true;
+    } catch (_) {
+      if (syncStatus) { syncStatus.textContent = data.labelSyncFailed || ''; syncStatus.hidden = false; }
+    }
   };
   const schedule = () => {
     window.clearInterval(timer);

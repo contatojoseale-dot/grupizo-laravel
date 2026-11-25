@@ -81,7 +81,7 @@
                                             @csrf
                                             <input type="hidden" name="action" value="verify_domain">
                                             <input type="hidden" name="domain_id" value="{{ $domainId }}">
-                                            <button class="settings-secondary" type="submit">{{ __('settings.domains.verify_now') }}</button>
+                                            <button data-busy-label="{{ __('common.feedback.actions.verifying') }}" class="settings-secondary" type="submit">{{ __('settings.domains.verify_now') }}</button>
                                         </form>
                                     @endif
                                     <button class="settings-secondary" type="button" data-domain-open data-client-id="{{ $client['id'] }}" data-client-name="{{ $client['name'] }}" data-current-hostname="{{ $hostname }}">{{ $status === 'active' ? __('settings.domains.change') : __('settings.domains.correct') }}</button>
@@ -102,7 +102,7 @@
                                         @csrf
                                         <input type="hidden" name="action" value="verify_domain">
                                         <input type="hidden" name="domain_id" value="{{ $replacementId }}">
-                                        <button type="submit">{{ __('settings.domains.verify') }}</button>
+                                        <button data-busy-label="{{ __('common.feedback.actions.verifying') }}" type="submit">{{ __('settings.domains.verify') }}</button>
                                     </form>
                                     <button type="button" data-domain-remove-open data-domain-id="{{ $replacementId }}" data-domain-hostname="{{ $replacementHostname }}">{{ __('common.cancel') }}</button>
                                 </div>
@@ -130,7 +130,7 @@
             <input type="hidden" name="action" value="save_domain">
             <footer>
                 <button class="settings-secondary" type="button" data-domain-dialog-close>{{ __('common.cancel') }}</button>
-                <button class="settings-primary" type="submit">{{ __('settings.domains.save_and_verify') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="settings-primary" type="submit">{{ __('settings.domains.save_and_verify') }}</button>
             </footer>
         </form>
     </dialog>
@@ -148,7 +148,7 @@
             <input type="hidden" name="action" value="remove_domain">
             <footer>
                 <button class="settings-secondary" type="button" data-domain-remove-close>{{ __('common.cancel') }}</button>
-                <button class="settings-danger" type="submit">{{ __('settings.domains.remove_domain') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.removing') }}" class="settings-danger" type="submit">{{ __('settings.domains.remove_domain') }}</button>
             </footer>
         </form>
     </dialog>

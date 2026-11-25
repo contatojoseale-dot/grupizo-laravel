@@ -44,7 +44,7 @@
                     <label><span>{{ __('settings.company.admin_email') }}</span><input type="email" name="admin_email" value="{{ $company['admin_email'] ?? '' }}" required maxlength="254"></label>
                     <label><span>{{ __('settings.common.phone') }}</span><input name="phone" value="{{ $company['phone'] ?? '' }}" maxlength="24"></label>
                 </div>
-                <footer><button class="settings-primary" type="submit">{{ __('common.save_changes') }}</button></footer>
+                <footer><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="settings-primary" type="submit">{{ __('common.save_changes') }}</button></footer>
             </form>
         </section>
     </main>

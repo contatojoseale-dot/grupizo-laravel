@@ -28,7 +28,7 @@
         <label class="field" data-contact-new-tag-field hidden><span>{{ __('campaigns.detail.interface.nome_da_nova_tag') }}</span><input type="text" name="new_tag_name" maxlength="60" autocomplete="off" placeholder="{{ __('campaigns.detail.interface.ex_lancamento_agosto') }}"></label>
         <input type="hidden" name="action" value="sync_campaign_contacts">@csrf
 
-     <footer class="dialog-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.close') }}</button><button class="client-add-button" type="submit" data-contact-sync-submit>{{ __('campaigns.contacts_manager.save') }}</button></footer>
+     <footer class="dialog-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.close') }}</button><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit" data-contact-sync-submit>{{ __('campaigns.contacts_manager.save') }}</button></footer>
      <p role="status" data-contact-manual-progress hidden>{{ __('campaigns.contacts_manager.processing') }}</p>
     </form>
  </section>

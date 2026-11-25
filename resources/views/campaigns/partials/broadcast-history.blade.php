@@ -61,7 +61,7 @@
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <h2 id="campaign-broadcast-revoke-title" data-revoke-title>{{ __('campaigns.detail.interface.broadcast_revoke_title') }}</h2>
         <p data-revoke-text>{{ __('campaigns.detail.interface.broadcast_revoke_text') }}</p>
-        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button campaign-broadcast-revoke-confirm" type="button" data-broadcast-revoke-confirm>{{ __('campaigns.detail.interface.broadcast_revoke') }}</button></div>
+        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button campaign-broadcast-revoke-confirm" type="button" data-broadcast-revoke-confirm data-busy-label="{{ __('common.feedback.actions.deleting') }}">{{ __('campaigns.detail.interface.broadcast_revoke') }}</button></div>
     </form>
 </dialog>
 
@@ -70,6 +70,6 @@
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <h2 id="campaign-broadcast-retry-title">{{ __('campaigns.detail.interface.broadcast_retry_title') }}</h2>
         <p data-retry-text></p>
-        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="button" data-broadcast-retry-confirm>{{ __('campaigns.detail.interface.broadcast_retry_confirm') }}</button></div>
+        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="button" data-broadcast-retry-confirm data-busy-label="{{ __('common.feedback.actions.sending') }}">{{ __('campaigns.detail.interface.broadcast_retry_confirm') }}</button></div>
     </form>
 </dialog>

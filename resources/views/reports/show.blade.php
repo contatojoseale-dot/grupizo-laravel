@@ -10,7 +10,7 @@
 <main class="report-view-main">
     <nav class="report-screen-toolbar" aria-label="{{ __('reports.view.actions') }}">
         <div><a class="report-back-action" href="{{ route('reports.index') }}"><x-lucide-chevron-left aria-hidden="true" />{{ __('reports.view.back') }}</a><small>{{ __('reports.view.faithful_preview') }}</small></div>
-        <a class="report-primary-action" href="{{ route('reports.pdf', ['report' => (int) $report['id']]) }}"><x-lucide-download aria-hidden="true" />{{ __('reports.view.download_pdf') }}</a>
+        <a class="report-primary-action" href="{{ route('reports.pdf', ['report' => (int) $report['id']]) }}" download><x-lucide-download aria-hidden="true" />{{ __('reports.view.download_pdf') }}</a>
     </nav>
     @if (is_string($errorMessage) && $errorMessage !== '')<div class="alert alert-error" role="alert">{{ $errorMessage }}</div>@endif
     {{-- O ReportRenderer escapa cada valor ao montar o documento. --}}

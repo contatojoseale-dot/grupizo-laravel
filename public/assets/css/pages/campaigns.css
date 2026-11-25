@@ -24,7 +24,7 @@
 .campaign-empty p { max-width: 490px; margin: 10px 0 20px; color: #8795a8; font-size: 12px; line-height: 1.65; }
 /* Colunas pelo espaço disponível: com 3 colunas fixas, em 1024px os cartões cortavam números e botões. */
 .campaign-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
-.campaign-card { display: flex; flex-direction: column; min-height: 0; padding: 22px; border: 1px solid rgba(148,163,184,.15); border-radius: 19px; background: linear-gradient(145deg, rgba(255,255,255,.041), rgba(255,255,255,.018)); box-shadow: inset 0 1px rgba(255,255,255,.04), 0 16px 38px rgba(0,0,0,.08); transition: border-color .18s ease, transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.campaign-card { display: flex; flex-direction: column; min-height: 0; padding: 22px; border: 1px solid rgba(148,163,184,.15); border-radius: 19px; background: linear-gradient(145deg, rgba(255,255,255,.041), rgba(255,255,255,.018)); box-shadow: inset 0 1px rgba(255,255,255,.04), 0 16px 38px rgba(0,0,0,.08); transition: border-color var(--motion-base) ease, transform var(--motion-base) ease, background var(--motion-base) ease, box-shadow var(--motion-base) ease; }
 .campaign-card:hover { border-color: rgba(0,212,255,.32); background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(58,123,255,.035)); box-shadow: inset 0 1px rgba(255,255,255,.05), 0 20px 42px rgba(0,0,0,.14); }
 .campaign-card > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 25px; }
 .campaign-card time { color: #7590aa; font-size: 9px; font-weight: 600; letter-spacing: .03em; }
@@ -33,7 +33,7 @@
 
 /* Operational metrics replace descriptive text with information useful at a glance. */
 .campaign-card-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 17px; }
-.campaign-card-metrics > article { display: flex; min-width: 0; min-height: 57px; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid rgba(148,163,184,.13); border-radius: 11px; background: rgba(6,12,21,.3); transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.campaign-card-metrics > article { display: flex; min-width: 0; min-height: 57px; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid rgba(148,163,184,.13); border-radius: 11px; background: rgba(6,12,21,.3); transition: border-color var(--motion-base) ease, background var(--motion-base) ease, transform var(--motion-base) ease; }
 .campaign-card:hover .campaign-card-metrics > article { border-color: rgba(89,154,255,.18); background: rgba(8,18,31,.45); }
 .campaign-card-metrics > article:hover { border-color: rgba(0,212,255,.3); }
 .campaign-card-metrics > article > span { display: grid; flex: 0 0 auto; width: 29px; height: 29px; place-items: center; border: 1px solid rgba(58,123,255,.25); border-radius: 9px; color: #74cfff; background: rgba(58,123,255,.09); }
@@ -65,7 +65,7 @@
 .campaign-search-field, .campaign-filter-select { display: grid; min-width: 0; gap: 6px; }
 .campaign-search-field { grid-column: 1 / -1; }
 .campaign-search-field.floating-field { --floating-field-height: 40px; --floating-field-cutout: #121823; font-size: 11px; }
-.campaign-search-field input, .campaign-filter-select select { width: 100%; min-width: 0; height: 40px; border: 1px solid rgba(148,163,184,.22); border-radius: 11px; outline: none; color: #dce7f1; background: rgba(7,12,21,.62); font: inherit; font-size: 11px; font-weight: 600; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+.campaign-search-field input, .campaign-filter-select select { width: 100%; min-width: 0; height: 40px; border: 1px solid rgba(148,163,184,.22); border-radius: 11px; outline: none; color: #dce7f1; background: rgba(7,12,21,.62); font: inherit; font-size: 11px; font-weight: 600; transition: border-color var(--motion-base) ease, background var(--motion-base) ease, box-shadow var(--motion-base) ease; }
 .campaign-search-field input { padding: 5px var(--floating-field-padding-inline) 0; }
 .campaign-filter-select select { padding: 0 25px 0 10px; }
 .campaign-search-field input:focus, .campaign-filter-select select:focus { border-color: rgba(58,123,255,.68); background: rgba(10,23,38,.78); box-shadow: 0 0 0 3px rgba(58,123,255,.1); }
@@ -79,7 +79,7 @@
 .campaign-filter-empty { padding-block: 52px; }
 .campaign-pagination { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 25px 0 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.07); }
 .campaign-page-numbers { display: flex; align-items: center; gap: 6px; }
-.campaign-page-control, .campaign-page-number { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; border: 1px solid rgba(148,163,184,.2); border-radius: 9px; color: #aebed0; background: rgba(255,255,255,.025); font-size: 10px; font-weight: 600; text-decoration: none; transition: border-color .18s ease, color .18s ease, background .18s ease; }
+.campaign-page-control, .campaign-page-number { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; border: 1px solid rgba(148,163,184,.2); border-radius: 9px; color: #aebed0; background: rgba(255,255,255,.025); font-size: 10px; font-weight: 600; text-decoration: none; transition: border-color var(--motion-base) ease, color var(--motion-base) ease, background var(--motion-base) ease; }
 .campaign-page-control { min-width: 86px; padding: 0 10px; }
 .campaign-page-number { width: 34px; }
 .campaign-page-control:hover, .campaign-page-number:hover { border-color: rgba(58,123,255,.44); color: #e5f4ff; background: rgba(58,123,255,.08); }

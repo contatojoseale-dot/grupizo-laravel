@@ -16,7 +16,7 @@
         'campaigns.detail.interaction.agendar_este_modelo_para_todas',
         'campaigns.detail.interaction.aguardando_confirmacao',
         'campaigns.detail.interaction.ainda_nao_ha_interacoes_registradas_para_estes_filtros',
-        'campaigns.detail.interaction.aplicando', 'campaigns.detail.interaction.aplicando_modelo',
+        'campaigns.detail.interaction.aplicando_modelo',
         'campaigns.detail.interaction.aplicar_o_modelo_nesta_comunidade',
         'campaigns.detail.interaction.apply_model_to.one', 'campaigns.detail.interaction.apply_model_to.other',
         'campaigns.detail.interaction.as_opcoes_da_enquete_precisam_ser_diferentes',
@@ -47,7 +47,7 @@
         'campaigns.detail.interaction.este_numero',
         'campaigns.detail.interaction.este_rascunho_ainda_nao_sera_aplicado_no_whatsapp',
         'campaigns.detail.interaction.etapa_2_de_2_entrada_e_estrutura',
-        'campaigns.detail.interaction.falha_ao_aplicar', 'campaigns.detail.interaction.file_crop',
+        'campaigns.detail.interaction.file_crop',
         'campaigns.detail.interaction.foto_ajustada_e_pronta', 'campaigns.detail.interaction.go_to_page',
         'campaigns.detail.interaction.group_selected',
         'campaigns.detail.interaction.imagem_do_agendamento_preservada',
@@ -117,9 +117,9 @@
         'campaigns.detail.interface.anterior',
         'campaigns.detail.interface.ao_confirmar_as_alteracoes_seguem_para_todas_as_comunidades',
         'campaigns.detail.interface.aplicar_em_todas', 'campaigns.detail.interface.aplicar_este_modelo_em_todas',
-        'campaigns.detail.interface.aplicar_tag', 'campaigns.detail.interface.baixo_engajamento',
+        'campaigns.detail.interface.baixo_engajamento',
         'campaigns.detail.interface.carregando_as_comunidades_do_whatsapp',
-        'campaigns.detail.interface.carregando_engajamento', 'campaigns.detail.interface.carregando_enquetes',
+        'campaigns.detail.interface.carregando_enquetes',
         'campaigns.detail.interface.carregando_os_grupos_do_whatsapp',
         'campaigns.detail.interface.carregando_resultados', 'campaigns.detail.interface.criar_nova_tag',
         'campaigns.detail.interface.defina_a_capacidade_e_quem_pode_mudar_os_dados_da_comunidade',
@@ -190,7 +190,7 @@
                 <input type="hidden" name="action" value="resume_community_creation">
                 <input type="hidden" name="operation_id" value="{{ (int) $pendingCreation['id'] }}">
                 @csrf
-                <button class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_creation_resume') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.resuming') }}" class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_creation_resume') }}</button>
             </form>
         @endforeach
         @if ($pendingCommunityImports !== [])
@@ -199,7 +199,7 @@
                 <p>{{ trans_choice('campaigns.detail.feedback.community_imports_pending', count($pendingCommunityImports)) }}</p>
                 <input type="hidden" name="action" value="resume_community_imports">
                 @csrf
-                <button class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_imports_resume') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.resuming') }}" class="client-add-button" type="submit">{{ __('campaigns.detail.feedback.community_imports_resume') }}</button>
             </form>
         @endif
         <div class="community-template-actions">
@@ -230,7 +230,7 @@
                     <label><span>{{ __('campaigns.detail.interface.endereco') }}</span><span class="campaign-smart-link-input"><b>https://{{ $campaignLinkHostname }}/</b><input type="text" name="campaign_slug" required minlength="2" maxlength="64" pattern="[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?" value="{{ $campaignLinkSlug }}" autocomplete="off" spellcheck="false" data-campaign-slug></span></label>
                     <small data-campaign-link-feedback>{{ $smartLink === null ? __('campaigns.detail.feedback.salve_para_publicar_este_endereco') : __('campaigns.detail.feedback.link_ativo_e_pronto_para_compartilhar') }}</small>
                     <input type="hidden" name="action" value="save_campaign_link">@csrf
-                    <button class="client-add-button campaign-link-save" type="submit"><span>{{ $smartLink === null ? __('campaigns.detail.feedback.publicar_link') : __('campaigns.detail.feedback.salvar_link') }}</span></button>
+                    <button data-busy-label="{{ __('common.feedback.actions.publishing') }}" class="client-add-button campaign-link-save" type="submit"><span>{{ $smartLink === null ? __('campaigns.detail.feedback.publicar_link') : __('campaigns.detail.feedback.salvar_link') }}</span></button>
                 </form>
                 @if ($smartLink !== null)<button class="client-add-button campaign-link-copy" type="button" data-copy-campaign-link data-campaign-link="{{ $smartLink }}"><x-lucide-copy class="campaign-copy-icon" aria-hidden="true" /><span>{{ __('campaigns.detail.interface.copiar') }}</span></button>@endif
             </article>
@@ -349,7 +349,7 @@
         <span class="operation-progress-icon" aria-hidden="true"><svg class="op-icon-running" viewBox="0 0 24 24">{!! $progressIcons[$progressKind] !!}</svg><x-lucide-check class="op-icon-done" /><x-lucide-circle-alert class="op-icon-issues" /></span>
         <div><strong data-op-count>{{ str_replace(['{done}', '{total}'], ['0', '…'], __('campaigns.progress.count_template')) }}</strong><small data-op-percent>{{ __('campaigns.progress.waiting') }}</small></div>
       </div>
-      <div class="operation-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-op-bar-wrap><i data-op-bar></i></div>
+      <x-feedback.progress class="operation-progress-bar" :label="__('campaigns.progress.waiting')" data-op-bar-wrap />
     </section>
     <dl class="operation-progress-stats">
       <div class="is-success"><dt>{{ __('campaigns.progress.succeeded') }}</dt><dd data-op-succeeded>0</dd></div>

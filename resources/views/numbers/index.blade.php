@@ -66,7 +66,7 @@
                     <img data-whatsapp-qr alt="{{ __('accounts.qr.alt') }}" hidden>
                     <span data-qr-placeholder>{{ __('accounts.qr.initial') }}</span>
                 </div>
-                <form class="refresh-qr-form" method="post" action="{{ route('numbers.update') }}" data-refresh-qr-form><input type="hidden" name="action" value="refresh_qr"><input type="hidden" name="connection_id" value="{{ $selectedConnection['connection_id'] }}">@csrf<button class="refresh-qr-button" type="submit">{{ __('accounts.qr.refresh') }}</button></form>
+                <form class="refresh-qr-form" method="post" action="{{ route('numbers.update') }}" data-refresh-qr-form><input type="hidden" name="action" value="refresh_qr"><input type="hidden" name="connection_id" value="{{ $selectedConnection['connection_id'] }}">@csrf<button data-busy-label="{{ __('common.feedback.actions.generating') }}" class="refresh-qr-button" type="submit">{{ __('accounts.qr.refresh') }}</button></form>
             </div>
         </section>
     @endif
@@ -212,9 +212,9 @@
                         <div class="number-card-footer">
                             <span class="number-connection-status is-{{ $status }}">{{ $statusLabels[$status] ?? __('accounts.status.undefined') }}</span>
                             @if ($status === 'connected')
-                                <form method="post" action="{{ route('numbers.update') }}"><input type="hidden" name="action" value="disconnect_whatsapp"><input type="hidden" name="connection_id" value="{{ $accountConnectionId }}">@csrf<button class="number-connection-action is-disconnect" type="submit">{{ __('accounts.disconnect') }}</button></form>
+                                <form method="post" action="{{ route('numbers.update') }}"><input type="hidden" name="action" value="disconnect_whatsapp"><input type="hidden" name="connection_id" value="{{ $accountConnectionId }}">@csrf<button data-busy-label="{{ __('common.feedback.actions.disconnecting') }}" class="number-connection-action is-disconnect" type="submit">{{ __('accounts.disconnect') }}</button></form>
                             @elseif (in_array($status, ['registered', 'disconnected'], true))
-                                <form method="post" action="{{ route('numbers.update') }}"><input type="hidden" name="action" value="connect_whatsapp"><input type="hidden" name="connection_id" value="{{ $accountConnectionId }}">@csrf<button class="number-connection-action is-connect" type="submit">{{ __('accounts.connect') }}</button></form>
+                                <form method="post" action="{{ route('numbers.update') }}"><input type="hidden" name="action" value="connect_whatsapp"><input type="hidden" name="connection_id" value="{{ $accountConnectionId }}">@csrf<button data-busy-label="{{ __('common.feedback.actions.connecting') }}" class="number-connection-action is-connect" type="submit">{{ __('accounts.connect') }}</button></form>
                             @endif
                         </div>
                     </div>
@@ -263,7 +263,7 @@
         </label>
         <input type="hidden" name="action" value="register_number">
         @csrf
-        <button class="client-add-button" type="submit">{{ __('accounts.register') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.registering') }}" class="client-add-button" type="submit">{{ __('accounts.register') }}</button>
     </form>
 </dialog>
 <dialog
@@ -292,7 +292,7 @@
         @csrf
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-rename-number-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('accounts.rename.save') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('accounts.rename.save') }}</button>
         </div>
     </form>
 </dialog>
@@ -360,7 +360,7 @@
         <input type="hidden" name="action" value="configure_whatsapp"><input type="hidden" name="connection_id" data-whatsapp-profile-id>@csrf
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-whatsapp-profile-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('common.save_changes') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('common.save_changes') }}</button>
         </div>
     </form>
 </dialog>
@@ -444,7 +444,7 @@
             <input type="hidden" name="action" value="bulk_configure_whatsapp"><input type="hidden" name="bulk_confirmed" value="0" data-bulk-confirmed>@csrf
             <div class="dialog-actions">
                 <button class="confirm-cancel" type="button" data-bulk-profile-back>{{ __('common.back') }}</button>
-                <button class="client-add-button" type="submit">{{ __('accounts.bulk.finish') }}</button>
+                <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('accounts.bulk.finish') }}</button>
             </div>
         </section>
     </form>
@@ -472,7 +472,7 @@
         @csrf
         <div class="confirm-actions">
             <button type="button" class="confirm-cancel" data-delete-number-close>{{ __('common.cancel') }}</button>
-            <button type="submit" class="confirm-delete">{{ __('accounts.delete.action') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.deleting') }}" type="submit" class="confirm-delete">{{ __('accounts.delete.action') }}</button>
         </div>
     </form>
 </dialog>

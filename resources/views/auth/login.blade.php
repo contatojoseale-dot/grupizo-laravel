@@ -11,7 +11,7 @@
         <label class="field"><span>{{ __('auth.password_label') }}</span><span class="password-wrap"><input id="password" type="password" name="password" autocomplete="current-password" placeholder="{{ __('auth.login.password_placeholder') }}" required maxlength="128"><button class="password-toggle" type="button" data-toggle-password="password" aria-label="{{ __('auth.password_show') }}"><x-lucide-eye class="password-toggle-show" aria-hidden="true" /><x-lucide-eye-off class="password-toggle-hide" aria-hidden="true" /></button></span></label>
         <div class="form-links form-links-end"><a href="{{ route('password.request') }}">{{ __('auth.login.forgot_password') }}</a></div>
         {!! $captchaHtml !!}
-        <button class="button button-primary" type="submit">{{ __('auth.login.title') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.signing_in') }}" class="button button-primary" type="submit">{{ __('auth.login.title') }}</button>
     </form>
     <p class="form-switch">{{ __('installation.invitation_only') }}</p>
 </x-layouts.auth>

@@ -9,7 +9,7 @@
     <div class="graph-editor-actions">
         <span class="graph-save-state" data-save-state>{{ __('automations.editor.ui.salvo') }}</span>
         <button type="button" class="graph-icon-action" data-undo title="{{ __('automations.editor.ui.desfazer') }}" aria-label="{{ __('automations.editor.ui.desfazer') }}">↶</button><button type="button" class="graph-icon-action" data-redo title="{{ __('automations.editor.ui.refazer') }}" aria-label="{{ __('automations.editor.ui.refazer') }}">↷</button>
-        <button type="submit" name="action" value="publish" class="graph-publish-action">{{ __('automations.editor.ui.publicar') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.publishing') }}" type="submit" name="action" value="publish" class="graph-publish-action">{{ __('automations.editor.ui.publicar') }}</button>
         <button type="button" role="switch" aria-checked="{{ (string) $automation['status'] === 'active' ? 'true' : 'false' }}" class="graph-status-toggle{{ (string) $automation['status'] === 'active' ? ' is-active' : '' }}" data-automation-toggle data-active="{{ (string) $automation['status'] === 'active' ? 'true' : 'false' }}"{!! (int) $automation['published_version'] < 1 ? ' title="' . e(__('automations.editor.ui.publique_uma_versao_antes_de_ativar')) . '"' : '' !!}><i></i><span>{{ (string) $automation['status'] === 'active' ? __('automations.status.active') : __('automations.editor.ui.desativado') }}</span></button>
     </div>
 </header>

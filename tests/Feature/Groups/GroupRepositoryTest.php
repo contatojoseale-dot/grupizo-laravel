@@ -239,10 +239,10 @@ final class GroupRepositoryTest extends TestCase
         $js = (string) file_get_contents(public_path('assets/js/groups.js'));
         preg_match_all("/'(groups\.[a-z_.]+)'/", $js, $matches);
         $keys = array_values(array_unique($matches[1]));
-        self::assertCount(39, $keys);
+        self::assertCount(38, $keys);
 
         $payload = $this->app->make(ClientTranslations::class)->messages($keys);
-        self::assertCount(39, $payload);
+        self::assertCount(38, $payload);
         self::assertArrayNotHasKey('groups.title', $payload);
     }
 

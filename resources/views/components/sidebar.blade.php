@@ -116,6 +116,11 @@
         </nav>
     </div>
     <footer class="sidebar-footer">
+        <button class="sidebar-task-trigger" type="button" popovertarget="task-center" data-task-center-trigger data-sidebar-tooltip="{{ __('tasks.title') }}" aria-label="{{ __('tasks.open') }}">
+            <span class="sidebar-nav-icon" aria-hidden="true"><x-lucide-list-checks /></span>
+            <span class="sidebar-nav-label">{{ __('tasks.title') }}</span>
+            <span class="sidebar-task-count" data-task-center-count hidden></span>
+        </button>
         <button class="sidebar-profile-trigger" type="button" data-sidebar-profile-trigger data-sidebar-tooltip="{{ __('sidebar.profile.tooltip', ['name' => $userName]) }}" aria-haspopup="menu" aria-expanded="false" aria-controls="sidebar-profile-menu" aria-label="{{ __('sidebar.profile.open', ['name' => $userName]) }}" title="{{ $userName }}">
             <span class="sidebar-profile-avatar" aria-hidden="true">@if ($sidebarProfileImageUrl !== null)<img src="{{ $sidebarProfileImageUrl }}" alt="">@else{{ $userInitials }}@endif</span>
             <span class="sidebar-profile-copy"><strong>{{ $userName }}</strong><small>{{ __('installation.independent') }}</small></span>
@@ -123,6 +128,15 @@
         </button>
     </footer>
 </aside>
+
+<section class="task-center" id="task-center" popover="auto" aria-labelledby="task-center-title" data-task-center data-url="{{ route('tasks.index') }}">
+    <header class="task-center-header">
+        <h2 id="task-center-title">{{ __('tasks.title') }}</h2>
+        <p>{{ __('tasks.scope') }}</p>
+        <span class="task-center-sync" data-task-center-sync role="status" aria-live="polite" hidden></span>
+    </header>
+    <div class="task-center-list" data-task-center-list aria-live="polite"></div>
+</section>
 
 <div class="sidebar-profile-menu" id="sidebar-profile-menu" data-sidebar-profile-menu popover="manual" role="menu" aria-label="{{ __('sidebar.profile.menu') }}">
     <header class="sidebar-profile-menu-header">
@@ -143,7 +157,7 @@
         @endif
         <form method="post" action="{{ route('logout') }}" role="none">
             @csrf
-            <button class="is-danger" type="submit" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="logout" aria-hidden="true"><x-lucide-log-out /></span>{{ __('sidebar.logout') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.signing_out') }}" class="is-danger" type="submit" role="menuitem"><span class="sidebar-profile-menu-icon" data-icon-motion="logout" aria-hidden="true"><x-lucide-log-out /></span>{{ __('sidebar.logout') }}</button>
         </form>
     </div>
 </div>
@@ -168,7 +182,7 @@
                             <input type="hidden" name="action" value="select">
                             <input type="hidden" name="client_id" value="{{ $sidebarClient['id'] }}">
                             <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-                            <button type="submit" class="client-context-select" @if ($isActiveSidebarClient) aria-current="true" @endif>
+                            <button data-busy-label="{{ __('common.feedback.actions.switching') }}" type="submit" class="client-context-select" @if ($isActiveSidebarClient) aria-current="true" @endif>
                                 <span class="client-context-monogram" aria-hidden="true">{{ mb_strtoupper(mb_substr($sidebarClient['name'], 0, 1, 'UTF-8'), 'UTF-8') }}</span>
                                 <span><strong>{{ $sidebarClient['name'] }}</strong><small>{{ trans_choice('sidebar.clients.registered_numbers', $sidebarClient['accounts_count']) }}</small></span>
                                 @if ($isActiveSidebarClient)
@@ -207,7 +221,7 @@
         <label class="field"><span>{{ __('sidebar.clients.name') }}</span><input type="text" name="client_name" required minlength="2" maxlength="120" autocomplete="organization" placeholder="{{ __('sidebar.clients.name_placeholder') }}"></label>
         <input type="hidden" name="action" value="create">
         <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit">{{ __('sidebar.clients.add') }}</button></div>
+        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.creating') }}" class="client-add-button" type="submit">{{ __('sidebar.clients.add') }}</button></div>
     </form>
 </dialog>
 
@@ -221,7 +235,7 @@
         <input type="hidden" name="client_id" data-client-context-edit-id>
         <input type="hidden" name="action" value="update">
         <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit">{{ __('common.save_changes') }}</button></div>
+        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('common.save_changes') }}</button></div>
     </form>
 </dialog>
 
@@ -233,6 +247,6 @@
         <input type="hidden" name="client_id" data-client-context-delete-id>
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="return_to" value="{{ $sidebarReturnTo }}">
-        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button class="confirm-delete" type="submit">{{ __('sidebar.clients.delete') }}</button></div>
+        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-client-context-form-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.deleting') }}" class="confirm-delete" type="submit">{{ __('sidebar.clients.delete') }}</button></div>
     </form>
 </dialog>

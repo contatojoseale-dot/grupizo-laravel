@@ -95,7 +95,7 @@
         ]; @endphp
 <x-whatsapp-preview :config="$whatsappPreview" />
             </div>
-            <footer class="welcome-automation-footer"><button class="confirm-cancel" type="button" data-welcome-back>{{ __('common.back') }}</button><button class="client-add-button" type="submit" data-welcome-submit>{{ __('campaigns.detail.interface.salvar_automacao') }}</button></footer>
+            <footer class="welcome-automation-footer"><button class="confirm-cancel" type="button" data-welcome-back>{{ __('common.back') }}</button><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit" data-welcome-submit>{{ __('campaigns.detail.interface.salvar_automacao') }}</button></footer>
         </section>
         <input type="hidden" name="action" value="save_welcome_message">
         @csrf

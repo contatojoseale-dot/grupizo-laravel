@@ -11,8 +11,8 @@ Aplicável ao repositório Laravel, não à instalação operacional nem ao proj
 
 ## Instalado nesta worktree
 
-- 45 skills externas abaixo, 3 geradas pelo Laravel Boost (`infer-conventions`, `laravel-best-practices`, `testing-best-practices`) e 11 da Grupizo. Plugins não entram nessa contagem.
-- As 11 skills versionadas são: `grupizo-architecture`, `grupizo-design-system`, `grupizo-whatsapp`, `grupizo-campaigns`, `grupizo-security`, `grupizo-documentation`, `grupizo-installer`, `grupizo-performance`, `grupizo-release`, `grupizo-i18n` e `grupizo-dependency-review`.
+- 45 skills externas abaixo, 3 geradas pelo Laravel Boost (`infer-conventions`, `laravel-best-practices`, `testing-best-practices`) e 12 da Grupizo. Plugins não entram nessa contagem.
+- As 12 skills versionadas são: `grupizo-architecture`, `grupizo-design-system`, `grupizo-whatsapp`, `grupizo-campaigns`, `grupizo-security`, `grupizo-documentation`, `grupizo-demo`, `grupizo-installer`, `grupizo-performance`, `grupizo-release`, `grupizo-i18n` e `grupizo-dependency-review`.
 - `grupizo-frontend` e `grupizo-motion` já existem no host; não foram copiadas para cá. Codex Security 0.1.33 e Superpowers 7.0.1 foram confirmados no cache do app Codex; não há instalação global de CLI nem alteração de permissões de conta. Nenhuma varredura remota do repo foi disparada.
 
 | Origem fixada | Licença verificada | Skills |
@@ -53,7 +53,7 @@ Aplicável ao repositório Laravel, não à instalação operacional nem ao proj
 
 `npm run check:mcp` inicializa ambos os MCPs e abre uma fixture efêmera em loopback. Por padrão usa o PHP e o navegador disponíveis no PATH/host. Se necessário, use `GRUPIZO_DEV_PHP`, `GRUPIZO_DEV_PHP_ARGS` (array JSON, por exemplo `["-d","extension=intl","-d","extension=gd"]`) e `GRUPIZO_DEV_BROWSER=msedge`. Usar o smoke não substitui a autorização do projeto pelo cliente. Os snapshots locais de Playwright não entram no Git.
 
-Na validação Windows de 25/11/2026, os dois servidores passaram no smoke e a API local do Codex reconheceu 59 skills da worktree, sem erros. O Codex ainda não carregava a configuração MCP local porque reconheceu o repositório Git principal como não confiável; a aprovação deve ser feita nesse repositório, não em cada worktree. Não havia CLI Claude no PATH. Não houve alteração global.
+Na validação Windows de 25/11/2026, os dois servidores passaram no smoke. O Codex ainda não carregava a configuração MCP local porque reconheceu o repositório Git principal como não confiável; a aprovação deve ser feita nesse repositório, não em cada worktree. Não havia CLI Claude no PATH. Não houve alteração global.
 
 **Impeccable:** bundle e engine fixados no manifesto. Para Windows x64, obtenha o artefato oficial pelo tag registrado, confira SHA-256 antes de executar e use o executável diretamente com `engine-probe`, `help` ou `detect <arquivo-local>`. A configuração versionada reconhece Blade e deixa o hook desligado. O engine não é versionado. Não execute `install`, `update`, `login` ou modos remotos como parte do smoke. A CLI lista as ações atuais (incluindo layout, audit, critique, document e polish); não presuma que aliases antigos são comandos independentes.
 
@@ -62,7 +62,7 @@ Na validação Windows de 25/11/2026, os dois servidores passaram no smoke e a A
 - **Design Review / Web Design Guidelines:** referências localizadas. Auditoria manual de UI e Playwright substituem o uso imediato; não instalar cópia redundante nem consumir regra remota mutável sem validar licença e escopo.
 - **Taste Skill, Transitions.dev, Img2ThreeJS:** sem requisito de produto atual; pacotes maiores, distribuição/licença de assets ou runtimes adicionais não foram aprovados. Nenhuma dependência de animação foi colocada na aplicação.
 - **React Bits e shadcn MCP:** incompatíveis com o escopo atual Blade/CSS/JS; React/Next não foram adicionados. **LottieFiles Creator MCP:** opcional e não configurado, requer validação de autenticação, custo e dados enviados.
-- **Simplify e Feature Dev:** tratados como fluxos em AGENTS e skills equivalentes instaladas, não como plugins duplicados. `grupizo-audit` coberta por skills de segurança, arquitetura e dependências; `grupizo-backup` e `grupizo-demo` ficam para quando houver rotinas próprias verificáveis nesta base.
+- **Simplify e Feature Dev:** tratados como fluxos em AGENTS e skills equivalentes instaladas, não como plugins duplicados. `grupizo-audit` coberta por skills de segurança, arquitetura e dependências; `grupizo-backup` fica para quando houver uma rotina própria verificável nesta base.
 - **Wiki e documentação de API:** manter primeiro a documentação existente; avaliar Starlight/alternativas e Scribe/Scramble em demanda separada, sem publicar nem introduzir site ou dependências aqui.
 
 Nenhum script de terceiros foi habilitado como hook. A cópia das skills ou a presença de um plugin não concede acesso a produção, DNS, segredos ou serviços pagos.

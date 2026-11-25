@@ -45,6 +45,7 @@ return [
  'workers_summary_numbers' => 'Numbers through workers',
  'workers_list_help' => 'Live usage of each machine. If a worker gets close to its limit, add another one to share the load.',
  'workers_auto_refresh' => 'Refresh automatically',
+ 'workers_sync_failed' => 'No response from the server. The numbers may be out of date; trying again.',
  'workers_seen_ago' => 'last seen :time ago',
  'workers_cores' => 'cores',
  'workers_of' => 'of',

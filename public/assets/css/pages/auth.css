@@ -78,7 +78,7 @@
 .strength-header { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; }
 .strength-header strong { color: #fca5a5; font-weight: 700; }
 .strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.strength-bars span { height: 4px; border-radius: 99px; background: rgba(148,163,184,.2); transition: background .18s, box-shadow .18s; }
+.strength-bars span { height: 4px; border-radius: 99px; background: rgba(148,163,184,.2); transition: background var(--motion-base), box-shadow var(--motion-base); }
 .password-strength[data-score="1"] .strength-bars .is-active { background: #ef4444; }
 .password-strength[data-score="2"] .strength-bars .is-active { background: #f59e0b; }
 .password-strength[data-score="3"] .strength-bars .is-active { background: #3a7bff; }
@@ -107,15 +107,18 @@
 .password-toggle { position: absolute; display: grid; place-items: center; width: 38px; right: 3px; inset-block: 3px; border: 0; color: var(--muted); background: transparent; }
 .password-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Com a senha escondida, o olho aberto convida a mostrar; com a senha visível, o olho cortado convida a esconder. */
-.password-toggle .password-toggle-hide, .password-toggle[aria-pressed="true"] .password-toggle-show { display: none; }
-.password-toggle[aria-pressed="true"] .password-toggle-hide { display: block; }
+/* Os dois olhos ocupam a mesma célula e trocam com um esmaecer curto, para a mudança de estado ficar visível. */
+.password-toggle svg { grid-area: 1 / 1; transition: opacity var(--motion-fast) ease-out, transform var(--motion-fast) var(--ease-out); }
+.password-toggle .password-toggle-hide, .password-toggle[aria-pressed="true"] .password-toggle-show { opacity: 0; transform: scale(.7); }
+.password-toggle[aria-pressed="true"] .password-toggle-hide { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .password-toggle svg { transition-property: opacity; } }
 .password-toggle:hover { color: var(--blue); }
 .form-links { display: flex; justify-content: space-between; align-items: center; margin-top: -2px; font-size: 12px; }
 .form-links-end { justify-content: flex-end; }
 .terms { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); }
 .terms input { margin: 1px 0 0; width: 15px; height: 15px; accent-color: var(--blue); }
 .terms { line-height: 1.5; font-size: 12px; }
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 45px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; font-size: 14px; transition: background-color .15s ease-out; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 45px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; font-size: 14px; transition: background-color var(--motion-fast) ease-out; }
 .button-primary { color: #f8fbff; background: var(--action-primary-bg, #2563eb); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .button-primary:hover { background: var(--action-primary-hover-bg, #1d4ed8); }
 .button-secondary { padding: 0 18px; color: var(--text); border-color: var(--line); background: rgba(255,255,255,.04); }

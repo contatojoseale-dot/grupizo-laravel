@@ -14,6 +14,7 @@ use Laravel\Boost\Mcp\Tools\Tinker;
 
 return [
     'enabled' => env('APP_ENV') === 'local' && (bool) env('BOOST_ENABLED', false),
+    // O script inline do watcher não tem o nonce exigido pelo CSP.
     'browser_logs_watcher' => false,
     'rules' => ['enabled' => false],
     'mcp' => [

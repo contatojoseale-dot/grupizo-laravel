@@ -8,7 +8,7 @@
 
 .back-link { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 24px; color: #9bb4c7; font-size: 11px; font-weight: 600; text-decoration: none; }
 .back-link:hover, .back-link:focus-visible { color: #dff8ff; }
-.back-link span { font-size: 16px; transition: transform .18s ease; }
+.back-link span { font-size: 16px; transition: transform var(--motion-base) ease; }
 .back-link:hover span { transform: translateX(-3px); }
 .numbers-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin: 0 0 36px; }
 .numbers-header h1 { max-width: 680px; color: var(--dashboard-text); }
@@ -19,12 +19,12 @@
 .number-card-header { display: flex; min-height: 48px; align-items: center; gap: 16px; min-width: 0; }
 .number-settings-icon { width: 19px; height: 19px; }
 .number-card-menu { position: relative; flex: 0 0 auto; }
-.number-card-menu-trigger { display: grid; width: 36px; height: 36px; padding: 0 0 7px; place-items: center; border: 1px solid transparent; border-radius: 9px; color: #8d9bad; background: transparent; font: 700 19px/1 var(--dashboard-font); letter-spacing: 1px; cursor: pointer; transition: color 150ms ease, border-color 150ms ease, background 150ms ease; }
+.number-card-menu-trigger { display: grid; width: 36px; height: 36px; padding: 0 0 7px; place-items: center; border: 1px solid transparent; border-radius: 9px; color: #8d9bad; background: transparent; font: 700 19px/1 var(--dashboard-font); letter-spacing: 1px; cursor: pointer; transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease, background var(--motion-fast) ease; }
 .number-card-menu-trigger:hover, .number-card-menu-trigger:focus-visible, .number-card-menu-trigger[aria-expanded="true"] { border-color: rgba(148,163,184,.18); color: #e2e9f1; outline: 0; background: rgba(148,163,184,.07); }
-.number-card-menu-popover { position: absolute; z-index: 20; top: calc(100% + 5px); right: 0; display: grid; width: 184px; gap: 2px; padding: 6px; border: 1px solid rgba(148,163,184,.2); border-radius: 11px; opacity: 0; transform: translateY(-5px) scale(.985); transform-origin: top right; background: #151c25; box-shadow: 0 14px 32px rgba(0,0,0,.34); transition: opacity 140ms ease, transform 140ms ease; }
+.number-card-menu-popover { position: absolute; z-index: 20; top: calc(100% + 5px); right: 0; display: grid; width: 184px; gap: 2px; padding: 6px; border: 1px solid rgba(148,163,184,.2); border-radius: 11px; opacity: 0; transform: translateY(-5px) scale(.985); transform-origin: top right; background: #151c25; box-shadow: 0 14px 32px rgba(0,0,0,.34); transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease; }
 .number-card-menu-popover[hidden] { display: none; }
 .number-card-menu-popover.is-open { opacity: 1; transform: none; }
-.number-card-menu-popover button { display: flex; width: 100%; min-height: 37px; align-items: center; gap: 9px; padding: 7px 9px; border: 0; border-radius: 7px; color: #b7c1ce; background: transparent; font: 650 11px var(--dashboard-font); text-align: left; cursor: pointer; transition: color 150ms ease, background 150ms ease; }
+.number-card-menu-popover button { display: flex; width: 100%; min-height: 37px; align-items: center; gap: 9px; padding: 7px 9px; border: 0; border-radius: 7px; color: #b7c1ce; background: transparent; font: 650 11px var(--dashboard-font); text-align: left; cursor: pointer; transition: color var(--motion-fast) ease, background var(--motion-fast) ease; }
 .number-card-menu-popover button:hover, .number-card-menu-popover button:focus-visible { color: #f2f5f8; outline: 0; background: rgba(148,163,184,.08); }
 .number-card-menu-popover button.is-danger { color: #dba0a8; }
 .number-card-menu-popover button.is-danger:hover, .number-card-menu-popover button.is-danger:focus-visible { color: #ffb4bd; background: rgba(190,65,80,.1); }
@@ -35,7 +35,7 @@
 .number-details { min-width: 0; }
 .number-name-row { display: flex; align-items: center; gap: 3px; max-width: 100%; margin-bottom: 5px; }
 .number-details h2 { min-width: 0; margin: 0; overflow: hidden; color: #eaf0f7; font-family: Sora, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -.045em; text-overflow: ellipsis; white-space: nowrap; }
-.number-name-edit-button { display: grid; flex: 0 0 27px; width: 27px; height: 27px; margin: -5px 0; padding: 0; place-items: center; border: 0; border-radius: 7px; color: #748397; background: transparent; cursor: pointer; transition: color .15s ease, opacity .15s ease, transform .15s ease; }
+.number-name-edit-button { display: grid; flex: 0 0 27px; width: 27px; height: 27px; margin: -5px 0; padding: 0; place-items: center; border: 0; border-radius: 7px; color: #748397; background: transparent; cursor: pointer; transition: color var(--motion-fast) ease, opacity var(--motion-fast) ease, transform var(--motion-fast) ease; }
 .number-name-edit-button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .number-name-edit-button:hover { color: #b8d9ff; }
 .number-name-edit-button:focus-visible { color: #d7e9ff; outline: 2px solid rgba(77,145,255,.68); outline-offset: 1px; }
@@ -49,7 +49,7 @@
 .number-card-metrics dd { grid-area: 1 / 2; margin: 0; color: #edf4fc; font-family: Sora, sans-serif; font-size: 14px; font-weight: 650; letter-spacing: -.035em; line-height: 1.1; }
 .number-card-actions { display: grid; gap: 8px; margin-top: auto; padding-top: 20px; }
 .number-card-actions form { margin: 0; }
-.whatsapp-connect-button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 42px; padding: 0 13px; border: 1px solid var(--action-primary-bg, #2563eb); border-radius: 10px; color: var(--action-primary-text, #fff); background: var(--action-primary-bg, #2563eb); font: inherit; font-size: 11px; font-weight: 600; text-decoration: none; transition: border-color .18s ease, background-color .18s ease, transform .18s ease; }
+.whatsapp-connect-button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 42px; padding: 0 13px; border: 1px solid var(--action-primary-bg, #2563eb); border-radius: 10px; color: var(--action-primary-text, #fff); background: var(--action-primary-bg, #2563eb); font: inherit; font-size: 11px; font-weight: 600; text-decoration: none; transition: border-color var(--motion-base) ease, background-color var(--motion-base) ease, transform var(--motion-base) ease; }
 .whatsapp-connect-button:hover, .whatsapp-connect-button:focus-visible { border-color: var(--action-primary-hover-bg, #1d4ed8); color: var(--action-primary-text, #fff); background: var(--action-primary-hover-bg, #1d4ed8); }
 .whatsapp-connect-button span { font-size: 14px; }
 .whatsapp-connect-button.is-pending { border-color: var(--action-primary-bg, #2563eb); color: var(--action-primary-text, #fff); background: var(--action-primary-bg, #2563eb); }
@@ -68,10 +68,10 @@
 .number-connection-status.is-registered { border-color: #3b4655; color: #b0bac8; background: #1b232e; }
 .number-card-footer form { margin: 0; }
 .number-connection-action { min-width: 88px; min-height: 34px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px; color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-.number-connection-action.is-disconnect { border-color: rgba(148,163,184,.2); color: #c8d0da; background: #171e27; transition: color 150ms ease, border-color 150ms ease, background 150ms ease; }
+.number-connection-action.is-disconnect { border-color: rgba(148,163,184,.2); color: #c8d0da; background: #171e27; transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease, background var(--motion-fast) ease; }
 .number-connection-action.is-disconnect:hover,
 .number-connection-action.is-disconnect:focus-visible { border-color: rgba(218,77,93,.48); color: #ffb4bd; background: rgba(139,39,52,.2); outline: none; }
-.number-connection-action.is-connect { border-color: var(--action-primary-bg, #2563eb); color: var(--action-primary-text, #fff); background: var(--action-primary-bg, #2563eb); transition: border-color .18s ease, background-color .18s ease; }
+.number-connection-action.is-connect { border-color: var(--action-primary-bg, #2563eb); color: var(--action-primary-text, #fff); background: var(--action-primary-bg, #2563eb); transition: border-color var(--motion-base) ease, background-color var(--motion-base) ease; }
 .number-connection-action.is-connect:hover,
 .number-connection-action.is-connect:focus-visible { border-color: var(--action-primary-hover-bg, #1d4ed8); background: var(--action-primary-hover-bg, #1d4ed8); }
 .whatsapp-connect-button:focus-visible,
@@ -100,7 +100,7 @@
 .bulk-selection-control { padding: 0; border: 0; color: #9adff1; background: transparent; font: inherit; font-size: 10px; font-weight: 600; }
 .bulk-selection-control:hover, .bulk-selection-control:focus-visible { color: #e0fbff; text-decoration: underline; }
 .bulk-number-list { display: grid; max-height: 270px; gap: 8px; overflow: auto; padding-right: 2px; }
-.bulk-number-option { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 11px; background: rgba(255,255,255,.025); cursor: pointer; transition: border-color .18s ease, background .18s ease; }
+.bulk-number-option { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 11px; background: rgba(255,255,255,.025); cursor: pointer; transition: border-color var(--motion-base) ease, background var(--motion-base) ease; }
 .bulk-number-option:hover, .bulk-number-option.is-selected { border-color: rgba(0,212,255,.38); background: rgba(0,212,255,.07); }
 .bulk-number-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .bulk-option-check { display: grid; flex: 0 0 17px; place-items: center; width: 17px; height: 17px; border: 1px solid rgba(148,163,184,.4); border-radius: 5px; color: transparent; font-size: 11px; font-weight: 600; }
