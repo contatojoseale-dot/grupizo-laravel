@@ -427,7 +427,7 @@ final class AccountService
             || ($member['status'] === 'disabled' && $member['user_id'] === null && $member['accepted_at'] === null);
 
         if (!$canRenew) {
-            throw new LogicException('Somente convites pendentes podem ser reenviados.');
+            throw new LogicException((string) __('settings.team.invite_not_renewable'));
         }
 
         $selector = bin2hex(random_bytes(9));
@@ -453,7 +453,7 @@ final class AccountService
             ]);
 
         if ($updated !== 1) {
-            throw new LogicException('invitation_no_longer_pending');
+            throw new LogicException((string) __('settings.team.invite_no_longer_pending'));
         }
 
         return [
@@ -482,7 +482,7 @@ final class AccountService
             ]);
 
         if ($updated !== 1) {
-            throw new LogicException('invitation_no_longer_pending');
+            throw new LogicException((string) __('settings.team.invite_no_longer_pending'));
         }
     }
 
