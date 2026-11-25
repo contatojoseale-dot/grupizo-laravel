@@ -540,6 +540,8 @@ return [
         'confirm_disconnect' => 'Disconnect the selected session?',
     ],
     'team' => [
+        'invite_not_renewable' => 'Only pending invitations can be sent again.',
+        'invite_no_longer_pending' => 'This invitation is no longer pending. Refresh the list.',
         'description' => 'Invite people and choose exactly which clients each person can access.',
         'add_member' => 'Add member',
         'people' => ['one' => 'person', 'other' => 'people'],

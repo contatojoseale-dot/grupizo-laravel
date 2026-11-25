@@ -540,6 +540,8 @@ return [
         'confirm_disconnect' => 'Desconectar a sessão selecionada?',
     ],
     'team' => [
+        'invite_not_renewable' => 'Somente convites pendentes podem ser reenviados.',
+        'invite_no_longer_pending' => 'Este convite não está mais pendente. Atualize a lista.',
         'description' => 'Convide pessoas e defina exatamente quais clientes cada uma pode acessar.',
         'add_member' => 'Adicionar membro',
         'people' => ['one' => 'pessoa', 'other' => 'pessoas'],
