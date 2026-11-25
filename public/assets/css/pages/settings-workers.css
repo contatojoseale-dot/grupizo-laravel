@@ -29,6 +29,7 @@
 .workers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;padding:20px 24px 24px}
 .worker-node{display:grid;gap:16px;align-content:start;padding:18px;border:1px solid #283446;border-radius:14px;background:#0c131d}
 .worker-node.is-busy{border-color:rgba(251,191,36,.45)}
+.worker-paired:not([hidden]){display:grid;gap:16px}
 .worker-node > header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .worker-node h3{margin:0;color:#edf4fd;font:700 15px Sora,sans-serif}
 .worker-node > header p{margin:4px 0 0;color:#74869c;font-size:11px}

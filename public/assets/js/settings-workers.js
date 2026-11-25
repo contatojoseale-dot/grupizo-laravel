@@ -47,6 +47,11 @@
       node.classList.toggle('is-busy', Boolean(worker.busy));
       const state = node.querySelector('[data-worker-state]');
       if (state) state.textContent = data[`label${worker.state.charAt(0).toUpperCase()}${worker.state.slice(1)}`] || worker.state;
+      const pending = worker.state === 'pending';
+      const pairingHelp = node.querySelector('[data-worker-pairing-help]');
+      if (pairingHelp) pairingHelp.hidden = !pending;
+      const paired = node.querySelector('[data-worker-paired]');
+      if (paired) paired.hidden = pending;
       const seen = node.querySelector('[data-worker-seen]');
       if (seen) { seen.dataset.seenAt = worker.last_seen || ''; seen.textContent = ago(worker.last_seen); }
       const version = node.querySelector('[data-worker-version]');
@@ -71,7 +76,7 @@
       const busy = node.querySelector('[data-worker-busy]');
       if (busy) busy.hidden = !worker.busy;
       const waiting = node.querySelector('[data-worker-no-metrics]');
-      if (waiting && Object.keys(m).length > 0) waiting.hidden = true;
+      if (waiting) waiting.hidden = Object.keys(m).length > 0;
     });
     const summary = (key, text) => { const target = document.querySelector(`[data-summary="${key}"]`); if (target) target.textContent = text; };
     const workers = payload.workers || [];

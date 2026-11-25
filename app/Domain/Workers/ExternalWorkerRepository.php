@@ -195,6 +195,8 @@ final class ExternalWorkerRepository
             /** @var array<string, int|float> $metrics */
             $metrics = is_array($decodedMetrics) ? $decodedMetrics : [];
             $metricsAt = is_string($worker['metrics_at'] ?? null) ? self::parseTimestamp($worker['metrics_at']) : null;
+            $lastSeen = $worker['last_seen_at'] ?? null;
+            $lastSeenAt = is_string($lastSeen) && $lastSeen !== '' ? self::parseTimestamp($lastSeen) : null;
 
             $percent = static fn (string $used, string $total): ?float => isset($metrics[$used], $metrics[$total]) && $metrics[$total] > 0
                 ? round(100 * (float) $metrics[$used] / (float) $metrics[$total], 1)
@@ -212,7 +214,7 @@ final class ExternalWorkerRepository
                 'state' => $worker['paired_at'] === null ? 'pending' : (self::isOnline($worker) ? 'online' : 'offline'),
                 'version' => (string) ($worker['version'] ?? ''),
                 'outdated' => $worker['paired_at'] !== null && (string) $worker['version'] !== ExternalWorkerApi::LATEST_WORKER_VERSION,
-                'last_seen' => $worker['last_seen_at'],
+                'last_seen' => $lastSeenAt === null ? null : gmdate(DATE_ATOM, $lastSeenAt),
                 'metrics' => $metrics,
                 'metrics_age' => $metricsAt === null ? null : max(0, time() - $metricsAt),
                 'usage' => $usage,

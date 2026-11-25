@@ -88,9 +88,8 @@
         </div>
         <span class="worker-state" data-worker-state>{{ $i18n('workers_' . $worker['state']) }}</span>
       </header>
-      @if ($worker['state'] === 'pending')
-        <p class="worker-note">{{ $i18n('workers_pending_help') }}</p>
-      @else
+      <p class="worker-note" data-worker-pairing-help{{ $worker['state'] !== 'pending' ? ' hidden' : '' }}>{{ $i18n('workers_pending_help') }}</p>
+      <div class="worker-paired" data-worker-paired{{ $worker['state'] === 'pending' ? ' hidden' : '' }}>
       <div class="worker-meters">
         @foreach (['cpu' => 'workers_metric_cpu', 'memory' => 'workers_metric_memory', 'disk' => 'workers_metric_disk'] as $key => $label)
           @php
@@ -113,13 +112,11 @@
         <div><dt>{{ $i18n('workers_metric_whatsapp') }}</dt><dd data-stat="whatsapp">{{ strtr($i18n('workers_numbers_connections'), [':numbers' => (string) $worker['whatsapp']['numbers'], ':streams' => (string) $worker['whatsapp']['streams']]) }}</dd></div>
       </dl>
       <p class="worker-note is-warning" data-worker-busy{{ $worker['busy'] ? '' : ' hidden' }}>{{ $i18n('workers_busy') }}</p>
-      @if ($m === [])
-        <p class="worker-note" data-worker-no-metrics>{{ $i18n('workers_no_metrics') }}</p>
-      @endif
+      <p class="worker-note" data-worker-no-metrics{{ $m !== [] ? ' hidden' : '' }}>{{ $i18n('workers_no_metrics') }}</p>
       @if ($worker['outdated'])
         <div class="worker-note">{{ $i18n('workers_update_hint') }}<div class="mcp-address" data-mcp-url="{{ $updateCommand }}"><code>{{ $updateCommand }}</code><button type="button" data-mcp-copy>{{ $i18n('workers_copy') }}</button></div></div>
       @endif
-      @endif
+      </div>
       <footer>
         <form method="post" action="{{ route('settings.workers.update') }}" data-confirm="{{ strtr($i18n('workers_revoke_confirm'), [':name' => $worker['name']]) }}">
           @csrf
