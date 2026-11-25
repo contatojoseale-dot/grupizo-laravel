@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code | 2026-11-25 14:42 | `claude/admiring-galileo-gxz1s2` | Avisos com ícone de texto (`.alert`, `auth-alerts`, notas "!" das campanhas), `components/feedback.css` | Avisos de erro/sucesso estilizados também no login e ícones Lucide no lugar de "!" e "✓" |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
