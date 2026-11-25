@@ -232,7 +232,7 @@ return [
         'kicker_community' => 'Adjust Community photo',
     ],
     'header' => [
-        'description' => 'All groups and Communities for :name\'s numbers, organized in one place.',
+        'description' => 'Groups and Communities from :name\'s numbers.',
     ],
     'members' => [
         'one' => ':count member',
