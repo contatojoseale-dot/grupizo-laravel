@@ -46,7 +46,7 @@ return [
         'uploading' => 'Enviando archivo: :percent%',
         'timeout' => 'El servidor tardó en responder. Revisa la conexión e inténtalo de nuevo.',
         'network' => 'No fue posible comunicarse con el servidor. Revisa la conexión e inténtalo de nuevo.',
-        'offline' => 'Sin conexión a internet. Las acciones quedan bloqueadas hasta que vuelva la conexión.',
+        'offline' => 'Conexión perdida. Lo que hagas ahora puede fallar hasta que vuelva internet.',
         'online' => 'Conexión restablecida.',
         'session_expired' => 'Tu sesión expiró. Actualiza la página e inicia sesión de nuevo.',
         'forbidden' => 'No tienes permiso para esta acción.',
@@ -54,6 +54,7 @@ return [
         'too_large' => 'El archivo supera el límite permitido.',
         'rate_limited' => 'Demasiados intentos seguidos. Espera un poco e inténtalo de nuevo.',
         'server' => 'El servidor encontró un error. Inténtalo de nuevo en unos instantes.',
+        'retry' => 'Intentar de nuevo',
         'failed' => 'No fue posible completar la acción. Inténtalo de nuevo.',
         'actions' => [
             'signing_in' => 'Entrando…',

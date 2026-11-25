@@ -83,6 +83,7 @@
     <span class="grid-glow"></span>
 </div>
 <x-auth-toasts />
+<x-feedback.toast-icons />
 <main class="auth-layout">
     {{-- Cabeçalho e conteúdo dividem o mesmo grid: a marca alinha com o texto e o idioma com a borda do painel. --}}
     <header class="auth-header">

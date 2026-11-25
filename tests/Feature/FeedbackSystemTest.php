@@ -77,12 +77,47 @@ final class FeedbackSystemTest extends TestCase
         self::assertStringContainsString('Carregando disparos', $html);
     }
 
+    public function testCircularProgressShowsRealValueOrSpinsWithoutOne(): void
+    {
+        $determinate = Blade::render('<x-feedback.circular :value="0.68" :show-value="true" label="Enviando" />');
+        self::assertStringContainsString('aria-valuenow="68"', $determinate);
+        self::assertStringContainsString('stroke-dashoffset="32"', $determinate);
+        self::assertStringContainsString('68%', $determinate);
+
+        $indeterminate = Blade::render('<x-feedback.circular size="sm" />');
+        self::assertStringContainsString('is-indeterminate', $indeterminate);
+        self::assertStringNotContainsString('aria-valuenow', $indeterminate);
+    }
+
+    public function testStateComponentAnnouncesErrorsButNotEmptyLists(): void
+    {
+        $error = Blade::render('<x-feedback.state type="error" title="Falhou" message="Tente de novo">acao</x-feedback.state>');
+        self::assertStringContainsString('data-state="error"', $error);
+        self::assertStringContainsString('role="alert"', $error);
+        self::assertStringContainsString('acao', $error);
+
+        self::assertStringNotContainsString('role="alert"', Blade::render('<x-feedback.state title="Nada aqui" />'));
+    }
+
+    public function testStatusIndicatorCarriesStateAndLabel(): void
+    {
+        $html = Blade::render('<x-feedback.status state="processing" label="Sincronizando" />');
+
+        self::assertStringContainsString('data-state="processing"', $html);
+        self::assertStringContainsString('Sincronizando', $html);
+    }
+
+    public function testLayoutsShipTheToastIcons(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('id="grupizo-toast-icons"', false)->assertSee('data-toast-icon="processing"', false);
+    }
+
     public function testEveryLoadingAnimationHasAReducedMotionAlternative(): void
     {
         $css = (string) file_get_contents(public_path('assets/css/components/feedback.css'));
         $reduced = substr($css, (int) strpos($css, '@media (prefers-reduced-motion: reduce)'));
 
-        foreach (['.gz-spinner', '.gz-busy-indicator', '.gz-skeleton', '.gz-progress.is-indeterminate', '.gz-nav-progress'] as $selector) {
+        foreach (['.gz-spinner', '.gz-busy-indicator', '.gz-skeleton', '.gz-progress.is-indeterminate', '.gz-nav-progress', '.gz-circular', '.gz-overlay', '.gz-status'] as $selector) {
             self::assertStringContainsString($selector, $reduced, $selector);
         }
     }

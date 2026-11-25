@@ -205,17 +205,25 @@
    */
   const progress = (element, value) => {
     const indeterminate = value === null || !Number.isFinite(value);
+    const ring = element.querySelector(':scope > svg .gz-circular__value');
+    const center = element.querySelector(':scope > strong');
     element.classList.toggle('is-indeterminate', indeterminate);
     if (indeterminate) {
       element.removeAttribute('aria-valuenow');
       element.style.removeProperty('--progress');
+      // Arco fixo de 28% girando: forma de "carregando", não um valor.
+      ring?.setAttribute('stroke-dashoffset', '72');
+      if (center) center.hidden = true;
       return;
     }
     const ratio = Math.min(1, Math.max(0, value));
+    const percent = Math.round(ratio * 100);
     element.style.setProperty('--progress', String(ratio));
+    ring?.setAttribute('stroke-dashoffset', String(100 - ratio * 100));
+    if (center) { center.hidden = false; center.textContent = `${percent}%`; }
     element.setAttribute('aria-valuemin', '0');
     element.setAttribute('aria-valuemax', '100');
-    element.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+    element.setAttribute('aria-valuenow', String(percent));
   };
 
   const createProgress = (label) => {
@@ -283,6 +291,63 @@
       container.addEventListener('animationend', () => container.classList.remove('gz-reveal'), { once: true });
     };
   };
+
+  /**
+   * Bloqueia só uma seção enquanto a operação roda, com o texto do que está acontecendo. Devolve a função que libera.
+   * @param {HTMLElement} section
+   * @param {string} [label]
+   * @returns {() => void}
+   */
+  const overlay = (section, label = t('common.feedback.processing')) => {
+    const layer = document.createElement('div');
+    layer.className = 'gz-overlay';
+    layer.setAttribute('role', 'status');
+    const spinner = Object.assign(document.createElement('span'), { className: 'gz-spinner' });
+    spinner.setAttribute('aria-hidden', 'true');
+    layer.append(spinner, Object.assign(document.createElement('span'), { textContent: label }));
+    section.classList.add('gz-overlay-host');
+    section.setAttribute('aria-busy', 'true');
+    // inert tira a seção do teclado e do leitor de tela enquanto está bloqueada; o resto da página segue usável.
+    const content = [...section.children];
+    content.forEach((child) => { child.inert = true; });
+    section.append(layer);
+    return () => {
+      layer.remove();
+      content.forEach((child) => { child.inert = false; });
+      section.removeAttribute('aria-busy');
+      section.classList.remove('gz-overlay-host');
+    };
+  };
+
+  /**
+   * Mostra um estado no lugar do conteúdo: vazio, erro ou sem conexão, com "Tentar de novo" quando houver retry.
+   * @param {HTMLElement} container
+   * @param {{type?: 'empty'|'error'|'offline', title?: string, message?: string, retry?: () => Promise<unknown>|void, retryLabel?: string}} options
+   */
+  const state = (container, options) => {
+    const type = options.type || 'empty';
+    const box = document.createElement('div');
+    box.className = 'gz-state gz-reveal';
+    box.dataset.state = type;
+    if (type !== 'empty') box.setAttribute('role', 'alert');
+    if (options.title) box.append(Object.assign(document.createElement('strong'), { textContent: options.title }));
+    if (options.message) box.append(Object.assign(document.createElement('p'), { textContent: options.message }));
+    if (typeof options.retry === 'function') {
+      const retry = Object.assign(document.createElement('button'), { type: 'button', className: 'confirm-cancel', textContent: options.retryLabel || t('common.feedback.retry') });
+      retry.dataset.busyLabel = t('common.feedback.actions.retrying');
+      retry.addEventListener('click', () => busy(retry, () => options.retry()));
+      box.append(retry);
+    }
+    container.replaceChildren(box);
+    return box;
+  };
+
+  /** Estado de erro já com a mensagem certa para a falha e o botão de tentar de novo. */
+  const errorState = (container, error, retry) => state(container, {
+    type: error instanceof RequestError && error.kind === 'network' && navigator.onLine === false ? 'offline' : 'error',
+    message: messageFor(error),
+    retry,
+  });
 
   // ---- Faixa de navegação ----------------------------------------------------------------------------------
 
@@ -433,5 +498,5 @@
   // Barras renderizadas pelo servidor (x-feedback.progress) trazem o valor inicial em data-progress.
   document.querySelectorAll('.gz-progress[data-progress]').forEach((element) => progress(element, Number.parseFloat(element.dataset.progress || '')));
 
-  window.GrupizoFeedback = Object.freeze({ request, json, busy, skeleton, progress, notifyError, messageFor, RequestError });
+  window.GrupizoFeedback = Object.freeze({ request, json, busy, skeleton, progress, overlay, state, errorState, notifyError, messageFor, announce, RequestError });
 })();

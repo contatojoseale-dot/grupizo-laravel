@@ -10,7 +10,7 @@
   --motion-base: 200ms;
   --motion-slow: 300ms;
   /* Ciclos de indicadores contínuos. */
-  --motion-spin: 700ms;
+  --motion-spin: 900ms;
   --motion-shimmer: 1500ms;
   --motion-indeterminate: 1400ms;
   /* Espera antes de mostrar um indicador, para respostas rápidas não piscarem. */
@@ -23,6 +23,10 @@
   --spinner-size: 1.15em;
   --spinner-stroke: 2px;
   --progress-height: 6px;
+  --circular-size: 40px;
+  --circular-stroke: 3.5;
+  --overlay-scrim: color-mix(in srgb, var(--surface-primary, #11161d) 72%, transparent);
+  --status-dot: 8px;
   --nav-progress-height: 2px;
 
   --feedback-accent: var(--action-primary-bg, #2563eb);
@@ -37,6 +41,7 @@
 @keyframes gz-spin { to { transform: rotate(360deg); } }
 @keyframes gz-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gz-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes gz-pulse { 50% { opacity: .35; } }
 @keyframes gz-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 
 .gz-visually-hidden {
@@ -147,6 +152,57 @@ form[aria-busy="true"] { cursor: progress; }
 .gz-progress.is-warning .gz-progress__bar { background: var(--feedback-warning); }
 .gz-progress.is-error .gz-progress__bar { background: var(--feedback-error); }
 
+/* Progresso circular: determinado pelo valor real (stroke-dashoffset sobre pathLength 100) ou indeterminado. */
+.gz-circular { display: inline-grid; flex: 0 0 auto; place-items: center; width: var(--circular-size); height: var(--circular-size); color: var(--feedback-accent); }
+.gz-circular--sm { --circular-size: 20px; --circular-stroke: 4; }
+.gz-circular--lg { --circular-size: 64px; --circular-stroke: 3; }
+.gz-circular > svg { grid-area: 1 / 1; width: 100%; height: 100%; transform: rotate(-90deg); }
+.gz-circular circle { fill: none; stroke-width: var(--circular-stroke); }
+.gz-circular__track { stroke: var(--feedback-track); }
+.gz-circular__value { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset var(--motion-slow) var(--ease-standard); }
+.gz-circular > strong { grid-area: 1 / 1; font-size: calc(var(--circular-size) * .26); font-variant-numeric: tabular-nums; }
+.gz-circular.is-indeterminate > svg { animation: gz-spin var(--motion-spin) linear infinite; }
+.gz-circular.is-success { color: var(--feedback-success); }
+.gz-circular.is-warning { color: var(--feedback-warning); }
+.gz-circular.is-error { color: var(--feedback-error); }
+
+/* Overlay local: cobre só a seção ocupada; o resto da página continua usável. */
+.gz-overlay-host { position: relative; }
+.gz-overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  border-radius: inherit;
+  color: var(--text-primary, #edf3fa);
+  background: var(--overlay-scrim);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  animation: gz-fade-in var(--motion-fast) var(--feedback-delay) var(--ease-out) forwards;
+}
+.gz-overlay > .gz-spinner { --spinner-size: 22px; color: var(--feedback-accent); }
+
+/* Estados de conteúdo carregado por requisição: vazio, erro, sem conexão. */
+.gz-state { display: grid; justify-items: center; gap: 6px; padding: 32px 20px; text-align: center; }
+.gz-state > strong { color: var(--text-primary, #edf3fa); font-size: 14px; font-weight: 600; }
+.gz-state > p { max-width: 46ch; margin: 0; color: var(--text-secondary, #94a2b4); font-size: 13px; line-height: 1.5; }
+.gz-state > button { margin-top: 10px; }
+.gz-state[data-state="error"] > strong { color: var(--feedback-error); }
+
+/* Indicador de status: ponto + texto. O ponto só pulsa enquanto processa. */
+.gz-status { display: inline-flex; align-items: center; gap: 7px; color: var(--text-secondary, #94a2b4); font-size: 12px; font-weight: 600; }
+.gz-status::before { flex: 0 0 auto; width: var(--status-dot); height: var(--status-dot); border-radius: 50%; background: currentColor; content: ''; transition: background-color var(--motion-base) ease; }
+.gz-status[data-state="processing"] { color: var(--feedback-accent); }
+.gz-status[data-state="processing"]::before { animation: gz-pulse var(--motion-shimmer) ease-in-out infinite; }
+.gz-status[data-state="success"] { color: var(--feedback-success); }
+.gz-status[data-state="warning"] { color: var(--feedback-warning); }
+.gz-status[data-state="error"] { color: var(--feedback-error); }
+.gz-status[data-state="offline"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
 /* Navegação entre páginas: faixa indeterminada no topo, só se a próxima página demorar. */
 .gz-nav-progress {
   position: fixed;
@@ -177,4 +233,7 @@ form[aria-busy="true"] { cursor: progress; }
   .gz-progress__bar { transition: none; }
   .gz-progress.is-indeterminate .gz-progress__bar { width: 100%; opacity: .55; animation: none; }
   .gz-nav-progress.is-active { animation-duration: .01ms; }
+  .gz-circular.is-indeterminate > svg, .gz-status[data-state="processing"]::before { animation: none; }
+  .gz-circular__value { transition: none; }
+  .gz-overlay { opacity: 1; animation: none; }
 }

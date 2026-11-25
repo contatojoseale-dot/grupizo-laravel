@@ -46,7 +46,7 @@ return [
         'uploading' => 'Uploading file: :percent%',
         'timeout' => 'The server took too long to respond. Check your connection and try again.',
         'network' => 'Could not reach the server. Check your connection and try again.',
-        'offline' => 'No internet connection. Actions are blocked until the connection is back.',
+        'offline' => 'Connection lost. Anything you do now may fail until the internet is back.',
         'online' => 'Connection restored.',
         'session_expired' => 'Your session expired. Refresh the page and sign in again.',
         'forbidden' => 'You do not have permission for this action.',
@@ -54,6 +54,7 @@ return [
         'too_large' => 'The file is larger than the allowed limit.',
         'rate_limited' => 'Too many attempts in a row. Wait a moment and try again.',
         'server' => 'The server ran into an error. Try again in a moment.',
+        'retry' => 'Try again',
         'failed' => 'Could not complete the action. Try again.',
         'actions' => [
             'signing_in' => 'Signing in…',

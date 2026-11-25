@@ -31,6 +31,8 @@ final class ClientTranslations
         'common.feedback.rate_limited',
         'common.feedback.server',
         'common.feedback.failed',
+        'common.feedback.retry',
+        'common.feedback.actions.retrying',
     ];
 
     public function __construct(

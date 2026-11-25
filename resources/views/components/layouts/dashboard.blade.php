@@ -70,6 +70,7 @@
 <body class="{{ $bodyClass }}"@foreach ($bodyAttributes as $bodyAttribute => $bodyAttributeValue) {{ $bodyAttribute }}="{{ $bodyAttributeValue }}"@endforeach>
 <x-sidebar :active-page="$activePage" />
 {{ $slot }}
+<x-feedback.toast-icons />
 <script src="{{ \App\Support\AssetVersion::scriptUrl('dashboard.js') }}" defer></script>
 @stack('scripts')
 </body>
