@@ -231,6 +231,37 @@ final class WorkersSettingsScreenTest extends TestCase
             ->assertJsonPath('connector', false);
     }
 
+    public function testLastSeenIsPublishedWithItsUtcOffset(): void
+    {
+        $admin = $this->owner();
+        $this->fakeConnector(null);
+        DB::table('worker_nodes')->insert([
+            'name' => 'Worker', 'paired_at' => '2000-01-01 03:00:00', 'last_seen_at' => '2000-01-01 03:04:05',
+        ]);
+
+        $this->actingAs($admin)->getJson(route('settings.workers.status'))
+            ->assertOk()
+            ->assertJsonPath('workers.0.state', 'offline')
+            ->assertJsonPath('workers.0.last_seen', '2000-01-01T03:04:05+00:00');
+        $this->actingAs($admin)->get(route('settings.workers'))
+            ->assertOk()
+            ->assertSee('data-seen-at="2000-01-01T03:04:05+00:00"', false);
+    }
+
+    public function testPendingWorkerHasHiddenMetersReadyForTheLiveTransition(): void
+    {
+        $admin = $this->owner();
+        $this->fakeConnector(null);
+        DB::table('worker_nodes')->insert(['name' => 'Worker pendente']);
+
+        $this->actingAs($admin)->get(route('settings.workers'))
+            ->assertOk()
+            ->assertSee('class="worker-node is-pending"', false)
+            ->assertSee('data-worker-pairing-help', false)
+            ->assertSee('data-worker-paired hidden', false)
+            ->assertSee('data-meter="cpu"', false);
+    }
+
     private function owner(bool $administrator = true): User
     {
         $owner = User::factory()->create(['email' => ($administrator ? 'admin' : 'dono') . '-workers@example.test']);
