@@ -4,8 +4,17 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 entrypoint="$(realpath "${1:-$repo_root/docker/php/entrypoint.sh}")"
 base_image="$(awk '$1 == "FROM" && $2 ~ /^php:/ {print $2; exit}' "$repo_root/docker/php/Dockerfile")"
+services="$(docker compose -f "$repo_root/compose.vps.yaml" config --no-env-resolution --no-interpolate --format json)"
+jq -e '
+    .services
+    | .app.stop_signal == "SIGWINCH"
+      and ([.migrate, .["queue-worker"], .["email-worker"], .scheduler] | all(.stop_signal == "SIGTERM"))
+      and (.["automation-worker"] == null or .["automation-worker"].stop_signal == "SIGTERM")
+' <<< "$services" >/dev/null
+stop_signal="$(jq -er '.services["email-worker"].stop_signal' <<< "$services")"
 
 container="$(docker create --init --network none --security-opt no-new-privileges \
+    --stop-signal "$stop_signal" \
     --mount "type=bind,source=$entrypoint,target=/grupizo-entrypoint,readonly" \
     --env GRUPIZO_ENTRYPOINT_TEST_VALUE=preserved \
     --entrypoint /bin/sh "$base_image" -ec '
