@@ -11,6 +11,7 @@ x-app-base: &app-base
     context: .
     dockerfile: docker/php/Dockerfile
   image: grupizo-app:local
+  stop_signal: SIGTERM
   env_file: .env
   environment:
     DB_CONNECTION: pgsql
@@ -117,6 +118,7 @@ services:
 
   app:
     <<: *app-base
+    stop_signal: SIGWINCH
     restart: unless-stopped
     expose: ["80"]
     depends_on:

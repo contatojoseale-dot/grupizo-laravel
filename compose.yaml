@@ -38,6 +38,7 @@ services:
       dockerfile: docker/php/Dockerfile
     image: grupizo-laravel-app:dev
     command: ["sh", "-ec", "php artisan migrate --force && php artisan grupizo:provision-email-templates"]
+    stop_signal: SIGTERM
     restart: "no"
     environment:
       APP_NAME: ${APP_NAME:-Grupizo}
