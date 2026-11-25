@@ -51,6 +51,23 @@ Antes de construir qualquer tela ou função, leia como ela funciona lá.
   login e endpoints públicos, uploads validados por tipo real e tamanho.
 - Segredos só no `.env`, nunca no código, no log ou no `COORDENACAO.md`. Logs sem dados pessoais.
 
+**Feedback visual obrigatório**
+
+Toda operação que espera o servidor (formulário, `fetch`, upload, consulta periódica, tarefa em segundo plano) mostra
+o estado na tela, usando os componentes globais descritos em [docs/feedback-visual.md](docs/feedback-visual.md):
+
+- Requisições por `GrupizoFeedback.request` ou `GrupizoFeedback.json` (prazo, CSRF e erros classificados), nunca
+  `fetch` cru em código novo. Erros com `GrupizoFeedback.messageFor` ou `notifyError`; nada de `window.alert`.
+- Botões de ação assíncrona com `GrupizoFeedback.busy` (estado ocupado e bloqueio de clique duplo). Formulários que
+  recarregam a página e uploads já recebem isso sozinhos; não desabilite nem troque o texto do botão à mão.
+- Conteúdo carregado por requisição com `GrupizoFeedback.skeleton` ou `<x-feedback.skeleton>`; progresso com
+  `<x-feedback.progress>` e `GrupizoFeedback.progress`. Porcentagem só com dado real; sem dado, indicador
+  indeterminado. Nada de espera artificial.
+- Duração, easing, tamanhos e cores de feedback vêm dos tokens de `public/assets/css/components/feedback.css`. Não crie
+  `@keyframes` de spinner, shimmer ou barra em CSS de página.
+- `prefers-reduced-motion` e ARIA (`aria-busy`, `role="status"`, `role="progressbar"`) em todo indicador novo.
+- A tela nova chega com teste de Playwright ou Feature cobrindo carregando, sucesso e erro.
+
 **Testes e qualidade**
 
 - Toda funcionalidade nova ou portada chega com teste: unitário para regra de negócio, Feature para rotas e permissões,
