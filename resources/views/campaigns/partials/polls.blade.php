@@ -94,7 +94,7 @@
             <section class="campaign-poll-delivery-note"><span aria-hidden="true">◉</span><div><strong>{{ __('campaigns.detail.interface.enquete_interativa_do_whatsapp') }}</strong><small>{{ __('campaigns.detail.interface.os_participantes_votam_na_publicacao_e_as_respostas_aparecem') }}</small></div></section>
             <section class="campaign-broadcast-schedule" data-poll-schedule-panel hidden><div><strong>{{ __('campaigns.detail.interface.quando_enviar') }}</strong><small>{{ __('campaigns.detail.interface.horario_de_brasilia_gmt_3') }}</small></div><label class="field"><span>{{ __('campaigns.detail.interface.data_e_horario') }}</span><input type="datetime-local" name="poll_scheduled_at" step="1" data-poll-scheduled-at disabled required></label></section>
             <input type="hidden" name="action" value="create_campaign_poll"><input type="hidden" name="poll_schedule_id" value="" data-poll-schedule-id><input type="hidden" name="schedule_edit_intent" value="0" data-poll-schedule-edit-intent>@csrf
-            <div class="campaign-broadcast-footer"><div><button class="confirm-cancel" type="button" data-poll-back="2">{{ __('common.back') }}</button><button class="client-add-button" type="submit" data-poll-submit>{{ __('campaigns.detail.interface.enviar_agora') }}</button></div></div>
+            <div class="campaign-broadcast-footer"><div><button class="confirm-cancel" type="button" data-poll-back="2">{{ __('common.back') }}</button><button data-busy-label="{{ __('common.feedback.actions.sending') }}" class="client-add-button" type="submit" data-poll-submit>{{ __('campaigns.detail.interface.enviar_agora') }}</button></div></div>
         </section>
     </form>
 </dialog>

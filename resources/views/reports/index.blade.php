@@ -89,7 +89,7 @@
                                 <div class="report-row-actions">
                                     @if ($report['status'] === 'completed')
                                         <a class="is-primary" href="{{ route('reports.show', ['report' => (int) $report['id']]) }}">{{ __('reports.library.view') }}</a>
-                                        <a href="{{ route('reports.pdf', ['report' => (int) $report['id']]) }}">PDF</a>
+                                        <a href="{{ route('reports.pdf', ['report' => (int) $report['id']]) }}" download>PDF</a>
                                     @else
                                         <span>{{ __('reports.library.unavailable') }}</span>
                                     @endif
@@ -144,7 +144,7 @@
         @csrf
         <footer class="report-dialog-actions">
             <button class="report-secondary-action" type="button" data-report-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="report-primary-action" type="submit" data-report-submit>{{ __('reports.hero.generate') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.generating') }}" class="report-primary-action" type="submit" data-report-submit>{{ __('reports.hero.generate') }}</button>
         </footer>
     </form>
 </dialog>

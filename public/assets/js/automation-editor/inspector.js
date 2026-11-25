@@ -1,3 +1,4 @@
+import { apiRequest } from './api.js?v=1';
 import { schemaFor } from './node-configs/index.js?v=10';
 import { comparisonChoices } from './node-configs/shared.js?v=7';
 import { OutputPanel, parseOutputItems } from './output-panel.js?v=3';
@@ -164,37 +165,48 @@ export class NodeInspector {
   async startWebhookListening(button, status) {
     button.disabled = true; button.textContent = GrupizoI18n.t('automations.editor.js.preparando');
     try {
-      const response = await fetch('/api/automation-webhook-test.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ automation_id: this.meta.automationId, action: 'listen', csrf_token: this.meta.csrfToken }) });
-      const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_abrir_a_escuta'));
+      const result = await apiRequest('/api/automation-webhook-test.php', { automation_id: this.meta.automationId, action: 'listen', csrf_token: this.meta.csrfToken }, GrupizoI18n.t('automations.editor.js.nao_foi_possivel_abrir_a_escuta'));
       this.monitorWebhookListening(result, button, status);
     } catch (error) { button.disabled = false; button.textContent = GrupizoI18n.t('automations.editor.js.escutar_evento_de_teste'); status.textContent = error instanceof Error ? error.message : GrupizoI18n.t('automations.editor.js.nao_foi_possivel_abrir_a_escuta'); status.className = 'is-error'; }
   }
 
   async restoreWebhookListening(button, status) {
     try {
-      const response = await fetch(`/api/automation-webhook-test.php?automation_id=${encodeURIComponent(this.meta.automationId)}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-      const result = await response.json();
-      if (response.ok && result.ok === true && (result.active || result.execution_id)) this.monitorWebhookListening(result, button, status);
-    } catch {}
+      const result = await window.GrupizoFeedback.json(`/api/automation-webhook-test.php?automation_id=${encodeURIComponent(this.meta.automationId)}`, { timeout: 8000 });
+      if (result?.ok === true && (result.active || result.execution_id)) this.monitorWebhookListening(result, button, status);
+    } catch {
+      // Só retoma uma escuta já em andamento: se a consulta falhar, o botão fica no estado inicial e a pessoa inicia de novo.
+    }
   }
 
   monitorWebhookListening(initial, button, status) {
     clearInterval(this.webhookPollTimer);
     const deadline = initial.listening_until ? new Date(String(initial.listening_until).replace(' ', 'T') + 'Z').getTime() : Date.now();
     button.disabled = true; button.textContent = GrupizoI18n.t('automations.editor.js.escutando'); status.className = 'is-listening';
+    let inFlight = false;
     const tick = async () => {
+      // Uma consulta por vez: com o servidor lento, o intervalo de 1 s não empilha requisições.
+      if (inFlight) return;
+      inFlight = true;
       const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); status.textContent = GrupizoI18n.t('automations.editor.dynamic.listening_seconds', { seconds });
+      let result = null;
+      let failed = false;
       try {
-        const response = await fetch(`/api/automation-webhook-test.php?automation_id=${encodeURIComponent(this.meta.automationId)}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-        const result = await response.json();
-        if (response.ok && result.execution_id) {
-          clearInterval(this.webhookPollTimer); status.textContent = GrupizoI18n.t('automations.editor.js.evento_recebido_abrindo_a_execucao'); status.className = 'is-received';
-          const url = new URL(window.location.href); url.searchParams.set('tab', 'executions'); url.searchParams.set('execution', result.execution_id); window.location.assign(url.toString()); return;
-        }
-        if (!response.ok || result.active !== true || seconds <= 0) {
-          clearInterval(this.webhookPollTimer); button.disabled = false; button.textContent = GrupizoI18n.t('automations.editor.js.escutar_novamente'); status.textContent = GrupizoI18n.t('automations.editor.js.a_escuta_expirou_nenhum_evento_foi_recebido'); status.className = ''; return;
-        }
-      } catch {}
+        result = await window.GrupizoFeedback.json(`/api/automation-webhook-test.php?automation_id=${encodeURIComponent(this.meta.automationId)}`, { timeout: 5000 });
+      } catch (error) {
+        failed = !(error instanceof window.GrupizoFeedback.RequestError) || error.kind !== 'http';
+        if (failed) status.textContent = window.GrupizoFeedback.messageFor(error);
+      } finally {
+        inFlight = false;
+      }
+      if (failed && seconds > 0) return;
+      if (result?.execution_id) {
+        clearInterval(this.webhookPollTimer); status.textContent = GrupizoI18n.t('automations.editor.js.evento_recebido_abrindo_a_execucao'); status.className = 'is-received';
+        const url = new URL(window.location.href); url.searchParams.set('tab', 'executions'); url.searchParams.set('execution', result.execution_id); window.location.assign(url.toString()); return;
+      }
+      if (result?.active !== true || seconds <= 0) {
+        clearInterval(this.webhookPollTimer); button.disabled = false; button.textContent = GrupizoI18n.t('automations.editor.js.escutar_novamente'); status.textContent = GrupizoI18n.t('automations.editor.js.a_escuta_expirou_nenhum_evento_foi_recebido'); status.className = ''; return;
+      }
     };
     tick(); this.webhookPollTimer = setInterval(tick, 1000);
   }

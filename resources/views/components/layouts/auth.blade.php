@@ -16,12 +16,12 @@
 
     /** @var list<string> $allStylesheets */
     $allStylesheets = array_merge(
-        ['base.css', 'components/forms.css', 'components/brand.css', 'components/toasts.css', 'pages/auth.css', 'components/locale-selector.css'],
+        ['base.css', 'components/forms.css', 'components/brand.css', 'components/toasts.css', 'components/feedback.css', 'pages/auth.css', 'components/locale-selector.css'],
         array_values($authExtraStyles)
     );
 
     /** @var list<string> $allTranslationKeys */
-    $allTranslationKeys = array_merge($pageTranslationKeys, [
+    $allTranslationKeys = array_merge($pageTranslationKeys, \App\Domain\I18n\ClientTranslations::FEEDBACK_KEYS, [
         'auth.password_show',
         'auth.password_hide',
         'auth.validation.document',
@@ -83,6 +83,7 @@
     <span class="grid-glow"></span>
 </div>
 <x-auth-toasts />
+<x-feedback.toast-icons />
 <main class="auth-layout">
     {{-- Cabeçalho e conteúdo dividem o mesmo grid: a marca alinha com o texto e o idioma com a borda do painel. --}}
     <header class="auth-header">
@@ -125,6 +126,7 @@
 </main>
 <script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('toasts.js') }}" defer></script>
 <script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('auth.js') }}" defer></script>
+<script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('feedback.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>

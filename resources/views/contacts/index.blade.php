@@ -3,7 +3,6 @@
         'contacts.broadcast.recipients.one',
         'contacts.broadcast.recipients.other',
         'contacts.bulk.add_tag',
-        'contacts.bulk.processing',
         'contacts.bulk.remove_tag',
         'contacts.bulk.selected.one',
         'contacts.bulk.selected.other',
@@ -97,7 +96,7 @@
                 <option value="30"@selected($filters['date'] === '30')>{{ __('contacts.filters.last_30_days') }}</option>
                 <option value="90"@selected($filters['date'] === '90')>{{ __('contacts.filters.last_90_days') }}</option>
             </select>
-            <button type="submit">{{ __('contacts.filters.apply') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.filtering') }}" type="submit">{{ __('contacts.filters.apply') }}</button>
         </form>
         <button class="client-add-button" type="button" data-contacts-dialog-open="contact-import-dialog"><span aria-hidden="true">+</span> {{ __('contacts.import.button') }}</button>
     </section>
@@ -207,7 +206,7 @@
         @csrf
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-contacts-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('contacts.name.save') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('contacts.name.save') }}</button>
         </div>
     </form>
 </dialog>
@@ -239,7 +238,7 @@
         @csrf
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-contacts-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('contacts.import.button') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.importing') }}" class="client-add-button" type="submit">{{ __('contacts.import.button') }}</button>
         </div>
     </form>
 </dialog>
@@ -266,7 +265,7 @@
         <div data-contact-selected-inputs></div>
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-contacts-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('contacts.bulk.apply_tag') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.applying') }}" class="client-add-button" type="submit">{{ __('contacts.bulk.apply_tag') }}</button>
         </div>
     </form>
 </dialog>
@@ -294,7 +293,7 @@
         <div class="contact-broadcast-warning">{{ __('contacts.broadcast.warning') }}</div>
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-contacts-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('contacts.broadcast.send_now') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.sending') }}" class="client-add-button" type="submit">{{ __('contacts.broadcast.send_now') }}</button>
         </div>
     </form>
 </dialog>
@@ -307,7 +306,7 @@
         <div data-contact-selected-inputs></div>
         <div class="confirm-actions">
             <button class="confirm-cancel" type="button" data-contacts-dialog-close>{{ __('common.cancel') }}</button>
-            <button class="confirm-delete" type="submit">{{ __('contacts.delete.button') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.deleting') }}" class="confirm-delete" type="submit">{{ __('contacts.delete.button') }}</button>
         </div>
     </form>
 </dialog>

@@ -26,7 +26,7 @@
         <p class="mcp-helper">{{ __('settings.mcp.approval_warning') }}</p>
         <form method="post" action="{{ route('mcp.approval.update', ['id' => $approvalId]) }}" class="mcp-actions">
           @csrf
-          <button type="submit" name="decision" value="deny" class="settings-secondary">{{ __('settings.mcp.approval_reject') }}</button>
+          <button data-busy-label="{{ __('common.feedback.actions.rejecting') }}" type="submit" name="decision" value="deny" class="settings-secondary">{{ __('settings.mcp.approval_reject') }}</button>
           <button type="submit" name="decision" value="approve" class="settings-primary">{{ __('settings.mcp.' . ($autoSchedule ? 'approval_schedule' : ($autoExecute ? 'approval_execute' : 'approval_confirm'))) }}</button>
         </form>
       @elseif ($autoExecute && in_array($approval['status'], ['approved','consumed'], true))

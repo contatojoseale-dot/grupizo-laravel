@@ -5,7 +5,7 @@
         <input type="hidden" name="action" value="remove_campaign_whatsapp_account">
         <input type="hidden" name="whatsapp_account_id" data-campaign-whatsapp-remove-id>
         @csrf
-        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-campaign-whatsapp-remove-cancel>{{ __('common.cancel') }}</button><button class="confirm-delete" type="submit">{{ __('campaigns.detail.interface.remover_da_campanha') }}</button></div>
+        <div class="confirm-actions"><button class="confirm-cancel" type="button" data-campaign-whatsapp-remove-cancel>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.removing') }}" class="confirm-delete" type="submit">{{ __('campaigns.detail.interface.remover_da_campanha') }}</button></div>
     </form>
 </dialog>
 

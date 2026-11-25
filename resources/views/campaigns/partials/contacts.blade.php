@@ -11,7 +11,7 @@
         <label class="field"><span>{{ __('campaigns.detail.interface.tag_automatica') }} <em>{{ __('campaigns.image.optional') }}</em></span><select name="automatic_contact_tag_id" data-contact-automatic-tag><option value="new" selected>{{ __('campaigns.detail.interface.criar_nova_tag') }}</option><option value="">{{ __('campaigns.detail.interface.sem_tag') }}</option>@foreach ($contactTags as $contactTag)<option value="{{ (int) $contactTag['id'] }}">{{ (string) $contactTag['name'] }}</option>@endforeach</select></label>
         <label class="field" data-contact-automatic-new-tag hidden><span>{{ __('campaigns.detail.interface.nome_da_nova_tag') }}</span><input type="text" name="new_tag_name" maxlength="60" autocomplete="off" disabled placeholder="{{ __('campaigns.detail.interface.ex_vip') }}"></label>
         <input type="hidden" name="action" value="save_campaign_contact_configuration">@csrf
-        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit">{{ __('campaigns.detail.interface.salvar_configuracao') }}</button></div>
+        <div class="dialog-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit">{{ __('campaigns.detail.interface.salvar_configuracao') }}</button></div>
     </form>
 </dialog>
 

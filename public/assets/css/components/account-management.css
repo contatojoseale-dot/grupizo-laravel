@@ -23,7 +23,7 @@
 .qr-column { display: grid; justify-items: center; width: 230px; }
 .qr-expiry { min-height: 15px; margin: 0 0 9px !important; color: var(--text-secondary, #abb5c4) !important; font-size: 10px !important; font-weight: 600; text-align: center; }
 .refresh-qr-form { margin-top: 12px; }
-.refresh-qr-button { min-height: 35px; padding: 0 11px; border: 1px solid var(--connection-refresh-border, #6184af); border-radius: 9px; color: var(--connection-refresh-text, #c4dcff); background: var(--connection-refresh-bg, #263a55); font: inherit; font-size: 10px; font-weight: 600; transition: border-color .18s ease, color .18s ease, background-color .18s ease; }
+.refresh-qr-button { min-height: 35px; padding: 0 11px; border: 1px solid var(--connection-refresh-border, #6184af); border-radius: 9px; color: var(--connection-refresh-text, #c4dcff); background: var(--connection-refresh-bg, #263a55); font: inherit; font-size: 10px; font-weight: 600; transition: border-color var(--motion-base) ease, color var(--motion-base) ease, background-color var(--motion-base) ease; }
 .refresh-qr-button:hover, .refresh-qr-button:focus-visible { border-color: var(--accent-primary, #2563eb); color: var(--connection-refresh-text, #c4dcff); background: var(--connection-refresh-hover-bg, #304a69); }
 .qr-frame { display: grid; place-items: center; min-height: 180px; padding: 12px; border: 1px dashed var(--connection-frame-border, #567497); border-radius: 14px; background: var(--connection-frame-bg, #24364c); }
 .qr-frame[data-status="connected"] { border-color: var(--numbers-connected-border, #397254); border-style: solid; background: var(--connection-frame-bg, #24364c); }

@@ -9,6 +9,7 @@ use App\Http\Middleware\RequireInstallationAdministrator;
 use App\Http\Middleware\RequireOrganizationOwner;
 use App\Http\Middleware\ResolvePreferences;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\UploadProgressRedirects;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -43,6 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ], append: [
             ResolvePreferences::class,
             SecurityHeaders::class,
+            UploadProgressRedirects::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

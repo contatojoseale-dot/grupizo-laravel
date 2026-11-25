@@ -6,7 +6,7 @@
  * See ../README.md (or ../../README.md inside components/pages).
  */
 
-.client-add-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; padding: 0 15px; border: 1px solid var(--action-primary-bg, #2563eb); border-radius: 10px; color: var(--action-primary-text, #fff); background: var(--action-primary-bg, #2563eb); font: inherit; font-size: 11px; font-weight: 600; text-decoration: none; transition: border-color .18s ease, background-color .18s ease, transform .18s ease; }
+.client-add-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; padding: 0 15px; border: 1px solid var(--action-primary-bg, #2563eb); border-radius: 10px; color: var(--action-primary-text, #fff); background: var(--action-primary-bg, #2563eb); font: inherit; font-size: 11px; font-weight: 600; text-decoration: none; transition: border-color var(--motion-base) ease, background-color var(--motion-base) ease, transform var(--motion-base) ease; }
 .client-add-button:hover, .client-add-button:focus-visible { border-color: var(--action-primary-hover-bg, #1d4ed8); color: var(--action-primary-text, #fff); background: var(--action-primary-hover-bg, #1d4ed8); }
 .client-add-button span { font-size: 16px; font-weight: 500; }
 .client-add-button.is-upgrade { border-color: rgba(167,139,250,.38); color: #eee9ff; background: linear-gradient(135deg, rgba(123,92,255,.22), rgba(58,123,255,.12)); }
@@ -48,11 +48,11 @@
   transform: none;
   box-shadow: none;
 }
-.bulk-profile-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 14px; border: 1px solid rgba(0,212,255,.3); border-radius: 10px; color: #c8fff2; background: rgba(0,212,255,.08); font: inherit; font-size: 11px; font-weight: 600; transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease; }
+.bulk-profile-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 14px; border: 1px solid rgba(0,212,255,.3); border-radius: 10px; color: #c8fff2; background: rgba(0,212,255,.08); font: inherit; font-size: 11px; font-weight: 600; transition: border-color var(--motion-base) ease, color var(--motion-base) ease, background var(--motion-base) ease, transform var(--motion-base) ease; }
 .bulk-profile-button:hover, .bulk-profile-button:focus-visible { border-color: #66e5ff; color: white; background: rgba(0,212,255,.16); }
 .bulk-profile-button span { font-size: 14px; }
 .feature-lock { position: relative; display: inline-flex; cursor: not-allowed; }
-.feature-lock::before, .feature-lock::after { position: absolute; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .16s ease, transform .16s ease; }
+.feature-lock::before, .feature-lock::after { position: absolute; z-index: 20; pointer-events: none; opacity: 0; transition: opacity var(--motion-fast) ease, transform var(--motion-fast) ease; }
 .feature-lock::before { right: 16px; bottom: calc(100% + 5px); width: 10px; height: 10px; background: #111720; content: ""; transform: translateY(4px) rotate(45deg); }
 .feature-lock::after { right: 0; bottom: calc(100% + 9px); width: min(265px, calc(100vw - 48px)); padding: 10px 11px; border: 1px solid rgba(167,139,250,.32); border-radius: 10px; color: #ece9ff; background: #111720; box-shadow: 0 14px 30px rgba(0,0,0,.34); content: attr(data-lock-message); font-size: 10px; font-weight: 700; line-height: 1.5; text-align: left; transform: translateY(4px); }
 .feature-lock:hover::before, .feature-lock:hover::after, .feature-lock:focus-visible::before, .feature-lock:focus-visible::after { opacity: 1; transform: translateY(0) rotate(45deg); }
@@ -70,7 +70,7 @@
 .dialog-close { position: absolute; top: 13px; right: 13px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border-color, rgba(255,255,255,.12)); border-radius: 8px; color: var(--text-secondary, #95a3b5); background: var(--surface-secondary, transparent); font-size: 19px; line-height: 1; }
 .dialog-close:hover { color: var(--text-primary, white); background: var(--surface-hover, rgba(255,255,255,.07)); }
 .client-card-link:focus-visible { border-radius: 10px; outline: 2px solid rgba(0,212,255,.55); outline-offset: 3px; }
-.delete-client-button, .delete-number-button { min-height: 35px; padding: 0 10px; border: 1px solid rgba(248,113,113,.22); border-radius: 9px; color: #fdb9b9; background: rgba(248,113,113,.055); font: inherit; font-size: 10px; font-weight: 600; transition: border-color .18s ease, color .18s ease, background .18s ease; }
+.delete-client-button, .delete-number-button { min-height: 35px; padding: 0 10px; border: 1px solid rgba(248,113,113,.22); border-radius: 9px; color: #fdb9b9; background: rgba(248,113,113,.055); font: inherit; font-size: 10px; font-weight: 600; transition: border-color var(--motion-base) ease, color var(--motion-base) ease, background var(--motion-base) ease; }
 .delete-client-button:hover, .delete-client-button:focus-visible, .delete-number-button:hover, .delete-number-button:focus-visible { border-color: rgba(248,113,113,.57); color: #fff; background: rgba(248,113,113,.14); }
 .confirm-dialog { width: min(100% - 32px, 440px); margin: auto; padding: 0; border: 1px solid var(--border-color, rgba(248,113,113,.24)); border-radius: 18px; color: var(--text-primary, #f3f5f8); background: var(--surface-elevated, #24242b); box-shadow: var(--floating-shadow, 0 30px 80px rgba(0,0,0,.56)); }
 .confirm-dialog::backdrop { background: var(--overlay-color, rgba(2,6,14,.72)); backdrop-filter: blur(5px); }
@@ -85,7 +85,7 @@
 .confirm-delete { border: 1px solid rgba(248,113,113,.45); color: white; background: #c94d55; }
 .confirm-delete:hover, .confirm-delete:focus-visible { background: #dd5a61; }
 
-.edit-number-button, .profile-number-button { min-height: 35px; padding: 0 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px; color: #d3dae4; background: rgba(255,255,255,.065); font: inherit; font-size: 10px; font-weight: 600; transition: border-color .18s ease, color .18s ease, background .18s ease; }
+.edit-number-button, .profile-number-button { min-height: 35px; padding: 0 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px; color: #d3dae4; background: rgba(255,255,255,.065); font: inherit; font-size: 10px; font-weight: 600; transition: border-color var(--motion-base) ease, color var(--motion-base) ease, background var(--motion-base) ease; }
 .edit-number-button:hover, .edit-number-button:focus-visible, .profile-number-button:hover, .profile-number-button:focus-visible { border-color: rgba(255,255,255,.28); color: white; background: rgba(255,255,255,.12); }
 .dialog-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 2px; }
 .client-dialog input[type="file"] { height: auto; min-height: 46px; padding: 8px 10px; font-size: 11px; line-height: 1.25; }
@@ -97,7 +97,7 @@
 .profile-photo-field > div > strong { color: #d8e0e9; font-size: 13px; font-weight: 700; }
 .profile-photo-field > div > small { color: #8290a2; font-size: 11px; line-height: 1.45; }
 .profile-picture-input { position: absolute; width: 1px !important; min-height: 1px !important; height: 1px !important; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; pointer-events: none; }
-.profile-upload-dropzone { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 13px; border: 1px dashed rgba(0,212,255,.34); border-radius: 12px; color: #d9f5ff; background: linear-gradient(135deg, rgba(58,123,255,.08), rgba(0,212,255,.045)); cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.profile-upload-dropzone { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 13px; border: 1px dashed rgba(0,212,255,.34); border-radius: 12px; color: #d9f5ff; background: linear-gradient(135deg, rgba(58,123,255,.08), rgba(0,212,255,.045)); cursor: pointer; transition: border-color var(--motion-base) ease, background var(--motion-base) ease, transform var(--motion-base) ease; }
 .profile-upload-dropzone:hover, .profile-upload-dropzone.is-selected, .profile-picture-input:focus-visible + .profile-upload-dropzone { border-color: rgba(0,212,255,.7); background: linear-gradient(135deg, rgba(58,123,255,.15), rgba(0,212,255,.09)); }
 .profile-upload-dropzone.is-dragging { border-color: #8eb6ff; background: linear-gradient(135deg, rgba(58,123,255,.23), rgba(0,212,255,.14)); }
 .profile-upload-dropzone.is-disabled { border-color: rgba(148,163,184,.16); color: #758397; background: rgba(255,255,255,.025); cursor: not-allowed; transform: none; }
@@ -108,7 +108,7 @@
 .profile-upload-copy strong { color: #e7f7ff; font-size: 12px; font-weight: 600; }
 .profile-upload-copy small { overflow: hidden; color: #94a8bc; font-size: 10px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
 .profile-upload-action { margin-left: auto; padding: 7px 8px; border: 1px solid rgba(0,212,255,.25); border-radius: 7px; color: #d8f5ff; background: rgba(58,123,255,.11); font-size: 9px; font-weight: 600; white-space: nowrap; }
-.profile-remove-option { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border: 1px solid rgba(248,113,113,.16); border-radius: 10px; cursor: pointer; transition: border-color .18s ease, background .18s ease; }
+.profile-remove-option { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border: 1px solid rgba(248,113,113,.16); border-radius: 10px; cursor: pointer; transition: border-color var(--motion-base) ease, background var(--motion-base) ease; }
 .profile-remove-option:hover { border-color: rgba(248,113,113,.34); background: rgba(248,113,113,.045); }
 .profile-remove-option input[type="checkbox"] { appearance: none; flex: 0 0 16px; width: 16px; height: 16px; margin: 0; border: 1px solid rgba(248,113,113,.48); border-radius: 5px; background: transparent; cursor: pointer; }
 .profile-remove-option input[type="checkbox"]:checked { border-color: #fb7185; background: #fb7185; box-shadow: inset 0 0 0 3px #20242c; }

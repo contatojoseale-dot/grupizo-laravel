@@ -39,7 +39,7 @@
 .contacts-table > header { min-height: 48px; padding: 0 18px; color: #758398; border-bottom: 1px solid var(--dashboard-line); font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .contacts-table > header label { display: flex; align-items: center; gap: 17px; }
 .contacts-table ol { margin: 0; padding: 0; list-style: none; }
-.contacts-table li { min-height: 76px; padding: 12px 18px; border-bottom: 1px solid rgba(230,232,236,.065); transition: background .16s ease; }
+.contacts-table li { min-height: 76px; padding: 12px 18px; border-bottom: 1px solid rgba(230,232,236,.065); transition: background var(--motion-fast) ease; }
 .contacts-table li:last-child { border-bottom: 0; }
 .contacts-table li:hover { background: rgba(58,123,255,.035); }
 .contacts-table li:has([data-contact-select]:checked) { background: var(--contacts-selected-bg, #253752); box-shadow: inset 3px 0 var(--action-primary-bg, #2563eb); }

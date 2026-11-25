@@ -115,7 +115,6 @@ return [
         'never' => 'Not synced yet',
         'title' => 'Sync groups',
         'connect_hint' => 'Connect a number to sync',
-        'loading' => 'Syncing...',
         'partial' => [
             'one' => ':count number synced; :failed didn\'t respond.',
             'other' => ':count numbers synced; :failed didn\'t respond.',

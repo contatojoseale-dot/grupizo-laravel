@@ -36,7 +36,7 @@
             aria-label="{{ __('blacklist.search.placeholder') }}"
             data-floating-field-input
         ><span class="floating-field__label"><x-lucide-search class="floating-field__icon" aria-hidden="true" /><span>{{ __('blacklist.search.placeholder') }}</span></span></label>
-        <button type="submit">{{ __('blacklist.search.action') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.searching') }}" type="submit">{{ __('blacklist.search.action') }}</button>
         @if ($search !== '')<a href="{{ route('blacklist.index') }}">{{ __('blacklist.search.clear') }}</a>@endif
     </form>
     <section class="blacklist-card">
@@ -117,7 +117,7 @@
         </div>
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-blacklist-close>{{ __('common.cancel') }}</button>
-            <button class="client-add-button" type="submit">{{ __('blacklist.add.button') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.adding') }}" class="client-add-button" type="submit">{{ __('blacklist.add.button') }}</button>
         </div>
     </form>
 </dialog>
@@ -130,7 +130,7 @@
         @csrf
         <div class="confirm-actions">
             <button class="confirm-cancel" type="button" data-blacklist-close>{{ __('common.cancel') }}</button>
-            <button class="confirm-delete" type="submit">{{ __('blacklist.remove.kicker') }}</button>
+            <button data-busy-label="{{ __('common.feedback.actions.removing') }}" class="confirm-delete" type="submit">{{ __('blacklist.remove.kicker') }}</button>
         </div>
     </form>
 </dialog>

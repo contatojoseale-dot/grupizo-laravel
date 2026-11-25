@@ -35,7 +35,7 @@
 .mcp-consent-section-heading h2{margin:0 0 3px;color:var(--text-primary);font:700 17px Sora,sans-serif}
 .mcp-consent-section-heading p{margin:0;color:var(--text-secondary);font-size:12px;line-height:1.45}
 .mcp-consent-list{display:grid;gap:4px;min-width:0;margin:0;padding:0;border:0}
-.mcp-consent-option{display:flex;align-items:center;gap:13px;min-height:48px;padding:6px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-secondary);cursor:pointer;transition:border-color .15s,background-color .15s}
+.mcp-consent-option{display:flex;align-items:center;gap:13px;min-height:48px;padding:6px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-secondary);cursor:pointer;transition:border-color var(--motion-fast),background-color var(--motion-fast)}
 .mcp-consent-option:hover{border-color:var(--settings-blue-border)}
 .mcp-consent-option:has(input:checked){border-color:var(--settings-blue-border);background:var(--settings-blue-bg)}
 .mcp-consent-option:focus-within{outline:2px solid var(--accent-primary);outline-offset:2px}

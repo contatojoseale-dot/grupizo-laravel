@@ -86,7 +86,6 @@ return [
         'description' => 'The change will only apply to the selected contacts.',
         'select_tag' => 'Select a tag',
         'apply_tag' => 'Apply tag',
-        'processing' => 'Processing…',
     ],
     'list' => [
         'label' => 'Saved contacts',

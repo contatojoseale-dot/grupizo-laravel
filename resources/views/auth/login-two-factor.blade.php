@@ -9,7 +9,7 @@
         <label class="field"><span>{{ __('auth.two_factor.code_label') }}</span><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" placeholder="000000" required maxlength="20" autofocus></label>
         <p class="terms">{{ __('auth.two_factor.recovery_hint') }}</p>
         <label class="terms"><input type="checkbox" name="remember" value="1"><span>{{ __('auth.two_factor.remember') }}</span></label>
-        <button class="button button-primary" type="submit">{{ __('auth.two_factor.submit') }}</button>
+        <button data-busy-label="{{ __('common.feedback.actions.verifying') }}" class="button button-primary" type="submit">{{ __('auth.two_factor.submit') }}</button>
     </form>
     <details class="two-factor-help">
         <summary>{{ __('auth.two_factor.no_code') }}</summary>
