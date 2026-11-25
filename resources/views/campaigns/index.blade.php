@@ -42,7 +42,7 @@
 <x-layouts.dashboard :page-title="__('campaigns.title')" active-page="Campanhas" :page-styles="['components/campaign-management.css', 'pages/campaigns.css']" :page-translation-keys="$campaignsTranslationKeys">
 <main class="campaigns-main">
     <header class="campaigns-header">
-        <div><p class="dashboard-kicker">{{ __('campaigns.header.kicker') }}</p><h1>{{ __('campaigns.header.heading') }}</h1><p>{{ $headerBefore }}<strong>{{ $activeClient['name'] }}</strong>{{ $headerAfter }}</p></div>
+        <div><h1>{{ __('campaigns.header.heading') }}</h1><p>{{ $headerBefore }}<strong>{{ $activeClient['name'] }}</strong>{{ $headerAfter }}</p></div>
         <div class="campaign-plan-card"><span>{{ __('installation.access') }}</span><strong>{{ trans_choice('campaigns.header.count', $campaignTotal) }}</strong></div>
     </header>
 
@@ -54,7 +54,7 @@
         @if ($canCreate)
             <button class="client-add-button campaign-create-button" type="button" data-campaign-modal-open>{{ __('campaigns.actions.create') }} <span aria-hidden="true">+</span></button>
         @else
-            <a class="client-add-button campaign-create-button" href="{{ route('numbers.index') }}">{{ __('campaigns.actions.connect') }} <span aria-hidden="true">→</span></a>
+            <a class="client-add-button campaign-create-button" href="{{ route('numbers.index') }}">{{ __('campaigns.actions.connect') }}</a>
         @endif
     </section>
 
@@ -89,9 +89,9 @@
     @endif
 
     @if ($campaignTotal === 0)
-        <section class="campaign-empty"><span aria-hidden="true">◫</span><h2>{{ __('campaigns.empty.title') }}</h2><p>{{ $connectedAccounts === [] ? __('campaigns.empty.connect') : __('campaigns.empty.ready') }}</p>@if ($canCreate)<button class="client-add-button" type="button" data-campaign-modal-open>{{ __('campaigns.actions.create') }} <span aria-hidden="true">+</span></button>@endif</section>
+        <section class="campaign-empty"><h2>{{ __('campaigns.empty.title') }}</h2><p>{{ $connectedAccounts === [] ? __('campaigns.empty.connect') : __('campaigns.empty.ready') }}</p>@if ($canCreate)<button class="client-add-button" type="button" data-campaign-modal-open>{{ __('campaigns.actions.create') }} <span aria-hidden="true">+</span></button>@endif</section>
     @elseif ($campaigns === [])
-        <section class="campaign-empty campaign-filter-empty"><span aria-hidden="true">⌕</span><h2>{{ __('campaigns.empty.filtered_title') }}</h2><p>{{ __('campaigns.empty.filtered_description') }}</p><a class="profile-number-button" href="{{ route('campaigns.index') }}">{{ __('campaigns.actions.clear_filters') }}</a></section>
+        <section class="campaign-empty campaign-filter-empty"><h2>{{ __('campaigns.empty.filtered_title') }}</h2><p>{{ __('campaigns.empty.filtered_description') }}</p><a class="profile-number-button" href="{{ route('campaigns.index') }}">{{ __('campaigns.actions.clear_filters') }}</a></section>
     @else
         <section class="campaign-grid" aria-label="{{ __('campaigns.card.list_label') }}">
             @foreach ($campaigns as $campaign)
@@ -165,8 +165,7 @@
     <form method="post" action="{{ route('campaigns.update') }}" enctype="multipart/form-data" data-edit-campaign-form>
         @csrf
         <button class="dialog-close" type="button" data-edit-campaign-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('campaigns.edit.kicker') }}</p>
-        <h2 id="edit-campaign-dialog-title">{{ __('campaigns.edit.title') }}</h2>
+        <h2 id="edit-campaign-dialog-title">{{ __('campaigns.edit.kicker') }}</h2>
         <p>{{ __('campaigns.edit.description') }}</p>
 
         <label class="field"><span>{{ __('campaigns.name.label') }}</span><input type="text" name="name" required minlength="2" maxlength="120" autocomplete="off" data-edit-campaign-name><small>{{ __('campaigns.name.edit_help') }}</small></label>
@@ -183,7 +182,7 @@
         <div class="dialog-actions"><button class="confirm-cancel" type="button" data-edit-campaign-close>{{ __('common.cancel') }}</button><button class="client-add-button" type="submit" data-edit-campaign-submit>{{ __('common.save_changes') }}</button></div>
     </form>
 </dialog>
-<dialog class="confirm-dialog" data-delete-campaign-dialog aria-labelledby="delete-campaign-title"><form method="post" action="{{ route('campaigns.update') }}">@csrf<p class="dashboard-kicker">{{ __('campaigns.delete.kicker') }}</p><h2 id="delete-campaign-title">{{ __('campaigns.delete.title') }}</h2><p>{{ __('campaigns.delete.description') }}</p><input type="hidden" name="action" value="delete_campaign"><input type="hidden" name="campaign_id" data-delete-campaign-id><div class="confirm-actions"><button type="button" class="confirm-cancel" data-delete-campaign-close>{{ __('common.cancel') }}</button><button type="submit" class="confirm-delete">{{ __('campaigns.delete.confirm') }}</button></div></form></dialog>
+<dialog class="confirm-dialog" data-delete-campaign-dialog aria-labelledby="delete-campaign-title"><form method="post" action="{{ route('campaigns.update') }}">@csrf<h2 id="delete-campaign-title">{{ __('campaigns.delete.title') }}</h2><p>{{ __('campaigns.delete.description') }}</p><input type="hidden" name="action" value="delete_campaign"><input type="hidden" name="campaign_id" data-delete-campaign-id><div class="confirm-actions"><button type="button" class="confirm-cancel" data-delete-campaign-close>{{ __('common.cancel') }}</button><button type="submit" class="confirm-delete">{{ __('campaigns.delete.confirm') }}</button></div></form></dialog>
 @push('scripts')
     <script src="{{ \App\Support\AssetVersion::scriptUrl('campaigns.js') }}" defer></script>
 @endpush

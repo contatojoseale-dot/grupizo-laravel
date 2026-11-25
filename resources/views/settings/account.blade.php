@@ -14,7 +14,6 @@
         <x-settings-nav section="account" />
         <section class="settings-content">
             <header class="settings-hero">
-                <p class="dashboard-kicker">{{ __('settings.account.kicker') }}</p>
                 <h1>{{ __('settings.account.title') }}</h1>
                 <p>{{ __('settings.account.description') }}</p>
             </header>

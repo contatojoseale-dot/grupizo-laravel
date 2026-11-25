@@ -10,7 +10,7 @@
             @csrf
             <label class="field"><span>{{ __('auth.reset.title') }}</span><span class="password-wrap"><input id="reset-password" type="password" name="password" autocomplete="new-password" placeholder="{{ __('auth.password.minimum_placeholder') }}" required minlength="8" maxlength="128"><button class="password-toggle" type="button" data-toggle-password="reset-password" aria-label="{{ __('auth.password_show') }}">◉</button></span><small>{{ __('auth.reset.password_help') }}</small></label>
             <label class="field"><span>{{ __('auth.reset.confirm_password') }}</span><span class="password-wrap"><input id="reset-password-confirmation" type="password" name="password_confirmation" autocomplete="new-password" placeholder="{{ __('auth.reset.repeat_password') }}" required minlength="8" maxlength="128"><button class="password-toggle" type="button" data-toggle-password="reset-password-confirmation" aria-label="{{ __('auth.password_show') }}">◉</button></span></label>
-            <button class="button button-primary" type="submit">{{ __('auth.reset.submit') }} <span aria-hidden="true">→</span></button>
+            <button class="button button-primary" type="submit">{{ __('auth.reset.submit') }}</button>
         </form>
     @else
         <p class="form-switch"><a href="{{ route('password.request') }}">{{ __('auth.reset.new_link') }}</a></p>

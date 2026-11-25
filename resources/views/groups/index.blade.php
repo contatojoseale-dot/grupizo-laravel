@@ -38,7 +38,6 @@
 <main class="groups-main">
     <header class="groups-header">
         <div>
-            <p class="dashboard-kicker">{{ __('groups.kicker') }}</p>
             <h1>{{ __('groups.title') }}</h1>
             <p>{{ $descriptionBefore }}<strong>{{ $activeClient['name'] }}</strong>{{ $descriptionAfter }}</p>
         </div>
@@ -239,7 +238,6 @@
             @if (is_string($group['campaign_name'] ?? null) && $group['campaign_name'] !== '')<a class="group-campaign" href="{{ $campaignUrl((int) $group['campaign_id']) }}">
                 <small>{{ __('groups.campaign.linked') }}</small>
                 <strong>{{ (string) $group['campaign_name'] }}</strong>
-                <span>↗</span>
             </a>@else<div class="group-campaign is-empty">
                 <small>{{ __('groups.filters.campaign') }}</small>
                 <strong>{{ __('groups.campaign.none') }}</strong>

@@ -42,7 +42,7 @@
 
 .contacts-table { overflow: hidden; border: 1px solid var(--dashboard-line); border-radius: 16px; background: rgba(18,23,32,.74); box-shadow: 0 20px 60px rgba(0,0,0,.13); }
 .contacts-table > header, .contacts-table li { display: grid; grid-template-columns: minmax(285px, 2fr) minmax(105px,.55fr) minmax(115px,.6fr) minmax(170px,1fr) 105px; align-items: center; gap: 16px; }
-.contacts-table > header { min-height: 48px; padding: 0 18px; color: #758398; border-bottom: 1px solid var(--dashboard-line); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.contacts-table > header { min-height: 48px; padding: 0 18px; color: #758398; border-bottom: 1px solid var(--dashboard-line); font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .contacts-table > header label { display: flex; align-items: center; gap: 17px; }
 .contacts-table ol { margin: 0; padding: 0; list-style: none; }
 .contacts-table li { min-height: 76px; padding: 12px 18px; border-bottom: 1px solid rgba(230,232,236,.065); transition: background .16s ease; }
@@ -91,7 +91,7 @@
 .contact-drawer-loading { color: #9aa7b7; font-size: 13px; }
 .contact-drawer-loading > header { display: flex; align-items: center; gap: 15px; padding-bottom: 26px; border-bottom: 1px solid var(--dashboard-line); }
 .contact-drawer-avatar { display: grid; place-items: center; width: 55px; height: 55px; border: 1px solid rgba(0,212,255,.23); border-radius: 17px; color: #dbf8ff; background: linear-gradient(145deg, rgba(58,123,255,.3), rgba(123,92,255,.12)); font-family: Sora, sans-serif; font-size: 20px; font-weight: 700; }
-.contact-drawer-loading header small { color: #6f9cca; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.contact-drawer-loading header small { color: #6f9cca; font-size: 9px; font-weight: 600; letter-spacing: .13em; }
 .contact-drawer-loading h2 { margin: 5px 0 3px; color: #f2f6fa; font-family: Sora, sans-serif; font-size: 22px; letter-spacing: -.05em; }
 .contact-drawer-loading header p { margin: 0; color: #8c9aad; font-size: 12px; }
 .contact-drawer-loading > section { padding: 21px 0; border-bottom: 1px solid var(--dashboard-line); }
@@ -99,7 +99,7 @@
 .contact-drawer-list { display: flex; flex-wrap: wrap; gap: 7px; }
 .contact-drawer-list span { padding: 7px 9px; border: 1px solid rgba(148,163,184,.14); border-radius: 8px; color: #cbd5e1; background: rgba(255,255,255,.025); font-size: 10px; }
 .contact-drawer-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding-top: 22px; }
-.contact-drawer-actions button { min-height: 39px; border: 1px solid rgba(58,123,255,.28); border-radius: 9px; color: #dbeafe; background: rgba(58,123,255,.09); font-size: 11px; font-weight: 800; }
+.contact-drawer-actions button { min-height: 39px; border: 1px solid rgba(58,123,255,.28); border-radius: 9px; color: #dbeafe; background: rgba(58,123,255,.09); font-size: 11px; font-weight: 600; }
 .contact-drawer-actions button:hover { border-color: rgba(58,123,255,.55); background: rgba(58,123,255,.16); }
 .contact-drawer-actions button.is-danger { border-color: rgba(248,113,113,.25); color: #fda4af; background: rgba(248,113,113,.06); }
 .contact-drawer-loading > footer { padding-top: 20px; color: #657286; font-size: 10px; }

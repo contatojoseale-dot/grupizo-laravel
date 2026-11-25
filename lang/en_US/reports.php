@@ -5,8 +5,7 @@ declare(strict_types=1);
 return [
     'title' => 'Reports',
     'hero' => [
-        'performance_for' => 'Performance for :client',
-        'description' => 'Turn operational data into a clear, client-ready presentation.',
+        'description' => 'PDF reports with campaign data, ready to send to the client.',
         'generate' => 'Generate report',
     ],
     'feedback' => [
@@ -50,7 +49,6 @@ return [
     ],
     'dialog' => [
         'new_report' => 'New report',
-        'title' => 'Choose what your client will see',
         'description' => 'The report will only use data associated with the selected campaign. Empty sections will be omitted.',
         'active_client' => 'Active client',
         'client_context' => 'All metrics will stay within this scope.',

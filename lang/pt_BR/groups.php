@@ -98,7 +98,6 @@ return [
         'label' => 'Prévia da mensagem no WhatsApp',
         'today' => 'HOJE',
     ],
-    'kicker' => 'Central do cliente',
     'summary' => [
         'items' => 'itens encontrados',
         'online' => 'números online',
@@ -233,7 +232,7 @@ return [
         'kicker_community' => 'Ajustar foto da Comunidade',
     ],
     'header' => [
-        'description' => 'Toda a estrutura dos números de :name, organizada em um único lugar.',
+        'description' => 'Grupos e Comunidades dos números de :name.',
     ],
     'members' => [
         'one' => ':count membro',

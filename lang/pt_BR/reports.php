@@ -5,8 +5,7 @@ declare(strict_types=1);
 return [
     'title' => 'Relatórios',
     'hero' => [
-        'performance_for' => 'Performance de :client',
-        'description' => 'Transforme os dados da operação em uma apresentação clara e pronta para o cliente.',
+        'description' => 'Relatórios em PDF com os dados das campanhas, prontos para enviar ao cliente.',
         'generate' => 'Gerar relatório',
     ],
     'feedback' => [
@@ -50,7 +49,6 @@ return [
     ],
     'dialog' => [
         'new_report' => 'Novo relatório',
-        'title' => 'Defina o que o cliente verá',
         'description' => 'O relatório usará somente dados ligados à campanha escolhida. Se uma seção estiver vazia, ela será omitida.',
         'active_client' => 'Cliente ativo',
         'client_context' => 'Todos os indicadores respeitarão este contexto.',
@@ -81,7 +79,7 @@ return [
         'contacts' => ['label' => 'Contatos', 'description' => 'Captação, origem e aproveitamento'],
         'broadcasts' => ['label' => 'Disparos', 'description' => 'Envios confirmados e falhas'],
         'health' => ['label' => 'Saúde da operação', 'description' => 'Disponibilidade e pontos de atenção'],
-        'incidents' => ['label' => 'Ocorrências', 'description' => 'Acontecimentos realmente relevantes'],
+        'incidents' => ['label' => 'Ocorrências', 'description' => 'Acontecimentos relevantes'],
         'insights' => ['label' => 'Insights', 'description' => 'Destaques derivados dos dados'],
     ],
     'view' => [

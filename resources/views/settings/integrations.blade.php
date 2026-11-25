@@ -3,7 +3,6 @@
         <x-settings-nav section="integrations" />
         <section class="settings-content">
             <header class="settings-hero">
-                <p class="dashboard-kicker">{{ __('settings.integrations.kicker') }}</p>
                 <h1>{{ __('settings.nav.integrations') }}</h1>
                 <p>{{ __('settings.integrations.description') }}</p>
             </header>

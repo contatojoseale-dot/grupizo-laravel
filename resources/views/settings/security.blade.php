@@ -16,7 +16,6 @@
         <x-settings-nav section="security" />
         <section class="settings-content">
             <header class="settings-hero">
-                <p class="dashboard-kicker">{{ __('settings.security.kicker') }}</p>
                 <h1>{{ __('settings.security.title') }}</h1>
                 <p>{{ __('settings.security.description') }}</p>
             </header>

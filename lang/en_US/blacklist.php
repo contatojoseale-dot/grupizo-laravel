@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     'title' => 'Blocklist',
     'header' => [
-        'kicker' => 'Global account protection',
         'description_before_emphasis' => 'Block a person once. They will be automatically removed from the groups and Communities of',
         'description_emphasis' => 'all your clients',
         'add_person' => 'Add person',
@@ -46,7 +45,6 @@ return [
         'page_of' => 'Page :page of :total',
     ],
     'add' => [
-        'kicker' => 'New protection',
         'heading' => 'Add to blocklist',
         'description' => 'This phone number will be blocked across all clients and connected numbers on this account.',
         'phone' => 'Phone number',

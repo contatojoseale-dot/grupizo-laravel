@@ -36,6 +36,27 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-25 02:32: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Pedido da pessoa:** melhorar os textos e o visual do painel com as skills `unslop-ui` (felipebasurto/unslop-ui)
+  e `copywriting` (coreyhaines31/marketingskills). Isso libera, só para este trabalho, a regra de "design idêntico".
+- **Feito (3 commits, sem mudança de lógica):**
+  - `c50887d` bug: os cartões do painel inicial apontavam para `#`; agora levam a Números, Campanhas e Automações,
+    como no original. Teste em `HomeAndPreferencesTest`.
+  - `6484908` textos e enfeites: 74 rótulos `dashboard-kicker` removidos (ficaram 17 de propósito: etapas, os que o
+    JS troca, progresso de operação, "Números do cliente" e "Conectar WhatsApp"); títulos-slogan trocados pelo nome da
+    tela; "workflow" e "fluxo" viram "automação" nos três idiomas; sem travessões; sem setas em links internos;
+    sem ícones decorativos em indicadores, estados vazios e cabeçalhos de cartão; tela do MCP desligado explica como
+    ligar; texto do login reescrito. Chaves sem uso saíram de `lang/{pt_BR,en_US,es_ES}` (paridade mantida).
+  - `682fcbc` CSS: pesos 800/900 viram 600; sem efeito de "subir" no hover; botões principais com cor sólida;
+    Automações com a mesma margem das outras páginas (antes encostava na barra lateral).
+- **Testado:** suíte completa com 571 testes (4.406 asserções) verde antes do commit; Larastan e PSR-12 sem
+  erros. Prints de antes e depois de 23 telas no ambiente local, incluindo uma campanha de demonstração.
+- **Não feito (fica como tarefa):** espaçamentos fora da escala (U18), que são centenas de valores soltos no CSS;
+  degradês de fundo das superfícies; os diálogos da tela da campanha só foram revistos pelos rótulos e títulos.
+- **Atenção:** existem `tests/Feature/HealthTest.php` (meu) e `tests/Feature/HealthEndpointTest.php` (do Codex) para o
+  mesmo `/health.php`; vale juntar num só.
+
 ### 2026-11-23 18:40: Codex (branch `codex/etapa-10-email-integration`)
 
 - **Feito:** os três itens da passagem do #27: comando e serviço de consumo da fila de e-mail; recuperação

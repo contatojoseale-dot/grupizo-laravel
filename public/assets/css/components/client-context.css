@@ -29,7 +29,7 @@
 .sidebar-client-workspace-icon { position: relative; display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(93,150,244,.28); border-radius: 10px; color: #8fc1ff; background: #13233b; box-shadow: inset 0 1px rgba(255,255,255,.05); transition: transform 180ms var(--sidebar-ease-out); }
 .sidebar-client-workspace-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sidebar-client-copy { display: grid; min-width: 0; max-width: 160px; flex: 1; gap: 2px; overflow: hidden; opacity: 1; transform: translateX(0); white-space: nowrap; transition: opacity 130ms ease 55ms, transform 160ms var(--sidebar-ease-out) 40ms; }
-.sidebar-client-copy small { color: #627189; font-size: 8px; font-weight: 800; letter-spacing: .105em; text-transform: uppercase; }
+.sidebar-client-copy small { color: #627189; font-size: 8px; font-weight: 600; letter-spacing: .105em; text-transform: uppercase; }
 .sidebar-client-copy strong { overflow: hidden; color: #e8eef8; font-size: 11.5px; font-weight: 700; text-overflow: ellipsis; }
 .sidebar-client-chevron { flex: 0 0 16px; width: 16px; height: 16px; opacity: 1; transform: translateX(0); fill: none; stroke: #748297; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: opacity 100ms ease 60ms, transform 160ms var(--sidebar-ease-out) 40ms; }
 
@@ -73,7 +73,7 @@
 .client-context-list { display: grid; gap: 9px; max-height: 390px; padding: 18px 22px; overflow-y: auto; scrollbar-width: none; }
 .client-context-list::-webkit-scrollbar { display: none; }
 .client-context-option { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 6px; border: 1px solid rgba(255,255,255,.075); border-radius: 13px; background: rgba(255,255,255,.025); transition: border-color .18s ease, background .18s ease, transform .18s ease; }
-.client-context-option:hover { border-color: rgba(58,123,255,.30); background: rgba(58,123,255,.055); transform: translateY(-1px); }
+.client-context-option:hover { border-color: rgba(58,123,255,.30); background: rgba(58,123,255,.055); }
 .client-context-option.is-active { border-color: rgba(0,212,255,.31); background: linear-gradient(135deg, rgba(0,212,255,.075), rgba(58,123,255,.065)); }
 .client-context-select-form { min-width: 0; }
 .client-context-select { display: flex; align-items: center; width: 100%; min-height: 55px; gap: 12px; padding: 7px 9px; border: 0; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
@@ -81,7 +81,7 @@
 .client-context-select > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 3px; }
 .client-context-select strong { overflow: hidden; color: #e8edf5; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .client-context-select small { color: #738196; font-size: 9px; font-weight: 600; }
-.client-context-select em { padding: 4px 7px; border: 1px solid rgba(45,212,191,.24); border-radius: 999px; color: #79e6d3; background: rgba(45,212,191,.075); font-size: 8px; font-style: normal; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.client-context-select em { padding: 4px 7px; border: 1px solid rgba(45,212,191,.24); border-radius: 999px; color: #79e6d3; background: rgba(45,212,191,.075); font-size: 8px; font-style: normal; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
 .client-context-option-actions { display: flex; gap: 5px; padding-right: 4px; }
 .client-context-option-actions button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.10); border-radius: 8px; color: #91a0b4; background: rgba(255,255,255,.035); cursor: pointer; transition: color .18s ease, border-color .18s ease, background .18s ease; }
 .client-context-option-actions button:hover { border-color: rgba(58,123,255,.40); color: #dce9ff; background: rgba(58,123,255,.12); }
@@ -99,7 +99,7 @@
 .client-context-delete-dialog { width: min(100% - 28px, 480px); }
 .client-context-toast { position: fixed; z-index: 120; top: 18px; right: 18px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; width: min(390px, calc(100% - 36px)); gap: 10px; padding: 12px; border: 1px solid rgba(45,212,191,.28); border-radius: 12px; color: #dffaf4; background: #12231f; box-shadow: 0 18px 50px rgba(0,0,0,.42); animation: client-context-toast-in .2s ease both; }
 .client-context-toast.is-error { border-color: rgba(248,113,113,.34); color: #ffe4e6; background: #2a171b; }
-.client-context-toast > span { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; color: #082f28; background: #5eead4; font-size: 11px; font-weight: 900; }
+.client-context-toast > span { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; color: #082f28; background: #5eead4; font-size: 11px; font-weight: 600; }
 .client-context-toast.is-error > span { color: #450a0a; background: #fda4af; }
 .client-context-toast p { margin: 0; font-size: 11px; font-weight: 700; line-height: 1.45; }
 .client-context-toast button { padding: 3px 5px; border: 0; color: #91a69f; background: transparent; font-size: 18px; cursor: pointer; }

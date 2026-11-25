@@ -3,14 +3,13 @@
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <header class="campaign-drafts-header">
             <div>
-                <p class="dashboard-kicker">{{ __('campaigns.detail.interface.central_de_rascunhos') }}</p>
                 <span class="campaign-drafts-count">{{ trans_choice('campaigns.detail.counts.saved_items', count($draftEntries)) }}</span>
             </div>
-            <h2 id="campaign-drafts-title">{{ __('campaigns.detail.interface.continue_de_onde_parou') }}</h2>
+            <h2 id="campaign-drafts-title">{{ __('campaigns.detail.interface.central_de_rascunhos') }}</h2>
             <p>{{ __('campaigns.detail.interface.revise_o_conteudo_e_escolha_quando_ele_deve_seguir_para_o_wh') }}</p>
         </header>
         @if ($draftEntries === [])
-            <div class="campaign-schedules-empty"><span aria-hidden="true">□</span><strong>{{ __('campaigns.detail.interface.nenhum_rascunho_salvo') }}</strong><p>{{ __('campaigns.detail.interface.salve_um_disparo_ou_uma_atualizacao_do_modelo_para_revisar_e') }}</p></div>
+            <div class="campaign-schedules-empty"><strong>{{ __('campaigns.detail.interface.nenhum_rascunho_salvo') }}</strong><p>{{ __('campaigns.detail.interface.salve_um_disparo_ou_uma_atualizacao_do_modelo_para_revisar_e') }}</p></div>
         @else
             <ol class="campaign-draft-list">
                 @foreach ($draftEntries as $draftEntry)
@@ -61,5 +60,5 @@
 </dialog>
 
 <dialog class="confirm-dialog campaign-detail-dialog campaign-draft-delete-dialog" id="campaign-draft-delete-dialog" aria-labelledby="campaign-draft-delete-title">
-    <form method="post"><p class="dashboard-kicker">{{ __('campaigns.detail.interface.remover_rascunho') }}</p><h2 id="campaign-draft-delete-title">{{ __('campaigns.detail.interface.remover_este_rascunho') }}</h2><p>{{ __('campaigns.detail.interface.ele_sera_apagado_somente_do_painel_e_nao_podera_ser_recupera') }}</p><section class="campaign-safe-note is-warning"><span aria-hidden="true">!</span><p><strong data-draft-delete-name>{{ __('campaigns.detail.interface.rascunho_selecionado') }}</strong><small>{{ __('campaigns.detail.interface.nenhuma_alteracao_sera_enviada_ao_whatsapp') }}</small></p></section><input type="hidden" name="draft_id" value="" data-draft-delete-id><input type="hidden" name="action" value="delete_campaign_broadcast_draft" data-draft-delete-action>@csrf<div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="confirm-delete" type="submit">{{ __('campaigns.detail.interface.remover_rascunho') }}</button></div></form>
+    <form method="post"><h2 id="campaign-draft-delete-title">{{ __('campaigns.detail.interface.remover_este_rascunho') }}</h2><p>{{ __('campaigns.detail.interface.ele_sera_apagado_somente_do_painel_e_nao_podera_ser_recupera') }}</p><section class="campaign-safe-note is-warning"><span aria-hidden="true">!</span><p><strong data-draft-delete-name>{{ __('campaigns.detail.interface.rascunho_selecionado') }}</strong><small>{{ __('campaigns.detail.interface.nenhuma_alteracao_sera_enviada_ao_whatsapp') }}</small></p></section><input type="hidden" name="draft_id" value="" data-draft-delete-id><input type="hidden" name="action" value="delete_campaign_broadcast_draft" data-draft-delete-action>@csrf<div class="confirm-actions"><button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button><button class="confirm-delete" type="submit">{{ __('campaigns.detail.interface.remover_rascunho') }}</button></div></form>
 </dialog>

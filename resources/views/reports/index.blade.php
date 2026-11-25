@@ -20,7 +20,6 @@
 <main class="reports-main">
     <header class="reports-hero">
         <div>
-            <p class="dashboard-kicker">{{ __('reports.hero.performance_for', ['client' => (string) $client['name']]) }}</p>
             <h1>{{ __('reports.title') }}</h1>
             <p>{{ __('reports.hero.description') }}</p>
         </div>
@@ -57,7 +56,6 @@
         </header>
         @if ($reports === [])
             <div class="reports-empty">
-                <span aria-hidden="true">↗</span>
                 <h3>{{ __('reports.library.empty_title') }}</h3>
                 <p>{{ __('reports.library.empty_description') }}</p>
             </div>
@@ -109,8 +107,7 @@
 <dialog class="report-dialog" data-report-dialog{{ $autoOpen ? ' data-auto-open' : '' }}>
     <form method="post" action="{{ route('reports.store') }}" data-report-form>
         <header class="report-dialog-header">
-            <p class="dashboard-kicker">{{ __('reports.dialog.new_report') }}</p>
-            <h2>{{ __('reports.dialog.title') }}</h2>
+            <h2>{{ __('reports.dialog.new_report') }}</h2>
             <p>{{ __('reports.dialog.description') }}</p>
             <button class="report-dialog-close" type="button" data-report-dialog-close aria-label="{{ __('common.close') }}">×</button>
         </header>

@@ -13,27 +13,27 @@
 .accounts-main > .alert { max-width: 1180px; margin: -16px auto 26px; }
 .client-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; max-width: 1180px; margin: 0 auto; }
 .client-card { display: flex; flex-direction: column; min-height: 250px; padding: 22px; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(255,255,255,.024); transition: border-color .18s ease, background .18s ease, transform .18s ease; }
-.client-card:hover { border-color: rgba(0,212,255,.23); background: rgba(255,255,255,.037); transform: translateY(-2px); }
+.client-card:hover { border-color: rgba(0,212,255,.23); background: rgba(255,255,255,.037); }
 .client-card-link { display: flex; flex: 1; flex-direction: column; color: inherit; text-decoration: none; }
 .client-card-link > header { display: flex; align-items: center; gap: 12px; }
 .client-card-link:hover h2, .client-card-link:focus-visible h2 { color: #dff8ff; }
 .client-monogram { display: grid; flex: 0 0 39px; place-items: center; width: 39px; height: 39px; border: 1px solid rgba(0,212,255,.3); border-radius: 12px; color: #c7f5ff; background: linear-gradient(145deg, rgba(58,123,255,.17), rgba(123,92,255,.09)); font-family: Sora, sans-serif; font-size: 14px; font-weight: 600; }
 .client-card h2 { margin: 0; overflow: hidden; color: #eaf0f7; font-family: Sora, sans-serif; font-size: 15px; font-weight: 600; letter-spacing: -.04em; text-overflow: ellipsis; white-space: nowrap; }
 .client-card header p { margin: 4px 0 0; color: #7e8b9d; font-size: 10px; font-weight: 600; }
-.client-number-limit { display: inline-block; margin-top: 6px; padding: 3px 6px; border: 1px solid rgba(0,212,255,.15); border-radius: 999px; color: #83a6b5; background: rgba(58,123,255,.045); font-size: 8px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.client-number-limit { display: inline-block; margin-top: 6px; padding: 3px 6px; border: 1px solid rgba(0,212,255,.15); border-radius: 999px; color: #83a6b5; background: rgba(58,123,255,.045); font-size: 8px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .client-no-accounts { margin: 28px 0 auto; color: #8491a4; font-size: 11px; }
 .client-account-list { display: grid; gap: 8px; margin: 21px 0 auto; padding: 0; list-style: none; }
 .client-account-list li { display: flex; align-items: center; gap: 7px; min-width: 0; color: #c6d0dc; font-size: 11px; font-weight: 600; }
 .client-account-detail { display: grid; min-width: 0; gap: 2px; overflow: hidden; }
 .client-account-detail strong { overflow: hidden; color: #cad6e2; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .client-account-detail small { overflow: hidden; color: #748195; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.client-account-list li > small { margin-left: auto; color: #748195; font-size: 8px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+.client-account-list li > small { margin-left: auto; color: #748195; font-size: 8px; font-weight: 600; text-transform: uppercase; white-space: nowrap; }
 .client-actions { display: grid; gap: 8px; margin-top: 21px; }
-.connect-whatsapp-button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 0 0; border: 0; border-top: 1px solid rgba(255,255,255,.08); color: #9eeafd; background: transparent; font: inherit; font-size: 11px; font-weight: 800; text-align: left; }
+.connect-whatsapp-button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 0 0; border: 0; border-top: 1px solid rgba(255,255,255,.08); color: #9eeafd; background: transparent; font: inherit; font-size: 11px; font-weight: 600; text-align: left; }
 .connect-whatsapp-button:hover, .connect-whatsapp-button:focus-visible { color: white; }
 .connect-whatsapp-button span { font-size: 14px; transition: transform .18s ease; }
 .connect-whatsapp-button:hover span { transform: translate(2px, -2px); }
-.register-number-button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid rgba(0,212,255,.2); border-radius: 9px; color: #bdefff; background: rgba(58,123,255,.055); font: inherit; font-size: 10px; font-weight: 800; text-decoration: none; transition: border-color .18s ease, background .18s ease; }
+.register-number-button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid rgba(0,212,255,.2); border-radius: 9px; color: #bdefff; background: rgba(58,123,255,.055); font: inherit; font-size: 10px; font-weight: 600; text-decoration: none; transition: border-color .18s ease, background .18s ease; }
 .register-number-button:hover, .register-number-button:focus-visible { border-color: rgba(0,212,255,.52); color: white; background: rgba(58,123,255,.12); }
 .register-number-button span { font-size: 15px; font-weight: 400; }
 .register-number-button.is-upgrade { border-color: rgba(167,139,250,.27); color: #e4ddff; background: rgba(123,92,255,.08); }

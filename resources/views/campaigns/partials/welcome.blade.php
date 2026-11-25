@@ -2,8 +2,7 @@
     <form method="post" enctype="multipart/form-data" data-welcome-automation-form>
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
         <header class="welcome-automation-header">
-            <p class="dashboard-kicker">{{ __('campaigns.detail.interface.automacao_de_boas_vindas') }}</p>
-            <h2>{{ __('campaigns.detail.interface.receba_cada_pessoa_no_momento_certo') }}</h2>
+            <h2>{{ __('campaigns.detail.interface.automacao_de_boas_vindas') }}</h2>
             <p>{{ __('campaigns.detail.interface.escolha_os_gatilhos_e_escreva_uma_mensagem_com_previa_fiel_a') }}</p>
         </header>
         <ol class="welcome-automation-progress" aria-label="{{ __('campaigns.detail.interface.etapas_da_automacao') }}">

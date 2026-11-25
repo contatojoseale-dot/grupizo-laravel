@@ -16,17 +16,12 @@
 <main class="blacklist-main">
     <header class="blacklist-header">
         <div>
-            <p class="dashboard-kicker">{{ __('blacklist.header.kicker') }}</p>
             <h1>{{ __('blacklist.title') }}</h1>
             <p>{{ __('blacklist.header.description_before_emphasis') }} <strong>{{ __('blacklist.header.description_emphasis') }}</strong>.</p>
         </div>
         <button class="client-add-button" type="button" data-blacklist-open="blacklist-add-dialog"><span aria-hidden="true">+</span> {{ __('blacklist.header.add_person') }}</button>
     </header>
     <section class="blacklist-protection" aria-label="{{ __('blacklist.protection.label') }}">
-        <div class="blacklist-protection-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
-                <path d="M12 3 19 6v5c0 4.6-2.7 8.1-7 10-4.3-1.9-7-5.4-7-10V6z"></path>
-                <path d="m9 9 6 6M15 9l-6 6"></path>
-            </svg></div>
         <div><strong>{{ __('blacklist.protection.title') }}</strong><p>{{ __('blacklist.protection.description') }}</p></div>
         <span>{{ trans_choice('blacklist.protection.count', $total, ['count' => number_format($total, 0, ',', '.')]) }}</span>
     </section>
@@ -50,7 +45,6 @@
     <section class="blacklist-card">
         @if ($entries === [])
             <div class="blacklist-empty">
-                <span aria-hidden="true">✓</span>
                 <h2>{{ $search === '' ? __('blacklist.empty.list_title') : __('blacklist.empty.search_title') }}</h2>
                 <p>{{ $search === '' ? __('blacklist.empty.list_description') : __('blacklist.empty.search_description') }}</p>
             </div>
@@ -104,7 +98,6 @@
 <dialog class="client-dialog blacklist-dialog" id="blacklist-add-dialog">
     <form method="post" action="{{ route('blacklist.update') }}">
         <button class="dialog-close" type="button" data-blacklist-close aria-label="{{ __('common.close') }}">×</button>
-        <p class="dashboard-kicker">{{ __('blacklist.add.kicker') }}</p>
         <h2>{{ __('blacklist.add.heading') }}</h2>
         <p>{{ __('blacklist.add.description') }}</p>
         <label class="field">
@@ -133,7 +126,6 @@
 </dialog>
 <dialog class="confirm-dialog" id="blacklist-remove-dialog">
     <form method="post" action="{{ route('blacklist.update') }}">
-        <p class="dashboard-kicker">{{ __('blacklist.remove.kicker') }}</p>
         <h2>{{ __('blacklist.remove.heading') }}</h2>
         <p><strong data-blacklist-remove-name></strong> {{ __('blacklist.remove.description_after_name') }}</p>
         <input type="hidden" name="entry_id" value="" data-blacklist-remove-id>

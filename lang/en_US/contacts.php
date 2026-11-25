@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     'title' => 'Contacts',
     'header' => [
-        'kicker' => 'Contact library',
         'description_before_client' => 'All contacts saved through the campaigns and Communities of',
         'unique' => [
             'one' => 'unique contact',
@@ -53,7 +52,6 @@ return [
             'other' => ':count existing contacts updated.',
         ],
         'button' => 'Import contacts',
-        'heading' => 'Add an existing list',
         'csv_before_columns' => 'Use a CSV with the columns',
         'column_conjunction' => 'and',
         'column_name' => 'nome',
@@ -85,7 +83,6 @@ return [
         'add_tag' => 'Add tag',
         'remove_tag' => 'Remove tag',
         'create_broadcast' => 'Create broadcast',
-        'organization' => 'Bulk organization',
         'description' => 'The change will only apply to the selected contacts.',
         'select_tag' => 'Select a tag',
         'apply_tag' => 'Apply tag',
@@ -131,7 +128,6 @@ return [
         'saved_at' => 'Saved on :date',
     ],
     'name' => [
-        'kicker' => 'Contact identification',
         'edit' => 'Edit name',
         'description' => 'Use this option for older contacts whose names weren\'t provided by WhatsApp.',
         'label' => 'Contact name',
@@ -145,7 +141,6 @@ return [
         'example' => 'e.g., Existing clients',
     ],
     'broadcast' => [
-        'kicker' => 'New broadcast',
         'heading' => 'Message contacts',
         'recipients' => [
             'one' => 'unique recipient selected. Recipients will be deduplicated again before sending.',
@@ -159,7 +154,6 @@ return [
         'send_now' => 'Send now',
     ],
     'delete' => [
-        'kicker' => 'Remove contacts',
         'heading' => 'Delete the selected contacts?',
         'description' => 'The contacts will be removed from this client\'s library. This won\'t affect campaigns or Communities on WhatsApp.',
         'button' => 'Delete contacts',

@@ -961,17 +961,15 @@
 :root[data-theme="sky"] .dashboard-body .dashboard-welcome { border-color: #d5e2f5; }
 :root[data-theme="sky"] .dashboard-body .dashboard-welcome::after { border-color: #a9caff; }
 :root[data-theme="sky"] .dashboard-body :is(.welcome-copy h2, .welcome-steps strong, .dashboard-roadmap h2) { color: var(--text-primary); }
-:root[data-theme="sky"] .dashboard-body :is(.welcome-copy > p:not(.welcome-label), .welcome-steps li, .welcome-steps small, .dashboard-roadmap p) { color: #64748b; }
+:root[data-theme="sky"] .dashboard-body :is(.welcome-copy > p, .welcome-steps li, .welcome-steps small, .dashboard-roadmap p) { color: #64748b; }
 :root[data-theme="sky"] .dashboard-body .welcome-steps li { border-color: #d5e2f5; background: #fff; }
 :root[data-theme="sky"] .dashboard-body .welcome-steps li.is-complete { border-color: #c8dcff; color: #172238; background: #f8fbff; }
 :root[data-theme="sky"] .dashboard-body .welcome-steps li.is-current { border-color: #8db5f0; color: #172238; background: #edf4ff; }
 :root[data-theme="sky"] .dashboard-body .welcome-steps span { border-color: var(--border-color); color: var(--text-secondary); }
 :root[data-theme="sky"] .dashboard-body .welcome-steps .is-complete span { border-color: #c8dcff; color: #2563eb; background: #e3f0ff; }
 :root[data-theme="sky"] .dashboard-body .welcome-steps .is-current span { border-color: #8db5f0; color: #1d4ed8; background: #dbeafe; }
-:root[data-theme="sky"] .dashboard-body .plus-member { color: #21467d !important; }
 :root[data-theme="sky"] .dashboard-body .account-status { border-color: #b9eadb; color: #176348; background: #effbf6; }
 :root[data-theme="sky"] .dashboard-body .roadmap-card:hover, :root[data-theme="sky"] .dashboard-body .roadmap-card:focus-visible { border-color: #8db5f0; background: #fafdff; }
-:root[data-theme="sky"] .dashboard-body .roadmap-icon { border-color: #c7d9f5; color: #2563eb; background: #e8f1ff; }
 :root[data-theme="sky"] .dashboard-body .roadmap-action { color: #1d4ed8; }
 
 /* Números. */
@@ -1112,7 +1110,6 @@
   color: var(--text-primary);
   background: #edf3f9;
 }
-:root[data-theme="sky"] .dashboard-body .campaign-metric-icon { border-color: var(--border-color); color: #42658f; background: #e8eef6; }
 :root[data-theme="sky"] .dashboard-body :is(.community-instance-link, .community-instance-meta span) { border-color: var(--border-subtle); background: var(--surface-primary); }
 :root[data-theme="sky"] .dashboard-body :is(.community-instance-link a, .community-instance-link span, .community-instance-link small) { color: #315f87; }
 :root[data-theme="sky"] .dashboard-body .community-instance-search { border-color: var(--border-color); color: var(--text-secondary); background: var(--field-bg); }
@@ -1161,9 +1158,8 @@
 :root[data-theme="sky"] .dashboard-body .settings-form > footer { border-color: var(--border-subtle); background: var(--surface-secondary); }
 
 /* Contraste de textos auxiliares, badges e indicadores no fundo claro. */
-:root[data-theme="sky"] .dashboard-body :is(.dashboard-kicker, .welcome-label) { color: #087b9d; }
+:root[data-theme="sky"] .dashboard-body .dashboard-kicker { color: #087b9d; }
 :root[data-theme="sky"] .dashboard-body .welcome-copy h2 em { color: #087b9d; }
-:root[data-theme="sky"] .dashboard-body .plus-member { color: #146b55 !important; }
 :root[data-theme="sky"] .dashboard-body .roadmap-number { color: #4c7089; }
 :root[data-theme="sky"] .dashboard-body :is(.numbers-header > div > p:last-child, .clients-toolbar p,
   .campaign-detail-header p:not(.dashboard-kicker), .settings-page-header p) { color: var(--text-secondary); }
@@ -1217,9 +1213,7 @@
 :root[data-theme] .dashboard-body .blacklist-empty h2 { color: var(--text-primary); }
 :root[data-theme] .dashboard-body .blacklist-protection,
 :root[data-theme] .dashboard-body .blacklist-card { border-color: var(--border-color); background: var(--surface-primary); }
-:root[data-theme] .dashboard-body .blacklist-protection-icon,
-:root[data-theme] .dashboard-body .blacklist-person > span,
-:root[data-theme] .dashboard-body .blacklist-empty > span {
+:root[data-theme] .dashboard-body .blacklist-person > span {
   border-color: var(--group-avatar-border);
   color: var(--group-avatar-text);
   background: var(--group-avatar-bg);
@@ -1522,12 +1516,6 @@
 }
 :root[data-theme] .dashboard-body .campaign-summary-metrics strong { color: var(--text-primary); }
 :root[data-theme] .dashboard-body .campaign-summary-metrics small { color: var(--text-secondary); }
-:root[data-theme] .dashboard-body .campaign-summary-metrics .campaign-metric-icon {
-  border-color: var(--campaign-icon-border);
-  color: var(--campaign-icon-color);
-  background: var(--campaign-icon-bg);
-}
-
 :root[data-theme] .dashboard-body .community-instance-card,
 :root[data-theme] .dashboard-body .community-instance-card:is(.is-active, .is-full, .is-creating) {
   border-color: var(--campaign-card-border);

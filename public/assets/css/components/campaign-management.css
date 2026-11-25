@@ -6,7 +6,7 @@
  * component does not change appearance between list and detail pages.
  */
 
-.campaign-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px; border: 1px solid rgba(148,163,184,.2); border-radius: 999px; color: #bdc8d4; background: rgba(148,163,184,.07); font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.campaign-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px; border: 1px solid rgba(148,163,184,.2); border-radius: 999px; color: #bdc8d4; background: rgba(148,163,184,.07); font-size: 9px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .campaign-status i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .campaign-status.is-draft { border-color: rgba(123,92,255,.28); color: #cfbeff; background: rgba(123,92,255,.09); }
 .campaign-status.is-creating { border-color: rgba(123,92,255,.28); color: #cfbeff; background: rgba(123,92,255,.09); }

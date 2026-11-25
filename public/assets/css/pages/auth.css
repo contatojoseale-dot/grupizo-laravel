@@ -110,10 +110,9 @@
 .terms { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); }
 .terms input { margin: 1px 0 0; width: 15px; height: 15px; accent-color: var(--blue); }
 .terms { line-height: 1.5; font-size: 12px; }
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 45px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; font-size: 14px; transition: transform .18s, box-shadow .18s, background .18s; }
-.button:hover { transform: translateY(-1px); }
-.button-primary { color: #f8fbff; background: linear-gradient(115deg, #3a7bff, #00bfe8); box-shadow: 0 10px 28px rgba(58,123,255,.24); }
-.button-primary:hover { background: linear-gradient(115deg, #588fff, #00d4ff); box-shadow: 0 12px 32px rgba(58,123,255,.34); }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 45px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; font-size: 14px; transition: background-color .15s ease-out; }
+.button-primary { color: #f8fbff; background: var(--action-primary-bg, #2563eb); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.button-primary:hover { background: var(--action-primary-hover-bg, #1d4ed8); }
 .button-secondary { padding: 0 18px; color: var(--text); border-color: var(--line); background: rgba(255,255,255,.04); }
 .button-secondary:hover { color: white; background: rgba(255,255,255,.09); }
 .form-switch { margin: 24px 0 0; color: var(--muted); text-align: center; font-size: 13px; }

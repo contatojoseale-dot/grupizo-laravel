@@ -4,7 +4,7 @@
 .grupizo-toast.is-info { --toast-background: #17283b; --toast-border: rgba(96, 165, 250, .34); --toast-accent: #93c5fd; }
 .grupizo-toast.is-warning { --toast-background: #302819; --toast-border: rgba(251, 191, 36, .34); --toast-accent: #fcd34d; }
 .grupizo-toast.is-leaving { animation: auth-toast-exit 200ms ease both; }
-.grupizo-toast-icon { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid color-mix(in srgb, var(--toast-accent) 52%, transparent); border-radius: 50%; color: var(--toast-accent); font-size: 12px; font-weight: 800; line-height: 1; }
+.grupizo-toast-icon { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid color-mix(in srgb, var(--toast-accent) 52%, transparent); border-radius: 50%; color: var(--toast-accent); font-size: 12px; font-weight: 600; line-height: 1; }
 .grupizo-toast-message { min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 600; line-height: 1.45; }
 .grupizo-toast-close { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; color: #b9c5c2; background: transparent; font-size: 19px; line-height: 1; cursor: pointer; transition: color 150ms ease, background 150ms ease; }
 .grupizo-toast-close:hover, .grupizo-toast-close:focus-visible { color: #fff; background: rgba(255, 255, 255, .08); }

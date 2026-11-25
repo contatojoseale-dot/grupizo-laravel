@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'Dashboard',
-    'overview' => 'Visão geral',
     'greeting' => 'Olá, :name.',
     'account_active' => 'Conta ativa',
-    'welcome_label' => 'CENTRAL GRUPIZO',
-    'welcome_heading' => 'Tudo pronto para organizar suas :connections',
-    'welcome_connections' => 'conexões.',
-    'welcome_description' => 'Construa uma operação mais próxima, com grupos, campanhas e automações no mesmo lugar.',
     'onboarding' => [
         'step1_title' => 'Tudo pronto para organizar suas conexões.',
         'step1_description' => 'Comece adicionando seu primeiro número do WhatsApp.',
@@ -19,7 +14,7 @@ return [
         'step3_title' => 'Sua conexão já está pronta.',
         'step3_description' => 'Agora crie sua primeira campanha para começar a operar.',
         'complete_title' => 'Sua estrutura inicial está pronta.',
-        'complete_description' => 'Agora você já pode organizar contas, campanhas e automações no mesmo lugar.',
+        'complete_description' => 'Agora você já pode criar campanhas e automações.',
     ],
     'current_plan' => 'Seu plano atual',
     'plan_free' => 'Free',
@@ -38,17 +33,16 @@ return [
     ],
     'roadmap' => [
         'accounts_title' => 'Contas',
-        'accounts_description' => 'Conecte seus números do WhatsApp e gerencie suas conexões.',
+        'accounts_description' => 'Cadastre e conecte os números do WhatsApp.',
         'accounts_action' => 'Acessar Contas',
         'campaigns_title' => 'Campanhas',
-        'campaigns_description' => 'Organize suas Comunidades e gerencie campanhas em um só lugar.',
+        'campaigns_description' => 'Comunidades, link e disparos de cada campanha.',
         'campaigns_action' => 'Acessar Campanhas',
         'automations_title' => 'Automações',
-        'automations_description' => 'Crie fluxos automáticos para agilizar sua operação.',
+        'automations_description' => 'Fluxos que rodam a partir de eventos do WhatsApp e de webhooks.',
         'automations_action' => 'Acessar Automações',
     ],
     'operational' => [
-        'subtitle' => 'Acompanhe sua operação em um só lugar.',
         'general' => [
             'label' => 'Indicadores do cliente ativo',
             'accounts' => 'Contas conectadas', 'accounts_hint' => 'Números do cliente',
