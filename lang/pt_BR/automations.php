@@ -21,6 +21,7 @@ return [
         'publish_first' => 'Publique uma versão válida antes de ativar.',
         'status_failed' => 'Não foi possível alterar o status.',
         'invalid_test' => 'Solicitação de teste inválida.',
+        'webhook_test_requires_client' => 'Selecione um cliente antes de testar o webhook.',
         'test_failed' => 'Não foi possível iniciar o teste agora.',
     ],
     'feedback' => [

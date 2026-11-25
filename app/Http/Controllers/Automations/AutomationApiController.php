@@ -160,10 +160,10 @@ final class AutomationApiController extends Controller
         $executionId = $this->positiveQuery($request, 'execution_id');
         $after = filter_var($request->header('Last-Event-ID') ?? $request->query('after', 0), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
         if ($clientId === null || $automationId === null || $executionId === null) {
-            return new Response("event: stream.error\ndata: " . json_encode(['message' => 'Execução inválida.'], JSON_UNESCAPED_UNICODE) . "\n\n", 404, $sse);
+            return new Response("event: stream.error\ndata: " . json_encode(['message' => __('automations.api.invalid_execution')], JSON_UNESCAPED_UNICODE) . "\n\n", 404, $sse);
         }
         if (!is_array($this->automations->executionOwned($executionId, $automationId, $clientId, $userId))) {
-            return new Response("event: stream.error\ndata: " . json_encode(['message' => 'Esta execução não foi encontrada.'], JSON_UNESCAPED_UNICODE) . "\n\n", 404, $sse);
+            return new Response("event: stream.error\ndata: " . json_encode(['message' => __('automations.api.execution_missing')], JSON_UNESCAPED_UNICODE) . "\n\n", 404, $sse);
         }
         $events = $store->eventsOwned($executionId, $automationId, $clientId, $userId, is_int($after) ? $after : 0);
 
@@ -194,7 +194,7 @@ final class AutomationApiController extends Controller
             $clientId = $this->clientId($request);
             $userId = $this->userId($request);
             if ($clientId === null) {
-                throw new LogicException('Selecione um cliente antes de testar o webhook.');
+                throw new LogicException(__('automations.api.webhook_test_requires_client'));
             }
             if ($request->isMethod('GET')) {
                 $automationId = $this->positiveQuery($request, 'automation_id') ?? throw new LogicException(__('automations.api.invalid_automation'));

@@ -21,6 +21,7 @@ return [
         'publish_first' => 'Publish a valid version before activating.',
         'status_failed' => 'We couldn’t change the status.',
         'invalid_test' => 'Invalid test request.',
+        'webhook_test_requires_client' => 'Select a client before testing the webhook.',
         'test_failed' => 'We couldn’t start the test right now.',
     ],
     'feedback' => [
