@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code | 2026-11-25 13:38 | `claude/admiring-galileo-gxz1s2` | CSS de páginas (`public/assets/css/pages`, `components/dashboard-shell.css`), cabeçalhos, resumos, barras de filtro e estados vazios nas views do painel | Padronizar o design do painel: cabeçalho, números de resumo, filtros, estados vazios e a tela de Contas |
 | Codex (`ecossistema-desenvolvimento`) | 2026-11-25 13:10 | `codex/ecossistema-desenvolvimento` | Configuração de agentes, dependências dev e documentação | Instalar e validar ferramentas de desenvolvimento sem modificar aplicação, infraestrutura operacional ou publicação |
 
 ## Perguntas abertas
