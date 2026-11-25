@@ -14,8 +14,11 @@ use Throwable;
 final class CampaignSmartLinkRepository
 {
     private const RESERVED_SLUGS = [
-        'admin', 'api', 'assets', 'campaign', 'campaigns', 'configuracoes', 'health', 'join', 'login', 'logout',
-        'register', 'relatorios', 'reports', 'robots', 'settings', 'suporte', 'support', 'termos', 'terms', 'privacy',
+        'accept-invite', 'accounts', 'admin', 'api', 'assets', 'automation', 'automations', 'blacklist', 'campaign',
+        'campaigns', 'client-context', 'configuracoes', 'contacts', 'dashboard', 'dev', 'forgot-password', 'groups',
+        'health', 'integrations', 'join', 'locale', 'login', 'logout', 'mcp', 'numbers', 'oauth', 'privacy',
+        'register', 'relatorios', 'reports', 'reset-password', 'robots', 'settings', 'storage', 'suporte', 'support',
+        'tasks', 'termos', 'terms', 'theme', 'up', 'verify-email', 'whatsapp',
     ];
 
     public function normalizeSlug(string $value): string
