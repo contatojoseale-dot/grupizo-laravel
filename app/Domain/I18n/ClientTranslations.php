@@ -31,6 +31,7 @@ final class ClientTranslations
         'common.feedback.rate_limited',
         'common.feedback.server',
         'common.feedback.failed',
+        'common.feedback.blocked',
         'common.feedback.retry',
         'common.feedback.actions.retrying',
     ];

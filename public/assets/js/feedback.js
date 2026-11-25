@@ -480,6 +480,17 @@
     if (submitter instanceof HTMLButtonElement) markBusy(submitter);
   });
 
+  // Se a CSP bloqueia o envio (form-action), o navegador não navega nem avisa a página: sem isto, o botão ficaria
+  // ocupado para sempre. Libera os formulários em envio e mostra o erro.
+  document.addEventListener('securitypolicyviolation', (event) => {
+    if (event.effectiveDirective !== 'form-action') return;
+    const pending = document.querySelectorAll('form[data-submitting="true"]');
+    if (pending.length === 0) return;
+    pending.forEach((form) => releaseForm(form, null));
+    document.querySelectorAll('[data-busy-pending], [data-busy]').forEach(unmarkBusy);
+    toast('error', t('common.feedback.blocked'));
+  });
+
   // Ao voltar pelo histórico, o navegador pode restaurar a página como estava no envio.
   window.addEventListener('pageshow', () => {
     document.querySelectorAll('form[data-submitting="true"]').forEach((form) => releaseForm(form, null));

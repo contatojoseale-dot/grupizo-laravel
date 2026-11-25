@@ -56,6 +56,7 @@ return [
         'server' => 'O servidor encontrou um erro. Tente novamente em instantes.',
         'retry' => 'Tentar de novo',
         'failed' => 'Não foi possível concluir a ação. Tente novamente.',
+        'blocked' => 'O navegador bloqueou o envio por segurança. Atualize a página e tente de novo.',
         'actions' => [
             'signing_in' => 'Entrando…',
             'saving' => 'Salvando…',

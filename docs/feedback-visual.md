@@ -186,6 +186,8 @@ confirmação, status e link para a campanha. Quando uma tarefa termina com a p�
 - **Formulário que recarrega a página:** `aria-busy`, cursor de progresso, segundo envio bloqueado e o botão ocupado
   depois de 200 ms. Ficam de fora envios tratados por JavaScript (`preventDefault` no próprio `submit`),
   `method="dialog"` e `target` externo. `pageshow` limpa o estado ao voltar pelo histórico.
+- **Envio bloqueado pela CSP (`form-action`):** o navegador não navega nem avisa a página; o evento
+  `securitypolicyviolation` solta os formulários em envio e os botões ocupados e mostra `common.feedback.blocked`.
 - **Upload:** formulário `multipart/form-data` com arquivo vai por XHR, com a porcentagem real no botão; depois do
   envio, anel (servidor processando). O middleware `UploadProgressRedirects` troca o redirecionamento por
   `{"redirect": url}`, então mensagens e validação continuam vindo da sessão. Em falha, o formulário volta com o
