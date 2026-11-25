@@ -63,6 +63,7 @@
     <script src="{{ \App\Support\AssetVersion::scriptUrl('locale-selector.js') }}" defer></script>
     <script src="{{ \App\Support\AssetVersion::scriptUrl('theme-selector.js') }}" defer></script>
     <script src="{{ \App\Support\AssetVersion::scriptUrl('toasts.js') }}" defer></script>
+    <script src="{{ \App\Support\AssetVersion::scriptUrl('form-submit-feedback.js') }}" defer></script>
 </head>
 <body class="{{ $bodyClass }}"@foreach ($bodyAttributes as $bodyAttribute => $bodyAttributeValue) {{ $bodyAttribute }}="{{ $bodyAttributeValue }}"@endforeach>
 <x-sidebar :active-page="$activePage" />

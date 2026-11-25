@@ -125,6 +125,7 @@
 </main>
 <script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('toasts.js') }}" defer></script>
 <script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('auth.js') }}" defer></script>
+<script nonce="{{ $nonce }}" src="{{ \App\Support\AssetVersion::scriptUrl('form-submit-feedback.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>
