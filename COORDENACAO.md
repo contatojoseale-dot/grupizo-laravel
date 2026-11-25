@@ -36,6 +36,22 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-25 02:55: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito, a pedido da pessoa:** PR #38 (textos e visual) mesclado. Em seguida, `mallardduck/blade-lucide-icons`
+  instalado e os 120 `<svg>` soltos das views trocados por `<x-lucide-…>` (`f927432`). Nos arrays PHP de ícones
+  (`components/sidebar.blade.php`, `components/settings-nav.blade.php`) o formato é `svg('lucide-…', '', [...])->toHtml()`.
+  O tamanho e a cor continuam no CSS do projeto; não há Tailwind.
+- **Detalhes:** olho da senha com `eye`/`eye-off` alternados por CSS (`.settings-eye-open`/`.settings-eye-closed`).
+  Engrenagens e ícones das ações rápidas que vinham de máscara CSS também viraram Lucide; os sete arquivos de
+  `public/assets/icons/*.svg` e `AssetVersion::projectIconSvg` saíram. Ficaram fora: `graph-edges` do editor e
+  três ícones com desenho vindo de dados (`$progressIcons`, `$resultIcon`, `iconPath($scope)`).
+- **Testado:** 572 testes antes do commit, mais `InterfaceIconsTest` (2 novos); Larastan e PSR-12 sem erros. Prints
+  de antes e depois de 14 telas, com o olho da senha clicado nos dois estados.
+- **Atenção para quem mexer em ícone:** use o componente Lucide; não volte a desenhar SVG nas views. A skill
+  `better-icons` busca ícones em `api.iconify.design`, que a rede da sessão na nuvem bloqueia; a lista local está em
+  `vendor/mallardduck/blade-lucide-icons/resources/svg/icons`.
+
 ### 2026-11-25 02:32: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
 - **Pedido da pessoa:** melhorar os textos e o visual do painel com as skills `unslop-ui` (felipebasurto/unslop-ui)
