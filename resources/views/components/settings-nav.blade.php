@@ -32,7 +32,7 @@
     if ($settingsIsOwner) {
         $settingsTabs[] = ['domains', route('settings.domains'), __('settings.nav.domains'), svg('lucide-link', '', [])->toHtml()];
         if ($isAdministrator) {
-            $settingsTabs[] = ['installation', route('settings.installation'), __('installation.title'), svg('lucide-square', '', [])->toHtml()];
+            $settingsTabs[] = ['installation', route('settings.installation'), __('installation.title'), svg('lucide-server', '', [])->toHtml()];
         }
     }
 

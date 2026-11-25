@@ -31,7 +31,7 @@
                 <div class="settings-card-heading"><div><h2>{{ __('settings.security.change_password') }}</h2><p>{{ __('settings.security.password_hint') }}</p></div></div>
                 <div class="settings-password-grid">
                     @foreach ($passwordFields as [$name, $label, $autocomplete])
-                        <label><span>{{ $label }}</span><span class="settings-password-control"><input id="{{ $name }}" type="password" name="{{ $name }}" autocomplete="{{ $autocomplete }}" required @if ($name !== 'current_password') minlength="8" @endif maxlength="128"><button type="button" data-settings-password-toggle="{{ $name }}" aria-label="{{ __('settings.security.show_password', ['label' => mb_strtolower($label, 'UTF-8')]) }}" aria-pressed="false"><x-lucide-eye class="settings-eye-open" aria-hidden="true" /><x-lucide-eye-off class="settings-eye-closed" aria-hidden="true" /></button></span></label>
+                        <label><span>{{ $label }}</span><span class="settings-password-control"><input id="{{ $name }}" type="password" name="{{ $name }}" autocomplete="{{ $autocomplete }}" required @if ($name !== 'current_password') minlength="8" @endif maxlength="128"><button type="button" data-settings-password-toggle="{{ $name }}" aria-label="{{ __('settings.security.show_password', ['label' => mb_strtolower($label, 'UTF-8')]) }}" aria-pressed="false"><x-lucide-eye class="settings-eye-open" aria-hidden="true" /><x-lucide-eye-closed class="settings-eye-closed" aria-hidden="true" /></button></span></label>
                     @endforeach
                 </div>
                 <p class="settings-hint">{{ __('settings.security.requirements') }}</p>
