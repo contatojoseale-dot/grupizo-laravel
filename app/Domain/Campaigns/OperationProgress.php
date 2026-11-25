@@ -75,12 +75,7 @@ final class OperationProgress
         // Conector fora do ar: vale o resultado de cada Comunidade que o retorno dele já gravou.
         $targets = LegacyDb::connection()->prepare('SELECT status FROM campaign_broadcast_targets WHERE broadcast_id = :id');
         $targets->execute(['id' => $id]);
-        $results = array_map(static fn (mixed $status): array => ['status' => match ((string) $status) {
-            'sent', 'confirmed' => 'confirmed',
-            'failed' => 'failed',
-            'unconfirmed', 'unknown' => 'unconfirmed',
-            default => 'pending',
-        }], $targets->fetchAll(PDO::FETCH_COLUMN));
+        $results = array_map(static fn (mixed $status): array => ['status' => self::targetResult((string) $status)], $targets->fetchAll(PDO::FETCH_COLUMN));
         $status = (string) $row['status'];
 
         return $this->fromResults('broadcast', $total, $results, $status, in_array($status, self::TERMINAL_JOB, true));
@@ -138,6 +133,20 @@ final class OperationProgress
         $status = (string) $result['status'];
 
         return $this->fromResults('configuration', count($results), $results, $status, in_array($status, ['completed', 'rejected'], true));
+    }
+
+    /**
+     * Resultado de um destino de disparo gravado no banco, no vocabulário do progresso. Também usado pela central de
+     * tarefas (App\Domain\Tasks\BackgroundTasks), para as duas telas contarem do mesmo jeito.
+     */
+    public static function targetResult(string $status): string
+    {
+        return match ($status) {
+            'sent', 'confirmed' => 'confirmed',
+            'failed' => 'failed',
+            'unconfirmed', 'unknown' => 'unconfirmed',
+            default => 'pending',
+        };
     }
 
     /**

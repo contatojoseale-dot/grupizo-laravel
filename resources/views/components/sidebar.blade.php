@@ -116,6 +116,11 @@
         </nav>
     </div>
     <footer class="sidebar-footer">
+        <button class="sidebar-task-trigger" type="button" popovertarget="task-center" data-task-center-trigger data-sidebar-tooltip="{{ __('tasks.title') }}" aria-label="{{ __('tasks.open') }}">
+            <span class="sidebar-nav-icon" aria-hidden="true"><x-lucide-list-checks /></span>
+            <span class="sidebar-nav-label">{{ __('tasks.title') }}</span>
+            <span class="sidebar-task-count" data-task-center-count hidden></span>
+        </button>
         <button class="sidebar-profile-trigger" type="button" data-sidebar-profile-trigger data-sidebar-tooltip="{{ __('sidebar.profile.tooltip', ['name' => $userName]) }}" aria-haspopup="menu" aria-expanded="false" aria-controls="sidebar-profile-menu" aria-label="{{ __('sidebar.profile.open', ['name' => $userName]) }}" title="{{ $userName }}">
             <span class="sidebar-profile-avatar" aria-hidden="true">@if ($sidebarProfileImageUrl !== null)<img src="{{ $sidebarProfileImageUrl }}" alt="">@else{{ $userInitials }}@endif</span>
             <span class="sidebar-profile-copy"><strong>{{ $userName }}</strong><small>{{ __('installation.independent') }}</small></span>
@@ -123,6 +128,15 @@
         </button>
     </footer>
 </aside>
+
+<section class="task-center" id="task-center" popover="auto" aria-labelledby="task-center-title" data-task-center data-url="{{ route('tasks.index') }}">
+    <header class="task-center-header">
+        <h2 id="task-center-title">{{ __('tasks.title') }}</h2>
+        <p>{{ __('tasks.scope') }}</p>
+        <span class="task-center-sync" data-task-center-sync role="status" aria-live="polite" hidden></span>
+    </header>
+    <div class="task-center-list" data-task-center-list aria-live="polite"></div>
+</section>
 
 <div class="sidebar-profile-menu" id="sidebar-profile-menu" data-sidebar-profile-menu popover="manual" role="menu" aria-label="{{ __('sidebar.profile.menu') }}">
     <header class="sidebar-profile-menu-header">

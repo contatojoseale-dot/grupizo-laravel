@@ -1,0 +1,43 @@
+/* Central de tarefas no menu lateral (components/sidebar.blade.php + public/assets/js/task-center.js).
+   O botão usa os mesmos estilos dos itens do menu (dashboard-shell.css); aqui ficam o contador e o painel. */
+.sidebar-task-trigger { width: 100%; margin: 0 0 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.sidebar-task-trigger .sidebar-nav-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-task-count { display: grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 999px; color: #fff; background: var(--feedback-accent); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sidebar.is-collapsed .sidebar-task-count { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; }
+
+.task-center {
+  position: fixed;
+  inset: auto auto 16px var(--task-center-left, 276px);
+  width: min(400px, calc(100vw - 32px));
+  max-height: min(560px, calc(100dvh - 32px));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #363d47);
+  border-radius: 14px;
+  color: var(--text-primary, #edf3fa);
+  background: var(--surface-elevated, #1d222a);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .38);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out), display var(--motion-base) allow-discrete, overlay var(--motion-base) allow-discrete;
+}
+.task-center:popover-open { display: flex; flex-direction: column; opacity: 1; transform: none; }
+@starting-style { .task-center:popover-open { opacity: 0; transform: translateY(6px); } }
+.task-center-header { display: grid; gap: 4px; padding: 16px 18px 12px; border-bottom: 1px solid var(--border-color, #363d47); }
+.task-center-header h2 { margin: 0; font-size: 15px; }
+.task-center-header p { margin: 0; color: var(--text-secondary, #94a2b4); font-size: 12px; line-height: 1.45; }
+.task-center-sync { color: var(--feedback-warning); font-size: 12px; line-height: 1.45; }
+.task-center-list { display: grid; gap: 10px; padding: 12px; overflow-y: auto; }
+.task-center-item { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--border-color, #363d47); border-radius: 12px; background: var(--surface, #181d24); }
+.task-center-item > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.task-center-item > header strong { min-width: 0; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.task-center-item > header small { flex: 0 0 auto; color: var(--text-secondary, #94a2b4); font-size: 12px; font-variant-numeric: tabular-nums; }
+.task-center-item-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; color: var(--text-secondary, #94a2b4); font-size: 12px; font-variant-numeric: tabular-nums; }
+.task-center-item-meta .is-failed { color: var(--feedback-error); }
+.task-center-item-meta .is-unconfirmed { color: var(--feedback-warning); }
+.task-center-item a { justify-self: start; color: var(--accent-primary, #438cf8); font-size: 12px; font-weight: 600; text-decoration: none; }
+.task-center-item a:hover, .task-center-item a:focus-visible { text-decoration: underline; }
+
+@media (max-width: 960px) { .task-center { inset: auto 16px 16px 16px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .task-center { transform: none; transition-duration: .01ms; } @starting-style { .task-center:popover-open { transform: none; } } }

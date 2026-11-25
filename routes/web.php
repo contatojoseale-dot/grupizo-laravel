@@ -29,6 +29,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Groups\GroupInviteController;
 use App\Http\Controllers\Groups\GroupsController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TasksController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Integrations\GoogleOAuthController;
 use App\Http\Controllers\Mcp\McpApprovalController;
@@ -87,6 +88,7 @@ Route::get('/reports/print', [ReportsController::class, 'print'])->name('reports
 
 Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/tasks', [TasksController::class, 'index'])->name('tasks.index');
     // Demonstração dos componentes de feedback (docs/feedback-visual.md): só existe em ambiente local.
     if (app()->isLocal()) {
         Route::view('/dev/feedback', 'dev.feedback')->name('dev.feedback');

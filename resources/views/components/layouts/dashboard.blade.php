@@ -27,6 +27,7 @@
             'components/controls.css',
             'components/client-context.css',
             'components/system-announcements.css',
+            'components/task-center.css',
         ],
         array_values($pageStyles),
         [
@@ -36,7 +37,7 @@
     );
 
     /** @var list<string> $allTranslationKeys */
-    $allTranslationKeys = array_merge($pageTranslationKeys, \App\Domain\I18n\ClientTranslations::FEEDBACK_KEYS, [
+    $allTranslationKeys = array_merge($pageTranslationKeys, \App\Domain\I18n\ClientTranslations::FEEDBACK_KEYS, \App\Domain\I18n\ClientTranslations::TASK_KEYS, [
         'sidebar.expand_menu',
         'sidebar.collapse_menu',
         'sidebar.clients.this_client',
@@ -66,6 +67,7 @@
     <script src="{{ \App\Support\AssetVersion::scriptUrl('theme-selector.js') }}" defer></script>
     <script src="{{ \App\Support\AssetVersion::scriptUrl('toasts.js') }}" defer></script>
     <script src="{{ \App\Support\AssetVersion::scriptUrl('feedback.js') }}" defer></script>
+    <script src="{{ \App\Support\AssetVersion::scriptUrl('task-center.js') }}" defer></script>
 </head>
 <body class="{{ $bodyClass }}"@foreach ($bodyAttributes as $bodyAttribute => $bodyAttributeValue) {{ $bodyAttribute }}="{{ $bodyAttributeValue }}"@endforeach>
 <x-sidebar :active-page="$activePage" />
