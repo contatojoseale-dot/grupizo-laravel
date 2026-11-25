@@ -90,16 +90,9 @@
     if (copyButton instanceof HTMLButtonElement) copyButton.disabled = true;
     inviteFeedback(container, GrupizoI18n.t('groups.invite.loading'));
     try {
-      const response = await fetch(button.dataset.inviteEndpoint || '', {
-        method: 'GET',
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
-      });
-      const payload = await response.json();
-      const invite = parseInviteUrl(payload.inviteUrl);
-      if (!response.ok || !invite) {
-        throw new Error(typeof payload.error === 'string' ? payload.error : GrupizoI18n.t('groups.invite.unavailable'));
-      }
+      const payload = await GrupizoFeedback.json(button.dataset.inviteEndpoint || '', { timeout: 30000 });
+      const invite = parseInviteUrl(payload?.inviteUrl);
+      if (!invite) throw new Error(GrupizoI18n.t('groups.invite.unavailable'));
       if (value instanceof HTMLAnchorElement) {
         value.href = invite;
         value.target = '_blank';
@@ -114,7 +107,14 @@
       }
       inviteFeedback(container, GrupizoI18n.t('groups.invite.updated'), 'success');
     } catch (error) {
-      inviteFeedback(container, error instanceof Error ? error.message : GrupizoI18n.t('groups.invite.failed'), 'error');
+      // A mensagem do servidor (payload.error) tem prioridade; rede e prazo usam o texto global.
+      let message = error instanceof Error ? error.message : GrupizoI18n.t('groups.invite.failed');
+      if (error instanceof GrupizoFeedback.RequestError) {
+        message = error.kind === 'http'
+          ? (typeof error.payload?.error === 'string' ? error.payload.error : GrupizoI18n.t('groups.invite.unavailable'))
+          : GrupizoFeedback.messageFor(error);
+      }
+      inviteFeedback(container, message, 'error');
     } finally {
       button.classList.remove('is-loading');
       button.removeAttribute('aria-busy');

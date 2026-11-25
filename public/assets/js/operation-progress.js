@@ -40,12 +40,12 @@
   const poll = async () => {
     if (stopped) return;
     try {
-      const response = await fetch(dialog.dataset.url, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
-      if (response.status === 404) { stop(); return; }
-      if (!response.ok) throw new Error(String(response.status));
+      const data = await window.GrupizoFeedback.json(dialog.dataset.url, { cache: 'no-store', timeout: 10000 });
       failures = 0;
-      render(await response.json());
-    } catch (_) {
+      render(data);
+    } catch (error) {
+      // Operação que não existe mais: para de consultar. Outras falhas contam até o limite e tentam de novo.
+      if (error instanceof window.GrupizoFeedback.RequestError && error.status === 404) { stop(); return; }
       failures += 1;
       if (failures >= 5) { text.textContent = dialog.dataset.unavailable; stop(); return; }
     }

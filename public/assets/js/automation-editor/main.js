@@ -1,3 +1,4 @@
+import { apiRequest } from './api.js?v=1';
 import { WorkflowState } from './state.js?v=15';
 import { GraphCanvas } from './canvas.js?v=22';
 import { NodePicker } from './node-picker.js?v=10';
@@ -56,8 +57,7 @@ async function saveDraft() {
   if (saving) { pendingAfterSave = true; return false; }
   saving = true; pendingAfterSave = false; if (saveState) { saveState.textContent = GrupizoI18n.t('automations.editor.js.salvando'); saveState.className = 'graph-save-state is-saving'; } sync();
   try {
-    const response = await fetch('/api/automation-draft.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, name: nameInput.value, description: descriptionInput.value, workflow_json: hidden.value, csrf_token: meta.csrfToken }) });
-    const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.falha_ao_salvar'));
+    const result = await apiRequest('/api/automation-draft.php', { automation_id: meta.automationId, name: nameInput.value, description: descriptionInput.value, workflow_json: hidden.value, csrf_token: meta.csrfToken }, GrupizoI18n.t('automations.editor.js.falha_ao_salvar'));
     if (saveState) { saveState.textContent = GrupizoI18n.t('automations.editor.ui.salvo'); saveState.className = 'graph-save-state is-saved'; saveState.removeAttribute('title'); }
     return true;
   } catch (error) { if (saveState) { saveState.textContent = GrupizoI18n.t('automations.editor.js.nao_salvo'); saveState.className = 'graph-save-state is-error'; saveState.title = error.message; } return false; }
@@ -69,16 +69,14 @@ async function executeNodeToHere(nodeId) {
   while (saving) await new Promise((resolve) => setTimeout(resolve, 40));
   if (!await saveDraft()) throw new Error(GrupizoI18n.t('automations.editor.js.salve_o_rascunho_antes_de_executar_este_node'));
   inspector.setNodeLogs([], false); graph.clearExecutionState();
-  const response = await fetch('/api/automation-node-run.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, node_id: nodeId, csrf_token: meta.csrfToken }) });
-  const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_executar_este_node'));
+  const result = await apiRequest('/api/automation-node-run.php', { automation_id: meta.automationId, node_id: nodeId, csrf_token: meta.csrfToken }, GrupizoI18n.t('automations.editor.js.nao_foi_possivel_executar_este_node'));
   const completed = await waitForNodeExecution(result.execution_id, nodeId);
   return completed;
 }
 
 async function waitForNodeExecution(executionId, nodeId) {
   for (let attempt = 0; attempt < 600; attempt++) {
-    const response = await fetch(`/api/automation-execution.php?automation_id=${encodeURIComponent(meta.automationId)}&execution_id=${encodeURIComponent(executionId)}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_consultar_o_teste'));
+    const result = await apiRequest(`/api/automation-execution.php?automation_id=${encodeURIComponent(meta.automationId)}&execution_id=${encodeURIComponent(executionId)}`, undefined, GrupizoI18n.t('automations.editor.js.nao_foi_possivel_consultar_o_teste'));
     if (['queued', 'running', 'waiting'].includes(result.execution?.status)) { await new Promise((resolve) => setTimeout(resolve, 500)); continue; }
     const logs = executionStepsToLogs(result.steps || []);
     const log = [...logs].reverse().find((item) => item.node_id === nodeId) || logs.at(-1) || null;
@@ -306,7 +304,7 @@ viewerCopy?.addEventListener('click', () => {
 });
 viewerCancel?.addEventListener('click', async () => {
   if (!viewer.active) return; viewerCancel.disabled = true;
-  try { const response = await fetch('/api/automation-execution-cancel.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, execution_id: viewer.executionId, csrf_token: meta.csrfToken }) }); const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_cancelar')); }
+  try { const result = await apiRequest('/api/automation-execution-cancel.php', { automation_id: meta.automationId, execution_id: viewer.executionId, csrf_token: meta.csrfToken }, GrupizoI18n.t('automations.editor.js.nao_foi_possivel_cancelar')); }
   catch (error) { window.GrupizoToast.show('error', error.message); } finally { viewerCancel.disabled = false; }
 });
 
@@ -315,8 +313,7 @@ executeWorkflowButton?.addEventListener('click', async (event) => {
   try {
     clearTimeout(autosaveTimer); sync(); while (saving) await new Promise((resolve) => setTimeout(resolve, 40));
     if (!await saveDraft()) throw new Error(GrupizoI18n.t('automations.editor.js.salve_o_rascunho_antes_de_executar_o_workflow'));
-    const response = await fetch('/api/automation-execution-start.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, csrf_token: meta.csrfToken }) });
-    const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_iniciar_o_workflow'));
+    const result = await apiRequest('/api/automation-execution-start.php', { automation_id: meta.automationId, csrf_token: meta.csrfToken }, GrupizoI18n.t('automations.editor.js.nao_foi_possivel_iniciar_o_workflow'));
     await startLiveExecution(Number(result.execution_id));
   } catch (error) { console.error('[automation-editor] Falha ao iniciar execução no editor:', error); window.GrupizoToast.show('error', error instanceof Error ? error.message : GrupizoI18n.t('automations.editor.js.nao_foi_possivel_iniciar_o_workflow')); } finally { if (!liveRun.active) button.disabled = false; }
 });
@@ -325,8 +322,7 @@ stopWorkflowButton?.addEventListener('click', async () => {
   if (!liveRun.active || !liveRun.executionId) return;
   stopWorkflowButton.disabled = true;
   try {
-    const response = await fetch('/api/automation-execution-cancel.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, execution_id: liveRun.executionId, csrf_token: meta.csrfToken }) });
-    const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_parar_a_execucao'));
+    const result = await apiRequest('/api/automation-execution-cancel.php', { automation_id: meta.automationId, execution_id: liveRun.executionId, csrf_token: meta.csrfToken }, GrupizoI18n.t('automations.editor.js.nao_foi_possivel_parar_a_execucao'));
     await refreshLiveExecution();
   } catch (error) {
     try { await refreshLiveExecution(); } catch {}
@@ -345,8 +341,7 @@ const toggle = document.querySelector('[data-automation-toggle]');
 toggle?.addEventListener('click', async () => {
   const active = toggle.dataset.active !== 'true'; toggle.disabled = true;
   try {
-    const response = await fetch('/api/automation-status.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, active, csrf_token: meta.csrfToken }) });
-    const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.falha_ao_alterar_status'));
+    const result = await apiRequest('/api/automation-status.php', { automation_id: meta.automationId, active, csrf_token: meta.csrfToken }, GrupizoI18n.t('automations.editor.js.falha_ao_alterar_status'));
     toggle.dataset.active = String(active); toggle.setAttribute('aria-checked', String(active)); toggle.classList.toggle('is-active', active); toggle.querySelector('span').textContent = active ? GrupizoI18n.t('automations.editor.js.ativo') : GrupizoI18n.t('automations.editor.ui.desativado');
   } catch (error) { window.GrupizoToast.show('error', error.message); } finally { toggle.disabled = false; }
 });

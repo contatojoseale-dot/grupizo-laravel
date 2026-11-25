@@ -122,6 +122,10 @@ form[aria-busy="true"] { cursor: progress; }
   background: linear-gradient(90deg, var(--skeleton-base) 30%, var(--skeleton-highlight) 50%, var(--skeleton-base) 70%) 0 0 / 200% 100%;
   animation: gz-shimmer var(--motion-shimmer) ease-in-out infinite;
 }
+.gz-skeleton--inline { display: inline-block; width: 2.6ch; height: .9em; vertical-align: -.1em; }
+.gz-skeleton-list, .gz-state { grid-column: 1 / -1; }
+/* display: contents põe as linhas nas colunas do grid do contêiner. */
+.gz-skeleton-grid { display: contents; }
 .gz-skeleton-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gz-skeleton-row { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--feedback-track); border-radius: 12px; }
 .gz-skeleton-row > .gz-skeleton:first-child { width: 46%; height: .9em; }

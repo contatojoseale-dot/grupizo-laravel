@@ -270,11 +270,13 @@
   const skeleton = (container, options = {}) => {
     const rows = Math.max(1, options.rows ?? 3);
     if (container instanceof HTMLTableSectionElement) return tableSkeleton(container, rows);
-    const list = document.createElement('ul');
-    list.className = 'gz-skeleton-list';
+    // Num contêiner em grid, as linhas entram direto nas colunas dele: o skeleton fica com a forma da lista final.
+    const inGrid = getComputedStyle(container).display.includes('grid');
+    const list = document.createElement(inGrid ? 'div' : 'ul');
+    list.className = inGrid ? 'gz-skeleton-grid' : 'gz-skeleton-list';
     list.setAttribute('aria-hidden', 'true');
     for (let index = 0; index < rows; index += 1) {
-      const row = document.createElement('li');
+      const row = document.createElement(inGrid ? 'div' : 'li');
       row.className = 'gz-skeleton-row';
       row.append(Object.assign(document.createElement('span'), { className: 'gz-skeleton' }), Object.assign(document.createElement('span'), { className: 'gz-skeleton' }));
       list.append(row);

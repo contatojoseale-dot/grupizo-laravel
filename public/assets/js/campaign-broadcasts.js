@@ -208,6 +208,8 @@
     const body = new FormData();
     body.append('action', action);
     body.append('csrf_token', data.csrf || '');
+    // fetch direto, sem o prazo de GrupizoFeedback.request: abortar apagar-para-todos ou reenvio no meio deixaria a
+    // ação talvez já aplicada no WhatsApp marcada como falha. A espera aparece pelo botão ocupado (GrupizoFeedback.busy).
     const response = await fetch(`${data.detailUrl}&broadcast=${encodeURIComponent(id)}`, { method: 'POST', body, headers: { Accept: 'application/json' } });
     const result = await response.json().catch(() => ({}));
     if (typeof result.csrf_token === 'string') data.csrf = result.csrf_token;

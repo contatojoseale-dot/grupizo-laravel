@@ -1,3 +1,4 @@
+import { apiRequest } from './api.js?v=1';
 import { OutputPanel } from './output-panel.js?v=2';
 
 const statusLabels = { queued: GrupizoI18n.t('automations.editor.ui.na_fila'), running: GrupizoI18n.t('automations.editor.execution.running'), waiting: GrupizoI18n.t('automations.editor.execution.waiting'), success: GrupizoI18n.t('automations.editor.execution.success'), error: GrupizoI18n.t('automations.editor.execution.error'), cancelled: GrupizoI18n.t('automations.editor.js.cancelada') };
@@ -18,8 +19,7 @@ export function initExecutionHistory(meta, callbacks = {}) {
   const jsonBlock = (label, value, open = false) => { const details = element('details', 'graph-execution-json'); details.open = open; details.append(element('summary', '', label)); const pre = element('pre'); pre.textContent = JSON.stringify(value ?? {}, null, 2); details.append(pre); return details; };
 
   const load = async (executionId) => {
-    const response = await fetch(`/api/automation-execution.php?automation_id=${encodeURIComponent(meta.automationId)}&execution_id=${encodeURIComponent(executionId)}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.falha_ao_carregar_a_execucao'));
+    const result = await apiRequest(`/api/automation-execution.php?automation_id=${encodeURIComponent(meta.automationId)}&execution_id=${encodeURIComponent(executionId)}`, undefined, GrupizoI18n.t('automations.editor.js.falha_ao_carregar_a_execucao'));
     currentExecutionId = Number(executionId); currentResult = result; return result;
   };
 
@@ -69,7 +69,7 @@ export function initExecutionHistory(meta, callbacks = {}) {
   document.querySelectorAll('[data-run-open]').forEach((button) => button.addEventListener('click', () => { const executionId = Number(button.dataset.executionId); if (typeof callbacks.openViewer === 'function') callbacks.openViewer(executionId); else openDetails(executionId); }));
   retryActions?.querySelectorAll('[data-execution-retry]').forEach((button) => button.addEventListener('click', async () => {
     if (!currentExecutionId) return; button.disabled = true;
-    try { const response = await fetch('/api/automation-execution-retry.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ automation_id: meta.automationId, execution_id: currentExecutionId, strategy: button.dataset.executionRetry, csrf_token: meta.csrfToken }) }); const result = await response.json(); if (!response.ok || result.ok !== true) throw new Error(result.error || GrupizoI18n.t('automations.editor.js.nao_foi_possivel_reexecutar')); close(); callbacks.openViewer?.(Number(result.execution_id)); }
+    try { const result = await apiRequest('/api/automation-execution-retry.php', { automation_id: meta.automationId, execution_id: currentExecutionId, strategy: button.dataset.executionRetry, csrf_token: meta.csrfToken }, GrupizoI18n.t('automations.editor.js.nao_foi_possivel_reexecutar')); close(); callbacks.openViewer?.(Number(result.execution_id)); }
     catch (error) { window.GrupizoToast.show('error', error instanceof Error ? error.message : GrupizoI18n.t('automations.editor.js.nao_foi_possivel_reexecutar')); } finally { button.disabled = false; }
   }));
   const update = (result) => { currentResult = result; if (!drawer?.hidden) { if (currentNodeId) renderRun(result, currentNodeId, 0); else renderSummary(result); } };

@@ -912,12 +912,18 @@ const checkCampaignLink = () => {
     campaignLinkCheckController = new AbortController();
     if (campaignLinkFeedback) campaignLinkFeedback.textContent = GrupizoI18n.t('campaigns.detail.interaction.verificando_disponibilidade');
     try {
-      const response = await fetch(`${campaignLinkForm.dataset.availabilityUrl}&slug=${encodeURIComponent(slug)}`, { credentials: 'same-origin', signal: campaignLinkCheckController.signal });
-      const payload = await response.json();
+      let payload;
+      try {
+        payload = await GrupizoFeedback.json(`${campaignLinkForm.dataset.availabilityUrl}&slug=${encodeURIComponent(slug)}`, { signal: campaignLinkCheckController.signal, timeout: 8000 });
+      } catch (error) {
+        // A API responde 4xx com JSON (link inválido ou em uso): esse JSON continua valendo como resposta.
+        if (!(error instanceof GrupizoFeedback.RequestError) || error.kind !== 'http' || !error.payload) throw error;
+        payload = error.payload;
+      }
       campaignLinkForm.dataset.availability = payload.available ? 'available' : 'unavailable';
       if (campaignLinkFeedback) campaignLinkFeedback.textContent = payload.message || (payload.available ? GrupizoI18n.t('campaigns.detail.interaction.link_disponivel') : GrupizoI18n.t('campaigns.detail.interaction.link_indisponivel'));
     } catch (error) {
-      if (error?.name === 'AbortError') return;
+      if (error instanceof GrupizoFeedback.RequestError && error.kind === 'aborted') return;
       campaignLinkForm.dataset.availability = 'unknown';
       if (campaignLinkFeedback) campaignLinkFeedback.textContent = GrupizoI18n.t('campaigns.detail.interaction.a_disponibilidade_sera_confirmada_ao_salvar');
     }
@@ -1066,16 +1072,9 @@ document.querySelectorAll('[data-refresh-community-link]').forEach((button) => b
   if (copyButton instanceof HTMLButtonElement) copyButton.disabled = true;
   communityInviteFeedback(container, GrupizoI18n.t('campaigns.detail.interaction.consultando_o_whatsapp'));
   try {
-    const response = await fetch(button.dataset.inviteEndpoint || '', {
-      method: 'GET',
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-    });
-    const payload = await response.json();
-    const invite = parseCommunityInviteUrl(payload.inviteUrl);
-    if (!response.ok || !invite) {
-      throw new Error(typeof payload.error === 'string' ? payload.error : GrupizoI18n.t('campaigns.detail.interaction.convite_indisponivel'));
-    }
+    const payload = await GrupizoFeedback.json(button.dataset.inviteEndpoint || '', { timeout: 30000 });
+    const invite = parseCommunityInviteUrl(payload?.inviteUrl);
+    if (!invite) throw new Error(GrupizoI18n.t('campaigns.detail.interaction.convite_indisponivel'));
     if (!(value instanceof HTMLAnchorElement)) {
       const anchor = document.createElement('a');
       anchor.dataset.communityInviteValue = '';
@@ -1093,7 +1092,7 @@ document.querySelectorAll('[data-refresh-community-link]').forEach((button) => b
     }
     communityInviteFeedback(container, GrupizoI18n.t('campaigns.detail.interaction.link_atualizado'), 'success');
   } catch (error) {
-    communityInviteFeedback(container, error instanceof Error ? error.message : GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_atualizar'), 'error');
+    communityInviteFeedback(container, campaignInviteErrorMessage(error), 'error');
   } finally {
     button.classList.remove('is-loading');
     button.removeAttribute('aria-busy');
@@ -1174,12 +1173,7 @@ const applyLiveCampaignMetrics = (metrics) => {
 const refreshCampaignEvasionRate = async () => {
   if (!campaignEvasionEndpoint) return;
   try {
-    const response = await fetch(campaignEvasionEndpoint, {
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { Accept: 'application/json' },
-    });
-    const result = response.ok ? await response.json() : null;
+    const result = await GrupizoFeedback.json(campaignEvasionEndpoint, { cache: 'no-store' });
     const departures = Number(result?.departures);
     if (Number.isInteger(departures) && departures >= 0) {
       campaignMemberExitCount = departures;
@@ -1194,13 +1188,10 @@ const fetchCommunityMemberStat = async (element) => {
   const endpoint = element.dataset.communityMembersUrl || '';
   const memberCount = element.querySelector('[data-community-member-count]');
   const evasionRate = element.parentElement?.querySelector('[data-community-evasion-rate]');
+  // Enquanto o WhatsApp conta, o número dá lugar a um skeleton do mesmo tamanho.
+  if (memberCount) memberCount.replaceChildren(Object.assign(document.createElement('span'), { className: 'gz-skeleton gz-skeleton--inline' }));
   try {
-    const response = await fetch(endpoint, {
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { Accept: 'application/json' },
-    });
-    const result = response.ok ? await response.json() : null;
+    const result = await GrupizoFeedback.json(endpoint, { cache: 'no-store', timeout: 30000 });
     const members = Number(result?.members);
     if (!Number.isInteger(members) || members < 0) throw new Error('members_unavailable');
 
@@ -1939,6 +1930,15 @@ const campaignLoadErrorMessage = (error, fallbackKey) => (
 
 const campaignPollRequest = (url) => GrupizoFeedback.json(url, { cache: 'no-store' });
 
+// Erro de convite: a mensagem do servidor (payload.error) tem prioridade; rede e prazo usam o texto global.
+function campaignInviteErrorMessage(error) {
+  if (error instanceof GrupizoFeedback.RequestError) {
+    if (error.kind === 'http') return typeof error.payload?.error === 'string' ? error.payload.error : GrupizoI18n.t('campaigns.detail.interaction.convite_indisponivel');
+    return GrupizoFeedback.messageFor(error);
+  }
+  return error instanceof Error ? error.message : GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_atualizar');
+}
+
 const campaignPollPaginationTokens = (page, pages) => {
   if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
   const visible = new Set([1, pages, page - 1, page, page + 1].filter((value) => value >= 1 && value <= pages));
@@ -2647,18 +2647,15 @@ const loadExistingGroups = async () => {
   if (!endpoint) return;
   availableExistingGroups = [];
   selectedExistingGroupId = '';
-  if (existingGroupList instanceof HTMLElement) {
-    const loading = document.createElement('p');
-    loading.className = 'existing-group-empty is-loading';
-    loading.textContent = GrupizoI18n.t('campaigns.detail.interaction.consultando_os_grupos_disponiveis_no_whatsapp');
-    existingGroupList.replaceChildren(loading);
-  }
+  const finishGroupsLoading = existingGroupList instanceof HTMLElement
+    ? GrupizoFeedback.skeleton(existingGroupList, { rows: 4, label: GrupizoI18n.t('campaigns.detail.interaction.consultando_os_grupos_disponiveis_no_whatsapp') })
+    : () => {};
   setExistingGroupSelectionCopy(GrupizoI18n.t('campaigns.detail.interface.carregando_os_grupos_do_whatsapp'));
   if (existingGroupNext instanceof HTMLButtonElement) existingGroupNext.disabled = true;
   try {
-    const response = await fetch(endpoint, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    const result = response.ok ? await response.json() : null;
-    if (!response.ok || !Array.isArray(result?.groups)) throw new Error('groups_unavailable');
+    const result = await GrupizoFeedback.json(endpoint, { timeout: 30000 });
+    if (!Array.isArray(result?.groups)) throw new Error('groups_unavailable');
+    finishGroupsLoading();
     availableExistingGroups = result.groups
       .filter((group) => typeof group?.groupId === 'string' && typeof group?.name === 'string')
       .map((group) => ({
@@ -2667,12 +2664,14 @@ const loadExistingGroups = async () => {
         memberCount: Number.isInteger(Number(group.memberCount)) && Number(group.memberCount) >= 0 ? Number(group.memberCount) : 0,
       }));
     renderExistingGroups();
-  } catch {
+  } catch (error) {
+    finishGroupsLoading();
     if (existingGroupList instanceof HTMLElement) {
-      const error = document.createElement('p');
-      error.className = 'existing-group-empty is-error';
-      error.textContent = GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_listar_os_grupos_agora_confirme_a_conexao_d');
-      existingGroupList.replaceChildren(error);
+      GrupizoFeedback.state(existingGroupList, {
+        type: 'error',
+        message: campaignLoadErrorMessage(error, 'campaigns.detail.interaction.nao_foi_possivel_listar_os_grupos_agora_confirme_a_conexao_d'),
+        retry: () => loadExistingGroups(),
+      });
     }
     setExistingGroupSelectionCopy(GrupizoI18n.t('campaigns.detail.interaction.a_lista_de_grupos_esta_indisponivel_no_momento'));
   }
@@ -2807,20 +2806,17 @@ const loadExistingCommunities = async () => {
   if (!endpoint) return;
   availableExistingCommunities = [];
   selectedExistingCommunityIds = new Set();
-  if (existingCommunityList instanceof HTMLElement) {
-    const loading = document.createElement('p');
-    loading.className = 'existing-group-empty is-loading';
-    loading.textContent = GrupizoI18n.t('campaigns.detail.interaction.consultando_as_comunidades_disponiveis_no_whatsapp');
-    existingCommunityList.replaceChildren(loading);
-  }
+  const finishCommunitiesLoading = existingCommunityList instanceof HTMLElement
+    ? GrupizoFeedback.skeleton(existingCommunityList, { rows: 4, label: GrupizoI18n.t('campaigns.detail.interaction.consultando_as_comunidades_disponiveis_no_whatsapp') })
+    : () => {};
   setExistingCommunitySelectionCopy(GrupizoI18n.t('campaigns.detail.interface.carregando_as_comunidades_do_whatsapp'));
   if (existingCommunityNext instanceof HTMLButtonElement) existingCommunityNext.disabled = true;
   if (existingCommunitySelectAll instanceof HTMLButtonElement) existingCommunitySelectAll.disabled = true;
   if (existingCommunityClearAll instanceof HTMLButtonElement) existingCommunityClearAll.disabled = true;
   try {
-    const response = await fetch(endpoint, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    const result = response.ok ? await response.json() : null;
-    if (!response.ok || !Array.isArray(result?.communities)) throw new Error('communities_unavailable');
+    const result = await GrupizoFeedback.json(endpoint, { timeout: 30000 });
+    if (!Array.isArray(result?.communities)) throw new Error('communities_unavailable');
+    finishCommunitiesLoading();
     availableExistingCommunities = result.communities
       .filter((community) => typeof community?.communityId === 'string' && typeof community?.name === 'string')
       .map((community) => ({
@@ -2831,12 +2827,14 @@ const loadExistingCommunities = async () => {
           : 0,
       }));
     renderExistingCommunities();
-  } catch {
+  } catch (error) {
+    finishCommunitiesLoading();
     if (existingCommunityList instanceof HTMLElement) {
-      const error = document.createElement('p');
-      error.className = 'existing-group-empty is-error';
-      error.textContent = GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_listar_as_comunidades_agora_confirme_a_cone');
-      existingCommunityList.replaceChildren(error);
+      GrupizoFeedback.state(existingCommunityList, {
+        type: 'error',
+        message: campaignLoadErrorMessage(error, 'campaigns.detail.interaction.nao_foi_possivel_listar_as_comunidades_agora_confirme_a_cone'),
+        retry: () => loadExistingCommunities(),
+      });
     }
     setExistingCommunitySelectionCopy(GrupizoI18n.t('campaigns.detail.interaction.a_lista_de_comunidades_esta_indisponivel_no_momento'));
     if (existingCommunitySelectAll instanceof HTMLButtonElement) existingCommunitySelectAll.disabled = true;
@@ -3008,8 +3006,7 @@ const refreshNumberDistribution = async () => {
     const url = new URL(location.href);
     url.searchParams.delete('number_operation');
     url.searchParams.set('number_distribution_fragment','1');
-    const response = await fetch(url,{headers:{Accept:'text/html'}});
-    if (!response.ok) throw Error('refresh');
+    const response = await GrupizoFeedback.request(url.toString(),{headers:{Accept:'text/html'}});
     const fresh = new DOMParser().parseFromString(await response.text(),'text/html');
     const freshForm = fresh.querySelector('[data-campaign-whatsapp-weights]');
     const freshChoices = fresh.querySelector('.campaign-whatsapp-choices');
@@ -3066,6 +3063,8 @@ campaignWhatsappAddForm?.addEventListener('submit', async event => {
   const payload = new FormData(campaignWhatsappAddForm);
   payload.set('response_format','json');
   try {
+    // fetch direto, sem o prazo de GrupizoFeedback.request: abortar este POST deixaria um pedido talvez já gravado
+    // no servidor marcado como falha. A espera aparece pelo aria-busy do formulário e pelo diálogo de progresso.
     const response = await fetch(location.href,{method:'POST',body:payload,headers:{Accept:'application/json'}});
     const result = await response.json();
     if (!response.ok || !/^[a-f0-9]{48}$/.test(result.operation?.approval_id || '')) throw Error(GrupizoI18n.t('campaigns.number_distribution.add_error'));
@@ -3177,9 +3176,7 @@ const startNumberProgress = (numberOperation) => {
     try {
       const url = new URL(cleanUrl);
       url.searchParams.set('number_operation_status',numberOperation);
-      const response = await fetch(url,{headers:{Accept:'application/json'}});
-      if (!response.ok) throw Error('status');
-      const result = await response.json();
+      const result = await GrupizoFeedback.json(url.toString(), { timeout: 15000 });
       const total = Number(result.target_count), confirmed = Number(result.confirmed_count);
       if (!Number.isInteger(total) || !Number.isInteger(confirmed) || confirmed < 0 || confirmed > total) throw Error('progress');
       const complete = result.status === 'completed';
@@ -3420,19 +3417,18 @@ if (engagementDialog instanceof HTMLDialogElement) {
   });
   tagButton?.addEventListener('click', async () => {
     if (!(tagButton instanceof HTMLButtonElement) || !(tagSelect instanceof HTMLSelectElement) || selected.size === 0 || tagSelect.value === '') return;
-    tagButton.disabled = true; tagButton.textContent = GrupizoI18n.t('campaigns.detail.interaction.aplicando');
     try {
-      const response = await fetch(engagementDialog.dataset.engagementUrl, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ csrf_token: engagementDialog.dataset.engagementCsrf, tag_id: Number(tagSelect.value), member_ids: [...selected] }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_aplicar_a_tag'));
-      tagButton.textContent = GrupizoI18n.t(Number(result.tagged) === 1 ? 'campaigns.detail.interaction.tagged_contacts.one' : 'campaigns.detail.interaction.tagged_contacts.other', { count: result.tagged });
-      setTimeout(() => { tagButton.textContent = GrupizoI18n.t('campaigns.detail.interface.aplicar_tag'); updateSelection(); }, 1_800);
+      const result = await GrupizoFeedback.busy(tagButton, () => GrupizoFeedback.json(engagementDialog.dataset.engagementUrl, {
+        method: 'POST',
+        json: { csrf_token: engagementDialog.dataset.engagementCsrf, tag_id: Number(tagSelect.value), member_ids: [...selected] },
+      }));
+      GrupizoToast.show('success', GrupizoI18n.t(Number(result?.tagged) === 1 ? 'campaigns.detail.interaction.tagged_contacts.one' : 'campaigns.detail.interaction.tagged_contacts.other', { count: result?.tagged }));
     } catch (error) {
-      tagButton.textContent = error instanceof Error ? error.message : GrupizoI18n.t('campaigns.detail.interaction.falha_ao_aplicar');
-      setTimeout(() => { tagButton.textContent = GrupizoI18n.t('campaigns.detail.interface.aplicar_tag'); updateSelection(); }, 2_500);
+      GrupizoToast.show('error', error instanceof GrupizoFeedback.RequestError && error.kind === 'http'
+        ? (typeof error.payload?.message === 'string' ? error.payload.message : GrupizoI18n.t('campaigns.detail.interaction.nao_foi_possivel_aplicar_a_tag'))
+        : GrupizoFeedback.messageFor(error));
+    } finally {
+      updateSelection();
     }
   });
 }

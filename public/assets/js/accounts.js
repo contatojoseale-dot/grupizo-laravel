@@ -140,10 +140,8 @@ const fetchWhatsAppConnection = (connectionId) => {
   const pendingRequest = whatsappConnectionRequests.get(normalizedConnectionId);
   if (pendingRequest) return pendingRequest;
 
-  const request = fetch(`${document.querySelector('[data-connection-status-endpoint]')?.dataset.connectionStatusEndpoint || '/numbers/connection-status'}?connection=${encodeURIComponent(normalizedConnectionId)}`, { credentials: 'same-origin', cache: 'no-store' })
-    .then(async (response) => {
-      const connection = await response.json();
-      if (!response.ok) throw new Error('Unable to load WhatsApp connection.');
+  const request = GrupizoFeedback.json(`${document.querySelector('[data-connection-status-endpoint]')?.dataset.connectionStatusEndpoint || '/numbers/connection-status'}?connection=${encodeURIComponent(normalizedConnectionId)}`, { cache: 'no-store' })
+    .then((connection) => {
       whatsappConnectionSnapshots.set(normalizedConnectionId, connection);
       return connection;
     })
@@ -494,17 +492,22 @@ if (statusPanel) {
     if (status === 'connected' || status === 'disconnected') window.clearInterval(timer);
   };
 
+  // Uma consulta por vez: com o conector lento, o intervalo de 3 s não empilha requisições.
+  let checking = false;
   const checkStatus = async () => {
+    if (checking) return;
+    checking = true;
     try {
-      const response = await fetch(statusPanel.dataset.statusUrl, { credentials: 'same-origin', cache: 'no-store' });
-      const connection = await response.json();
-      if (response.ok && connection.status === 'connected') {
+      const connection = await GrupizoFeedback.json(statusPanel.dataset.statusUrl, { cache: 'no-store', timeout: 10000 });
+      if (connection.status === 'connected') {
         finishConnectionFlow();
         return;
       }
-      render(response.ok ? connection : { status: 'unavailable' });
+      render(connection);
     } catch {
       render({ status: 'unavailable' });
+    } finally {
+      checking = false;
     }
   };
 
