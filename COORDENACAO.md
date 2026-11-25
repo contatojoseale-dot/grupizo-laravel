@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code | 2026-11-25 16:20 | `claude/admiring-galileo-gxz1s2` | `bootstrap/app.php`, `config/trustedproxy.php` | Login que trava e menu que não navega na VPS: redirecionamentos saem em `http://` atrás do Caddy/Cloudflare |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
