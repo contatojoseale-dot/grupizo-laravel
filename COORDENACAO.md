@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code (`admiring-galileo`) | 2026-11-25 02:11 | `claude/admiring-galileo-gxz1s2` | Textos e visual do painel: `lang/*/`, `resources/views/`, `public/assets/css/` (só texto, enfeites e acabamento; sem lógica) | Limpar textos e enfeites com cara de IA e revisar o acabamento visual, a pedido da pessoa (skills unslop-ui e copywriting) |
 
 ## Perguntas abertas
 
