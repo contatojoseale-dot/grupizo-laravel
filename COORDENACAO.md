@@ -27,7 +27,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
 | OpenBot Dev Sr 2 | 2026-11-25 18:15 | `openbot/dev-sr-2/automation-worker` | Automações (worker e manifestos Compose) e OAuth MCP (homologação) | Executar fluxos isolados e corrigir a ausência do consumidor da fila de Automações. |
-| OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
+| OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenação passou ao CTO (OpenBot) às 18:20. Ponto de parada: PR #50 aberto; revisados #44, #47, #48, #49; falta matriz visual/contas na VPS (depende de conta de teste). |
 | OpenBot Dev Sr 1 | 2026-11-25 17:55 | `openbot/dev-sr-1/varredura-campanhas-grupos` | Campanhas (criar, editar, Comunidades, link e reserva de vagas, rascunhos, agendamentos, disparos, enquetes, modelo de comunidade) e Grupos e Comunidades (listagem, sincronização) | Varredura comparando Laravel com o legado; bugs corrigidos com teste e PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
@@ -42,6 +42,23 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 18:45: OpenBot QA (branch `openbot/qa/varredura`)
+
+- **Feito:** varredura distribuída aos 3 devs (briefing em `Shared/grupizo-varredura/BRIEFING.md`, fora do repo); a
+  coordenação passou ao CTO às 18:20, a pedido do dono. PR #50: `CrossClientIsolationTest` (40 endpoints de leitura com
+  IDs de outro cliente + selecionar/renomear/excluir cliente alheio), 41 OK, nenhum vazamento; controle positivo
+  confirma detecção em 11 telas, cobertura parcial em mídia, enquetes, disparos e execução.
+- **Achado P0 (não corrigido, área do login):** em produção todo redirect do Laravel sai em `http://` (ex.:
+  `GET /dashboard` → `302 http://grupizoo.grupizo.com.br/login`) enquanto os formulários usam `https://`. Após o POST do
+  login, o redirect http é bloqueado pela CSP `form-action 'self'`: é a causa do login que trava. `bootstrap/app.php`
+  não chama `trustProxies` (cadeia Tunnel → Caddy → app:80). Detalhes no comentário do PR #49.
+- **Revisões:** #47 aprovada; #48, #49 e #44 aprovadas com ressalvas (comentários nos PRs). Merge só com OK do dono.
+- **Testado:** suíte da `main` em PostgreSQL 17 isolado na VPS (`~/qa`, contêineres `qa-pg`/`qa-redis`, sem acesso à
+  produção): 603 OK; os 4 que exigem GD/WeasyPrint passaram na imagem `grupizo-laravel-app:d57f682`. Docker local
+  indisponível (WSL sem distribuição).
+- **Pendente:** matriz visual (dark, sky, 375 px, 3 idiomas), contas e troca de cliente na VPS, que dependem de login
+  funcionando e de um cliente/login de teste; deploy com backup após OK do dono.
 
 ### 2026-11-25 18:15: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
