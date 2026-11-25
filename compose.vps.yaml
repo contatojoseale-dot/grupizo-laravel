@@ -203,11 +203,11 @@ services:
       WHATSAPP_CONNECTOR_PORT: 3333
       WHATSAPP_AUTH_DIR: ../storage/whatsapp-auth
       WHATSAPP_APP_STORAGE_ROOT: /app/storage
-      WHATSAPP_CONNECTOR_CALLBACK_URL: http://app/api/whatsapp/broadcast-status
-      WHATSAPP_CONNECTOR_DISPATCH_GUARD_URL: http://app/api/mcp/schedule-dispatch-guard
-      WHATSAPP_CONNECTOR_MEMBER_EVENT_CALLBACK_URL: http://app/api/whatsapp/community-member-event
-      WHATSAPP_CONNECTOR_POLL_RESPONSE_CALLBACK_URL: http://app/api/whatsapp/poll-response
-      WHATSAPP_CONNECTOR_ENGAGEMENT_EVENT_CALLBACK_URL: http://app/api/whatsapp/engagement-event
+      WHATSAPP_CONNECTOR_CALLBACK_URL: http://app/api/whatsapp-broadcast-status.php
+      WHATSAPP_CONNECTOR_DISPATCH_GUARD_URL: http://app/api/mcp-schedule-dispatch-guard.php
+      WHATSAPP_CONNECTOR_MEMBER_EVENT_CALLBACK_URL: http://app/api/whatsapp-community-member-event.php
+      WHATSAPP_CONNECTOR_POLL_RESPONSE_CALLBACK_URL: http://app/api/whatsapp-poll-response.php
+      WHATSAPP_CONNECTOR_ENGAGEMENT_EVENT_CALLBACK_URL: http://app/api/whatsapp-engagement-event.php
       WHATSAPP_CONNECTOR_WORKER_API_URL: http://app/api/worker
       WHATSAPP_REQUIRE_REDIS_LOCKS: "true"
       EXPERIMENTAL_DISABLE_COMMUNITY_REPLIES: "true"
