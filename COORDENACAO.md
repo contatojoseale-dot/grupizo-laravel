@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| OpenBot Dev Sr 2 | 2026-11-25 17:55 | `openbot/dev-sr-2/varredura` | Números, WhatsApp, Workers, Automações e MCP | Conferir paridade com o legado e corrigir regressões em PRs pequenos. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
 | OpenBot Dev Sr 1 | 2026-11-25 17:55 | `openbot/dev-sr-1/varredura-campanhas-grupos` | Campanhas (criar, editar, Comunidades, link e reserva de vagas, rascunhos, agendamentos, disparos, enquetes, modelo de comunidade) e Grupos e Comunidades (listagem, sincronização) | Varredura comparando Laravel com o legado; bugs corrigidos com teste e PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
@@ -42,6 +41,15 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-25 18:08: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/varredura`)
+
+- Corrigida a localização de mensagens da transmissão e do teste de webhook de Automações no PR #47 (`8ab0da6`).
+- Quatro casos falharam antes da correção. Os seis de regressão e a paridade de idioma passaram depois.
+- CI do PR verde: 613 testes, 4.849 asserções, 71,63% de cobertura, Larastan e PSR-12 aprovados. Conector também aprovado.
+- Navegador local: cinco telas no desktop e a 375 px, dark/sky e títulos nos três idiomas. Cadastro de número e pasta, QR simulado, renovação e recuperação de indisponibilidade conferidos.
+- VPS em leitura: app e conector saudáveis, workers ativos e contagem de erros do Laravel permaneceu em 1.
+- Pendente para homologação do QA: pareamento real com número de teste, worker externo, execução ponta a ponta e OAuth com cliente de IA. Relatório em `achados-dev-sr-2.md` da pasta compartilhada da varredura.
 
 ### 2026-11-25 15:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
