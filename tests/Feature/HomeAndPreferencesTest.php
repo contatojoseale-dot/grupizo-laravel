@@ -46,6 +46,19 @@ final class HomeAndPreferencesTest extends TestCase
         $response->assertSee('/assets/css/components/dashboard-shell.css?v=', false);
     }
 
+    public function testDashboardCardsLinkToTheirPages(): void
+    {
+        // Os cartões apontavam para "#"; no sistema atual levam a Números, Campanhas e Automações.
+        $user = User::factory()->create(['locale' => 'pt-BR']);
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('class="roadmap-card" href="' . route('numbers.index') . '"', false)
+            ->assertSee('class="roadmap-card" href="' . route('campaigns.index') . '"', false)
+            ->assertSee('class="roadmap-card" href="' . route('automations.index') . '"', false)
+            ->assertDontSee('class="roadmap-card" href="#"', false);
+    }
+
     public function testLoginPageHonoursBrowserAcceptLanguageForGuests(): void
     {
         $defaultPt = $this->withHeaders(['Accept-Language' => ''])->get('/login');
