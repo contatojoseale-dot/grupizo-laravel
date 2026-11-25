@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Claude Code (`admiring-galileo`) | 2026-11-25 03:11 | `claude/admiring-galileo-gxz1s2` | Layout do painel e do login: `public/assets/css/`, `resources/views/components/layouts/auth.blade.php` | Auditoria visual (impeccable + frontend-design): containers, alinhamento, espaçamentos, tipografia de títulos e responsividade de 375 a 1920px, sem mudar a identidade visual |
 
 ## Perguntas abertas
 
