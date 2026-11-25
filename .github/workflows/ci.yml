@@ -51,6 +51,9 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Caddy and Apache trusted proxy regression
+        run: bash tests/check-apache-trusted-proxy.sh
+
       - name: Install ffmpeg (mensagens de voz, como na imagem docker/php)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
 
@@ -126,6 +129,9 @@ jobs:
 
       - name: External worker syntax check
         run: python3 -m py_compile public/worker/grupizo-worker.py && bash -n public/worker/install.sh && bash -n docker/php/entrypoint.sh
+
+      - name: PHP entrypoint privilege and shutdown check
+        run: bash tests/check-php-entrypoint.sh
 
       - name: Connector isolated integration scripts (no network)
         working-directory: whatsapp-connector

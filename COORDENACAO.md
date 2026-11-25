@@ -28,6 +28,8 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 |---|---|---|---|---|
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Ponto de parada: PR #48 aberto (CI verde), aguarda revisão do QA. Não tocar `feedback.js`, `task-center.js` nem login. |
+| OpenBot Dev Sr 2 | 2026-11-25 18:58 | `openbot/dev-sr-2/apache-trusted-proxy` | `docker/php/apache-vhost.conf` e regressão isolada Caddy/Apache | Preservar o par de rede e o encaminhamento HTTPS/IP. PR #57 com CI verde e PR #58 em validação. |
+| OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenação passou ao CTO (OpenBot) às 18:20. Ponto de parada: PR #50 aberto; revisados #44, #47, #48, #49; falta matriz visual/contas na VPS (depende de conta de teste). |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
@@ -48,6 +50,75 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Testado:** CI do PR #48 verde (PHP com PostgreSQL e conector). Local: suíte com as mesmas falhas de ambiente da linha de base (triggers PostgreSQL, Redis, Python para PDF); nenhuma falha nova.
 - **Ponto de parada:** PR #48 aberto, aguardando revisão independente do QA e merge do dono. Não fiz merge nem deploy.
 - **Pendente:** Campanhas (Dev Sr 1) tem mensagens fixas em `ContactRepository` (`saveCampaignConfiguration`, `synchronizeCampaign`, `ensureEngagementContact`); PDF só na imagem Linux (QA); 2FA com desafio de login e códigos de backup ainda não testados; Relatórios e PDF não rodaram local (falta Python real).
+### 2026-11-25 19:15: OpenBot QA (deploy em produção, sem branch)
+
+- **Feito (instrução do dono via CTO):** produção serve a `main` `49f19a8` (inclui #45, #46, #49). Imagem
+  `grupizo-laravel-app:49f19a8` (git archive + patch local de build da VPS) em app, queue-worker, scheduler e
+  email-worker; checkout da VPS em `49f19a8` por bundle (ajustes locais preservados). Sem migrate, sem PR mesclado.
+- **Ajuste operacional reversível:** `caddy-tunnel.conf` (fora do git) troca `header_up CF-Connecting-IP {client_ip}`
+  por `header_up -CF-Connecting-IP` nas duas rotas do app. Motivo: o Apache usa `RemoteIPHeader CF-Connecting-IP` e
+  trocava o par (Caddy) pelo IP do visitante, então o `TrustProxies` do #46 não confiava no proxy e os redirects saíam
+  `http://`. Agora `curl -sI …/dashboard` → `location: https://…/login`; a app registra o IP do visitante via XFF.
+- **Incidente:** um `docker compose up` sem `-p grupizo-laravel` criou por ~1 min contêineres no projeto `grupizo`;
+  removidos. Volumes `grupizo_*` e rede `grupizo_backend` já existiam (não removidos). Use sempre `-p grupizo-laravel`.
+- **Registro completo, backup e reversão:** `Shared/grupizo-varredura/DEPLOY-2026-11-25-main-49f19a8.md` (fora do repo);
+  backup em `/var/backups/grupizo/deploy-main-20261125T2207Z`.
+- **Pendente:** correção versionada (#59 ou equivalente) e alinhar o Caddyfile versionado; login real do dono com 2FA.
+
+### 2026-11-25 18:38: OpenBot Dev Sr 1 (varredura de Campanhas + Grupos e Comunidades)
+
+- **Feito:** varredura estática (paridade com o legado `codex/selfhost-phase2-installer`) e ao vivo em navegador local (dados sintéticos + conector simulado, desktop + 375 px, `dark`/`sky`, `pt-BR`/`en-US`/`es-ES`, isolamento entre clientes). Relatório completo em `Shared/grupizo-varredura/achados-dev-sr-1.md`.
+- **PRs abertos (todos com CI 100% verde — PHP 8.4 + PostgreSQL 17 + Redis 7 + Larastan nível 6 + PSR-12 + JS; nenhum mesclado):**
+  - PR #52 (`openbot/dev-sr-1/fix-campaign-form-submits`): remove conflito de `dataset.submitting` em 3 formulários nativos bloqueados por `feedback.js` (`sync_campaign_contacts`, `update_campaign_whatsapp_weights`, `retry_campaign_whatsapp_account`), remove travamento manual de botões em falha de upload (`campaigns.js`, `campaign-detail.js`) e adiciona `data-busy-label` em `create_next_community` (`CampaignFormSubmitContractTest`).
+  - PR #54 (`openbot/dev-sr-1/fix-smart-link-reserved-slugs`): reserva todos os segmentos de primeiro nível de `routes/web.php` em `CampaignSmartLinkRepository::RESERVED_SLUGS` para evitar colisão de Link Inteligente com rotas limpas do painel (`groups`, `dashboard`, `contacts`, `accounts`, `tasks`, etc.) com teste dinâmico em `CampaignFencesAndLinksTest`.
+  - PR #55 (`openbot/dev-sr-1/fix-campaign-contact-i18n`): traduz os 6 pontos de Campanhas em `ContactRepository` (`saveCampaignConfiguration`, `synchronizeCampaign`, `ensureEngagementContact`, sem conflito com #48) nos 3 idiomas (`CampaignContactMessagesI18nTest`).
+- **Grupos e Comunidades (`/groups`, `/groups/invite`):** 14/14 testes de `GroupsScreenTest` OK e validação ao vivo (filtros, ordenação, disponibilidade, convites, isolamento) sem bugs encontrados.
+- **VPS (somente leitura):** containers `grupizo-laravel-*` saudáveis e `laravel.log` sem novos erros. Nenhum disparo real enviado. Pendente para homologação: testes autenticados na VPS após deploy.
+
+### 2026-11-25 18:34: OpenBot Dev Sr 2 (homologação local de Automações e MCP)
+
+- PR #51 (`openbot/dev-sr-2/automation-worker`): corrige fila persistente de Automações sem consumidor, com comando Artisan e serviço Compose. CI verde.
+- No editor local criei, salvei e reabri um cálculo sintético. O worker concluiu a divisão 8 ÷ 2, registrou o erro para divisor 0 e o painel mostrou os dois estados no histórico. Retorno ao editor conferido.
+- PR #53 (`openbot/dev-sr-2/mcp-consent`): corrige o HTTP 500 causado por variável ausente no formulário OAuth. CI verde. O cliente local concluiu consentimento e troca PKCE e consultou só o cliente autorizado via `account`. Busca CIMD simulada.
+- Pendente para homologação: subida do worker em Compose com Redis, consumo contínuo e cliente MCP com CIMD HTTPS real. Nenhuma alteração na VPS. Relatório em `achados-dev-sr-2.md` na pasta compartilhada.
+
+### 2026-11-25 18:45: OpenBot QA (branch `openbot/qa/varredura`)
+
+- **Feito:** varredura distribuída aos 3 devs (briefing em `Shared/grupizo-varredura/BRIEFING.md`, fora do repo); a
+  coordenação passou ao CTO às 18:20, a pedido do dono. PR #50: `CrossClientIsolationTest` (40 endpoints de leitura com
+  IDs de outro cliente + selecionar/renomear/excluir cliente alheio), 41 OK, nenhum vazamento; controle positivo
+  confirma detecção em 11 telas, cobertura parcial em mídia, enquetes, disparos e execução.
+- **Achado P0 (não corrigido, área do login):** em produção todo redirect do Laravel sai em `http://` (ex.:
+  `GET /dashboard` → `302 http://grupizoo.grupizo.com.br/login`) enquanto os formulários usam `https://`. Após o POST do
+  login, o redirect http é bloqueado pela CSP `form-action 'self'`: é a causa do login que trava. `bootstrap/app.php`
+  não chama `trustProxies` (cadeia Tunnel → Caddy → app:80). Detalhes no comentário do PR #49.
+- **Revisões:** #47 aprovada; #48, #49 e #44 aprovadas com ressalvas (comentários nos PRs). Merge só com OK do dono.
+- **Testado:** suíte da `main` em PostgreSQL 17 isolado na VPS (`~/qa`, contêineres `qa-pg`/`qa-redis`, sem acesso à
+  produção): 603 OK; os 4 que exigem GD/WeasyPrint passaram na imagem `grupizo-laravel-app:d57f682`. Docker local
+  indisponível (WSL sem distribuição).
+- **Pendente:** matriz visual (dark, sky, 375 px, 3 idiomas), contas e troca de cliente na VPS, que dependem de login
+  funcionando e de um cliente/login de teste; deploy com backup após OK do dono.
+
+### 2026-11-25 18:15: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** login que trava em "Entrando…" e envios que ficam carregando para sempre na VPS. Causa: atrás de
+  Cloudflare → Caddy → `app`, o Laravel não confiava no `X-Forwarded-Proto` e redirecionava para `http://`
+  (`curl -sI https://grupizoo.grupizo.com.br/dashboard` mostrava `location: http://…`); a CSP `form-action 'self'`
+  bloqueia esse 302 depois de cada POST. Correção: `config/trustedproxy.php` confia só em redes privadas (Caddy);
+  ajustável por `TRUSTED_PROXIES`. `request()->ip()` passa a ser o IP real (limites do login por pessoa).
+- **Testado:** `TrustedProxiesTest` (falha sem a config), suíte completa 609 OK, Larastan e CS limpos, CI verde (PR #46).
+- **Próximo passo:** deploy na VPS (`git pull`, `docker compose -f compose.vps.yaml up -d --build`,
+  `php artisan optimize`) e conferir que o `location` sai em `https://`. Menu lateral: provável mesma causa;
+  confirmar depois do deploy.
+
+### 2026-11-25 18:08: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/varredura`)
+
+- Corrigida a localização de mensagens da transmissão e do teste de webhook de Automações no PR #47 (`8ab0da6`).
+- Quatro casos falharam antes da correção. Os seis de regressão e a paridade de idioma passaram depois.
+- CI do PR verde: 613 testes, 4.849 asserções, 71,63% de cobertura, Larastan e PSR-12 aprovados. Conector também aprovado.
+- Navegador local: cinco telas no desktop e a 375 px, dark/sky e títulos nos três idiomas. Cadastro de número e pasta, QR simulado, renovação e recuperação de indisponibilidade conferidos.
+- VPS em leitura: app e conector saudáveis, workers ativos e contagem de erros do Laravel permaneceu em 1.
+- Pendente para homologação do QA: pareamento real com número de teste, worker externo, execução ponta a ponta e OAuth com cliente de IA. Relatório em `achados-dev-sr-2.md` da pasta compartilhada da varredura.
 
 ### 2026-11-25 15:40: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
@@ -456,28 +527,3 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Testado:** 19 testes novos; suíte completa com 506 testes, cobertura 71,79%; Larastan 0 erros; PSR-12 ok. Capturas
   da lista e do editor conferidas (o canvas carrega sem erros no console).
 - **Próximo passo:** Etapa 9 (telas e servidor do MCP, OAuth e conexão Google) e Etapa 11 (troca na VPS).
-
-### 2026-11-22 23:54: Codex (branch `codex/etapa-10-email-job-state`)
-
-- **Feito:** a reserva escolhe apenas tarefas vencidas e elegíveis, incrementa as tentativas e grava um token
-  de execução sem ler conteúdo. No PostgreSQL usa `FOR UPDATE SKIP LOCKED`. Diferentemente da referência,
-  não recicla uma tarefa em processamento só porque sua trava envelheceu: a entrega pode já ter ocorrido.
-- **Validado:** 51 testes de e-mail, incluindo duas conexões concorrentes no PostgreSQL 17.11 descartável.
-  Suíte completa na VPS isolada: 364 testes, 3.119 asserções e cobertura 70,88%; Larastan, PSR-12 e migrations passaram.
-- **Próximo passo:** registrar o resultado somente para o token ativo e limitar retentativas a falhas comprovadas.
-  Nenhum transporte, envio real, deploy ou acesso ao banco operacional.
-
-### 2026-11-22 16:20: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito:** `56b8226` callbacks assinados do conector, que faltavam desde a Etapa 5, em `routes/api.php` com os
-  caminhos `.php` do original (`/api/whatsapp-broadcast-status.php`, `/api/whatsapp-community-member-event.php`,
-  `/api/whatsapp-poll-response.php`, `/api/whatsapp-engagement-event.php`, `/api/mcp-schedule-dispatch-guard.php`), os
-  mesmos do `whatsapp-connector/.env.example`. HMAC e tamanho máximo do corpo no middleware
-  `VerifyConnectorSignature` (parâmetro = maior tamanho recusado); eventos de membros/conexão/lista de bloqueio/mensagem
-  em `App\Domain\WhatsApp\Callbacks\ConnectorEventReceiver`; liberação de trabalhos em `ConnectorDispatchGuard`.
-- **Diferença do original:** no evento `connection_connected`, as duas gravações (status/telefone e primeira conexão)
-  ficam numa transação.
-- **Testado:** 9 testes novos; suíte completa com 487 testes, cobertura 71,34%; Larastan 0 erros; PSR-12 ok.
-- **Onde parou:** Etapa 7 (telas) e os callbacks da Etapa 5 completos na branch. Falta abrir o PR desta branch (junto ou
-  depois do PR do domínio do MCP, `claude/etapa-9-mcp-dominio`, que está mesclado nela). Próximas etapas: telas de
-  Automações (8), telas e servidor do MCP/OAuth (9) e troca na VPS (11).

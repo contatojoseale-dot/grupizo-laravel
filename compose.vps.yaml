@@ -11,6 +11,7 @@ x-app-base: &app-base
     context: .
     dockerfile: docker/php/Dockerfile
   image: grupizo-app:local
+  stop_signal: SIGTERM
   env_file: .env
   environment:
     DB_CONNECTION: pgsql
@@ -117,6 +118,7 @@ services:
 
   app:
     <<: *app-base
+    stop_signal: SIGWINCH
     restart: unless-stopped
     expose: ["80"]
     depends_on:
@@ -170,6 +172,23 @@ services:
     cpus: 0.25
     pids_limit: 64
 
+  automation-worker:
+    <<: *app-base
+    command: ["php", "artisan", "grupizo:automation-worker"]
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 90s
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 128
+
   scheduler:
     <<: *app-base
     command: ["php", "artisan", "schedule:work"]
@@ -203,11 +222,11 @@ services:
       WHATSAPP_CONNECTOR_PORT: 3333
       WHATSAPP_AUTH_DIR: ../storage/whatsapp-auth
       WHATSAPP_APP_STORAGE_ROOT: /app/storage
-      WHATSAPP_CONNECTOR_CALLBACK_URL: http://app/api/whatsapp/broadcast-status
-      WHATSAPP_CONNECTOR_DISPATCH_GUARD_URL: http://app/api/mcp/schedule-dispatch-guard
-      WHATSAPP_CONNECTOR_MEMBER_EVENT_CALLBACK_URL: http://app/api/whatsapp/community-member-event
-      WHATSAPP_CONNECTOR_POLL_RESPONSE_CALLBACK_URL: http://app/api/whatsapp/poll-response
-      WHATSAPP_CONNECTOR_ENGAGEMENT_EVENT_CALLBACK_URL: http://app/api/whatsapp/engagement-event
+      WHATSAPP_CONNECTOR_CALLBACK_URL: http://app/api/whatsapp-broadcast-status.php
+      WHATSAPP_CONNECTOR_DISPATCH_GUARD_URL: http://app/api/mcp-schedule-dispatch-guard.php
+      WHATSAPP_CONNECTOR_MEMBER_EVENT_CALLBACK_URL: http://app/api/whatsapp-community-member-event.php
+      WHATSAPP_CONNECTOR_POLL_RESPONSE_CALLBACK_URL: http://app/api/whatsapp-poll-response.php
+      WHATSAPP_CONNECTOR_ENGAGEMENT_EVENT_CALLBACK_URL: http://app/api/whatsapp-engagement-event.php
       WHATSAPP_CONNECTOR_WORKER_API_URL: http://app/api/worker
       WHATSAPP_REQUIRE_REDIS_LOCKS: "true"
       EXPERIMENTAL_DISABLE_COMMUNITY_REPLIES: "true"

@@ -49,7 +49,9 @@ if [ "${1:-}" = "apache2-foreground" ]; then
 fi
 
 if [ "${1:-}" = "php" ] || [ "${1:-}" = "sh" ]; then
-    exec su -s /bin/sh www-data -c 'exec "$@"' -- sh "$@"
+    # Replace the privilege-switching process so PHP or sh receives the container stop signal.
+    export HOME=/var/www SHELL=/bin/sh USER=www-data LOGNAME=www-data
+    exec setpriv --reuid=www-data --regid=www-data --init-groups -- "$@"
 fi
 
 exec "$@"

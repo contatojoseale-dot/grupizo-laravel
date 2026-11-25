@@ -5,3 +5,8 @@ node_modules
 .codex
 .impeccable
 .playwright-mcp
+# O Dockerfile PHP copia o contexto inteiro; não embuta dados da instalação.
+.env
+.env.*
+!.env.example
+.git
