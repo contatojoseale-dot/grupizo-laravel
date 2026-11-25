@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "skills": {
+    "code-migration": {
+      "source": "kucherenko/jscpd",
+      "commit": "28d2236026990badcabbd3ae3f73171b78cf77b1",
+      "sourceType": "github",
+      "skillPath": "skills/code-migration/SKILL.md",
+      "computedHash": "b1176192c833febb1d27833a5996a1bcf78a65fcabed13b13d3ec905f0507a4f",
+      "installMode": "copy"
+    },
+    "codebase-refactoring": {
+      "source": "kucherenko/jscpd",
+      "commit": "28d2236026990badcabbd3ae3f73171b78cf77b1",
+      "sourceType": "github",
+      "skillPath": "skills/codebase-refactoring/SKILL.md",
+      "computedHash": "0bfd3743d1ff0bd1c38172e7c218375e62dfda992f4093762406d72b76423e50",
+      "installMode": "copy"
+    },
+    "compare-codebases": {
+      "source": "kucherenko/jscpd",
+      "commit": "28d2236026990badcabbd3ae3f73171b78cf77b1",
+      "sourceType": "github",
+      "skillPath": "skills/compare-codebases/SKILL.md",
+      "computedHash": "caa5b7347e2428be14a7f565a1fc0a5bcb6154f6532d92807707dfc414b3fd78",
+      "installMode": "copy"
+    },
+    "dry-refactoring": {
+      "source": "kucherenko/jscpd",
+      "commit": "28d2236026990badcabbd3ae3f73171b78cf77b1",
+      "sourceType": "github",
+      "skillPath": "skills/dry-refactoring/SKILL.md",
+      "computedHash": "a1271fcaf6f275edf3b71f06371efe0ce346c44d1095114b311d66e6a9ed3d82",
+      "installMode": "copy"
+    },
+    "jscpd": {
+      "source": "kucherenko/jscpd",
+      "commit": "28d2236026990badcabbd3ae3f73171b78cf77b1",
+      "sourceType": "github",
+      "skillPath": "skills/jscpd/SKILL.md",
+      "computedHash": "46dbc92df0df5530300cc2cb0cfc17aa94aea4d1f1a287d1b4db43909817a913",
+      "installMode": "copy"
+    },
+    "laravel-specialist": {
+      "source": "jeffallan/claude-skills",
+      "commit": "d98d06edb54c25cfb94017c0ef830342a34a43ba",
+      "sourceType": "github",
+      "skillPath": "plugin/skills/laravel-specialist/SKILL.md",
+      "computedHash": "576cc242c75c0b66f95de5843e96884ad6952e7df4d3e64a6c30309ba6559588",
+      "installMode": "copy"
+    }
+  }
+}
