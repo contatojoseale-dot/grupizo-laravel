@@ -77,3 +77,28 @@ temporizador simulando progresso.
 2. Subir `queue:work` na VPS para a fase 8, ou deixar CSV e sincronização na requisição por enquanto.
 3. Confirmar: sem Reverb; consulta periódica.
 4. Confirmar: skeleton só em áreas assíncronas, e View Transitions em vez de trocar o miolo por JavaScript.
+
+## 6. Andamento (2026-11-25)
+
+Decisões da pessoa: central de tarefas e página de demonstração aprovadas; fila fica para a troca da VPS; skeleton só
+em áreas assíncronas; consultas periódicas em vez de Reverb.
+
+| Fase | Situação |
+|---|---|
+| 1. Botões com texto contextual | Feita: 104 botões com `data-busy-label`, vocabulário em `common.feedback.actions` |
+| 2. Primitivos | Feita: anel, overlay local, estados vazio/erro/sem conexão, status, toast "processando", spinner 900 ms |
+| 3. Demonstração | Feita: `/dev/feedback` (só local) |
+| 4. Áreas assíncronas | Feita: listas do WhatsApp, contagens, engajamento, convites, editor de automações, status de conexão |
+| 5. Microinterações | Feita: ~350 durações e as curvas nos tokens |
+| 6. Navegação com menu preservado | Testada e revertida (abaixo); fica a faixa de navegação |
+| 7. Central de tarefas | Feita: disparos e enquetes, `GET /tasks`, painel no menu lateral |
+| 8. Filas | Aguardando o worker na VPS |
+| 9. Validação | Feita: matriz no Playwright sem falhas |
+| 10. Documentação e regras | Feita: `feedback-visual.md`, `CLAUDE.md`, `AGENTS.md` |
+
+**View Transitions.** Funcionam numa página mínima no mesmo Chromium. Nas páginas do painel, o `pageswap` da página
+antiga oferece a transição e o `pagereveal` da nova não a recebe, mesmo com a regra `@view-transition` já carregada; o
+descarte gera `InvalidStateError` no console a cada navegação. Foram descartados como causa: cabeçalhos (CSP, COOP,
+CORP, cache, Permissions-Policy), fontes externas, o nome do menu, elementos duplicados e tempo de pintura (~460 ms).
+Bloquear scripts muda o resultado sem padrão estável. Para retomar, comece por uma página do painel reduzida até a
+transição voltar a ser recebida.

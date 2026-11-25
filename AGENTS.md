@@ -66,6 +66,9 @@ o estado na tela, usando os componentes globais descritos em [docs/feedback-visu
 - Duração, easing, tamanhos e cores de feedback vêm dos tokens de `public/assets/css/components/feedback.css`. Não crie
   `@keyframes` de spinner, shimmer ou barra em CSS de página.
 - `prefers-reduced-motion` e ARIA (`aria-busy`, `role="status"`, `role="progressbar"`) em todo indicador novo.
+- Operação longa que roda fora da requisição aparece na central de tarefas (`App\Domain\Tasks\BackgroundTasks`), com o
+  progresso que o backend grava e o mesmo filtro de acesso por cliente.
+- Componente novo de feedback entra no catálogo de `docs/feedback-visual.md` e na página `/dev/feedback` (só local).
 - A tela nova chega com teste de Playwright ou Feature cobrindo carregando, sucesso e erro.
 
 **Testes e qualidade**
