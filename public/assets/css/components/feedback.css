@@ -225,16 +225,6 @@ form[aria-busy="true"] { cursor: progress; }
 }
 .gz-nav-progress.is-active { animation: gz-fade-in var(--motion-fast) var(--feedback-delay) var(--ease-out) forwards; }
 
-/*
- * Troca de página com o menu preservado: View Transitions entre documentos (CSS nativo). A página continua sendo
- * carregada pelo servidor, mas o menu lateral não pisca e o conteúdo troca com um esmaecer curto. Navegadores sem
- * suporte navegam como antes.
- */
-@view-transition { navigation: auto; }
-.sidebar { view-transition-name: gz-sidebar; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--motion-base); animation-timing-function: var(--ease-standard); }
-::view-transition-group(gz-sidebar), ::view-transition-old(gz-sidebar), ::view-transition-new(gz-sidebar) { animation: none; }
-
 /* Estado de sincronização em texto curto: rodando, atualizado ou falhou. */
 .gz-sync { display: inline-flex; align-items: center; gap: 6px; }
 .gz-sync[data-state="running"] .gz-sync__icon { animation: gz-spin var(--motion-spin) linear infinite; }
@@ -255,5 +245,4 @@ form[aria-busy="true"] { cursor: progress; }
   .gz-circular.is-indeterminate > svg, .gz-status[data-state="processing"]::before { animation: none; }
   .gz-circular__value { transition: none; }
   .gz-overlay { opacity: 1; animation: none; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
