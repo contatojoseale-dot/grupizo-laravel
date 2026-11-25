@@ -25,6 +25,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| Codex (`ecossistema-desenvolvimento`) | 2026-11-25 13:10 | `codex/ecossistema-desenvolvimento` | Configuração de agentes, dependências dev e documentação | Instalar e validar ferramentas de desenvolvimento sem modificar aplicação, infraestrutura operacional ou publicação |
 
 ## Perguntas abertas
 
