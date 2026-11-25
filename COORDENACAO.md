@@ -26,6 +26,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| OpenBot Dev Sr 2 | 2026-11-25 18:15 | `openbot/dev-sr-2/automation-worker` | Automações (worker e manifestos Compose) e OAuth MCP (homologação) | Executar fluxos isolados e corrigir a ausência do consumidor da fila de Automações. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
 | OpenBot Dev Sr 1 | 2026-11-25 17:55 | `openbot/dev-sr-1/varredura-campanhas-grupos` | Campanhas (criar, editar, Comunidades, link e reserva de vagas, rascunhos, agendamentos, disparos, enquetes, modelo de comunidade) e Grupos e Comunidades (listagem, sincronização) | Varredura comparando Laravel com o legado; bugs corrigidos com teste e PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Varredura do módulo; bugs em PRs pequenos. Não tocar `feedback.js`, `task-center.js` nem login. |
