@@ -143,7 +143,7 @@ final class CampaignCommunityConfigurationWorkflow
         $pdo = LegacyDb::connection();
         $owns = !$pdo->inTransaction();
         if ($owns) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $campaign = (int)$prepared['snapshot']['campaign_id'];
@@ -155,7 +155,7 @@ final class CampaignCommunityConfigurationWorkflow
                     throw new DomainException('Identidade repetida com parâmetros divergentes.');
                 }
                 if ($owns) {
-                    $pdo->commit();
+                    LegacyDb::commit();
                 }return $this->result($id);
             }
             $current = $this->snapshot($campaign, $user);
@@ -225,11 +225,11 @@ final class CampaignCommunityConfigurationWorkflow
             }
             $this->audit($this->row($id), 'community_configuration_requested');
             if ($owns) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
         } catch (Throwable $error) {
             if ($owns && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $error;
         }
         app(WorkerRuntime::class)->signal('mcp-write', $id);
@@ -352,7 +352,7 @@ final class CampaignCommunityConfigurationWorkflow
             }
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(CampaignOperationalState::class)->requireOperational($pdo, (int)$fresh['campaign_id']);
             app(WelcomeConfigurationGate::class)->lockConnection($pdo, $fresh['snapshot']['connection_id']);
@@ -370,11 +370,11 @@ final class CampaignCommunityConfigurationWorkflow
             $this->audit($row, 'community_configuration_recovery_closed', [
                 'accepted_observations' => $fresh['observations'],'original_result' => 'uncertain',
                 'policy' => 'preserve_observed_baseline_no_transport_no_local_apply']);
-            $pdo->commit();
+            LegacyDb::commit();
             return ['operation_id' => $id,'status' => 'recovery_closed','original_external_result' => 'uncertain','external_actions' => 0];
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $error;
         }
     }
@@ -546,31 +546,31 @@ final class CampaignCommunityConfigurationWorkflow
                 $pdo->prepare("UPDATE campaign_community_configuration_targets SET status='conflict',updated_at=CURRENT_TIMESTAMP WHERE target_id=? AND status='queued'")->execute([$target['target_id']]);
                 return $this->result($id); // Partial effects remain reserved; no global rollback.
             }
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(CampaignOperationalState::class)->requireOperational($pdo, (int)$row['campaign_id']);
                 $currentParent = $this->row($id);
                 if (!is_array($currentParent) || $currentParent['active_campaign_id'] === null
                     || !in_array($currentParent['status'], ['queued','applying'], true)) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                     return $this->result($id);
                 }
                 if (!$this->authorized($row)) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                     return $this->result($id);
                 }
                 $claim = $pdo->prepare("UPDATE campaign_community_configuration_targets SET status='dispatching',updated_at=CURRENT_TIMESTAMP WHERE target_id=? AND status='queued'");
                 $claim->execute([$target['target_id']]);
                 if ($claim->rowCount() !== 1) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                     return $this->result($id);
                 }
                 $pdo->prepare("UPDATE campaign_community_configurations SET status='applying',updated_at=CURRENT_TIMESTAMP WHERE operation_id=?")->execute([$id]);
                 $this->audit($row, 'community_configuration_target_started', ['target_hash' => hash('sha256', $target['entity_jid'])]);
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }throw $e;
             }
             $apply ??= fn (array $t): ?array => app(WhatsAppConnector::class)->applyCommunityPermissions(
@@ -592,12 +592,12 @@ final class CampaignCommunityConfigurationWorkflow
         }
         // All community effects have observable receipts. Apply local capacity once under the same fence.
         if ($row['status'] !== 'welcome_queued') {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             try {
                 app(CampaignOperationalState::class)->requireOperational($pdo, (int)$row['campaign_id']);
                 $fresh = $this->row($id);
                 if (!in_array($fresh['status'], ['queued','applying'], true)) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                     return $this->result($id);
                 }
                 $snapshot = json_decode($row['snapshot_json'], true, 32, JSON_THROW_ON_ERROR);
@@ -612,27 +612,27 @@ final class CampaignCommunityConfigurationWorkflow
                 $pdo->prepare("UPDATE campaign_community_configurations SET status='welcome_queued',welcome_rules_json=?,updated_at=CURRENT_TIMESTAMP WHERE operation_id=?")
                     ->execute([json_encode($rules, JSON_THROW_ON_ERROR),$id]);
                 $this->audit($row, 'community_configuration_local_applied');
-                $pdo->commit();
+                LegacyDb::commit();
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }throw $e;
             }
             return $this->result($id);
         }
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             app(CampaignOperationalState::class)->requireOperational($pdo, (int)$row['campaign_id']);
             $claim = $pdo->prepare("UPDATE campaign_community_configurations SET status='welcome_dispatching',updated_at=CURRENT_TIMESTAMP WHERE operation_id=? AND status='welcome_queued'");
             $claim->execute([$id]);
             if ($claim->rowCount() !== 1 || !$this->authorized($row)) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return $this->result($id);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $e;
         }
         $rules = json_decode($row['welcome_rules_json'], true, 32, JSON_THROW_ON_ERROR);
@@ -848,40 +848,40 @@ final class CampaignCommunityConfigurationWorkflow
     private function completeTarget(array $row, array $target): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $parent = $pdo->prepare('SELECT status,active_campaign_id FROM campaign_community_configurations WHERE operation_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $parent->execute([$row['operation_id']]);
             $fresh = $parent->fetch();
             if (!is_array($fresh) || $fresh['active_campaign_id'] === null || in_array($fresh['status'], ['completed','rejected'], true)) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
                 return;
             }
             $q = $pdo->prepare("UPDATE campaign_community_configuration_targets SET status='completed',updated_at=CURRENT_TIMESTAMP WHERE target_id=? AND status IN ('dispatching','uncertain')");
             $q->execute([$target['target_id']]);
             if ($q->rowCount() === 1) {
                 $this->audit($row, 'community_configuration_target_observed', ['target_hash' => hash('sha256', $target['entity_jid'])]);
-            }$pdo->commit();
+            }LegacyDb::commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $e;
         }
     }
     private function finish(string $id): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $row = $this->row($id);
             $q = $pdo->prepare("UPDATE campaign_community_configurations SET status='completed',active_campaign_id=NULL,active_connection_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE operation_id=? AND status IN ('welcome_dispatching','welcome_uncertain')");
             $q->execute([$id]);
             if ($q->rowCount() === 1) {
                 $this->audit($row, 'community_configuration_completed');
-            }$pdo->commit();
+            }LegacyDb::commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $e;
         }
     }

@@ -42,7 +42,7 @@ final class AutomationEngine
         $statement->execute(['now' => $now]);
         $resumed = 0;
         foreach ($statement->fetchAll() as $wait) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
             $didResume = false;
             try {
                 $mark = $pdo->prepare("UPDATE automation_waits SET status = 'resumed', resumed_at = :now WHERE id = :id AND status = 'pending'");
@@ -56,7 +56,7 @@ final class AutomationEngine
                     $didResume = $execution->rowCount() === 1;
                     $resumed += $didResume ? 1 : 0;
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 if ($didResume) {
                     $this->completeWaitingNode((int) $wait['execution_id'], (string) $wait['node_id']);
                     app(AutomationExecutionStore::class)->emit((int) $wait['execution_id'], 'execution.resumed', [
@@ -67,7 +67,7 @@ final class AutomationEngine
                 }
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                    LegacyDb::rollBack();
                 }
                 throw $exception;
             }
@@ -81,7 +81,7 @@ final class AutomationEngine
         $pdo = LegacyDb::connection();
         $now = gmdate('Y-m-d H:i:s');
         $stale = gmdate('Y-m-d H:i:s', time() - 300);
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $suffix = LegacyDb::supportsForUpdate()
                 ? ' FOR UPDATE' . (LegacyDb::isPostgreSql() ? ' SKIP LOCKED' : '')
@@ -93,7 +93,7 @@ final class AutomationEngine
             $select->execute(['now' => $now, 'stale' => $stale]);
             $execution = $select->fetch();
             if (!is_array($execution)) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return null;
             }
             $alreadyStarted = $execution['started_at'] !== null;
@@ -104,7 +104,7 @@ final class AutomationEngine
                 . 'started_at = COALESCE(started_at, :started_at), updated_at = :updated_at WHERE id = :id'
             );
             $claim->execute(['token' => $token, 'locked_at' => $now, 'started_at' => $startedAt, 'updated_at' => $now, 'id' => $execution['id']]);
-            $pdo->commit();
+            LegacyDb::commit();
             $execution['status'] = 'running';
             $execution['lock_token'] = $token;
             $execution['started_at'] = $execution['started_at'] ?: $startedAt;
@@ -117,7 +117,7 @@ final class AutomationEngine
             return $execution;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -1071,7 +1071,7 @@ final class AutomationEngine
         $pdo = LegacyDb::connection();
         $dedupeKey = hash('sha256', 'rate:' . $key);
         $now = time();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $suffix = LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : '';
             $select = $pdo->prepare('SELECT expires_at FROM automation_deduplication WHERE automation_id = :automation_id AND dedupe_key = :dedupe_key' . $suffix);
@@ -1085,11 +1085,11 @@ final class AutomationEngine
                 . 'ON CONFLICT(automation_id, dedupe_key) DO UPDATE SET client_id = excluded.client_id, expires_at = excluded.expires_at'
             );
             $write->execute(['automation_id' => $automationId, 'client_id' => $clientId, 'dedupe_key' => $dedupeKey, 'expires_at' => $nextAvailable]);
-            $pdo->commit();
+            LegacyDb::commit();
             return $slot;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -1643,7 +1643,7 @@ final class AutomationEngine
     private function wait(int $executionId, string $nodeId, ?string $nextNodeId, string $resumeAt, array $context, int $nodeLogId, array $output, array $outputItems, string $branch, int $count): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $insert = $pdo->prepare('INSERT INTO automation_waits (execution_id, node_id, next_node_id, resume_at, payload_json, status) VALUES (:execution_id, :node_id, :next_node_id, :resume_at, :payload, :status)');
             $payload = app(AutomationRepository::class)->json(app(AutomationEventBus::class)->redact($context));
@@ -1663,7 +1663,7 @@ final class AutomationEngine
                 'duration_ms' => $durationMs,
                 'id' => $nodeLogId,
             ]);
-            $pdo->commit();
+            LegacyDb::commit();
             $runIndex = is_array($nodeLog) ? (int) $nodeLog['run_index'] : 0;
             app(AutomationExecutionStore::class)->emit($executionId, 'node.waiting', [
                 'nodeId' => $nodeId,
@@ -1680,7 +1680,7 @@ final class AutomationEngine
             ]);
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -1700,7 +1700,7 @@ final class AutomationEngine
     {
         $this->markUnvisitedNodesSkipped($executionId);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $now = app(AutomationExecutionStore::class)->now();
             $started = $pdo->prepare('SELECT started_at, execution_mode FROM automation_executions WHERE id = :id LIMIT 1');
@@ -1713,7 +1713,7 @@ final class AutomationEngine
                 'UPDATE automations SET execution_count = execution_count + 1, error_count = error_count + :error_increment, last_executed_at = :now, updated_at = updated_at WHERE id = :id'
             );
             $automation->execute(['error_increment' => $status === 'failed' ? 1 : 0, 'now' => $now, 'id' => $automationId]);
-            $pdo->commit();
+            LegacyDb::commit();
             app(AutomationExecutionStore::class)->emit($executionId, $status === 'failed' || $status === 'blocked_quota' ? 'execution.failed' : 'execution.finished', [
                 'mode' => is_array($metadata) ? (string) $metadata['execution_mode'] : 'production',
                 'status' => app(AutomationExecutionStore::class)->canonicalStatus($status),
@@ -1723,7 +1723,7 @@ final class AutomationEngine
             ]);
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

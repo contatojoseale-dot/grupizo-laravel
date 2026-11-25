@@ -200,7 +200,7 @@ final class CampaignModelWorkflow
         $pdo = LegacyDb::connection();
         $own = !$pdo->inTransaction();
         if ($own) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $q = $pdo->prepare('SELECT id FROM campaigns WHERE id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
@@ -213,7 +213,7 @@ final class CampaignModelWorkflow
                 if (($saved['request_hash'] ?? null) !== hash('sha256', json_encode($input, JSON_THROW_ON_ERROR)) || ($saved['authorization'] ?? null) != $authorization) {
                     throw new DomainException('Parâmetros divergentes na repetição.');
                 }if ($own) {
-                    $pdo->commit();
+                    LegacyDb::commit();
                 }return self::publicStatus($operationId, $campaignId, $userId);
             }
             $snapshot = self::snapshot($campaignId, $userId, $input);
@@ -228,7 +228,7 @@ final class CampaignModelWorkflow
                 if (json_decode($existing, true) != $snapshot) {
                     throw new DomainException('Parâmetros divergentes na repetição.');
                 }if ($own) {
-                    $pdo->commit();
+                    LegacyDb::commit();
                 }return self::publicStatus($operationId, $campaignId, $userId);
             }
             self::assertAvailable($pdo, $campaignId);
@@ -272,11 +272,11 @@ final class CampaignModelWorkflow
             CampaignModelTransition::reserve($pdo, $operationId, $campaignId, $userId, $snapshot, $previous);
             app(AuditLogger::class)->recordStrict('campaign_model_transition_requested', $userId, ['campaign_id' => $campaignId,'operation_hash' => hash('sha256', $operationId),'targets' => count($snapshot['targets'])]);
             if ($own) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
         } catch (Throwable $e) {
             if ($own && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $e;
         }
         app(WorkerRuntime::class)->signal('mcp-write', $operationId);
@@ -423,7 +423,7 @@ final class CampaignModelWorkflow
             return;
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $q = $pdo->prepare('SELECT active_campaign_id FROM campaign_model_transitions WHERE operation_id=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $q->execute([$row['operation_id']]);
@@ -441,10 +441,10 @@ final class CampaignModelWorkflow
                 $pdo->prepare('UPDATE campaign_model_transitions SET active_campaign_id=NULL WHERE operation_id=?')->execute([$row['operation_id']]);
                 app(AuditLogger::class)->recordStrict('campaign_instance_model_confirmed', (int)$row['user_id'], ['campaign_id' => (int)$row['campaign_id'],'instance_id' => $snapshot['instance_id'],'operation_hash' => hash('sha256', $row['operation_id'])]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $error;
         }
     }

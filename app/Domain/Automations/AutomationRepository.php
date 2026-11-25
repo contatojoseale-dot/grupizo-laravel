@@ -147,7 +147,7 @@ final class AutomationRepository
         $normalized = app(AutomationWorkflow::class)->normalize($workflow);
         $trigger = app(AutomationWorkflow::class)->trigger($normalized);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $this->assertAutomationCreationAccess($pdo, $clientId, $userId);
             $statement = $pdo->prepare(
@@ -166,11 +166,11 @@ final class AutomationRepository
                 'created_by' => $userId,
             ]);
             $automationId = (int) LegacyDb::lastInsertId($pdo);
-            $pdo->commit();
+            LegacyDb::commit();
             return $automationId;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -204,7 +204,7 @@ final class AutomationRepository
     public function publish(int $automationId, int $clientId, int $userId): int
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $suffix = LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : '';
             $statement = $pdo->prepare(
@@ -234,11 +234,11 @@ final class AutomationRepository
                 . 'WHERE id = :automation_id AND client_id = :client_id'
             );
             $update->execute(['status' => 'active', 'workflow' => $workflowJson, 'version' => $version, 'updated_at' => gmdate('Y-m-d H:i:s'), 'automation_id' => $automationId, 'client_id' => $clientId]);
-            $pdo->commit();
+            LegacyDb::commit();
             return $version;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -476,7 +476,7 @@ final class AutomationRepository
     public function queueWebhookTest(int $automationId, array $payload): int
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $suffix = LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : '';
             $statement = $pdo->prepare(
@@ -541,12 +541,12 @@ final class AutomationRepository
             if ($consume->rowCount() !== 1) {
                 throw new LogicException('Este evento de teste já foi recebido.');
             }
-            $pdo->commit();
+            LegacyDb::commit();
             app(AutomationExecutionStore::class)->queued($executionId);
             return $executionId;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -638,7 +638,7 @@ final class AutomationRepository
         ];
 
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $event = $pdo->prepare(
                 'INSERT INTO automation_events (client_id, event_id, event_type, payload_json, correlation_id) '
@@ -672,12 +672,12 @@ final class AutomationRepository
                 'available_at' => gmdate('Y-m-d H:i:s'),
             ]);
             $executionId = (int) LegacyDb::lastInsertId($pdo);
-            $pdo->commit();
+            LegacyDb::commit();
             app(AutomationExecutionStore::class)->queued($executionId);
             return $executionId;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -725,7 +725,7 @@ final class AutomationRepository
                 + ($targetNodeId === null ? [] : ['target_node_id' => $targetNodeId]),
         ];
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $now = gmdate('Y-m-d H:i:s');
             $previous = $pdo->prepare(
@@ -752,7 +752,7 @@ final class AutomationRepository
                 'node_id' => (string) $trigger['id'], 'available_at' => $now,
             ]);
             $id = (int) LegacyDb::lastInsertId($pdo);
-            $pdo->commit();
+            LegacyDb::commit();
             foreach ($previousIds as $previousId) {
                 app(AutomationExecutionStore::class)->emit($previousId, 'execution.cancelled', ['mode' => $mode, 'status' => 'cancelled']);
             }
@@ -760,7 +760,7 @@ final class AutomationRepository
             return $id;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -832,7 +832,7 @@ final class AutomationRepository
     {
         $this->assertClientOwned($clientId, $userId);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $metadata = $pdo->prepare('SELECT started_at, execution_mode FROM automation_executions WHERE id = :execution_id AND client_id = :client_id LIMIT 1');
             $metadata->execute(['execution_id' => $executionId, 'client_id' => $clientId]);
@@ -846,7 +846,7 @@ final class AutomationRepository
             $statement->execute(['duration_ms' => $durationMs, 'finished_at' => $now, 'updated_at' => $now, 'execution_id' => $executionId, 'client_id' => $clientId]);
             $wait = $pdo->prepare("UPDATE automation_waits SET status = 'cancelled' WHERE execution_id = :execution_id AND status = 'pending'");
             $wait->execute(['execution_id' => $executionId]);
-            $pdo->commit();
+            LegacyDb::commit();
             $cancelled = $statement->rowCount() === 1;
             if ($cancelled) {
                 app(AutomationExecutionStore::class)->emit($executionId, 'execution.cancelled', [
@@ -859,7 +859,7 @@ final class AutomationRepository
             return $cancelled;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -879,7 +879,7 @@ final class AutomationRepository
         $now = gmdate('Y-m-d H:i:s');
         $pdo = LegacyDb::connection();
         $webhookFiles = app(AutomationWebhookFiles::class)->purgeExpired($cutoff);
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $executions = $pdo->prepare(
                 "DELETE FROM automation_executions WHERE status IN ('succeeded','failed','cancelled','blocked_quota') "
@@ -899,11 +899,11 @@ final class AutomationRepository
                 'deduplication' => $deduplication->rowCount(),
                 'webhook_files' => $webhookFiles,
             ];
-            $pdo->commit();
+            LegacyDb::commit();
             return $result;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -1045,7 +1045,7 @@ final class AutomationRepository
             '_runtime' => ['mode' => $executionMode] + ($targetNodeId === null ? [] : ['target_node_id' => $targetNodeId]),
         ];
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $event = $pdo->prepare(
                 'INSERT INTO automation_events (client_id, event_id, event_type, payload_json, correlation_id) '
@@ -1072,12 +1072,12 @@ final class AutomationRepository
                 'available_at' => gmdate('Y-m-d H:i:s'),
             ]);
             $id = (int) LegacyDb::lastInsertId($pdo);
-            $pdo->commit();
+            LegacyDb::commit();
             app(AutomationExecutionStore::class)->queued($id);
             return $id;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

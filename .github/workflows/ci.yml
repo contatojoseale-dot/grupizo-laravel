@@ -51,6 +51,9 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Install ffmpeg (mensagens de voz, como na imagem docker/php)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+
       - name: Syntax check
         run: find app bootstrap config database lang routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
 

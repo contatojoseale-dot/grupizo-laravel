@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\EnforceActiveSession;
+use App\Http\Middleware\PreventRequestForgery;
 use App\Http\Middleware\RequireFullClientAccess;
 use App\Http\Middleware\RequireInstallationAdministrator;
 use App\Http\Middleware\RequireOrganizationOwner;
@@ -11,6 +12,7 @@ use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery as FrameworkPreventRequestForgery;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -36,7 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'grupizo.admin' => RequireInstallationAdministrator::class,
         ]);
 
-        $middleware->web(append: [
+        $middleware->web(replace: [
+            FrameworkPreventRequestForgery::class => PreventRequestForgery::class,
+        ], append: [
             ResolvePreferences::class,
             SecurityHeaders::class,
         ]);

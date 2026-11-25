@@ -36,11 +36,11 @@ final class CampaignFencesAndLinksTest extends TestCase
         $pdo = LegacyDb::connection();
 
         self::assertSame([], $barrier->scan($pdo, $campaignId));
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $barrier->requireClear($pdo, $campaignId);
         } finally {
-            $pdo->rollBack();
+            LegacyDb::rollBack();
         }
 
         DB::table('campaign_whatsapp_accounts')->insert([
@@ -48,13 +48,13 @@ final class CampaignFencesAndLinksTest extends TestCase
             'is_primary' => false, 'provisioning_status' => 'pending',
         ]);
         self::assertCount(1, $barrier->scan($pdo, $campaignId));
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $barrier->requireClear($pdo, $campaignId);
             self::fail('Um número pendente não bloqueou a exclusão.');
         } catch (DomainException) {
         } finally {
-            $pdo->rollBack();
+            LegacyDb::rollBack();
         }
 
         DB::table('campaign_whatsapp_accounts')->where('whatsapp_account_id', $workspace['secondary'])->update(['provisioning_status' => 'active']);
@@ -115,7 +115,7 @@ final class CampaignFencesAndLinksTest extends TestCase
         self::assertIsArray($state->historicalForUser($pdo, $campaignId, $userId));
         self::assertFalse($state->historicalForUser($pdo, $campaignId, (int) DB::table('users')->where('email', 'campanhas-alheio@example.test')->value('id')));
         self::assertTrue(DB::table('campaigns')->where('id', $campaignId)->exists());
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             self::assertNotNull($state->lock($pdo, $campaignId)['deleted_at']);
             try {
@@ -124,7 +124,7 @@ final class CampaignFencesAndLinksTest extends TestCase
             } catch (DomainException|LogicException) {
             }
         } finally {
-            $pdo->rollBack();
+            LegacyDb::rollBack();
         }
     }
 

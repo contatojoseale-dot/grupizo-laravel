@@ -15,7 +15,7 @@
                         <p>{{ __('settings.integrations.google_description') }}</p>
                         <small>{{ $googleConnectionsCount === 0 ? __('settings.integrations.none_connected') : trans_choice('settings.integrations.connected_accounts', $googleConnectionsCount) }}</small>
                     </div>
-                    <a href="#">{{ $googleConnectionsCount === 0 ? __('settings.integrations.connect') : __('settings.integrations.reconnect') }}</a>
+                    <a href="{{ route('integrations.google.connect') }}">{{ $googleConnectionsCount === 0 ? __('settings.integrations.connect') : __('settings.integrations.reconnect') }}</a>
                 </article>
                 <article class="settings-card integration-card is-soon">
                     <span class="integration-logo">M</span>

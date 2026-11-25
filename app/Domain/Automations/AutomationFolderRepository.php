@@ -80,7 +80,7 @@ final class AutomationFolderRepository
             return false;
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $move = $pdo->prepare(
                 'UPDATE automations SET folder_id = NULL, updated_at = :updated_at '
@@ -90,11 +90,11 @@ final class AutomationFolderRepository
             $delete = $pdo->prepare('DELETE FROM automation_folders WHERE id = :folder_id AND client_id = :client_id');
             $delete->execute(['folder_id' => $folderId, 'client_id' => $clientId]);
             $deleted = $delete->rowCount() === 1;
-            $pdo->commit();
+            LegacyDb::commit();
             return $deleted;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

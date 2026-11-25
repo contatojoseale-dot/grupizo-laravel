@@ -108,7 +108,7 @@ final class CampaignCommunityCreationWorkflow
         $payload['creationKey'] = $key;
         $encoded = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             if ($kind === 'initial') {
                 $check = $pdo->prepare('SELECT creation_key,creation_connection_id,status FROM campaigns WHERE id = :id');
@@ -128,7 +128,7 @@ final class CampaignCommunityCreationWorkflow
             $savedPayload = $priorPayload->fetchColumn();
             if (is_string($savedPayload) && hash_equals($savedPayload, $encoded)) {
                 $prior = self::matchingPrior($pdo, $key, $campaignId, $instanceId, $kind, $connectionId, $encoded);
-                $pdo->commit();
+                LegacyDb::commit();
                 return $prior;
             }
             // Resolve only a NEW intent. Historical exact replays must retain
@@ -144,7 +144,7 @@ final class CampaignCommunityCreationWorkflow
             }
             $prior = self::matchingPrior($pdo, $key, $campaignId, $instanceId, $kind, $connectionId, $encoded);
             if ($prior !== null) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return $prior;
             }
             if (($source['status'] ?? null) !== 'creating') {
@@ -156,11 +156,11 @@ final class CampaignCommunityCreationWorkflow
             $insert->execute(['campaign_id' => $campaignId, 'instance_id' => $instanceId, 'kind' => $kind,
                 'key' => $key, 'connection_id' => $connectionId, 'payload' => $encoded]);
             $id = (int) LegacyDb::lastInsertId($pdo);
-            $pdo->commit();
+            LegacyDb::commit();
             return $id;
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             if ($error instanceof PDOException && in_array((string) $error->getCode(), ['23505', '23000'], true)) {
                 $prior = self::matchingPrior($pdo, $key, $campaignId, $instanceId, $kind, $connectionId, $encoded);
@@ -391,7 +391,7 @@ final class CampaignCommunityCreationWorkflow
     private static function complete(array $row, int $userId): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $query = $pdo->prepare("UPDATE campaign_community_creation_operations SET progress = 'completed', "
                 . "updated_at = CURRENT_TIMESTAMP WHERE id = :id AND progress = 'welcome_in_flight'");
@@ -403,10 +403,10 @@ final class CampaignCommunityCreationWorkflow
                     'resource_id' => $row['instance_id'] === null ? (int) $row['campaign_id'] : (int) $row['instance_id'],
                 ]);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $error;
         }
@@ -460,7 +460,7 @@ final class CampaignCommunityCreationWorkflow
             throw new DomainException('Encerramento administrativo exige decisão identificada do proprietário.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $campaign = app(CampaignOperationalState::class)->requireOperational($pdo, $campaignId);
             $owner = $pdo->prepare('SELECT user_id FROM clients WHERE id=?');
@@ -477,7 +477,7 @@ final class CampaignCommunityCreationWorkflow
                 throw new DomainException('Identidade ou parâmetros da operação divergentes.');
             }
             if ($row['progress'] === 'retired_uncertain') {
-                $pdo->commit();
+                LegacyDb::commit();
                 return self::result($row);
             }
             if ($row['progress'] !== 'external_in_flight' || $row['external_community_jid'] !== null
@@ -502,12 +502,12 @@ final class CampaignCommunityCreationWorkflow
                 'decision_reference' => $decisionReference,'original_progress' => 'external_in_flight',
                 'original_result' => 'uncertain','payload_sha256' => $expectedPayloadHash,
                 'policy' => 'owner_acceptance_preserve_uncertainty_no_retry','external_actions' => 0]);
-            $pdo->commit();
+            LegacyDb::commit();
             $row['progress'] = 'retired_uncertain';
             return self::result($row);
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $error;
         }
     }

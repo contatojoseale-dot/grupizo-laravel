@@ -24,10 +24,7 @@
             'page' => $target > 1 ? $target : null,
         ], static fn (mixed $value): bool => $value !== null && $value !== ''));
     };
-    // A tela de campanha chega na Etapa 7; até lá o card mostra a campanha sem levar a uma rota inexistente.
-    $campaignUrl = static fn (int $campaignId): string => \Illuminate\Support\Facades\Route::has('campaigns.show')
-        ? route('campaigns.show', ['campaign' => $campaignId])
-        : '#';
+    $campaignUrl = static fn (int $campaignId): string => route('campaigns.show', ['campaign' => $campaignId]);
     [$descriptionBefore, $descriptionAfter] = array_pad(explode(':name', __('groups.header.description'), 2), 2, '');
     [$sendTitleBefore, $sendTitleAfter] = array_pad(explode(':name', __('groups.send.title'), 2), 2, '');
     [$campaignWarningBefore, $campaignWarningAfter] = array_pad(explode(':campaign', __('groups.remove.campaign_description'), 2), 2, '');

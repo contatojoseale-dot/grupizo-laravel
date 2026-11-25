@@ -131,7 +131,7 @@ final class CampaignWhatsAppAccountRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $campaignSql = 'SELECT campaigns.id, campaigns.client_id, campaigns.whatsapp_account_id FROM campaigns '
@@ -217,12 +217,12 @@ final class CampaignWhatsAppAccountRepository
 
             $targets = $this->provisioningTargets($pdo, $campaignId);
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
             return ['account' => $targetAccount, 'actor' => $actorAccount, 'targets' => $targets];
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -233,7 +233,7 @@ final class CampaignWhatsAppAccountRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $this->assertOwnedCampaign($pdo, $campaignId, $userId, true);
@@ -247,11 +247,11 @@ final class CampaignWhatsAppAccountRepository
             }
             $this->rebalanceEvenly($pdo, $campaignId);
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -260,7 +260,7 @@ final class CampaignWhatsAppAccountRepository
     public function markProvisioningFailed(int $campaignId, int $whatsappAccountId, string $message): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $statement = $pdo->prepare(
                 "UPDATE campaign_whatsapp_accounts SET provisioning_status = 'failed', execution_weight = 0, last_error = :last_error "
@@ -275,10 +275,10 @@ final class CampaignWhatsAppAccountRepository
             if ($statement->rowCount() === 1) {
                 $this->rebalanceEvenly($pdo, $campaignId);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -295,7 +295,7 @@ final class CampaignWhatsAppAccountRepository
             throw new InvalidArgumentException('Modo de distribuição inválido.');
         }
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $this->assertOwnedCampaign($pdo, $campaignId, $userId, true);
             $accounts = $pdo->prepare(
@@ -341,10 +341,10 @@ final class CampaignWhatsAppAccountRepository
             if ($onApplied !== null) {
                 $onApplied($currentWeights, $normalizedWeights);
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -360,7 +360,7 @@ final class CampaignWhatsAppAccountRepository
         $pdo = LegacyDb::connection();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
-            $pdo->beginTransaction();
+            LegacyDb::begin();
         }
         try {
             $campaign = $this->assertOwnedCampaign($pdo, $campaignId, $userId, true);
@@ -475,7 +475,7 @@ final class CampaignWhatsAppAccountRepository
                 $onApplied($association, $replacementAccountId, $removingPrimary, $activeAccounts);
             }
             if ($ownsTransaction) {
-                $pdo->commit();
+                LegacyDb::commit();
             }
             return [
                 'removed_account_id' => $whatsappAccountId,
@@ -483,7 +483,7 @@ final class CampaignWhatsAppAccountRepository
             ];
         } catch (Throwable $exception) {
             if ($ownsTransaction && $pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }
@@ -504,7 +504,7 @@ final class CampaignWhatsAppAccountRepository
     public function assignBroadcastTargets(int $broadcastId, int $campaignId, int $userId): array
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $this->assertOwnedCampaign($pdo, $campaignId, $userId, true);
             $broadcastSql = 'SELECT whatsapp_account_id FROM campaign_broadcasts WHERE id = :broadcast_id AND campaign_id = :campaign_id LIMIT 1';
@@ -647,11 +647,11 @@ final class CampaignWhatsAppAccountRepository
                     )),
                 ];
             }
-            $pdo->commit();
+            LegacyDb::commit();
             return ['coordinator' => $this->normalizeAccount($coordinator), 'routes' => $routes];
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }
             throw $exception;
         }

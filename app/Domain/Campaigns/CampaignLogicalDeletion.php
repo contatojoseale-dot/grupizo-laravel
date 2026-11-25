@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
+use App\Support\LegacyDb;
 use Closure;
 use DomainException;
 use LogicException;
@@ -44,7 +45,7 @@ final class CampaignLogicalDeletion
             || preg_match('/^[a-f0-9]{64}$/D', $expectedRevision) !== 1) {
             throw new LogicException('Invalid deletion transaction.');
         }
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $campaign = app(CampaignOperationalState::class)->lock($pdo, $campaignId);
             if (app(CampaignOperationalState::class)->historicalForUser($pdo, $campaignId, $userId) === false) {
@@ -59,7 +60,7 @@ final class CampaignLogicalDeletion
                 if (!is_string($campaign['deletion_revision_sha256'] ?? null) || !hash_equals($campaign['deletion_revision_sha256'], $expectedRevision)) {
                     throw new DomainException('Parâmetros da exclusão divergentes.');
                 }
-                $pdo->commit();
+                LegacyDb::commit();
                 return ['campaign_id' => $campaignId,'deleted' => true,'changed' => false,'deleted_at' => $campaign['deleted_at']];
             }
             if (!hash_equals($this->revision($campaign), $expectedRevision)) {
@@ -73,11 +74,11 @@ final class CampaignLogicalDeletion
             }
             $audit($campaign, $operationId);
             $deleted = app(CampaignOperationalState::class)->lock($pdo, $campaignId);
-            $pdo->commit();
+            LegacyDb::commit();
             return ['campaign_id' => $campaignId,'deleted' => true,'changed' => true,'deleted_at' => $deleted['deleted_at']];
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $error;
         }
     }

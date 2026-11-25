@@ -272,12 +272,12 @@ final class CampaignGroupProvisionWorkflow
     private function complete(array $row): void
     {
         $pdo = LegacyDb::connection();
-        $pdo->beginTransaction();
+        LegacyDb::begin();
         try {
             $lock = $pdo->prepare('SELECT status FROM campaign_group_provision_operations WHERE operation_key=?'.(LegacyDb::supportsForUpdate() ? ' FOR UPDATE' : ''));
             $lock->execute([$row['operation_key']]);
             if (!in_array($lock->fetchColumn(), ['external_confirmed','provisioning','provisioning_uncertain'], true)) {
-                $pdo->commit();
+                LegacyDb::commit();
                 return;
             }
             $this->activate($row);
@@ -290,10 +290,10 @@ final class CampaignGroupProvisionWorkflow
                     ['resource_type' => 'campaign','resource_id' => (int)$row['campaign_id'],'operation_hash' => hash('sha256', $row['operation_key'])]
                 );
             }
-            $pdo->commit();
+            LegacyDb::commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                LegacyDb::rollBack();
             }throw $error;
         }
     }

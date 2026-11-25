@@ -26,6 +26,31 @@ final class LegacyDb
         return $pdo;
     }
 
+    /**
+     * Abre uma transação pelo Laravel, e não direto no PDO: assim o Laravel conta a transação aberta, e um
+     * DB::transaction() de um repositório no estilo Laravel chamado lá dentro vira savepoint, em vez de tentar abrir
+     * uma segunda transação no mesmo PDO ("There is already an active transaction").
+     */
+    public static function begin(): void
+    {
+        app(DatabaseManager::class)->connection()->beginTransaction();
+    }
+
+    public static function commit(): void
+    {
+        app(DatabaseManager::class)->connection()->commit();
+    }
+
+    public static function rollBack(): void
+    {
+        $connection = app(DatabaseManager::class)->connection();
+        if ($connection->transactionLevel() > 0) {
+            $connection->rollBack();
+        } elseif (self::pdo()->inTransaction()) {
+            self::pdo()->rollBack();
+        }
+    }
+
     /** Mesmo nome do original, para o código portado continuar legível. */
     public static function connection(): PDO
     {
