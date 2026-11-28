@@ -82,12 +82,13 @@ document.querySelectorAll('[data-overview-filters]').forEach((form) => {
   const period = form.querySelector('[data-overview-period]');
   const dates = form.querySelector('[data-overview-custom]');
   const campaign = form.querySelector('[data-overview-campaign]');
+  const submitter = form.querySelector('button[type=submit]');
   const updateDates = () => { if (dates) dates.hidden = period?.value !== 'custom'; };
   period?.addEventListener('change', () => {
     updateDates();
-    if (period.value !== 'custom') form.requestSubmit();
+    if (period.value !== 'custom') form.requestSubmit(submitter ?? undefined);
   });
-  campaign?.addEventListener('change', () => form.requestSubmit());
+  campaign?.addEventListener('change', () => form.requestSubmit(submitter ?? undefined));
   updateDates();
 });
 

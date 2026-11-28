@@ -25,5 +25,5 @@
             <input type="date" name="to" value="{{ $period->end->format('Y-m-d') }}" max="{{ $period->today->format('Y-m-d') }}">
         </label>
     </div>
-    <button type="submit" class="overview-apply">{{ __('dashboard.operational.filters.apply') }}</button>
+    <button type="submit" class="overview-apply" data-busy-label="{{ __('common.feedback.actions.filtering') }}">{{ __('dashboard.operational.filters.apply') }}</button>
 </form>
