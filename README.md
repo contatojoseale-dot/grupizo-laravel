@@ -40,6 +40,8 @@ Desligado por padrão. Quando ligado, aplicativos de IA com suporte a MCP (como 
    chmod 600 storage/mcp-oauth/private.pem storage/mcp-oauth/public.pem
    ```
 
+   Se os arquivos foram criados como root com `docker exec`, recrie o contêiner do app: o entrypoint ajusta o dono de `storage/mcp-oauth` na inicialização.
+
 2. No `.env`, use os caminhos do contêiner e uma chave de criptografia de 32 bytes. Gere um valor novo em cada instalação com `openssl rand -base64 32` e use o resultado com o prefixo `base64:`; não reaproveite a chave de outra instalação.
 
    ```dotenv
@@ -58,7 +60,7 @@ O endereço do servidor é `APP_URL` + `/mcp` (por exemplo, `https://SEU-DOMINIO
 1. Em **Configurações > MCP**, copie o endereço do servidor.
 2. No aplicativo, adicione uma conexão MCP com esse endereço. Os nomes das telas variam conforme o aplicativo e o plano; confira a documentação dele.
 3. O aplicativo abre a tela de autorização da Grupizo. Entre na conta, escolha os clientes e as permissões e confirme.
-4. Dê sinal de sucesso: a conexão aparece em **Configurações > MCP**, em "Aplicativos autorizados", com o estado "Ativo". Revogue o acesso por ali quando quiser.
+4. Confirme a conexão: ela aparece em **Configurações > MCP**, em "Aplicativos autorizados", com o estado "Ativo". Revogue o acesso por ali quando quiser.
 
 ### Permissões
 
