@@ -19,7 +19,7 @@
         @if ($destinations !== [])<div><dt>{{ __('settings.mcp.approval_destinations') }}</dt><dd style="overflow-wrap:anywhere">{{ implode(' · ', $destinations) }}</dd></div>@endif
         @if ($pollQuestion !== null)<div><dt>{{ __('settings.mcp.approval_poll_question') }}</dt><dd style="overflow-wrap:anywhere">{{ $pollQuestion }}</dd></div>@endif
         @if ($pollOptions !== [])<div><dt>{{ __('settings.mcp.approval_poll_options') }}</dt><dd style="overflow-wrap:anywhere">{{ implode(' · ', $pollOptions) }}</dd></div>@endif
-        <div><dt>{{ __('settings.mcp.approval_expires') }}</dt><dd>{{ date('d/m/Y H:i', (int) $approval['expires_at_epoch']) }}</dd></div>
+        <div><dt>{{ __('settings.mcp.approval_expires') }}</dt><dd>{{ \App\Support\LocaleFormat::dateTime((int) $approval['expires_at_epoch']) }}</dd></div>
       </dl>
       @if ($pending)
         @if ($autoExecute)<p class="mcp-helper">{{ __('settings.mcp.approval_auto_help') }}</p>@endif

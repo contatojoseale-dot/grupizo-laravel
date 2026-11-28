@@ -330,8 +330,9 @@ stopWorkflowButton?.addEventListener('click', async () => {
   } finally { if (stopWorkflowButton && liveRun.active) stopWorkflowButton.disabled = false; }
 });
 
-function formatTimestamp(value) { if (!value) return '—'; let normalized = String(value).replace(' ', 'T').replace(/(\.\d{3})\d+$/, '$1'); if (!/(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized)) normalized += 'Z'; const date = new Date(normalized); return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('pt-BR'); }
-function formatDuration(value) { if (!Number.isFinite(Number(value))) return ''; const milliseconds = Number(value); return milliseconds < 1000 ? `${Math.round(milliseconds)} ms` : `${(milliseconds / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} s`; }
+const uiLocale = () => document.documentElement.lang || 'pt-BR';
+function formatTimestamp(value) { if (!value) return '—'; let normalized = String(value).replace(' ', 'T').replace(/(\.\d{3})\d+$/, '$1'); if (!/(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized)) normalized += 'Z'; const date = new Date(normalized); return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(uiLocale()); }
+function formatDuration(value) { if (!Number.isFinite(Number(value))) return ''; const milliseconds = Number(value); return milliseconds < 1000 ? `${Math.round(milliseconds).toLocaleString(uiLocale())} ms` : `${(milliseconds / 1000).toLocaleString(uiLocale(), { maximumFractionDigits: 2 })} s`; }
 function setEditorReadOnly(readOnly) {
   [nameInput, descriptionInput].forEach((input) => { if (input) input.readOnly = readOnly; });
   form.querySelectorAll('[data-undo],[data-redo],[data-execute-workflow],[data-automation-toggle],button[name="action"]').forEach((button) => { button.disabled = readOnly; });

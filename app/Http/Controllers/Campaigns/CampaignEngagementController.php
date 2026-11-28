@@ -93,8 +93,8 @@ final class CampaignEngagementController extends Controller
             return [
                 (string) (($row['contact_name'] ?? null) ?: ($row['participant_name'] ?? null) ?: __('campaigns.detail.interaction.participant')),
                 (string) ($row['participant_phone'] ?? ''), (string) ($row['community_name'] ?? ''), (string) ($row['subgroup_name'] ?? ''),
-                number_format($readRate, 2, ',', '.') . '%', (int) ($row['reaction_count'] ?? 0), (int) ($row['poll_response_count'] ?? 0),
-                number_format((float) ($row['engagement_score'] ?? 0), 2, ',', '.') . '%',
+                \App\Support\LocaleFormat::percent($readRate, 2), (int) ($row['reaction_count'] ?? 0), (int) ($row['poll_response_count'] ?? 0),
+                \App\Support\LocaleFormat::percent((float) ($row['engagement_score'] ?? 0), 2),
                 $labels[(string) ($row['engagement_classification'] ?? '')] ?? __('campaigns.detail.interaction.low'),
             ];
         }, $rows));

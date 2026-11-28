@@ -48,7 +48,7 @@
             <p>{{ __('contacts.header.description_before_client') }} <strong>{{ $activeClient['name'] }}</strong>.</p>
         </div>
         <div class="contacts-total">
-            <strong>{{ number_format($totalContacts, 0, ',', '.') }}</strong>
+            <strong>{{ \App\Support\LocaleFormat::number($totalContacts) }}</strong>
             <span>{{ trans_choice('contacts.header.unique', $totalContacts) }}</span>
         </div>
     </header>
@@ -123,7 +123,7 @@
             @if ($contacts === [])<div class="contacts-empty"><h2>{{ __('contacts.empty.title') }}</h2><p>{{ __('contacts.empty.description') }}</p></div>@else<ol>@foreach ($contacts as $contact)@php
                 $tagNames = is_string($contact['tag_names'] ?? null) && $contact['tag_names'] !== '' ? explode('||', $contact['tag_names']) : [];
                 $contactName = (string) ($contact['name'] ?? '');
-                $savedAt = strtotime((string) $contact['created_at']);
+                $savedAt = new DateTimeImmutable((string) $contact['created_at'], new DateTimeZone('UTC'));
             @endphp
             <li>
                 <label class="contact-identity">
@@ -161,7 +161,7 @@
                     <em>{{ __('contacts.list.no_tags') }}</em>
                     @endif
                 </div>
-                <time datetime="{{ $contact['created_at'] }}">{{ date('d/m/Y', $savedAt) }}<small>{{ date('H:i', $savedAt) }}</small></time>
+                <time datetime="{{ $contact['created_at'] }}">{{ \App\Support\LocaleFormat::date($savedAt, null, 'America/Sao_Paulo') }}<small>{{ \App\Support\LocaleFormat::time($savedAt, false, null, 'America/Sao_Paulo') }}</small></time>
             </li>
             @endforeach
             </ol>@endif

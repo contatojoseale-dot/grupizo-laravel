@@ -15,6 +15,7 @@ use App\Domain\Security\PasswordBreachCheck;
 use App\Domain\Security\PasswordPolicy;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\LocaleFormat;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Contracts\View\View;
@@ -38,9 +39,11 @@ final class SecuritySettingsController extends Controller
         $activeSessions = [];
         foreach ($sessions->activeForUser($userId, $request) as $session) {
             try {
-                $formatted = (new DateTimeImmutable($session['last_seen_at'], new DateTimeZone('UTC')))
-                    ->setTimezone(new DateTimeZone('America/Sao_Paulo'))
-                    ->format('d/m/Y \à\s H:i');
+                $formatted = LocaleFormat::dateTimeWithPreposition(
+                    new DateTimeImmutable($session['last_seen_at'], new DateTimeZone('UTC')),
+                    null,
+                    'America/Sao_Paulo',
+                );
             } catch (Throwable) {
                 $formatted = __('settings.security.now');
             }

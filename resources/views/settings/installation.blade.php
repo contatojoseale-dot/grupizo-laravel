@@ -26,7 +26,7 @@
             <section class="settings-card billing-details">
                 <h2>{{ __('installation.status') }}</h2>
                 @foreach ($workerStates as $workerType => $lastSeen)
-                    <div><span>{{ $workerType }}</span><strong>{{ $lastSeen ?? '—' }}</strong></div>
+                    <div><span>{{ $workerType }}</span><strong>{{ \App\Support\LocaleFormat::dateTime($lastSeen, true, null, 'America/Sao_Paulo') }}</strong></div>
                 @endforeach
             </section>
 
@@ -72,7 +72,7 @@
             <section class="settings-card billing-details">
                 <h2>{{ __('installation.audit') }}</h2>
                 @foreach ($events as $event)
-                    <div><span>{{ $event['event_name'] }}</span><strong>{{ $event['created_at'] }}</strong></div>
+                    <div><span>{{ $event['event_name'] }}</span><strong>{{ \App\Support\LocaleFormat::dateTime((string) $event['created_at'], true, null, 'America/Sao_Paulo') }}</strong></div>
                 @endforeach
                 @if ($events === [])
                     <p>{{ __('installation.no_events') }}</p>

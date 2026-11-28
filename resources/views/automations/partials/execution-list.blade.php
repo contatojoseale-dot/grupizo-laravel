@@ -36,8 +36,8 @@
                     <span>{{ match ($status) {
                         'queued' => __('automations.status.queued'), 'running' => __('automations.editor.execution.running'), 'waiting' => __('automations.editor.execution.waiting'), 'success' => __('automations.editor.execution.success'), 'error' => __('automations.editor.execution.error'), 'cancelled' => __('automations.status.cancelled'), default => $status
                     } }}</span>
-                    <time>{{ $startedDate->format('d/m/Y H:i:s') }}</time>
-                    <span>{{ $duration === null ? '—' : ($duration < 1 ? number_format($duration * 1000, 0, ',', '.') . ' ms' : number_format($duration, 2, ',', '.') . ' s') }}</span>
+                    <time>{{ \App\Support\LocaleFormat::dateTime($startedDate, true) }}</time>
+                    <span>{{ $duration === null ? '—' : \App\Support\LocaleFormat::durationMs($duration * 1000, 2) }}</span>
                     <span>{{ trans_choice('automations.editor.execution.node_count', (int) $execution['node_execution_count']) }}</span>
                     <p>{{ (string) ($execution['error_summary'] ?: $modeLabel . ' · ' . $triggerLabel) }}{{ $execution['retry_of_execution_id'] ? __('automations.editor.execution.origin', ['id' => (int) $execution['retry_of_execution_id']]) : '' }}</p>
                     <div class="graph-run-actions">

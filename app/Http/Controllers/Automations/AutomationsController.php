@@ -14,6 +14,7 @@ use App\Domain\Clients\ClientContext;
 use App\Domain\Security\AuditLogger;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\LocaleFormat;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -82,7 +83,7 @@ final class AutomationsController extends Controller
             'firstAutomation' => $total === 0 ? 0 : (($currentPage - 1) * (int) $pagination['per_page']) + 1,
             'lastAutomation' => min($total, $currentPage * (int) $pagination['per_page']),
             'summary' => $summary,
-            'averageDuration' => $averageMs >= 1000 ? number_format($averageMs / 1000, 1, ',', '.') . ' s' : number_format($averageMs, 0, ',', '.') . ' ms',
+            'averageDuration' => LocaleFormat::durationMs($averageMs),
             'queryParameters' => $queryParameters,
             'returnUrl' => '/automations' . ($queryParameters === [] ? '' : '?' . http_build_query($queryParameters)),
             'paginationSlots' => $this->paginationSlots($currentPage, (int) $pagination['pages']),

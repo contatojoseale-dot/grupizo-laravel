@@ -107,14 +107,14 @@
                     $createdAt = $localDate((string) $campaign['created_at']);
                 @endphp
                 <article class="campaign-card">
-                    <header><span class="campaign-status is-{{ $campaign['status'] }}"><i aria-hidden="true"></i>{{ $statusLabels[(string) $campaign['status']] ?? __('campaigns.status.undefined') }}</span><time datetime="{{ $createdAt->format(DATE_ATOM) }}">{{ $createdAt->format('d/m/Y') }}</time></header>
+                    <header><span class="campaign-status is-{{ $campaign['status'] }}"><i aria-hidden="true"></i>{{ $statusLabels[(string) $campaign['status']] ?? __('campaigns.status.undefined') }}</span><time datetime="{{ $createdAt->format(DATE_ATOM) }}">{{ \App\Support\LocaleFormat::date($createdAt) }}</time></header>
                     @if ($hasImage)<img class="campaign-card-image" src="{{ route('campaigns.image', ['campaign' => $campaignId, 'v' => (string) ($campaign['updated_at'] ?? '1')]) }}" alt="{{ __('campaigns.image.alt', ['name' => (string) $campaign['name']]) }}" loading="lazy" decoding="async">@endif
                     <h2>{{ $campaign['name'] }}</h2>
                     <section class="campaign-card-metrics" aria-label="{{ __('campaigns.card.metrics_label') }}">
-                        <article><span aria-hidden="true"><x-lucide-layout-grid /></span><div><strong>{{ $communityCount }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityCount) }}</small></div></article>
-                        <article><span aria-hidden="true"><x-lucide-users /></span><div><strong>{{ number_format($memberCount, 0, ',', '.') }}</strong><small>{{ trans_choice('campaigns.metrics.members', $memberCount) }}</small></div></article>
-                        <article><span aria-hidden="true"><x-lucide-refresh-cw-off /></span><div><strong>{{ number_format($evasionRate, $evasionRate > 0 && $evasionRate < 1 ? 1 : 0, ',', '.') }}%</strong><small>{{ __('campaigns.card.evasion') }}</small></div></article>
-                        <article><span aria-hidden="true"><x-lucide-calendar /></span><div><strong>{{ $scheduleCount }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $scheduleCount) }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-layout-grid /></span><div><strong>{{ \App\Support\LocaleFormat::number($communityCount) }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityCount) }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-users /></span><div><strong>{{ \App\Support\LocaleFormat::number($memberCount) }}</strong><small>{{ trans_choice('campaigns.metrics.members', $memberCount) }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-refresh-cw-off /></span><div><strong>{{ \App\Support\LocaleFormat::percent($evasionRate, $evasionRate > 0 && $evasionRate < 1 ? 1 : 0) }}</strong><small>{{ __('campaigns.card.evasion') }}</small></div></article>
+                        <article><span aria-hidden="true"><x-lucide-calendar /></span><div><strong>{{ \App\Support\LocaleFormat::number($scheduleCount) }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $scheduleCount) }}</small></div></article>
                     </section>
                     <footer>
                         <a class="profile-number-button" href="{{ $campaignUrl($campaignId) }}">{{ __('campaigns.actions.open') }}</a>

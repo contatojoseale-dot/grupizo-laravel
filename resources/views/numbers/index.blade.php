@@ -187,17 +187,17 @@
                         <div>
                             <span class="number-card-metric-icon" aria-hidden="true"><x-lucide-layout-grid /></span>
                             <dt>{{ __('accounts.metrics.communities') }}</dt>
-                            <dd>{{ number_format((int) $stats['community_count'], 0, ',', '.') }}</dd>
+                            <dd>{{ \App\Support\LocaleFormat::number((int) $stats['community_count']) }}</dd>
                         </div>
                         <div>
                             <span class="number-card-metric-icon" aria-hidden="true"><x-lucide-megaphone /></span>
                             <dt>{{ __('accounts.metrics.campaigns') }}</dt>
-                            <dd>{{ number_format((int) $stats['campaign_count'], 0, ',', '.') }}</dd>
+                            <dd>{{ \App\Support\LocaleFormat::number((int) $stats['campaign_count']) }}</dd>
                         </div>
                         <div>
                             <span class="number-card-metric-icon" aria-hidden="true"><x-lucide-message-square-text /></span>
                             <dt>{{ __('accounts.metrics.messages') }}</dt>
-                            <dd>{{ number_format((int) $stats['message_count'], 0, ',', '.') }}</dd>
+                            <dd>{{ \App\Support\LocaleFormat::number((int) $stats['message_count']) }}</dd>
                         </div>
                     </dl>
                     <div class="number-card-actions">
