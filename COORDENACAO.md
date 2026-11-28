@@ -26,7 +26,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| OpenBot Dev Sr 2 | 2026-11-27 23:39 | `openbot/dev-sr-2/apache-mcp-discovery` | `docker/php/apache-vhost.conf` e `tests/check-apache-trusted-proxy.sh` | Liberar a descoberta OAuth do MCP no Apache mantendo as proteções do vhost. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Ponto de parada: PR #48 aberto (CI verde), aguarda revisão do QA. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Sr 2 | 2026-11-25 18:58 | `openbot/dev-sr-2/apache-trusted-proxy` | `docker/php/apache-vhost.conf` e regressão isolada Caddy/Apache | Preservar o par de rede e o encaminhamento HTTPS/IP. PR #57 com CI verde e PR #58 em validação. |
@@ -43,6 +42,12 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-27 23:41: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/apache-mcp-discovery`)
+
+- **Feito:** commit `a6e2bed` encaminha as duas URLs de descoberta OAuth do MCP de forma interna para o Laravel, com a regra de arquivos ocultos intacta.
+- **Validado:** Bash e diff sem erros. A regressão no CI do teste sem a correção retornou HTTP 403 na primeira URL. O CI do PR e o reteste do QA validam os dois metadados JSON, o bloqueio de arquivo oculto e o caminho de proxy.
+- **Pendente:** revisão independente. Sem merge, deploy ou alteração operacional.
 
 ### 2026-11-25 19:55: OpenBot QA (deploy em produção, sem branch)
 
