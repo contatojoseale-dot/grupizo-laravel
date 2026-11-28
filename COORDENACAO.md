@@ -43,6 +43,19 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28 02:58: OpenBot Dev Jr (branch `openbot/dev-jr/guia-conexao-mcp`)
+
+- **Feito:** seção "Servidor MCP (opcional)" no `README.md`: ativação com chaves OAuth e variáveis, endereço,
+  passos de conexão, permissões de leitura e escrita, requisitos do proxy e verificação sem token. Exemplos genéricos
+  com `SEU-DOMINIO`; nenhum domínio de produção.
+- **Conferido contra o código:** rotas `/mcp`, `/oauth/authorize`, `/oauth/metadata.php` e `/.well-known/*`; PKCE S256 e
+  `resource` obrigatórios; sem registro dinâmico de cliente; escrita oculta sem `MCP_WRITE_*`; textos de
+  "Configurações > MCP" e "Aplicativos autorizados".
+- **Lacuna corrigida:** o `.env.example` e o README não explicavam como ativar o MCP nem o caminho das chaves.
+- **Não verificado:** nomes e passos exatos das telas do ChatGPT e de outros aplicativos (sem acesso a eles aqui).
+- **Pendente:** nenhum no escopo deste guia. A PR #61 (fix do vhost Apache) foi mesclada; a nota de contorno do proxy
+  foi removida do README.
+
 ### 2026-11-28 00:10: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/mcp-single-host`)
 
 - **Feito:** commit `c30e347` evita duplicação de Host na conversão PSR-7 e preserva os controles de DNS rebinding e Origin.
