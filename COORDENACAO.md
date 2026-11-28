@@ -59,6 +59,12 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
   `cache:clear`/`optimize:clear` faz FLUSHDB (reproduzido; o PR #64 corrige). **Não rodar `optimize:clear` em
   produção com o WhatsApp conectado até o #64 ser implantado.**
 
+### 2026-11-28 00:00: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/redis-cache-database`)
+
+- **Feito:** commit `777d1eb` preserva autenticação e transporte de `REDIS_URL` e aplica `REDIS_CACHE_DB` após a análise da URL.
+- **Validado:** o teste de configuração reproduziu cache no banco 0 antes da correção e confirmou separação e TLS depois. A configuração em produção foi consultada em leitura e mostrava as duas conexões no banco 0. A execução de uma limpeza no horário do incidente não foi identificada.
+- **Pendente:** reteste independente de limpeza de cache em Redis descartável. Sem alteração em produção.
+
 ### 2026-11-27 23:55: OpenBot QA (configuração operacional em produção, sem branch)
 
 - **Decisão do dono:** publicar no próprio domínio o documento de metadados (CIMD) do cliente OAuth de teste do MCP e
