@@ -30,21 +30,23 @@ Desligado por padrão. Quando ligado, aplicativos de IA com suporte a MCP (como 
 
 ### Ativar
 
-1. Gere o par de chaves OAuth no contêiner do app, dentro do volume de storage (fora do Git):
+1. Gere o par de chaves OAuth no contêiner do app, dentro do volume de storage (fora do Git). Faça isso só na primeira instalação: o comando não sobrescreve um par que já exista, e trocar a chave faz os tokens já emitidos deixarem de valer.
 
    ```bash
-   openssl genrsa -out storage/mcp-oauth/private.pem 2048
-   openssl rsa -in storage/mcp-oauth/private.pem -pubout -out storage/mcp-oauth/public.pem
+   if [ ! -f storage/mcp-oauth/private.pem ]; then
+     openssl genrsa -out storage/mcp-oauth/private.pem 2048
+     openssl rsa -in storage/mcp-oauth/private.pem -pubout -out storage/mcp-oauth/public.pem
+   fi
    chmod 600 storage/mcp-oauth/private.pem storage/mcp-oauth/public.pem
    ```
 
-2. No `.env`, use os caminhos do contêiner e uma chave de criptografia de 32 bytes:
+2. No `.env`, use os caminhos do contêiner e uma chave de criptografia de 32 bytes. Gere um valor novo em cada instalação com `openssl rand -base64 32` e use o resultado com o prefixo `base64:`; não reaproveite a chave de outra instalação.
 
    ```dotenv
    MCP_ENABLED=true
    MCP_OAUTH_PRIVATE_KEY_PATH=/var/www/grupizo/storage/mcp-oauth/private.pem
    MCP_OAUTH_PUBLIC_KEY_PATH=/var/www/grupizo/storage/mcp-oauth/public.pem
-   MCP_OAUTH_ENCRYPTION_KEY=base64:GERADA_COM_openssl_rand_-base64_32
+   MCP_OAUTH_ENCRYPTION_KEY=base64:VALOR_GERADO_NESTA_INSTALACAO
    ```
 
 3. Recrie o contêiner do app e atualize a configuração em cache: `php artisan optimize:clear && php artisan optimize`.
@@ -61,7 +63,8 @@ O endereço do servidor é `APP_URL` + `/mcp` (por exemplo, `https://SEU-DOMINIO
 ### Permissões
 
 - **Leitura** (sempre disponível): conta, campanhas, contatos, grupos, conexões, automações, relatórios, lista de bloqueio e agendamentos.
-- **Escrita** só aparece quando o operador liga a permissão correspondente (`MCP_WRITE_*`). A maioria exige também `MCP_WRITE_APPROVALS_ENABLED=true`, e cada operação passa por aprovação em `/mcp-approval.php`. Conexões já existentes não recebem escrita automaticamente.
+- **Escrita** só aparece quando o operador liga a permissão correspondente (`MCP_WRITE_*`). Algumas também exigem `MCP_WRITE_APPROVALS_ENABLED=true`. Conexões já existentes não recebem escrita automaticamente.
+- **Consentimento e aprovação são etapas diferentes.** O consentimento é dado ao aplicativo na tela de autorização e vale só para os clientes e permissões escolhidos. Algumas ações exigem uma aprovação adicional: a exclusão de contato, por exemplo, é preparada, gera um link de aprovação em `/mcp-approval.php` e só executa depois que a pessoa aprova ali. Já a edição do nome de contato não pede aprovação extra: exige a permissão `contacts:edit` e o nome atual do contato, para não sobrescrever um dado alterado por outra pessoa.
 
 ### Requisitos do proxy reverso
 
