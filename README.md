@@ -1,19 +1,20 @@
 # Grupizo (Laravel)
 
-Nova versão self-hosted e Open Source (licença [MIT](LICENSE)) da Grupizo, reescrita em **Laravel 13** (PHP 8.4+, PostgreSQL 17, Redis 7 e conector WhatsApp modular em Node 22).
+Versão self-hosted e Open Source (licença [MIT](LICENSE)) da Grupizo, escrita em **Laravel 13** (PHP 8.4+, PostgreSQL 17, Redis 7 e um conector WhatsApp modular em Node 22).
 
-Este repositório substituirá o repositório `grupizo` quando todas as etapas do plano estiverem concluídas. Até lá, o repositório atual segue rodando na VPS e serve como referência de design e comportamento.
-
-- Plano e etapas: [docs/plano-de-migracao.md](docs/plano-de-migracao.md)
-- Regras e quadro de coordenação: [AGENTS.md](AGENTS.md) · [COORDENACAO.md](COORDENACAO.md)
+- Contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Reportar vulnerabilidades: [SECURITY.md](SECURITY.md)
 
 ## Subir localmente com Docker
 
 ```bash
+cp .env.example .env
 docker compose up --build
 ```
 
-A aplicação ficará disponível em `http://localhost:8080` (com PostgreSQL 17, Redis 7, migrations consolidadas aplicadas automaticamente e conector WhatsApp). Para produção em VPS, utilize `compose.vps.yaml`.
+Antes de subir, gere a chave da aplicação com `echo "base64:$(openssl rand -base64 32)"` e cole o valor em `APP_KEY` no `.env`.
+
+A aplicação fica disponível em `http://localhost:8080`, com PostgreSQL 17, Redis 7, migrações aplicadas automaticamente e o conector WhatsApp. Para hospedagem própria, veja [compose.vps.yaml](compose.vps.yaml) e as recomendações de [SECURITY.md](SECURITY.md).
 
 Para provisionar os modelos de e-mail padrão após aplicar as migrations:
 
@@ -84,6 +85,8 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST https://SEU-DOMINIO/mcp   # esp
 As chaves OAuth nunca vão para o Git. Trate-as como segredos.
 
 ## Verificações de qualidade (CI)
+
+Estes são os comandos principais que o CI executa. O passo a passo completo, com PostgreSQL, cobertura e o conector, está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 composer lint      # PHP CS Fixer (PSR-12)
