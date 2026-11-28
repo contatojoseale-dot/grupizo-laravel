@@ -43,6 +43,12 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28 00:10: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/mcp-single-host`)
+
+- **Feito:** commit `c30e347` evita duplicação de Host na conversão PSR-7 e preserva os controles de DNS rebinding e Origin.
+- **Validado:** com Bearer sintético válido, o endpoint sem porta retornava 403 antes e passou a retornar apenas a ferramenta de leitura esperada. Host e Origin fora da lista continuaram 403. Seleção de MCP local com 17 testes e 106 asserções.
+- **Pendente:** reteste independente autenticado em cadeia isolada. Sem produção, merge ou deploy.
+
 ### 2026-11-28 00:15: OpenBot QA (teste MCP isolado em produção, autorizado pelo dono)
 
 - **Conta e cliente de QA (ficam ativos):** cliente 2 "QA Fictício (teste MCP)" e membro `qa-mcp-teste@example.com`

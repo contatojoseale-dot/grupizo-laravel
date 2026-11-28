@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Mcp;
 
+use App\Domain\Mcp\McpAuthorizationRepository;
+use App\Domain\Mcp\McpOAuthAccessTokens;
+use App\Domain\Mcp\McpOAuthClient;
+use App\Domain\Mcp\McpOAuthScope;
+use App\Support\LegacyDb;
+use DateTimeImmutable;
+use League\OAuth2\Server\CryptKey;
+use stdClass;
+use Tests\Support\CampaignFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\McpOAuthKeys;
 use Tests\TestCase;
@@ -13,6 +22,7 @@ use Tests\TestCase;
  */
 final class McpHttpEndpointsTest extends TestCase
 {
+    use CampaignFixtures;
     use McpOAuthKeys;
     use RefreshDatabase;
 
@@ -57,6 +67,48 @@ final class McpHttpEndpointsTest extends TestCase
     public function testMcpRouteIsNotTakenByTheCampaignLinkSlug(): void
     {
         $this->postJson('/mcp', [])->assertUnauthorized();
+    }
+
+    public function testAuthenticatedMcpAcceptsThePublicHostAndRejectsUnapprovedHeaders(): void
+    {
+        $workspace = $this->campaignWorkspace('mcp-host');
+        $userId = (int) $workspace['owner']->id;
+        $oauthClient = new McpOAuthClient('https://cliente.example/app.json', 'Cliente sintético', []);
+        $pdo = LegacyDb::connection();
+        $authorizationId = (new McpAuthorizationRepository($pdo))
+            ->create($userId, $oauthClient->getIdentifier(), $oauthClient->getName(), [$workspace['client']], ['account:read']);
+        $tokens = new McpOAuthAccessTokens($pdo);
+        $token = $tokens->getNewToken($oauthClient, [new McpOAuthScope('account:read')], $userId . ':' . $authorizationId);
+        $token->setIdentifier(bin2hex(random_bytes(32)));
+        $token->setExpiryDateTime(new DateTimeImmutable('+5 minutes'));
+        $token->setPrivateKey(new CryptKey((string) config('grupizo.legacy_env.MCP_OAUTH_PRIVATE_KEY_PATH'), null, false));
+        $tokens->persistNewAccessToken($token);
+
+        $payload = [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'tools/list',
+            'params' => [
+                '_meta' => [
+                    'io.modelcontextprotocol/protocolVersion' => '2026-07-28',
+                    'io.modelcontextprotocol/clientInfo' => ['name' => 'Cliente sintético', 'version' => '1.0'],
+                    'io.modelcontextprotocol/clientCapabilities' => new stdClass(),
+                ],
+            ],
+        ];
+        $headers = [
+            'Accept' => 'application/json, text/event-stream',
+            'Authorization' => 'Bearer ' . $token->toString(),
+            'MCP-Protocol-Version' => '2026-07-28',
+            'Mcp-Method' => 'tools/list',
+        ];
+
+        $this->postJson('https://painel.example.test/mcp', $payload, $headers)
+            ->assertOk()->assertJsonPath('result.tools.0.name', 'account')->assertJsonCount(1, 'result.tools');
+        $this->postJson('https://outro.example.test/mcp', $payload, $headers)
+            ->assertForbidden()->assertSeeText('Forbidden: Invalid Host header.');
+        $this->postJson('https://painel.example.test/mcp', $payload, $headers + ['Origin' => 'https://outro.example.test'])
+            ->assertForbidden()->assertSeeText('Forbidden: Invalid Origin header.');
     }
 
     public function testDiscoveryMetadataDescribesTheAuthorizationServerAndTheResource(): void

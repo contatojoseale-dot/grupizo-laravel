@@ -24,8 +24,8 @@ final class Psr7Bridge
         foreach ($request->headers->all() as $name => $values) {
             $headers[(string) $name] = $values;
         }
-        // O Host vem uma vez só; repetido, o filtro de hosts do SDK recusa o pedido.
-        $headers['host'] = [$request->getHttpHost()];
+        // Nyholm derives Host from the URI. Replace it with Laravel's effective host after conversion.
+        unset($headers['host']);
 
         return (new ServerRequestCreator($factory, $factory, $factory, $factory))->fromArrays(
             $request->server->all(),
@@ -35,7 +35,7 @@ final class Psr7Bridge
             $request->request->all(),
             [],
             $request->getContent(),
-        );
+        )->withHeader('Host', $request->getHttpHost());
     }
 
     public function response(ResponseInterface $response): Response
