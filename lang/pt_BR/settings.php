@@ -108,6 +108,7 @@ return [
         'description' => 'Conecte ferramentas compatíveis para consultar os clientes autorizados.',
         'prepared' => 'O MCP está desligado nesta instalação.',
         'prepared_description' => 'Para ligar, o administrador do servidor define MCP_ENABLED=true e as chaves MCP_OAUTH_* no arquivo .env.',
+        'read_only' => 'Somente leitura',
         'read_write' => 'Leitura e escrita',
         'create' => 'Criar conexão MCP',
         'connect_title' => 'Conectar aplicação externa',

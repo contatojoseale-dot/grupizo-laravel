@@ -178,10 +178,10 @@
 
 /* Trilho de ícones em tablets e celulares: com o menu aberto, o conteúdo não cabia em 768px. */
 @media (max-width: 960px) {
-  .sidebar { flex-basis: 74px; padding-inline: 10px; }
+  .sidebar { flex-basis: 74px; padding-inline: 10px; transition-duration: 0s; }
   .sidebar-header { flex-direction: column; justify-content: center; gap: 14px; margin-inline: 0; }
   .sidebar .brand { position: static; gap: 0; }
-  .sidebar .brand-name, .sidebar .sidebar-nav-label, .sidebar .sidebar-profile-copy { max-width: 0; opacity: 0; transform: translateX(-6px); }
+  .sidebar .brand-name, .sidebar .sidebar-nav-label, .sidebar .sidebar-profile-copy { max-width: 0; opacity: 0; transform: translateX(-6px); transition-duration: 0s; }
   .sidebar-toggle { margin-left: 0; }
   .toggle-collapse { opacity: 0; transform: rotate(35deg) scale(.84); }
   .toggle-expand { opacity: 1; transform: rotate(0deg) scale(1); }

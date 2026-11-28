@@ -43,6 +43,53 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28 00:10: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/mcp-single-host`)
+
+- **Feito:** commit `c30e347` evita duplicação de Host na conversão PSR-7 e preserva os controles de DNS rebinding e Origin.
+- **Validado:** com Bearer sintético válido, o endpoint sem porta retornava 403 antes e passou a retornar apenas a ferramenta de leitura esperada. Host e Origin fora da lista continuaram 403. Seleção de MCP local com 17 testes e 106 asserções.
+- **Pendente:** reteste independente autenticado em cadeia isolada. Sem produção, merge ou deploy.
+
+### 2026-11-28 00:15: OpenBot QA (teste MCP isolado em produção, autorizado pelo dono)
+
+- **Conta e cliente de QA (ficam ativos):** cliente 2 "QA Fictício (teste MCP)" e membro `qa-mcp-teste@example.com`
+  (user 2, `all_clients=false`, acesso efetivo só ao cliente 2), criados pelo fluxo do painel (convite com link). Login
+  salvo pelo dono no Vault do OpenBot. A conta não enxerga o cliente 1 (conferido no painel e no banco).
+- **CIMD temporário:** publicado no Caddy às 23:52 BRT e **removido** às 00:10 BRT. O `caddy-tunnel.conf` ficou idêntico
+  ao backup `/var/backups/grupizo/caddy-qa-cimd-20261128T0250Z/`; a URL agora dá 404; descoberta 200; `/mcp` sem token 401.
+- **Resultado (Test Engineer):** consentimento só com `account:read` e cliente 2 OK; token PKCE OK (sem refresh);
+  negativos OK; revogação OK (0 autorizações ativas); token revogado → 401. **P1:** `POST /mcp` com Bearer válido →
+  403 "Forbidden: Invalid Host header." (`DnsRebindingProtectionMiddleware` do mcp/sdk). Nenhuma leitura foi possível.
+  Investigação com o XET. P4: chave `settings.mcp.read_only` sem tradução.
+- **Queda do WhatsApp (27/11 23:34 BRT):** chaves MCP geradas às 23:33:50, config cache às 23:34:00, erro MCP de
+  permissão às 23:34:06, perda da trava às 23:34:12. O cache Laravel usa o mesmo banco Redis 0 do conector, e
+  `cache:clear`/`optimize:clear` faz FLUSHDB (reproduzido; o PR #64 corrige). **Não rodar `optimize:clear` em
+  produção com o WhatsApp conectado até o #64 ser implantado.**
+
+### 2026-11-28 00:00: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/redis-cache-database`)
+
+- **Feito:** commit `777d1eb` preserva autenticação e transporte de `REDIS_URL` e aplica `REDIS_CACHE_DB` após a análise da URL.
+- **Validado:** o teste de configuração reproduziu cache no banco 0 antes da correção e confirmou separação e TLS depois. A configuração em produção foi consultada em leitura e mostrava as duas conexões no banco 0. A execução de uma limpeza no horário do incidente não foi identificada.
+- **Pendente:** reteste independente de limpeza de cache em Redis descartável. Sem alteração em produção.
+
+### 2026-11-27 23:55: OpenBot QA (configuração operacional em produção, sem branch)
+
+- **Decisão do dono:** publicar no próprio domínio o documento de metadados (CIMD) do cliente OAuth de teste do MCP e
+  criar uma conta/cliente de teste (a criar pelo dono; produção ainda tem 1 usuário, o dono).
+- **Feito:** rota reversível no `caddy-tunnel.conf` (fora do git), bloco `@qa_mcp_client` com `respond` JSON em
+  `https://grupizoo.grupizo.com.br/qa/grupizo-qa-mcp-client.json` ("Grupizo QA (teste interno)", redirect só
+  `http://127.0.0.1:53682/callback`, sem segredo). `caddy validate` antes; `caddy reload`. Backup em
+  `/var/backups/grupizo/caddy-qa-cimd-20261128T0250Z/`. O app resolve o cliente (`McpCimdClients`).
+- **Atenção:** o `caddy-tunnel.conf` já tinha reescritas operacionais de `/.well-known/oauth-*` para
+  `/oauth/metadata.php` aplicadas por outro operador e não registradas aqui. Ficam até o deploy do #61.
+- **Roteiro do consentimento (account:read, PKCE, negativos, revogação):**
+  `Shared/grupizo-varredura/mcp-oauth-qa/ROTEIRO-CONSENTIMENTO-MCP.md`. Executar só com a conta de teste.
+
+### 2026-11-27 23:54: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/whatsapp-lease-recovery`)
+
+- **Feito:** commit `8d0975a` fecha o socket ao perder a reserva, publica a desconexão e tenta recuperar somente com uma reserva Redis válida.
+- **Validado:** teste com sessão sintética, callback HTTP de loopback e Redis simulado. Confirma fechamento antes da retomada, evento assinado, recusa com outro titular, recusa com Redis indisponível e aquisição depois que a chave fica livre. 18 testes do conector e sintaxe passaram.
+- **Pendente:** revisão independente em QA. A causa da perda da chave em produção não foi estabelecida. Produção consultada em leitura, sem intervenção.
+
 ### 2026-11-27 23:25: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/automation-worker-dev-sigterm`)
 
 - **Feito:** commit `6bca3f4` declara `stop_signal: SIGTERM` no worker de Automações em desenvolvimento, após a integração dos PRs #51 e #58.
