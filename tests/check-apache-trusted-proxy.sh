@@ -24,6 +24,7 @@ mkdir "$work_dir/app"
 for dir in app bootstrap config database lang public resources routes storage vendor; do
     cp -a "$repo_root/$dir" "$work_dir/app/"
 done
+printf '%s\n' 'hidden fixture' > "$work_dir/app/public/.hidden-probe"
 cat >> "$work_dir/app/routes/web.php" <<'PHP'
 
 Illuminate\Support\Facades\Route::get('/__proxy_probe', static function (
@@ -50,7 +51,7 @@ sed -E "s@^([[:space:]]*trusted_proxies static) .*@\1 $edge_ip/32@" \
 app="$(docker run -d --network "$network" --network-alias app \
     --mount "type=bind,source=$work_dir/app,target=/var/www/grupizo,readonly" \
     --mount "type=bind,source=$vhost,target=/etc/apache2/sites-available/000-default.conf,readonly" \
-    --env APP_ENV=testing --env APP_URL=http://grupizo.test \
+    --env APP_ENV=testing --env APP_URL=https://grupizo.test --env MCP_ENABLED=true --env MCP_PATH=/mcp \
     --env APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
     --env SESSION_DRIVER=array --env CACHE_STORE=array --env DB_CONNECTION=sqlite --env DB_DATABASE=:memory: \
     --env VIEW_COMPILED_PATH=/tmp --env LOG_CHANNEL=stderr --env GRUPIZO_CONNECTOR_TUNNEL=ws://app:80/ \
@@ -95,3 +96,22 @@ apache_log="$(docker logs "$app" 2>&1)"
 grep -Fq "forwarded_for=\"$visitor," <<< "$apache_log"
 
 echo 'Caddy and Apache preserved the trusted peer, visitor IP, and HTTPS redirect; direct HTTP stayed HTTP.'
+
+authorization_metadata="$(request "$edge" .well-known/oauth-authorization-server "${tunnel_headers[@]}")"
+jq -e '
+    .issuer == "https://grupizo.test"
+    and .authorization_endpoint == "https://grupizo.test/oauth/authorize.php"
+    and .token_endpoint == "https://grupizo.test/oauth/token.php"
+    and .code_challenge_methods_supported == ["S256"]
+' <<< "$authorization_metadata"
+resource_metadata="$(request "$edge" .well-known/oauth-protected-resource/mcp "${tunnel_headers[@]}")"
+jq -e '
+    .resource == "https://grupizo.test/mcp"
+    and .authorization_servers == ["https://grupizo.test"]
+    and .bearer_methods_supported == ["header"]
+' <<< "$resource_metadata"
+
+hidden_status="$(docker exec "$edge" curl -sS --max-time 5 -o /dev/null -w '%{http_code}' \
+    -H 'Host: grupizo.test' http://proxy/.hidden-probe)"
+test "$hidden_status" = 403
+echo 'MCP discovery returned both OAuth metadata documents; the hidden file remained forbidden.'
