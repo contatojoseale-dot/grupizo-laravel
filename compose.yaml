@@ -111,6 +111,7 @@ services:
     image: grupizo-laravel-app:dev
     command: ["php", "artisan", "grupizo:automation-worker"]
     init: true
+    stop_signal: SIGTERM
     restart: unless-stopped
     environment: *app-environment
     depends_on:
