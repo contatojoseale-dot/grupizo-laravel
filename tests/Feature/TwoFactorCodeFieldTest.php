@@ -33,10 +33,34 @@ final class TwoFactorCodeFieldTest extends TestCase
 
         self::assertStringContainsString('maxlength="20"', $html);
         self::assertMatchesRegularExpression('/<button type="button" class="otp-mode-toggle" hidden\b/', $html);
+        self::assertStringContainsString(__('auth.two_factor.recovery_hint'), $html);
+        self::assertStringContainsString('data-hint-recovery="' . __('auth.two_factor.recovery_mode_hint') . '"', $html);
+    }
+
+    public function testErrorStateMarksTheCodeFieldInvalidAndKeepsAccessibleDescription(): void
+    {
+        $html = view('auth.login-two-factor', [
+            'email' => 'pessoa.exemplo@example.test',
+            'errorsList' => [__('auth.two_factor.invalid')],
+        ])->render();
+
+        self::assertStringContainsString('aria-invalid="true"', $html);
+        self::assertStringContainsString('aria-describedby="two-factor-code-hint"', $html);
+        self::assertStringContainsString('class="otp-field is-error"', $html);
+        self::assertStringContainsString(__('auth.two_factor.invalid'), $html);
+    }
+
+    public function testOtpScriptTracksCaretSelectionForVisualHighlight(): void
+    {
+        $script = (string) file_get_contents(public_path('assets/js/two-factor-code.js'));
+
+        self::assertStringContainsString('selectionStart', $script);
+        self::assertStringContainsString('selectionchange', $script);
+        self::assertStringContainsString('is-selected', $script);
     }
 
     #[DataProvider('toggleLabelByLocale')]
-    public function testTheRecoveryToggleIsTranslatedInEachLocale(string $locale, string $recoveryLabel, string $authenticatorLabel): void
+    public function testTheRecoveryToggleIsTranslatedInEachLocale(string $locale, string $recoveryLabel, string $authenticatorLabel, string $recoveryFieldLabel): void
     {
         app()->setLocale($locale);
 
@@ -44,15 +68,16 @@ final class TwoFactorCodeFieldTest extends TestCase
 
         self::assertStringContainsString('data-label-recovery="' . $recoveryLabel . '"', $html);
         self::assertStringContainsString('data-label-authenticator="' . $authenticatorLabel . '"', $html);
+        self::assertStringContainsString('data-label-recovery="' . $recoveryFieldLabel . '"', $html);
     }
 
-    /** @return array<string, array{0: string, 1: string, 2: string}> */
+    /** @return array<string, array{0: string, 1: string, 2: string, 3: string}> */
     public static function toggleLabelByLocale(): array
     {
         return [
-            'pt-BR' => ['pt_BR', 'Usar código de recuperação', 'Usar código do aplicativo'],
-            'en-US' => ['en_US', 'Use a recovery code', 'Use an app code'],
-            'es-ES' => ['es_ES', 'Usar código de recuperación', 'Usar código de la aplicación'],
+            'pt-BR' => ['pt_BR', 'Usar código de recuperação', 'Usar código do aplicativo', 'Código de recuperação'],
+            'en-US' => ['en_US', 'Use a recovery code', 'Use an app code', 'Recovery code'],
+            'es-ES' => ['es_ES', 'Usar código de recuperación', 'Usar código de la aplicación', 'Código de recuperación'],
         ];
     }
 }
