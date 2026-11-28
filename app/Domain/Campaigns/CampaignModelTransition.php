@@ -75,6 +75,40 @@ final class CampaignModelTransition
             . 'VALUES (?,?,?,?,?,?,?)')->execute([$operationId,$campaignId,$campaignId,$userId,$hash,$encoded,$jobs]);
     }
 
+    /**
+     * The caller owns the campaign lock and the reservation transaction.
+     * Only a panel save with no current or prior connector work may complete inline.
+     */
+    public function completeLocalOnly(string $operationId): bool
+    {
+        if (!$this->pdo->inTransaction()) {
+            throw new LogicException('Local model completion requires the reservation transaction.');
+        }
+
+        $row = $this->row($operationId);
+        $snapshot = json_decode($row['snapshot_json'], true, 64, JSON_THROW_ON_ERROR);
+        if (!in_array($row['stage'], ['queued', 'created'], true)
+            || (int) $row['active_campaign_id'] !== (int) $row['campaign_id']
+            || $row['new_job_id'] !== null || $row['receipt_json'] !== null || $row['last_effect'] !== null
+            || (int) $row['previous_job_index'] !== 0
+            || json_decode($row['previous_jobs_json'], true, 64, JSON_THROW_ON_ERROR) !== []
+            || ($snapshot['authorization'] ?? null) !== null
+            || ($snapshot['mode'] ?? null) !== 'now'
+            || ($snapshot['instance_id'] ?? null) !== null
+            || ($snapshot['schedule_id'] ?? null) !== null
+            || ($snapshot['draft_id'] ?? null) !== null
+            || ($snapshot['targets'] ?? null) !== []
+            || ($snapshot['transport_required'] ?? null) !== false) {
+            return false;
+        }
+
+        if (!($this->mayStart)($row)) {
+            throw new DomainException('Campanha não autorizada.');
+        }
+
+        return $this->apply($row)['stage'] === 'completed';
+    }
+
     /** @return array<mixed> */
     public function row(string $operationId): array
     {

@@ -23,7 +23,6 @@ tudo antes de começar e atualize ao parar.
 ## Em andamento
 
 Uma linha por tarefa reivindicada. Remova a sua quando terminar.
-| OpenBot Dev Sr 2 | 2026-11-28 | `openbot/dev-sr-2/campaign-local-model` | Transição local do modelo de Comunidade e testes | Concluir o primeiro modelo sem efeitos externos e preservar cercas e auditoria. |
 | OpenBot Dev Jr | 2026-11-28 04:20 | `openbot/dev-jr/i18n-mensagens-fixas` | `app/Domain/Domains`, `app/Domain/Installation`, `app/Domain/Reports`, `app/Domain/Contacts`, `app/Domain/Accounts` (mensagens fixas em português), `lang/*/settings.php` e testes de Domínios | Varredura de mensagens fixas em módulos listados pelo CTO; PRs pequenos com testes nos três idiomas. Sem Dashboard, Automações, Grupos nem Campanhas. |
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
@@ -44,6 +43,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/campaign-local-model`)
+
+- **Feito:** o painel conclui na transação de reserva o modelo sem alvo, trabalho anterior ou autorização MCP. O protocolo reaplica a mesma reserva local interrompida e registra a auditoria uma vez. O caminho de transporte continua no worker legado.
+- **Testado:** Feature do primeiro modelo, repetição e preservação da operação externa com conector simulado. CI PostgreSQL cobre falha ao gravar o recibo e trava concorrente em outra conexão.
+- **Limite:** transições externas, configuração de Comunidades na fila, provisionamento em segundo plano e ações de escrita MCP continuam a exigir uma decisão sobre o consumidor. Nenhum serviço novo ou varredura de operações pendentes.
+
 
 ### 2026-11-28 20:25: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
