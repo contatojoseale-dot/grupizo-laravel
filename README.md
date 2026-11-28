@@ -12,7 +12,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Antes de subir, gere a chave da aplicação com `php artisan key:generate --show` e cole o valor em `APP_KEY` no `.env`.
+Antes de subir, gere a chave da aplicação com `echo "base64:$(openssl rand -base64 32)"` e cole o valor em `APP_KEY` no `.env`.
 
 A aplicação fica disponível em `http://localhost:8080`, com PostgreSQL 17, Redis 7, migrações aplicadas automaticamente e o conector WhatsApp. Para hospedagem própria, veja [compose.vps.yaml](compose.vps.yaml) e as recomendações de [SECURITY.md](SECURITY.md).
 

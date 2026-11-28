@@ -23,7 +23,7 @@ Não teste contra instalações de terceiros, não acesse dados que não são se
 
 ## O que esperar
 
-Os mantenedores tratam os relatórios com prioridade, confirmam o recebimento, avaliam o impacto e coordenam a correção e a divulgação com quem reportou. Não há um prazo garantido de resposta; o projeto é mantido por voluntários e a equipe retornará o contato assim que puder.
+Os mantenedores confirmam o recebimento, avaliam o impacto e coordenam a correção e a divulgação com quem reportou. Não há um prazo garantido de resposta. Os mantenedores retornarão o contato assim que possível.
 
 Pedimos divulgação coordenada: aguarde a correção ou um prazo combinado antes de publicar detalhes.
 

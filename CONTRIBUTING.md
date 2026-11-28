@@ -18,8 +18,8 @@ A Grupizo é uma aplicação Laravel 13 (PHP 8.4) com:
 
 ```bash
 cp .env.example .env
-# gere a chave da aplicação e cole o valor em APP_KEY
-php artisan key:generate --show
+# gere a chave da aplicação e cole o valor em APP_KEY no .env
+echo "base64:$(openssl rand -base64 32)"
 docker compose up --build
 ```
 
