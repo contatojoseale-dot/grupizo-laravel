@@ -160,8 +160,73 @@ final class ContactsScreenTest extends TestCase
 
         $this->asOwnerOf($workspace, 'alpha')
             ->from(route('contacts.index'))
-            ->post(route('contacts.update'), ['action' => 'bulk_add_tag', 'contact_ids' => [$this->contactId($workspace, 'alpha')]])
+            ->post(route('contacts.update'), ['action' => 'bulk_add_tag', 'contact_ids' => [$this->contactId($workspace, 'alpha')], 'tag_id' => '', 'new_tag_name' => '   '])
             ->assertSessionHasErrors(['action' => __('contacts.errors.select_tag')]);
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'bulk_remove_tag', 'contact_ids' => [$this->contactId($workspace, 'alpha')], 'tag_id' => '', 'new_tag_name' => 'Nova'])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.select_tag')]);
+    }
+
+    public function testBulkAddTagAllowsEmptyExistingTagWhenCreatingNewTag(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $contactId = $this->contactId($workspace, 'alpha');
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->post(route('contacts.update'), [
+                'action' => 'bulk_add_tag',
+                'contact_ids' => [$contactId],
+                'tag_id' => '',
+                'new_tag_name' => 'Clientes Novos',
+            ])
+            ->assertRedirect(route('contacts.index'))
+            ->assertSessionHas('success', __('contacts.success.tag_added'));
+
+        $tagId = (int) DB::table('contact_tags')
+            ->where('client_id', $workspace['alpha'])
+            ->where('name', 'Clientes Novos')
+            ->value('id');
+        self::assertGreaterThan(0, $tagId);
+        self::assertTrue(DB::table('contact_tag_assignments')->where(['contact_id' => $contactId, 'tag_id' => $tagId])->exists());
+    }
+
+    #[DataProvider('tagModalLabelsByLocale')]
+    public function testTagDialogAllowsNewTagCreationAndExposesRemoveActionLabel(
+        string $locale,
+        string $expectedApplyLabel,
+        string $expectedRemoveLabel,
+        string $expectedRemovingBusyLabel,
+    ): void {
+        $workspace = $this->workspace();
+        $workspace['owner']->forceFill(['locale' => $locale])->save();
+
+        $response = $this->asOwnerOf($workspace, 'alpha')->get(route('contacts.index'))->assertOk();
+        $html = $response->getContent();
+        self::assertIsString($html);
+
+        self::assertStringContainsString('<select name="tag_id" data-contact-tag-select>', $html);
+        self::assertStringNotContainsString('<select name="tag_id" required', $html);
+        self::assertStringContainsString('data-contact-tag-new', $html);
+        self::assertStringContainsString('data-contact-tag-submit', $html);
+        self::assertStringContainsString('data-remove-busy-label="' . $expectedRemovingBusyLabel . '"', $html);
+        self::assertStringContainsString($expectedApplyLabel, $html);
+        self::assertStringContainsString($expectedRemoveLabel, $html);
+        self::assertStringContainsString('"contacts.bulk.apply_tag":', $html);
+        self::assertStringContainsString('"contacts.bulk.remove_tag":', $html);
+        self::assertStringContainsString('"contacts.errors.select_tag":', $html);
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string, 3: string}> */
+    public static function tagModalLabelsByLocale(): array
+    {
+        return [
+            'pt-BR' => ['pt-BR', 'Aplicar tag', 'Remover tag', 'Removendo…'],
+            'en-US' => ['en-US', 'Apply tag', 'Remove tag', 'Removing…'],
+            'es-ES' => ['es-ES', 'Aplicar etiqueta', 'Quitar etiqueta', 'Quitando…'],
+        ];
     }
 
     public function testBulkDeleteNeverReachesAnotherClient(): void

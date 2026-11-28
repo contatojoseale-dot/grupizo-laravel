@@ -3,6 +3,7 @@
         'contacts.broadcast.recipients.one',
         'contacts.broadcast.recipients.other',
         'contacts.bulk.add_tag',
+        'contacts.bulk.apply_tag',
         'contacts.bulk.remove_tag',
         'contacts.bulk.selected.one',
         'contacts.bulk.selected.other',
@@ -16,6 +17,7 @@
         'contacts.detail.saved_contact',
         'contacts.detail.unidentified',
         'contacts.errors.load_contact',
+        'contacts.errors.select_tag',
         'contacts.list.no_tags',
         'contacts.list.tags',
         'contacts.list.unnamed',
@@ -248,7 +250,7 @@
         <p>{{ __('contacts.bulk.description') }}</p>
         <label class="field">
             <span>{{ __('contacts.tags.tag') }}</span>
-            <select name="tag_id" required>
+            <select name="tag_id" data-contact-tag-select>
                 <option value="">{{ __('contacts.bulk.select_tag') }}</option>
                 @foreach ($filterOptions['tags'] as $tag)
                 <option value="{{ (int) $tag['id'] }}">{{ $tag['name'] }}</option>
@@ -257,14 +259,21 @@
         </label>
         <label class="field" data-contact-create-tag>
             <span>{{ __('contacts.tags.new') }}</span>
-            <input type="text" name="new_tag_name" maxlength="60">
+            <input type="text" name="new_tag_name" maxlength="60" data-contact-tag-new>
         </label>
         <input type="hidden" name="action" value="bulk_add_tag" data-contact-tag-action>
         @csrf
         <div data-contact-selected-inputs></div>
         <div class="dialog-actions">
             <button class="confirm-cancel" type="button" data-contacts-dialog-close>{{ __('common.cancel') }}</button>
-            <button data-busy-label="{{ __('common.feedback.actions.applying') }}" class="client-add-button" type="submit">{{ __('contacts.bulk.apply_tag') }}</button>
+            <button
+                data-busy-label="{{ __('common.feedback.actions.applying') }}"
+                data-add-busy-label="{{ __('common.feedback.actions.applying') }}"
+                data-remove-busy-label="{{ __('common.feedback.actions.removing') }}"
+                data-contact-tag-submit
+                class="client-add-button"
+                type="submit"
+            >{{ __('contacts.bulk.apply_tag') }}</button>
         </div>
     </form>
 </dialog>

@@ -434,10 +434,12 @@ final class ContactRepositoryTest extends TestCase
         $script = (string) file_get_contents(public_path('assets/js/contacts.js'));
         preg_match_all("/'((?:contacts|common)\.[a-z0-9_.]+)'/", $script, $matches);
         $jsKeys = array_values(array_unique($matches[1]));
-        self::assertCount(20, $jsKeys);
+        self::assertCount(22, $jsKeys);
+        self::assertContains('contacts.bulk.apply_tag', $jsKeys);
+        self::assertContains('contacts.errors.select_tag', $jsKeys);
 
         $payload = $this->app->make(ClientTranslations::class)->messages($jsKeys);
-        self::assertCount(20, $payload);
+        self::assertCount(22, $payload);
     }
 
     private function assertThrowsLogic(callable $callback): void

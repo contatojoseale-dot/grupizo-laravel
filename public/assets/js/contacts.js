@@ -45,6 +45,23 @@
         });
     };
 
+    const syncTagDialogValidation = (dialog) => {
+        if (!(dialog instanceof HTMLDialogElement) || dialog.id !== 'contact-tag-dialog') return;
+        const action = dialog.querySelector('[data-contact-tag-action]');
+        const tagSelect = dialog.querySelector('[data-contact-tag-select]');
+        const newTagInput = dialog.querySelector('[data-contact-tag-new]');
+        if (!(tagSelect instanceof HTMLSelectElement)) return;
+        const remove = action?.value === 'bulk_remove_tag';
+        tagSelect.required = remove;
+        if (remove) {
+            tagSelect.setCustomValidity('');
+            return;
+        }
+        const hasExistingTag = tagSelect.value !== '';
+        const hasNewTag = newTagInput instanceof HTMLInputElement && newTagInput.value.trim() !== '';
+        tagSelect.setCustomValidity(hasExistingTag || hasNewTag ? '' : GrupizoI18n.t('contacts.errors.select_tag'));
+    };
+
     const openDialog = (dialog, trigger = null) => {
         if (!(dialog instanceof HTMLDialogElement)) return;
         populateSelectedInputs(dialog);
@@ -53,9 +70,23 @@
             const action = dialog.querySelector('[data-contact-tag-action]');
             const title = dialog.querySelector('[data-contact-tag-title]');
             const create = dialog.querySelector('[data-contact-create-tag]');
+            const tagSelect = dialog.querySelector('[data-contact-tag-select]');
+            const newTagInput = dialog.querySelector('[data-contact-tag-new]');
+            const submit = dialog.querySelector('[data-contact-tag-submit]');
             if (action) action.value = remove ? 'bulk_remove_tag' : 'bulk_add_tag';
             if (title) title.textContent = remove ? GrupizoI18n.t('contacts.bulk.remove_tag') : GrupizoI18n.t('contacts.bulk.add_tag');
             if (create) create.hidden = remove;
+            if (tagSelect instanceof HTMLSelectElement) tagSelect.value = '';
+            if (newTagInput instanceof HTMLInputElement) {
+                newTagInput.value = '';
+                newTagInput.disabled = remove;
+            }
+            if (submit instanceof HTMLButtonElement) {
+                submit.textContent = remove ? GrupizoI18n.t('contacts.bulk.remove_tag') : GrupizoI18n.t('contacts.bulk.apply_tag');
+                const busyLabel = remove ? submit.dataset.removeBusyLabel : submit.dataset.addBusyLabel;
+                if (busyLabel) submit.dataset.busyLabel = busyLabel;
+            }
+            syncTagDialogValidation(dialog);
         }
         dialog.showModal();
     };
@@ -190,8 +221,23 @@
         });
     });
 
+    const tagDialog = document.getElementById('contact-tag-dialog');
+    if (tagDialog instanceof HTMLDialogElement) {
+        tagDialog.querySelector('[data-contact-tag-select]')?.addEventListener('change', () => syncTagDialogValidation(tagDialog));
+        tagDialog.querySelector('[data-contact-tag-new]')?.addEventListener('input', () => syncTagDialogValidation(tagDialog));
+    }
+
     document.querySelectorAll('[data-contact-bulk-action-form]').forEach((form) => {
         // O estado de envio (anel no botão e trava de clique duplo) vem do feedback global.
-        form.addEventListener('submit', () => populateSelectedInputs(form.closest('dialog')));
+        form.addEventListener('submit', (event) => {
+            const dialog = form.closest('dialog');
+            syncTagDialogValidation(dialog);
+            if (!form.reportValidity()) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+            }
+            populateSelectedInputs(dialog);
+        });
     });
 })();
