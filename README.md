@@ -70,7 +70,7 @@ O endereço do servidor é `APP_URL` + `/mcp` (por exemplo, `https://SEU-DOMINIO
 
 ### Requisitos do proxy reverso
 
-O proxy precisa encaminhar `/mcp`, `/oauth/*` e as rotas `/.well-known/oauth-authorization-server` e `/.well-known/oauth-protected-resource/mcp` para o app. Na imagem padrão, o vhost do Apache bloqueia caminhos que começam com ponto, o que devolve 403 na descoberta. Enquanto essa correção não estiver publicada, reescreva no proxy essas duas rotas de descoberta para `/oauth/metadata.php?type=authorization` e `/oauth/metadata.php?type=resource`.
+O proxy precisa encaminhar `/mcp`, `/oauth/*` e as rotas `/.well-known/oauth-authorization-server` e `/.well-known/oauth-protected-resource/mcp` para o app.
 
 Clientes precisam usar a autorização OAuth 2.1 com PKCE (S256) e o parâmetro `resource`. Não há registro dinâmico de cliente: o aplicativo deve informar o documento de metadados do cliente.
 

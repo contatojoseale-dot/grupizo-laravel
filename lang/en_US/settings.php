@@ -108,6 +108,7 @@ return [
         'description' => 'Connect compatible tools to access authorized clients.',
         'prepared' => 'MCP is turned off on this installation.',
         'prepared_description' => 'To turn it on, the server administrator sets MCP_ENABLED=true and the MCP_OAUTH_* keys in the .env file.',
+        'read_only' => 'Read only',
         'read_write' => 'Read and write',
         'create' => 'Create MCP connection',
         'connect_title' => 'Connect an external application',
