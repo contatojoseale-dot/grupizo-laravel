@@ -43,6 +43,22 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28 00:15: OpenBot QA (teste MCP isolado em produção, autorizado pelo dono)
+
+- **Conta e cliente de QA (ficam ativos):** cliente 2 "QA Fictício (teste MCP)" e membro `qa-mcp-teste@example.com`
+  (user 2, `all_clients=false`, acesso efetivo só ao cliente 2), criados pelo fluxo do painel (convite com link). Login
+  salvo pelo dono no Vault do OpenBot. A conta não enxerga o cliente 1 (conferido no painel e no banco).
+- **CIMD temporário:** publicado no Caddy às 23:52 BRT e **removido** às 00:10 BRT. O `caddy-tunnel.conf` ficou idêntico
+  ao backup `/var/backups/grupizo/caddy-qa-cimd-20261128T0250Z/`; a URL agora dá 404; descoberta 200; `/mcp` sem token 401.
+- **Resultado (Test Engineer):** consentimento só com `account:read` e cliente 2 OK; token PKCE OK (sem refresh);
+  negativos OK; revogação OK (0 autorizações ativas); token revogado → 401. **P1:** `POST /mcp` com Bearer válido →
+  403 "Forbidden: Invalid Host header." (`DnsRebindingProtectionMiddleware` do mcp/sdk). Nenhuma leitura foi possível.
+  Investigação com o XET. P4: chave `settings.mcp.read_only` sem tradução.
+- **Queda do WhatsApp (27/11 23:34 BRT):** chaves MCP geradas às 23:33:50, config cache às 23:34:00, erro MCP de
+  permissão às 23:34:06, perda da trava às 23:34:12. O cache Laravel usa o mesmo banco Redis 0 do conector, e
+  `cache:clear`/`optimize:clear` faz FLUSHDB (reproduzido; o PR #64 corrige). **Não rodar `optimize:clear` em
+  produção com o WhatsApp conectado até o #64 ser implantado.**
+
 ### 2026-11-28 00:00: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/redis-cache-database`)
 
 - **Feito:** commit `777d1eb` preserva autenticação e transporte de `REDIS_URL` e aplica `REDIS_CACHE_DB` após a análise da URL.
