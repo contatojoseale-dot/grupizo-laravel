@@ -99,6 +99,13 @@ try {
   await handleSessionLeaseLost(connectionId);
   assert.equal(unregistered.status, 'disconnected');
   assert.equal(reconnectTimers.has(connectionId), false);
+
+  const waitingForWorker = { ...session, leaseLost: false, socketClosed: false, socket: null };
+  sessions.set(connectionId, waitingForWorker);
+  await handleSessionLeaseLost(connectionId);
+  assert.equal(waitingForWorker.leaseLost, true);
+  assert.equal(reconnectTimers.has(connectionId), false);
+  assert.equal(events.length, 2);
 } finally {
   receiver.close();
   if (redis.listening) redis.close();

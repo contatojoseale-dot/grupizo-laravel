@@ -270,8 +270,8 @@ export const handleSessionLeaseLost = async (connectionId) => {
   const session = sessions.get(connectionId);
   if (!session || session.leaseLost) return;
   session.leaseLost = true;
-  // A socket already closed by the normal lifecycle has either a retry or a terminal status.
-  if (session.socketClosed) return;
+  // A session without an active socket already follows its existing retry or terminal state.
+  if (!session.socket || session.socketClosed) return;
 
   clearScheduledReconnect(connectionId);
   session.status = 'connecting';
