@@ -138,6 +138,9 @@
         'campaigns.number_distribution.provision_observation_error', 'campaigns.number_distribution.add_error',
         'campaigns.number_distribution.view_progress', 'campaigns.number_distribution.background', 'common.close',
         'campaigns.number_distribution.refreshing', 'campaigns.number_distribution.refresh_error',
+        'campaigns.number_distribution.status_complete', 'campaigns.number_distribution.status_remaining',
+        'campaigns.number_distribution.status_exceeded', 'campaigns.number_distribution.status_invalid',
+        'campaigns.number_distribution.status_equal_exact', 'campaigns.number_distribution.status_equal_approx',
         'campaigns.metrics.communities.one', 'campaigns.metrics.schedules.one', 'campaigns.status.completed',
     ];
     $successMessage = session('success');

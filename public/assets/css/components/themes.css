@@ -436,7 +436,15 @@
 .dashboard-body .campaign-whatsapp-add-form { border-color: var(--border-color); background: var(--surface-secondary); }
 .dashboard-body .campaign-whatsapp-account-row + .campaign-whatsapp-account-row { border-color: var(--border-subtle); }
 .dashboard-body .campaign-whatsapp-account-weight { border-color: var(--border-color); background: var(--field-bg); }
+.dashboard-body .campaign-whatsapp-account-weight.is-invalid { border-color: var(--campaign-status-error-border); }
 .dashboard-body .campaign-whatsapp-account-weight input { color: var(--text-primary); }
+.dashboard-body .campaign-whatsapp-mode-option { border-color: var(--border-color); background: var(--surface-secondary); color: var(--text-secondary); }
+.dashboard-body .campaign-whatsapp-mode-option.is-selected { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-primary)); color: var(--text-primary); }
+.dashboard-body .campaign-whatsapp-share-pill { border-color: var(--border-subtle); background: var(--surface-primary); color: var(--text-primary); }
+.dashboard-body .campaign-whatsapp-share-pill.is-single { border-color: var(--campaign-online-border); color: var(--campaign-online-color); background: var(--campaign-online-bg); }
+.dashboard-body .campaign-whatsapp-status-bar.is-valid { border-color: var(--campaign-online-border); color: var(--campaign-online-color); background: var(--campaign-online-bg); }
+.dashboard-body .campaign-whatsapp-status-bar.is-warning { border-color: var(--campaign-full-border); color: var(--campaign-full-color); background: var(--campaign-full-bg); }
+.dashboard-body .campaign-whatsapp-status-bar.is-invalid { border-color: var(--campaign-status-error-border); color: var(--campaign-status-error-color); background: var(--campaign-status-error-bg); }
 .dashboard-body .campaign-whatsapp-weight-help > span,
 .dashboard-body .campaign-whatsapp-admin-note > span { color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-primary)); }
 .dashboard-body .campaign-whatsapp-provision-progress { border-color: var(--border-color); background: var(--surface-primary); }

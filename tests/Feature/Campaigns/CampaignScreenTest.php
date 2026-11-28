@@ -102,6 +102,137 @@ final class CampaignScreenTest extends TestCase
             ->assertNotFound();
     }
 
+    public function testDistributionDialogSimplifiesSingleNumberState(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        $campaign = $this->activeCommunityCampaign($workspace);
+        $this->fakeConnector();
+
+        $this->asOwner($workspace)
+            ->get(route('campaigns.show', ['campaign' => $campaign['campaign'], 'number_distribution_fragment' => 1]))
+            ->assertOk()
+            ->assertSee('data-campaign-whatsapp-single', false)
+            ->assertSee('data-campaign-whatsapp-single-share>100%</span>', false)
+            ->assertSee(__('campaigns.number_distribution.single_number_note'))
+            ->assertSee('data-whatsapp-add-open', false)
+            ->assertDontSee('name="distribution_mode"', false)
+            ->assertDontSee('data-campaign-whatsapp-weight', false)
+            ->assertDontSee('data-campaign-whatsapp-remove-open', false)
+            ->assertDontSee('data-campaign-whatsapp-weight-submit', false);
+    }
+
+    public function testDistributionDialogHandlesZeroEligibleNumbers(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        $campaign = $this->activeCommunityCampaign($workspace);
+        DB::table('campaign_whatsapp_accounts')
+            ->where('campaign_id', $campaign['campaign'])
+            ->delete();
+        $this->fakeConnector();
+
+        $this->asOwner($workspace)
+            ->get(route('campaigns.show', ['campaign' => $campaign['campaign'], 'number_distribution_fragment' => 1]))
+            ->assertOk()
+            ->assertSee('data-campaign-whatsapp-empty', false)
+            ->assertSee(__('campaigns.number_distribution.no_active_numbers'))
+            ->assertSee('data-whatsapp-add-open', false)
+            ->assertDontSee('name="distribution_mode"', false)
+            ->assertDontSee('data-campaign-whatsapp-weight-submit', false);
+    }
+
+    public function testDistributionDialogShowsAccessibleModeChoicesAndShareIndicatorsForTwoAndThreeNumbers(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        $campaign = $this->activeCommunityCampaign($workspace);
+        $second = (int) DB::table('whatsapp_accounts')->insertGetId([
+            'client_id' => $workspace['client'],
+            'connection_id' => str_repeat('d', 32),
+            'display_name' => 'Operacao Secundaria',
+            'phone_number' => '5511988881111',
+            'connection_status' => 'connected',
+        ]);
+        DB::table('campaign_whatsapp_accounts')->where('campaign_id', $campaign['campaign'])->update(['execution_weight' => 1]);
+        DB::table('campaign_whatsapp_accounts')->insert([
+            'campaign_id' => $campaign['campaign'],
+            'whatsapp_account_id' => $second,
+            'execution_weight' => 1,
+            'is_primary' => 0,
+            'provisioning_status' => 'active',
+        ]);
+        $this->fakeConnector();
+
+        $this->asOwner($workspace)
+            ->get(route('campaigns.show', ['campaign' => $campaign['campaign'], 'number_distribution_fragment' => 1]))
+            ->assertOk()
+            ->assertSee('type="radio" name="distribution_mode" value="equal"', false)
+            ->assertSee('type="radio" name="distribution_mode" value="custom"', false)
+            ->assertSee(__('campaigns.number_distribution.equal'))
+            ->assertSee(__('campaigns.number_distribution.custom'))
+            ->assertSee('data-campaign-whatsapp-equal-share>50%</span>', false)
+            ->assertSee('data-campaign-whatsapp-weight-field hidden', false)
+            ->assertSee('data-campaign-whatsapp-remove-open', false)
+            ->assertSee('data-campaign-whatsapp-weight-submit', false)
+            ->assertSee(__('campaigns.number_distribution.help'));
+
+        $third = (int) DB::table('whatsapp_accounts')->insertGetId([
+            'client_id' => $workspace['client'],
+            'connection_id' => str_repeat('e', 32),
+            'display_name' => 'Operacao Terceira',
+            'phone_number' => '5511977772222',
+            'connection_status' => 'connected',
+        ]);
+        DB::table('campaign_whatsapp_accounts')->insert([
+            'campaign_id' => $campaign['campaign'],
+            'whatsapp_account_id' => $third,
+            'execution_weight' => 1,
+            'is_primary' => 0,
+            'provisioning_status' => 'active',
+        ]);
+
+        $this->asOwner($workspace)
+            ->get(route('campaigns.show', ['campaign' => $campaign['campaign'], 'number_distribution_fragment' => 1]))
+            ->assertOk()
+            ->assertSee('data-campaign-whatsapp-equal-share>≈ 33%</span>', false)
+            ->assertSee(__('campaigns.number_distribution.status_equal_approx', ['percent' => 33]));
+
+        $this->asOwner($workspace)
+            ->post(route('campaigns.act', ['campaign' => $campaign['campaign']]), [
+                'action' => 'update_campaign_whatsapp_weights',
+                'distribution_mode' => 'custom',
+                'execution_weights' => [
+                    $workspace['primary'] => '50',
+                    $second => '30',
+                    $third => '20',
+                ],
+            ])
+            ->assertRedirect(route('campaigns.show', ['campaign' => $campaign['campaign']]))
+            ->assertSessionHas('success');
+
+        $this->asOwner($workspace)
+            ->get(route('campaigns.show', ['campaign' => $campaign['campaign'], 'number_distribution_fragment' => 1]))
+            ->assertOk()
+            ->assertSee('data-mode="custom"', false)
+            ->assertSee(__('campaigns.number_distribution.status_complete'))
+            ->assertSee('data-campaign-whatsapp-equal-share hidden', false);
+
+        $this->asOwner($workspace)
+            ->post(route('campaigns.act', ['campaign' => $campaign['campaign']]), [
+                'action' => 'update_campaign_whatsapp_weights',
+                'distribution_mode' => 'equal',
+                'execution_weights' => [
+                    $workspace['primary'] => '1',
+                    $second => '1',
+                    $third => '1',
+                ],
+            ])
+            ->assertRedirect(route('campaigns.show', ['campaign' => $campaign['campaign']]))
+            ->assertSessionHas('success');
+        self::assertSame(
+            [1, 1, 1],
+            DB::table('campaign_whatsapp_accounts')->where('campaign_id', $campaign['campaign'])->pluck('execution_weight')->map(intval(...))->all(),
+        );
+    }
+
     /** @param array{owner: \App\Models\User, client: int} $workspace */
     private function asOwner(array $workspace): self
     {
