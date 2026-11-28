@@ -11,6 +11,8 @@ return [
         'step1_description' => 'Empieza añadiendo tu primer número de WhatsApp.',
         'step2_title' => 'Tu número ya está registrado.',
         'step2_description' => 'Conéctalo mediante el código QR para empezar a operar.',
+        'disconnected_title' => 'Tu conexión está desconectada.',
+        'disconnected_description' => 'Vuelve a conectar el número mediante el código QR en Cuentas para retomar la operación.',
         'step3_title' => 'Tu conexión ya está lista.',
         'step3_description' => 'Crea tu primera campaña para empezar a operar.',
         'complete_title' => 'Tu configuración inicial está lista.',
