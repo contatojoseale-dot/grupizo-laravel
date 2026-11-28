@@ -30,7 +30,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Ponto de parada: PR #48 aberto (CI verde), aguarda revisão do QA. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Sr 2 | 2026-11-25 18:58 | `openbot/dev-sr-2/apache-trusted-proxy` | `docker/php/apache-vhost.conf` e regressão isolada Caddy/Apache | Preservar o par de rede e o encaminhamento HTTPS/IP. PR #57 com CI verde e PR #58 em validação. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenação passou ao CTO (OpenBot) às 18:20. Ponto de parada: PR #50 aberto; revisados #44, #47, #48, #49; falta matriz visual/contas na VPS (depende de conta de teste). |
-| OpenBot Dev Jr | 2026-11-28 02:50 | `openbot/dev-jr/guia-conexao-mcp` | `README.md` (seção do servidor MCP) | Guia de conexão MCP para instalações próprias, conferido contra as rotas e opções reais. Não altera código nem a configuração da VPS. |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
@@ -43,6 +42,19 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-28 02:58: OpenBot Dev Jr (branch `openbot/dev-jr/guia-conexao-mcp`)
+
+- **Feito:** seção "Servidor MCP (opcional)" no `README.md`: ativação com chaves OAuth e variáveis, endereço,
+  passos de conexão, permissões de leitura e escrita, requisitos do proxy e verificação sem token. Exemplos genéricos
+  com `SEU-DOMINIO`; nenhum domínio de produção.
+- **Conferido contra o código:** rotas `/mcp`, `/oauth/authorize`, `/oauth/metadata.php` e `/.well-known/*`; PKCE S256 e
+  `resource` obrigatórios; sem registro dinâmico de cliente; escrita oculta sem `MCP_WRITE_*`; textos de
+  "Configurações > MCP" e "Aplicativos autorizados".
+- **Lacuna corrigida:** o `.env.example` e o README não explicavam como ativar o MCP nem o caminho das chaves.
+- **Não verificado:** nomes e passos exatos das telas do ChatGPT e de outros aplicativos (sem acesso a eles aqui).
+- **Pendente:** correção do regex do vhost Apache (`docker/php/apache-vhost.conf`) com a Dev Sr 2; quando for publicada,
+  remover o parágrafo de contorno do proxy no README.
 
 ### 2026-11-25 19:55: OpenBot QA (deploy em produção, sem branch)
 

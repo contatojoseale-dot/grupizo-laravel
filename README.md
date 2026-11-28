@@ -24,6 +24,60 @@ php artisan grupizo:provision-email-templates
 O comando usa o idioma da instalação (ou `--locale=pt-BR`, `en-US` ou `es-ES`). Cria somente os modelos
 ausentes de conta, equipe e relatórios, sem sobrescrever personalizações, alterar revisões ou enviar e-mails.
 
+## Servidor MCP (opcional)
+
+Desligado por padrão. Quando ligado, aplicativos de IA com suporte a MCP (como ChatGPT e Claude) podem consultar a sua instalação depois que uma pessoa autoriza o acesso pela conta Grupizo. Os dados são sempre os da conta que autorizou.
+
+### Ativar
+
+1. Gere o par de chaves OAuth no contêiner do app, dentro do volume de storage (fora do Git):
+
+   ```bash
+   openssl genrsa -out storage/mcp-oauth/private.pem 2048
+   openssl rsa -in storage/mcp-oauth/private.pem -pubout -out storage/mcp-oauth/public.pem
+   chmod 600 storage/mcp-oauth/private.pem storage/mcp-oauth/public.pem
+   ```
+
+2. No `.env`, use os caminhos do contêiner e uma chave de criptografia de 32 bytes:
+
+   ```dotenv
+   MCP_ENABLED=true
+   MCP_OAUTH_PRIVATE_KEY_PATH=/var/www/grupizo/storage/mcp-oauth/private.pem
+   MCP_OAUTH_PUBLIC_KEY_PATH=/var/www/grupizo/storage/mcp-oauth/public.pem
+   MCP_OAUTH_ENCRYPTION_KEY=base64:GERADA_COM_openssl_rand_-base64_32
+   ```
+
+3. Recrie o contêiner do app e atualize a configuração em cache: `php artisan optimize:clear && php artisan optimize`.
+
+O endereço do servidor é `APP_URL` + `/mcp` (por exemplo, `https://SEU-DOMINIO/mcp`). Ele aparece em **Configurações > MCP**, com botão para copiar.
+
+### Conectar um aplicativo
+
+1. Em **Configurações > MCP**, copie o endereço do servidor.
+2. No aplicativo, adicione uma conexão MCP com esse endereço. Os nomes das telas variam conforme o aplicativo e o plano; confira a documentação dele.
+3. O aplicativo abre a tela de autorização da Grupizo. Entre na conta, escolha os clientes e as permissões e confirme.
+4. Dê sinal de sucesso: a conexão aparece em **Configurações > MCP**, em "Aplicativos autorizados", com o estado "Ativo". Revogue o acesso por ali quando quiser.
+
+### Permissões
+
+- **Leitura** (sempre disponível): conta, campanhas, contatos, grupos, conexões, automações, relatórios, lista de bloqueio e agendamentos.
+- **Escrita** só aparece quando o operador liga a permissão correspondente (`MCP_WRITE_*`). A maioria exige também `MCP_WRITE_APPROVALS_ENABLED=true`, e cada operação passa por aprovação em `/mcp-approval.php`. Conexões já existentes não recebem escrita automaticamente.
+
+### Requisitos do proxy reverso
+
+O proxy precisa encaminhar `/mcp`, `/oauth/*` e as rotas `/.well-known/oauth-authorization-server` e `/.well-known/oauth-protected-resource/mcp` para o app. Na imagem padrão, o vhost do Apache bloqueia caminhos que começam com ponto, o que devolve 403 na descoberta. Enquanto essa correção não estiver publicada, reescreva no proxy essas duas rotas de descoberta para `/oauth/metadata.php?type=authorization` e `/oauth/metadata.php?type=resource`.
+
+Clientes precisam usar a autorização OAuth 2.1 com PKCE (S256) e o parâmetro `resource`. Não há registro dinâmico de cliente: o aplicativo deve informar o documento de metadados do cliente.
+
+### Verificação sem token
+
+```bash
+curl -s https://SEU-DOMINIO/.well-known/oauth-protected-resource/mcp   # JSON com "resource" e "authorization_servers"
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://SEU-DOMINIO/mcp   # esperado: 401
+```
+
+As chaves OAuth nunca vão para o Git. Trate-as como segredos.
+
 ## Verificações de qualidade (CI)
 
 ```bash
