@@ -35,13 +35,22 @@ const latestBaileysVersion = async () => {
   cachedBaileysVersion = { value, at: Date.now() };
   return value;
 };
-export const startConnection = async (connectionId, { retainedQrDataUrl = null, reassignWorker = false } = {}) => {
+const startingConnections = new Map();
+export const startConnection = (connectionId, options = {}) => {
+  const pending = startingConnections.get(connectionId);
+  if (pending) return pending;
+  const start = openConnection(connectionId, options).finally(() => startingConnections.delete(connectionId));
+  startingConnections.set(connectionId, start);
+  return start;
+};
+
+const openConnection = async (connectionId, { retainedQrDataUrl = null, reassignWorker = false, requireLock = false } = {}) => {
   clearScheduledReconnect(connectionId);
   const existing = sessions.get(connectionId);
   if (existing && existing.status !== 'disconnected') return existing;
   if (existing) sessions.delete(connectionId);
 
-  if (!(await whatsappRuntime.acquireSession(connectionId))) {
+  if (!(await whatsappRuntime.acquireSession(connectionId, { requireLock: requireLock || existing?.leaseLost === true }))) {
     const error = new Error('WhatsApp session is owned by another worker.');
     error.statusCode = 409;
     throw error;
@@ -186,6 +195,7 @@ export const startConnection = async (connectionId, { retainedQrDataUrl = null, 
     }
   });
   socket.ev.on('connection.update', async (update) => {
+    if (session.leaseLost) return;
     try {
       if (update.qr) {
         session.status = 'awaiting_qr';
@@ -217,13 +227,14 @@ export const startConnection = async (connectionId, { retainedQrDataUrl = null, 
         void reconcileCommunityMembersForSession(session);
       }
       if (update.connection === 'close') {
+        session.socketClosed = true;
         const disconnectError = update.lastDisconnect?.error;
         const disconnectCode = disconnectError?.output?.statusCode ?? disconnectError?.statusCode ?? null;
         const disconnectMessage = typeof disconnectError?.message === 'string'
           ? disconnectError.message.replace(/[\r\n]+/g, ' ').slice(0, 240)
           : null;
         const registered = hasAuthenticatedSession(session);
-        const shouldReconnect = !session.leaseLost && shouldReconnectWhatsApp({ disconnectCode, registered });
+        const shouldReconnect = shouldReconnectWhatsApp({ disconnectCode, registered });
         session.status = shouldReconnect ? 'connecting' : 'disconnected';
         session.lastDisconnectCode = Number.isInteger(disconnectCode) ? disconnectCode : null;
         session.lastDisconnectMessage = disconnectMessage;
@@ -255,6 +266,38 @@ export const startConnection = async (connectionId, { retainedQrDataUrl = null, 
 
   return session;
 };
+export const handleSessionLeaseLost = async (connectionId) => {
+  const session = sessions.get(connectionId);
+  if (!session || session.leaseLost) return;
+  session.leaseLost = true;
+  // A socket already closed by the normal lifecycle has either a retry or a terminal status.
+  if (session.socketClosed) return;
+
+  clearScheduledReconnect(connectionId);
+  session.status = 'connecting';
+  session.qrDataUrl = null;
+  session.qrExpiresAt = null;
+  session.lastDisconnectCode = null;
+  session.lastDisconnectMessage = 'Redis session lease lost.';
+  session.lastDisconnectedAt = session.updatedAt = new Date().toISOString();
+  logger.error({ connectionId, workerId: whatsappRuntime.workerId }, 'WhatsApp session lease lost');
+
+  // Keep the old socket unavailable until it ends, even if a manual start arrives meanwhile.
+  await session.socket.end(new Error(session.lastDisconnectMessage));
+  session.socketClosed = true;
+  const registered = hasAuthenticatedSession(session);
+  session.statusCallback = session.statusCallback.then(() => postCommunityMemberCallback(connectionId, {
+    type: 'connection_disconnected',
+    disconnectCode: null,
+    disconnectMessage: session.lastDisconnectMessage,
+    occurredAt: session.lastDisconnectedAt,
+  }));
+  await session.statusCallback;
+  if (sessions.get(connectionId) !== session) return;
+  if (registered) scheduleConnectionRestart(connectionId, session);
+  else session.status = 'disconnected';
+};
+
 export const scheduleConnectionRestart = (connectionId, staleSession, delayMs = 350) => {
   if (reconnectTimers.has(connectionId)) return;
 
@@ -266,6 +309,7 @@ export const scheduleConnectionRestart = (connectionId, staleSession, delayMs = 
       sessions.delete(connectionId);
       await startConnection(connectionId, {
         retainedQrDataUrl: staleSession.authState?.creds?.registered === true ? null : staleSession.qrDataUrl,
+        requireLock: staleSession.leaseLost === true,
       });
     } catch (error) {
       const current = sessions.get(connectionId);
