@@ -30,6 +30,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Ponto de parada: PR #48 aberto (CI verde), aguarda revisão do QA. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Sr 2 | 2026-11-25 18:58 | `openbot/dev-sr-2/apache-trusted-proxy` | `docker/php/apache-vhost.conf` e regressão isolada Caddy/Apache | Preservar o par de rede e o encaminhamento HTTPS/IP. PR #57 com CI verde e PR #58 em validação. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenação passou ao CTO (OpenBot) às 18:20. Ponto de parada: PR #50 aberto; revisados #44, #47, #48, #49; falta matriz visual/contas na VPS (depende de conta de teste). |
+| OpenBot Dev Jr | 2026-11-28 02:50 | `openbot/dev-jr/guia-conexao-mcp` | `README.md` (seção do servidor MCP) | Guia de conexão MCP para instalações próprias, conferido contra as rotas e opções reais. Não altera código nem a configuração da VPS. |
 | Codex (Etapa 11) | 2026-11-25 14:05 | `codex/etapa-11-troca-vps` | VPS e homologação Laravel | Corte em serviço e validado; faltam primeiro login/2FA, pareamentos e testes autenticados. |
 
 ## Perguntas abertas
