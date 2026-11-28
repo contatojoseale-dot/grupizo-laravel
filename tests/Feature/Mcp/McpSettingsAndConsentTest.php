@@ -107,11 +107,65 @@ final class McpSettingsAndConsentTest extends TestCase
         ]);
 
         $view->assertSee('Cliente MCP local')->assertSee('Cliente sintético')->assertSee('value="read"', false);
+        $view->assertDontSee('settings.mcp.read_only');
+        $view->assertSee('name="decision" value="deny" formnovalidate', false);
         if ($requestsWrite) {
             $view->assertSee('value="write"', false)->assertSee('value="contacts:edit"', false);
         } else {
+            $view->assertSee(\__('settings.mcp.read_only'));
             $view->assertDontSee('value="write"', false)->assertDontSee('value="contacts:edit"', false);
         }
+    }
+
+    #[TestWith(['pt_BR', 'Somente leitura'])]
+    #[TestWith(['en_US', 'Read only'])]
+    #[TestWith(['es_ES', 'Solo lectura'])]
+    public function testReadOnlyBadgeIsTranslatedInSettingsAndConsent(string $locale, string $expected): void
+    {
+        $this->enableMcpWithKeys();
+        $workspace = $this->campaignWorkspace('mcp-i18n-' . strtolower($locale));
+        $workspace['owner']->forceFill(['locale' => str_replace('_', '-', $locale)])->save();
+        (new McpAuthorizationRepository(LegacyDb::connection()))
+            ->create((int) $workspace['owner']->id, 'https://cliente.example/app.json', 'Leitor MCP', [$workspace['client']], [McpScopes::READ_ACCOUNT]);
+
+        $this->actingAs($workspace['owner'])->get(route('settings.mcp'))
+            ->assertOk()
+            ->assertSee($expected)
+            ->assertDontSee('settings.mcp.read_only');
+
+        app()->setLocale($locale);
+        $this->view('mcp.consent', [
+            'pending' => ['nonce' => 'fixture'],
+            'oauthClient' => new McpOAuthClient('https://cliente.example/app.json', 'Leitor MCP', ['https://cliente.example/callback']),
+            'verifiedApp' => null,
+            'displayName' => 'Leitor MCP',
+            'requestedScopes' => [McpScopes::READ_ACCOUNT],
+            'scopeCatalog' => app(McpScopes::class),
+            'availableClients' => [['id' => 10, 'name' => 'Cliente sintético']],
+        ])
+            ->assertSee($expected)
+            ->assertDontSee('settings.mcp.read_only');
+    }
+
+    public function testMcpInterfaceAssetsKeepCopyFeedbackAndKeyboardDecisionContracts(): void
+    {
+        $settingsJs = file_get_contents(public_path('assets/js/settings-mcp.js'));
+        $consentJs = file_get_contents(public_path('assets/js/mcp-consent.js'));
+        $consentCss = file_get_contents(public_path('assets/css/pages/mcp-consent.css'));
+        $shellCss = file_get_contents(public_path('assets/css/components/dashboard-shell.css'));
+
+        self::assertIsString($settingsJs);
+        self::assertIsString($consentJs);
+        self::assertIsString($consentCss);
+        self::assertIsString($shellCss);
+
+        self::assertStringContainsString('window.GrupizoToast?.show', $settingsJs);
+        self::assertStringContainsString("execCommand('copy')", $settingsJs);
+        self::assertStringContainsString("event.key === 'Enter'", $consentJs);
+        self::assertStringContainsString('clearGroupValidity', $consentJs);
+        self::assertStringNotContainsString('.mcp-consent-readonly{margin-left:52px}', $consentCss);
+        self::assertStringContainsString('.mcp-permission-modes label:focus-within', $consentCss);
+        self::assertStringContainsString('transition-duration: 0s;', $shellCss);
     }
 
     public function testGuestIsSentToLoginAndBroughtBackAfterwards(): void
