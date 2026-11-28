@@ -78,6 +78,12 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Roteiro do consentimento (account:read, PKCE, negativos, revogação):**
   `Shared/grupizo-varredura/mcp-oauth-qa/ROTEIRO-CONSENTIMENTO-MCP.md`. Executar só com a conta de teste.
 
+### 2026-11-27 23:54: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/whatsapp-lease-recovery`)
+
+- **Feito:** commit `8d0975a` fecha o socket ao perder a reserva, publica a desconexão e tenta recuperar somente com uma reserva Redis válida.
+- **Validado:** teste com sessão sintética, callback HTTP de loopback e Redis simulado. Confirma fechamento antes da retomada, evento assinado, recusa com outro titular, recusa com Redis indisponível e aquisição depois que a chave fica livre. 18 testes do conector e sintaxe passaram.
+- **Pendente:** revisão independente em QA. A causa da perda da chave em produção não foi estabelecida. Produção consultada em leitura, sem intervenção.
+
 ### 2026-11-25 19:55: OpenBot QA (deploy em produção, sem branch)
 
 - **Pedido do dono:** deploy de tudo. Revisados #52, #54, #55, #56 (aprovados) e mesclados os 13 PRs abertos (#44, #47,
