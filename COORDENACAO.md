@@ -90,6 +90,12 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Validado:** teste com sessão sintética, callback HTTP de loopback e Redis simulado. Confirma fechamento antes da retomada, evento assinado, recusa com outro titular, recusa com Redis indisponível e aquisição depois que a chave fica livre. 18 testes do conector e sintaxe passaram.
 - **Pendente:** revisão independente em QA. A causa da perda da chave em produção não foi estabelecida. Produção consultada em leitura, sem intervenção.
 
+### 2026-11-27 23:41: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/apache-mcp-discovery`)
+
+- **Feito:** commit `a6e2bed` encaminha as duas URLs de descoberta OAuth do MCP de forma interna para o Laravel, com a regra de arquivos ocultos intacta.
+- **Validado:** Bash e diff sem erros. A regressão no CI do teste sem a correção retornou HTTP 403 na primeira URL. O CI do PR e o reteste do QA validam os dois metadados JSON, o bloqueio de arquivo oculto e o caminho de proxy.
+- **Pendente:** revisão independente. Sem merge, deploy ou alteração operacional.
+
 ### 2026-11-27 23:25: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/automation-worker-dev-sigterm`)
 
 - **Feito:** commit `6bca3f4` declara `stop_signal: SIGTERM` no worker de Automações em desenvolvimento, após a integração dos PRs #51 e #58.
