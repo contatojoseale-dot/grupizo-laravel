@@ -161,7 +161,15 @@ final class WorkerRuntime
             return null;
         }
 
-        return $this->redis->connection();
+        try {
+            return $this->redis->connection();
+        } catch (Throwable $exception) {
+            Log::debug('Unable to open Redis connection for worker coordination.', [
+                'error' => $exception::class,
+            ]);
+
+            return null;
+        }
     }
 
     private function sleepMicroseconds(int $microseconds): void

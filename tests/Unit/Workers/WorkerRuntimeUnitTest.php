@@ -80,4 +80,22 @@ final class WorkerRuntimeUnitTest extends TestCase
         self::assertFalse($status['active']);
         self::assertSame(1_000_000, $sleptMicroseconds);
     }
+
+    public function testConnectionFailureDoesNotEscapeTheOptionalRedisCoordination(): void
+    {
+        /** @var RedisFactory&Mockery\MockInterface $factory */
+        $factory = Mockery::mock(RedisFactory::class);
+        $factory->shouldReceive('connection')->times(4)->andThrow(new RuntimeException('Redis unavailable'));
+
+        $sleeps = [];
+        $runtime = new WorkerRuntime(redis: $factory, sleeper: static function (int $delay) use (&$sleeps): void {
+            $sleeps[] = $delay;
+        });
+
+        $runtime->heartbeat('automation', 'worker-test');
+        $runtime->signal('automation', 42);
+        self::assertFalse($runtime->status('automation')['active']);
+        $runtime->waitForSignal('automation');
+        self::assertSame([1_000_000], $sleeps);
+    }
 }

@@ -83,11 +83,13 @@ class RedisConnection {
       const finish = (error, value) => {
         if (settled) return;
         settled = true;
+        clearTimeout(deadline);
         socket.destroy();
         if (error) reject(error); else resolve(value);
       };
-      socket.setTimeout(this.timeoutMs, () => finish(new Error('Redis connection timeout.')));
+      const deadline = setTimeout(() => finish(new Error('Redis command timeout.')), this.timeoutMs);
       socket.once('error', (error) => finish(error));
+      socket.once('close', () => finish(new Error('Redis connection closed before completing the command.')));
       socket.once(this.url.protocol === 'rediss:' ? 'secureConnect' : 'connect', () => socket.write(Buffer.concat(commands.map(encodeCommand))));
       socket.on('data', (chunk) => {
         buffer = Buffer.concat([buffer, chunk]);
