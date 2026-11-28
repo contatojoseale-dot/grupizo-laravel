@@ -45,9 +45,9 @@ export const startConnection = (connectionId, options = {}) => {
 };
 
 const openConnection = async (connectionId, { retainedQrDataUrl = null, reassignWorker = false, requireLock = false } = {}) => {
-  clearScheduledReconnect(connectionId);
   const existing = sessions.get(connectionId);
   if (existing && existing.status !== 'disconnected') return existing;
+  clearScheduledReconnect(connectionId);
   if (existing) sessions.delete(connectionId);
 
   if (!(await whatsappRuntime.acquireSession(connectionId, { requireLock: requireLock || existing?.leaseLost === true }))) {

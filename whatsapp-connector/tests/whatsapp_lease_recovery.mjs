@@ -46,7 +46,7 @@ process.env.REDIS_URL = `redis://127.0.0.1:${redis.address().port}`;
 process.env.WHATSAPP_REQUIRE_REDIS_LOCKS = 'false';
 
 try {
-  const { handleSessionLeaseLost } = await import('../src/connector/connection.mjs');
+  const { handleSessionLeaseLost, startConnection } = await import('../src/connector/connection.mjs');
   const { sessions, reconnectTimers, whatsappRuntime } = await import('../src/connector/state.mjs');
   const { clearScheduledReconnect, connectedSession } = await import('../src/connector/sessions.mjs');
 
@@ -75,6 +75,8 @@ try {
   assert.equal(events[0].event.type, 'connection_disconnected');
   assert.equal(events[0].event.disconnectMessage, 'Redis session lease lost.');
   try {
+    assert.equal(reconnectTimers.has(connectionId), true);
+    assert.equal(await startConnection(connectionId, { reassignWorker: true }), session);
     assert.equal(reconnectTimers.has(connectionId), true);
     const deadline = Date.now() + 3_000;
     while ((acquisitionAttempts === 0 || !reconnectTimers.has(connectionId)) && Date.now() < deadline) {
