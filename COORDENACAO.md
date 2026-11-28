@@ -23,7 +23,6 @@ tudo antes de começar e atualize ao parar.
 ## Em andamento
 
 Uma linha por tarefa reivindicada. Remova a sua quando terminar.
-| OpenBot Dev Sr 2 | 2026-11-28 | `openbot/dev-sr-2/panel-community-worker` | CLI e Compose do worker de Comunidades, produtores do painel e testes | Consumir somente reservas do painel, mantendo as operações MCP isoladas. |
 | OpenBot Dev Jr | 2026-11-28 04:20 | `openbot/dev-jr/i18n-mensagens-fixas` | `app/Domain/Domains`, `app/Domain/Installation`, `app/Domain/Reports`, `app/Domain/Contacts`, `app/Domain/Accounts` (mensagens fixas em português), `lang/*/settings.php` e testes de Domínios | Varredura de mensagens fixas em módulos listados pelo CTO; PRs pequenos com testes nos três idiomas. Sem Dashboard, Automações, Grupos nem Campanhas. |
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
@@ -44,6 +43,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/panel-community-worker`)
+
+- **Feito:** `grupizo:panel-community-worker` consome modelos, configuração e provisionamento originados no painel. Os produtores do painel e do Link Inteligente sinalizam `panel-community`; os produtores MCP mantêm `mcp-write`. O worker repesca reservas do painel no PostgreSQL mesmo sem o sinal. O dispatcher confere novamente a origem antes de chamar os protocolos existentes.
+- **Testado:** Artisan `--once` com conector simulado e Redis desativado, recuperação por recibo, operações MCP preservadas e isolamento de falha. Configuração efetiva dos dois Compose passou. PostgreSQL 17 é coberto pelo CI.
+- **Implantação futura:** no projeto que usa `compose.vps.yaml` e `compose.tunnel.yaml`, aponte também `services.panel-community-worker.image` no override para a imagem Laravel da revisão aprovada. Este trabalho não ativou serviços, executou migrações ou drenou operações em produção.
+
 
 ### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/campaign-local-model`)
 
