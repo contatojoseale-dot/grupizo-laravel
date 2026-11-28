@@ -185,4 +185,24 @@ final class HomeAndPreferencesTest extends TestCase
             ->assertSee($unexpectedReadyTitle)
             ->assertDontSee($expectedTitle);
     }
+
+    public function testFocusVisibleStylesCoverControlsAndScrollableRegionsWithoutGlobalSuppression(): void
+    {
+        $baseCss = (string) file_get_contents(public_path('assets/css/base.css'));
+        $themesCss = (string) file_get_contents(public_path('assets/css/components/themes.css'));
+        $dashboardJs = (string) file_get_contents(public_path('assets/js/dashboard.js'));
+
+        self::assertStringContainsString('button:focus-visible', $baseCss);
+        self::assertStringContainsString('select:focus-visible', $baseCss);
+        self::assertStringContainsString('textarea:focus-visible', $baseCss);
+        self::assertStringNotContainsString('outline: none', $baseCss);
+        self::assertStringNotContainsString('outline: 0', $baseCss);
+
+        self::assertStringContainsString('.client-context-list', $themesCss);
+        self::assertStringContainsString('.report-dialog-body', $themesCss);
+        self::assertStringContainsString('.sidebar-navigation-scroll', $themesCss);
+        self::assertStringContainsString('.dashboard-body .sidebar :is(a, button):focus-visible', $themesCss);
+
+        self::assertStringContainsString("active?.classList.contains('client-context-list')", $dashboardJs);
+    }
 }

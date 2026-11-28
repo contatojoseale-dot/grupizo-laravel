@@ -284,7 +284,14 @@ const clientContextEditDialog = document.querySelector('[data-client-context-edi
 const clientContextDeleteDialog = document.querySelector('[data-client-context-delete-dialog]');
 
 const openClientDialog = (dialog) => {
-  if (dialog && !dialog.open) dialog.showModal();
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  if (dialog !== clientContextDialog) return;
+  const active = document.activeElement;
+  if (active === dialog || active?.classList.contains('client-context-list')) {
+    const target = dialog.querySelector('.client-context-select[aria-current="true"], .client-context-select, [data-client-context-add], [data-client-context-close]');
+    if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+  }
 };
 
 document.querySelectorAll('[data-client-context-open]').forEach((button) => button.addEventListener('click', () => openClientDialog(clientContextDialog)));
