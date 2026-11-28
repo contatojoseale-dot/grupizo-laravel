@@ -388,7 +388,44 @@
   border-color: var(--border-color);
   background-color: var(--field-bg);
 }
+.dashboard-body .sidebar :is(a, button):focus-visible { outline: 2px solid var(--sidebar-indicator, #5ac8fa); outline-offset: -2px; }
 .dashboard-body dialog :is(input, select, textarea):focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+/* Regiões roláveis e diálogos focados por teclado usam anel do tema em vez do retângulo branco padrão do navegador. */
+.dashboard-body :is(
+  dialog,
+  .client-context-list,
+  .sidebar-navigation-scroll,
+  .task-center-list,
+  .report-dialog-body,
+  .settings-dialog-body,
+  .settings-navigation,
+  .settings-subnavigation,
+  .mcp-consent-client-list,
+  .overview-chart-scroll,
+  .bulk-number-list,
+  .campaign-engagement-table-wrap,
+  .campaign-whatsapp-accounts-body,
+  .campaign-contacts-body,
+  .campaign-whatsapp-add-body,
+  .campaign-schedule-list,
+  .campaign-draft-list,
+  .existing-group-list,
+  .campaign-broadcast-detail-targets,
+  .campaign-broadcast-community-list,
+  .campaign-contact-community-selection,
+  .community-model-dialog form,
+  .campaign-contact-tag-dialog form,
+  .welcome-automation-dialog form,
+  .node-picker-list,
+  .node-inspector-scroll,
+  .node-editor-config-scroll,
+  .node-editor-data-content,
+  .output-table-scroll,
+  .node-variable-picker-scroll
+):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-primary) 72%, transparent);
+  outline-offset: -2px;
+}
 .dashboard-body dialog select option { color: var(--text-primary); background: var(--field-bg); }
 .dashboard-body .client-context-header > p:not(.dashboard-kicker),
 .dashboard-body .client-context-select small,
