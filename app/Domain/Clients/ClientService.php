@@ -92,6 +92,26 @@ final class ClientService
         ];
     }
 
+    /**
+     * @param list<int> $clientIds
+     * @return list<array{id: int, name: string}>
+     */
+    public function accessibleNames(int $userId, array $clientIds): array
+    {
+        if ($clientIds === []) {
+            return [];
+        }
+
+        return DB::table('clients')
+            ->join('effective_client_access', 'effective_client_access.client_id', '=', 'clients.id')
+            ->where('effective_client_access.user_id', $userId)
+            ->whereIntegerInRaw('clients.id', $clientIds)
+            ->orderBy('clients.id')
+            ->get(['clients.id', 'clients.name'])
+            ->map(static fn (object $row): array => ['id' => (int) $row->id, 'name' => (string) $row->name])
+            ->all();
+    }
+
     public function create(int $userId, string $name): int
     {
         $membership = $this->accounts->membershipForUser($userId);

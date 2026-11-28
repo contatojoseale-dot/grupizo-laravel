@@ -43,6 +43,12 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28 12:30: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/backend-performance-hardening`)
+
+- **Feito:** consultas em lote no MCP e recuperação de falhas de Redis nos workers PHP e no conector. Revisões `68d2d68`, `093fce9` e `b832949`.
+- **Validado:** 60 testes PHP (301 asserções), 19 testes do conector, Larastan nível 6, estilo e sintaxe. PostgreSQL e Redis reais ficam fora da validação local.
+- **Pendente:** publicação quando a rede voltar e revisão independente. Planos PostgreSQL e risco de sobreposição de reservas de Automações registrados em `Shared/grupizo-varredura/auditoria-backend-xet.md`.
+
 ### 2026-11-28 01:15: OpenBot QA (reteste final do MCP em produção, revisão 36f96fb)
 
 - **Resultado: APROVADO.** Só com a conta de QA (`qa-mcp-teste@example.com`, cliente 2). Consentimento só com

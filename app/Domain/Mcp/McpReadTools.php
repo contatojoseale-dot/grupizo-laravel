@@ -37,14 +37,7 @@ final class McpReadTools
     public function account(): array
     {
         $ids = $this->context->clientIds(McpScopes::READ_ACCOUNT);
-        $clients = [];
-        foreach ($ids as $id) {
-            $row = app(ClientService::class)->findAccessible($id, $this->context->userId());
-            if (is_array($row)) {
-                $clients[] = ['id' => (int) $row['id'], 'name' => (string) $row['name']];
-            }
-        }
-        return ['clients' => $clients];
+        return ['clients' => app(ClientService::class)->accessibleNames($this->context->userId(), $ids)];
     }
 
     /** @return array<string,mixed> */

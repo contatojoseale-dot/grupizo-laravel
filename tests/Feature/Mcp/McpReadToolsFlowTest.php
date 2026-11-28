@@ -26,6 +26,45 @@ final class McpReadToolsFlowTest extends TestCase
     use CampaignFixtures;
     use TruncatesDatabase;
 
+    public function testAccountLoadsOnlyConsentedClientsInOneQuery(): void
+    {
+        $workspace = $this->campaignWorkspace('mcp-account-batch');
+        $userId = (int) $workspace['owner']->id;
+        $secondClient = (int) DB::table('clients')->insertGetId([
+            'user_id' => $userId,
+            'name' => 'Segundo cliente',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('clients')->insert([
+            'user_id' => $userId,
+            'name' => 'Cliente sem consentimento',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $authorizations = new McpAuthorizationRepository(LegacyDb::connection());
+        $grant = $authorizations->create(
+            $userId,
+            'https://cliente.example/mcp',
+            'Cliente sintético',
+            [$secondClient, $workspace['client']],
+            [McpScopes::READ_ACCOUNT],
+        );
+        $tools = new McpReadTools(new McpTokenContext($userId, $grant, $authorizations));
+
+        DB::enableQueryLog();
+        try {
+            self::assertSame(['clients' => [
+                ['id' => $workspace['client'], 'name' => 'Cliente Campanhas'],
+                ['id' => $secondClient, 'name' => 'Segundo cliente'],
+            ]], $tools->account());
+            self::assertCount(1, DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+    }
+
     public function testEveryReadToolAnswersForTheAuthorizedClient(): void
     {
         $workspace = $this->campaignWorkspace('mcp-leitura');
