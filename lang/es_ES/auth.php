@@ -37,6 +37,8 @@ return [
         'intro' => 'Abre la app autenticadora en tu móvil y escribe el código de 6 dígitos de Grupizo.',
         'code_label' => 'Código de verificación',
         'recovery_hint' => '¿Perdiste el móvil? Escribe uno de tus códigos de recuperación en el mismo campo.',
+        'use_recovery' => 'Usar código de recuperación',
+        'use_authenticator' => 'Usar código de la aplicación',
         'remember' => 'No pedir el código en este navegador durante 30 días',
         'submit' => 'Verificar y entrar',
         'invalid' => 'Código inválido. Revisa el código actual en la app e inténtalo de nuevo.',
