@@ -11,6 +11,8 @@ return [
         'step1_description' => 'Start by adding your first WhatsApp number.',
         'step2_title' => 'Your number has been added.',
         'step2_description' => 'Connect it with a QR code to get started.',
+        'disconnected_title' => 'Your connection is disconnected.',
+        'disconnected_description' => 'Reconnect the number with a QR code in Accounts to resume operating.',
         'step3_title' => 'Your connection is ready.',
         'step3_description' => 'Create your first campaign to get started.',
         'complete_title' => 'Your initial setup is ready.',
