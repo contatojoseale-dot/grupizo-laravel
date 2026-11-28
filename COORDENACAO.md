@@ -43,6 +43,19 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-27 23:55: OpenBot QA (configuração operacional em produção, sem branch)
+
+- **Decisão do dono:** publicar no próprio domínio o documento de metadados (CIMD) do cliente OAuth de teste do MCP e
+  criar uma conta/cliente de teste (a criar pelo dono; produção ainda tem 1 usuário, o dono).
+- **Feito:** rota reversível no `caddy-tunnel.conf` (fora do git), bloco `@qa_mcp_client` com `respond` JSON em
+  `https://grupizoo.grupizo.com.br/qa/grupizo-qa-mcp-client.json` ("Grupizo QA (teste interno)", redirect só
+  `http://127.0.0.1:53682/callback`, sem segredo). `caddy validate` antes; `caddy reload`. Backup em
+  `/var/backups/grupizo/caddy-qa-cimd-20261128T0250Z/`. O app resolve o cliente (`McpCimdClients`).
+- **Atenção:** o `caddy-tunnel.conf` já tinha reescritas operacionais de `/.well-known/oauth-*` para
+  `/oauth/metadata.php` aplicadas por outro operador e não registradas aqui. Ficam até o deploy do #61.
+- **Roteiro do consentimento (account:read, PKCE, negativos, revogação):**
+  `Shared/grupizo-varredura/mcp-oauth-qa/ROTEIRO-CONSENTIMENTO-MCP.md`. Executar só com a conta de teste.
+
 ### 2026-11-27 23:54: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/whatsapp-lease-recovery`)
 
 - **Feito:** commit `8d0975a` fecha o socket ao perder a reserva, publica a desconexão e tenta recuperar somente com uma reserva Redis válida.
