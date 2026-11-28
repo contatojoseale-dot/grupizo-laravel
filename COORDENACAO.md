@@ -44,6 +44,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/panel-community-worker`)
+
+- **Feito:** `grupizo:panel-community-worker` consome modelos, configuração e provisionamento originados no painel. Os produtores do painel e do Link Inteligente sinalizam `panel-community`; os produtores MCP mantêm `mcp-write`. O worker repesca reservas do painel no PostgreSQL mesmo sem o sinal. O dispatcher confere novamente a origem antes de chamar os protocolos existentes.
+- **Testado:** Artisan `--once` com conector simulado e Redis desativado, recuperação por recibo, operações MCP preservadas e isolamento de falha. Configuração efetiva dos dois Compose passou. PostgreSQL 17 é coberto pelo CI.
+- **Implantação futura:** no projeto que usa `compose.vps.yaml` e `compose.tunnel.yaml`, aponte também `services.panel-community-worker.image` no override para a imagem Laravel da revisão aprovada. Este trabalho não ativou serviços, executou migrações ou drenou operações em produção.
+
+
 ### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/campaign-local-model`)
 
 - **Feito:** o painel conclui na transação de reserva o modelo sem alvo, trabalho anterior ou autorização MCP. O protocolo reaplica a mesma reserva local interrompida e registra a auditoria uma vez. O caminho de transporte continua no worker legado.

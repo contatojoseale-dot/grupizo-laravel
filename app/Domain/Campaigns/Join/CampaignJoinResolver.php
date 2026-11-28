@@ -6,6 +6,7 @@ namespace App\Domain\Campaigns\Join;
 
 use App\Domain\Campaigns\CampaignLinkSeats;
 use App\Domain\Campaigns\CampaignRepository;
+use App\Domain\Campaigns\PanelCommunityQueue;
 use App\Domain\Campaigns\CampaignSmartLinkRepository;
 use App\Domain\WhatsApp\WhatsAppConnector;
 use App\Domain\Workers\WorkerRuntime;
@@ -97,7 +98,7 @@ final class CampaignJoinResolver
                 try {
                     $next = $this->campaigns->reserveNextGroup((int) $target['campaign_id'], (int) $target['group_instance_id'], $memberCount);
                     if ($next !== null) {
-                        $this->workers->signal('mcp-write', $next['creation_key']);
+                        $this->workers->signal(PanelCommunityQueue::NAME, $next['creation_key']);
 
                         return JoinOutcome::notice('public.join.preparing_next_group', 'public.join.updating_group', 503);
                     }

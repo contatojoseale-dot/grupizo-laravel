@@ -286,7 +286,7 @@ final class CampaignModelWorkflow
             }throw $e;
         }
         if (!$completedLocally) {
-            app(WorkerRuntime::class)->signal('mcp-write', $operationId);
+            app(WorkerRuntime::class)->signal($authorization === null ? PanelCommunityQueue::NAME : 'mcp-write', $operationId);
         }
         return self::publicStatus($operationId, $campaignId, $userId);
     }

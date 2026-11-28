@@ -232,7 +232,7 @@ final class CampaignCommunityConfigurationWorkflow
                 LegacyDb::rollBack();
             }throw $error;
         }
-        app(WorkerRuntime::class)->signal('mcp-write', $id);
+        app(WorkerRuntime::class)->signal($authorization === null ? PanelCommunityQueue::NAME : 'mcp-write', $id);
         return $this->result($id);
     }
 
