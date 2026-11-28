@@ -39,6 +39,8 @@ return [
         'intro' => 'Open the authenticator app on your phone and enter the 6-digit Grupizo code.',
         'code_label' => 'Verification code',
         'recovery_hint' => 'Lost your phone? Enter one of your recovery codes in the same field.',
+        'use_recovery' => 'Use a recovery code',
+        'use_authenticator' => 'Use an app code',
         'remember' => 'Do not ask for the code on this browser for 30 days',
         'submit' => 'Verify and sign in',
         'invalid' => 'Invalid code. Check the current code in the app and try again.',
