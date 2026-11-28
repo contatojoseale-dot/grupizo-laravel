@@ -132,6 +132,7 @@ Route::middleware(['auth', 'grupizo.auth'])->group(function (): void {
         Route::get('/automation-binary.php', [AutomationApiController::class, 'binary'])->name('binary');
     });
     Route::get('/campaign', [CampaignController::class, 'show'])->name('campaigns.show');
+    Route::get('/campaign/engagement', [CampaignController::class, 'engagement'])->name('campaigns.engagement-page');
     Route::post('/campaign', [CampaignController::class, 'update'])->name('campaigns.act');
     Route::get('/campaigns/image', [CampaignMediaController::class, 'campaignImage'])->name('campaigns.image');
     Route::prefix('/campaigns')->name('campaigns.')->group(function (): void {

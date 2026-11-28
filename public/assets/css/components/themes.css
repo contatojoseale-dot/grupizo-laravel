@@ -325,7 +325,7 @@
   .sidebar-profile-menu, .sidebar-language-menu, .number-card-menu-popover,
   .client-context-dialog, .client-context-form-dialog, .client-context-delete-dialog,
   .client-dialog, .confirm-dialog, .image-crop-dialog, .contact-action-dialog,
-  .contact-drawer, .group-edit-dialog, .campaign-engagement-dialog
+  .contact-drawer, .group-edit-dialog, .campaign-engagement-page
 ) { color: var(--text-primary); background: var(--surface-elevated); border-color: var(--border-color); box-shadow: var(--floating-shadow); }
 .dashboard-body :is(.sidebar-profile-menu-header, .client-context-header) { border-color: var(--border-subtle); }
 .dashboard-body .sidebar-profile-menu-header strong { color: var(--text-primary); }
@@ -809,57 +809,47 @@
   color: var(--accent-primary); border-color: var(--accent-primary); background: var(--surface-hover);
 }
 
-.dashboard-body dialog.campaign-engagement-dialog {
-  height: auto; max-height: min(92dvh, 920px); overflow: auto;
-}
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-shell {
-  height: auto; grid-template-rows: none;
-}
-.dashboard-body dialog.campaign-engagement-dialog :is(.campaign-engagement-filters,
+.dashboard-body .campaign-engagement-page :is(.campaign-engagement-filters,
   .campaign-engagement-summary article, .campaign-engagement-table-wrap,
   .campaign-engagement-pagination button) {
   color: var(--text-primary); border-color: var(--border-color); background: var(--surface-secondary);
 }
-.dashboard-body dialog.campaign-engagement-dialog :is(.campaign-engagement-filters select,
+.dashboard-body .campaign-engagement-page :is(.campaign-engagement-filters select,
   .campaign-engagement-tag select) {
   color: var(--text-primary); border-color: var(--border-color); background: var(--field-bg);
 }
-.dashboard-body dialog.campaign-engagement-dialog :is(.campaign-engagement-summary strong,
+.dashboard-body .campaign-engagement-page :is(.campaign-engagement-summary strong,
   .campaign-engagement-participant strong, .campaign-engagement-score) { color: var(--text-primary); }
-.dashboard-body dialog.campaign-engagement-dialog :is(.campaign-engagement-filters label > span,
+.dashboard-body .campaign-engagement-page :is(.campaign-engagement-filters label > span,
   .campaign-engagement-tag > span, .campaign-engagement-export > span,
   .campaign-engagement-summary small, .campaign-engagement-actions > p small,
   .campaign-engagement-select-all, .campaign-engagement-table td,
   .campaign-engagement-table td > small, .campaign-engagement-participant small) { color: var(--text-secondary); }
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-table th {
+.dashboard-body .campaign-engagement-page .campaign-engagement-table th {
   color: var(--text-secondary); border-color: var(--border-color); background: var(--surface-elevated);
 }
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-table-wrap {
-  min-height: 140px; max-height: min(40dvh, 430px);
-}
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-summary {
+.dashboard-body .campaign-engagement-page .campaign-engagement-table-wrap { min-height: 140px; }
+.dashboard-body .campaign-engagement-page .campaign-engagement-summary {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-summary small {
+.dashboard-body .campaign-engagement-page .campaign-engagement-summary small {
   overflow: visible; font-size: 11px; line-height: 1.35; text-overflow: clip; white-space: normal;
 }
-.dashboard-body dialog.campaign-engagement-dialog :is(.campaign-engagement-filters label > span,
+.dashboard-body .campaign-engagement-page :is(.campaign-engagement-filters label > span,
   .campaign-engagement-tag > span, .campaign-engagement-export > span,
   .campaign-engagement-table th, .campaign-engagement-table td,
   .campaign-engagement-state, .campaign-engagement-select-all,
   .campaign-engagement-actions > p small) { font-size: 11px; }
-.dashboard-body dialog.campaign-engagement-dialog :is(.campaign-engagement-filters select,
+.dashboard-body .campaign-engagement-page :is(.campaign-engagement-filters select,
   .campaign-engagement-tag select, .campaign-engagement-pagination button,
   .campaign-engagement-participant strong, .campaign-engagement-score) { font-size: 12px; }
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-table tbody tr:hover { background: var(--surface-hover); }
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-table input:focus-visible,
-.dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-select-all input:focus-visible {
+.dashboard-body .campaign-engagement-page .campaign-engagement-table tbody tr:hover { background: var(--surface-hover); }
+.dashboard-body .campaign-engagement-page .campaign-engagement-table input:focus-visible,
+.dashboard-body .campaign-engagement-page .campaign-engagement-select-all input:focus-visible {
   outline: 2px solid var(--accent-primary); outline-offset: 2px;
 }
 @media (max-width: 760px) {
-  .dashboard-body dialog.campaign-engagement-dialog { height: 100dvh; max-height: none; }
-  .dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-table-wrap { max-height: none; }
-  .dashboard-body dialog.campaign-engagement-dialog .campaign-engagement-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-body .campaign-engagement-page .campaign-engagement-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .dashboard-body dialog.welcome-automation-dialog .welcome-automation-phone { width: min(100%, 320px); }

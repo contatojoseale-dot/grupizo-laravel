@@ -20,6 +20,7 @@ use App\Domain\Campaigns\Panel\PollActions;
 use App\Domain\Campaigns\Panel\ScheduleActions;
 use App\Domain\Campaigns\Panel\WelcomeActions;
 use App\Domain\Clients\ClientContext;
+use App\Domain\Contacts\ContactRepository;
 use App\Domain\Mcp\McpCampaignNumberAdditionTools;
 use App\Domain\WhatsApp\WhatsAppProfilePictureCache;
 use App\Http\Controllers\Campaigns\Concerns\ReadsCampaignRequest;
@@ -125,6 +126,30 @@ final class CampaignController extends Controller
             'operationProgress' => $operationProgress,
             'profilePictures' => $profilePictures,
             'scheduleDates' => $scheduleDates,
+        ], 200, self::NO_STORE);
+    }
+
+    /**
+     * Página do engajamento da campanha. A tabela é carregada pelo navegador em campaigns.engagement; aqui só se
+     * confere que a campanha é do cliente atual e se entregam as tags para a aplicação em lote.
+     */
+    public function engagement(Request $request, ContactRepository $contacts): Response
+    {
+        $campaignId = $this->positiveQuery($request, 'campaign');
+        if ($campaignId === null) {
+            abort(404, __('campaigns.errors.not_found'));
+        }
+        $userId = $this->userId($request);
+        $campaign = $this->ownedCampaign($request, $campaignId, $userId);
+        if ($campaign === null) {
+            return redirect()->route('campaigns.index')
+                ->withErrors(['action' => __('campaigns.detail.feedback.esta_campanha_nao_pertence_ao_cliente_que_voce_esta_administ')]);
+        }
+
+        return response()->view('campaigns.engagement', [
+            'campaign' => $campaign,
+            'campaignId' => $campaignId,
+            'contactTags' => $contacts->tagsForClient((int) $campaign['client_id'], $userId),
         ], 200, self::NO_STORE);
     }
 
