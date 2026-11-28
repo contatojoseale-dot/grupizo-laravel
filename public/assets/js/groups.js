@@ -239,10 +239,11 @@
   const updateMessagePreview = () => {
     const value = messageText?.value || '';
     if (previewText) previewText.textContent = value || GrupizoI18n.t('groups.preview.placeholder');
+    const locale = document.documentElement.lang || 'pt-BR';
     const count = document.querySelector('[data-group-message-count]');
-    if (count) count.textContent = String(value.length);
+    if (count) count.textContent = value.length.toLocaleString(locale);
     document.querySelectorAll('[data-group-preview-time]').forEach((element) => {
-      element.textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+      element.textContent = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date());
     });
   };
   messageText?.addEventListener('input', updateMessagePreview);

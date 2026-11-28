@@ -6,10 +6,10 @@
    @if ($errors->has('action') && in_array(old('action'), ['sync_campaign_contacts','save_campaign_contact_configuration'], true))<x-alert type="error">@foreach ($errors->get('action') as $contactError)<p>{{ $contactError }}</p>@endforeach</x-alert>@endif
    @if (is_array($contactSyncResult ?? null))<x-alert type="success"><p>{{ __('campaigns.contacts_manager.result', ['new' => (int)$contactSyncResult['new'],'existing' => (int)$contactSyncResult['updated'],'skipped' => (int)$contactSyncResult['skipped']]) }}</p></x-alert>@endif
    <div class="campaign-contacts-summary">
-    <article><span aria-hidden="true"><x-lucide-users /></span><h3>{{ __('campaigns.detail.interface.contatos_salvos') }}</h3><strong>{{ number_format((int)$contactSummary['count'], 0, ',', '.') }}</strong><p>{{ __('campaigns.contacts_manager.in_campaign') }}</p></article>
+    <article><span aria-hidden="true"><x-lucide-users /></span><h3>{{ __('campaigns.detail.interface.contatos_salvos') }}</h3><strong>{{ \App\Support\LocaleFormat::number((int)$contactSummary['count']) }}</strong><p>{{ __('campaigns.contacts_manager.in_campaign') }}</p></article>
     <article><span aria-hidden="true"><x-lucide-refresh-cw /></span><h3>{{ __('campaigns.contacts_manager.automatic') }}</h3><strong class="{{ $contactSummary['automatic_capture'] ? 'is-active' : '' }}">{{ ($contactSummary['automatic_capture'] ? __('campaigns.contacts_manager.active') : __('campaigns.contacts_manager.inactive')) }}</strong><p>{{ ($contactSummary['automatic_capture'] ? __('campaigns.contacts_manager.automatic_on') : __('campaigns.contacts_manager.automatic_off')) }}</p></article>
    </div>
-   <p class="campaign-contacts-last-sync">{{ is_string($contactSummary['last_sync_at']) ? __('campaigns.detail.contacts.last_sync', ['date' => date('d/m/Y H:i', strtotime($contactSummary['last_sync_at']))]) : __('campaigns.contacts_manager.never') }}</p>
+   <p class="campaign-contacts-last-sync">{{ is_string($contactSummary['last_sync_at']) ? __('campaigns.detail.contacts.last_sync', ['date' => \App\Support\LocaleFormat::dateTime($contactSummary['last_sync_at'])]) : __('campaigns.contacts_manager.never') }}</p>
    <section class="campaign-contacts-manual"><h3>{{ __('campaigns.contacts_manager.save') }}</h3><p>{{ __('campaigns.contacts_manager.manual_description') }}</p>
     <button class="client-add-button" type="button" data-dialog-open="campaign-contact-tag-dialog">{{ __('campaigns.contacts_manager.save') }}</button>
    </section>

@@ -100,7 +100,7 @@
               };
           @endphp
         <div class="worker-meter" data-meter="{{ $key }}" data-percent="{{ $u[$key] === null ? '' : (string) $u[$key] }}">
-          <div><span>{{ $i18n($label) }}</span><strong data-meter-value>{{ $u[$key] === null ? '—' : number_format((float) $u[$key], 0) . '%' }}</strong></div>
+          <div><span>{{ $i18n($label) }}</span><strong data-meter-value>{{ $u[$key] === null ? '—' : \App\Support\LocaleFormat::percent((float) $u[$key]) }}</strong></div>
           <div class="worker-bar"><i data-meter-bar></i></div>
           <small data-meter-detail>{{ $detail }}</small>
         </div>
@@ -108,7 +108,7 @@
       </div>
       <dl class="worker-stats">
         <div><dt>{{ $i18n('workers_metric_network') }}</dt><dd data-stat="network">↓ {{ \App\Support\HumanBytes::format($m['net_rx_bps'] ?? null) }}/s · ↑ {{ \App\Support\HumanBytes::format($m['net_tx_bps'] ?? null) }}/s</dd></div>
-        <div><dt>{{ $i18n('workers_metric_executions') }}</dt><dd data-stat="executions">{{ number_format(((int) ($m['jobs_last_minute'] ?? 0)) / 60, 2, ',', '.') }} {{ $i18n('workers_per_second') }} · {{ (int) ($m['jobs_last_minute'] ?? 0) }} {{ $i18n('workers_last_minute') }}</dd></div>
+        <div><dt>{{ $i18n('workers_metric_executions') }}</dt><dd data-stat="executions">{{ \App\Support\LocaleFormat::number(((int) ($m['jobs_last_minute'] ?? 0)) / 60, 2) }} {{ $i18n('workers_per_second') }} · {{ \App\Support\LocaleFormat::number((int) ($m['jobs_last_minute'] ?? 0)) }} {{ $i18n('workers_last_minute') }}</dd></div>
         <div><dt>{{ $i18n('workers_metric_whatsapp') }}</dt><dd data-stat="whatsapp">{{ strtr($i18n('workers_numbers_connections'), [':numbers' => (string) $worker['whatsapp']['numbers'], ':streams' => (string) $worker['whatsapp']['streams']]) }}</dd></div>
       </dl>
       <p class="worker-note is-warning" data-worker-busy{{ $worker['busy'] ? '' : ' hidden' }}>{{ $i18n('workers_busy') }}</p>

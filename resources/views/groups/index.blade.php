@@ -43,7 +43,7 @@
         </div>
         <div class="groups-header-side">
             <div class="groups-summary">
-                <div><strong>{{ number_format($total, 0, ',', '.') }}</strong><span>{{ trans_choice('groups.summary.items_count', $total) }}</span></div>
+                <div><strong>{{ \App\Support\LocaleFormat::number($total) }}</strong><span>{{ trans_choice('groups.summary.items_count', $total) }}</span></div>
                 <div><strong>{{ $connectedCount }}/{{ count($options['accounts']) }}</strong><span>{{ trans_choice('groups.summary.online_count', $connectedCount) }}</span></div>
             </div>
             <form class="groups-sync" method="post" action="{{ route('groups.update') }}" data-groups-sync-form>
@@ -52,7 +52,7 @@
                 <span class="groups-sync-status">
                     <small>{{ __('groups.sync.last') }}</small>
                     @if ($lastSynchronizedAt !== null)
-                    <time datetime="{{ $lastSynchronizedAt->format(DATE_ATOM) }}">{{ __('groups.sync.datetime', ['date' => $lastSynchronizedAt->format('d/m/Y'), 'time' => $lastSynchronizedAt->format('H:i')]) }}</time>
+                    <time datetime="{{ $lastSynchronizedAt->format(DATE_ATOM) }}">{{ __('groups.sync.datetime', ['date' => \App\Support\LocaleFormat::date($lastSynchronizedAt), 'time' => \App\Support\LocaleFormat::time($lastSynchronizedAt)]) }}</time>
                     @else
                     <strong>{{ __('groups.sync.never') }}</strong>
                     @endif
@@ -206,7 +206,7 @@
                     <x-lucide-smartphone />{{ $accountLabel }}</span>
                 @if ($isCommunity)
                 <span class="group-engagement">
-                    <b>{{ __('groups.engagement.label') }} {{ (int) ($group['engagement_participant_count'] ?? 0) > 0 ? number_format((float) $group['engagement_score'], 0, ',', '.') . '%' : '—' }}</b>
+                    <b>{{ __('groups.engagement.label') }} {{ (int) ($group['engagement_participant_count'] ?? 0) > 0 ? \App\Support\LocaleFormat::percent((float) $group['engagement_score']) : '—' }}</b>
                     <button type="button" aria-label="{{ __('campaigns.detail.interface.como_o_engajamento_e_calculado') }}">i<span role="tooltip">
                             <strong><x-lucide-trending-up aria-hidden="true" />{{ __('campaigns.detail.interface.como_o_engajamento_e_calculado') }}</strong>
                             <em>{{ __('campaigns.detail.interface.calculado_com_base_em_leituras_reacoes_e_respostas_em_enquet') }}</em>
@@ -370,7 +370,7 @@
                     placeholder="{{ __('groups.send.placeholder') }}"
                     data-group-message-text
                 ></textarea>
-                <small><span data-group-message-count>0</span> / 4.000</small>
+                <small><span data-group-message-count>0</span> / {{ \App\Support\LocaleFormat::number(4000) }}</small>
             </label>
             <section class="group-upload"><input
                 id="group-message-image"

@@ -209,7 +209,7 @@ final class ContactsController extends Controller
 
     private function number(int $value): string
     {
-        return number_format($value, 0, ',', '.');
+        return \App\Support\LocaleFormat::number($value);
     }
 
     private function userId(Request $request): int

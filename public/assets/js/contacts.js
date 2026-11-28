@@ -166,7 +166,7 @@
         fragment.append(actions);
         const meta = document.createElement('footer');
         const date = new Date(String(contact.created_at || '').replace(' ', 'T') + 'Z');
-        meta.textContent = Number.isNaN(date.getTime()) ? '' : GrupizoI18n.t('contacts.detail.saved_at', { date: date.toLocaleString('pt-BR') });
+        meta.textContent = Number.isNaN(date.getTime()) ? '' : GrupizoI18n.t('contacts.detail.saved_at', { date: date.toLocaleString(document.documentElement.lang || 'pt-BR') });
         fragment.append(meta);
         drawerContent.replaceChildren(fragment);
     };

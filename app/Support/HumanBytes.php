@@ -22,6 +22,6 @@ final class HumanBytes
             $index++;
         }
 
-        return number_format((float) $bytes, $index === 0 || $bytes >= 100 ? 0 : 1, ',', '.') . ' ' . self::UNITS[$index];
+        return LocaleFormat::number((float) $bytes, $index === 0 || $bytes >= 100 ? 0 : 1) . ' ' . self::UNITS[$index];
     }
 }

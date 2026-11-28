@@ -23,7 +23,7 @@
     </header>
     <section class="blacklist-protection" aria-label="{{ __('blacklist.protection.label') }}">
         <div><strong>{{ __('blacklist.protection.title') }}</strong><p>{{ __('blacklist.protection.description') }}</p></div>
-        <span>{{ trans_choice('blacklist.protection.count', $total, ['count' => number_format($total, 0, ',', '.')]) }}</span>
+        <span>{{ trans_choice('blacklist.protection.count', $total, ['count' => \App\Support\LocaleFormat::number($total)]) }}</span>
     </section>
     @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
     <form class="blacklist-search" method="get" action="{{ route('blacklist.index') }}" role="search">
@@ -64,7 +64,7 @@
                         <div><strong>{{ $displayName }}</strong><small>{{ $entry['phone'] }}</small></div>
                     </div>
                     @if ($hasReason)<p>{{ (string) $entry['reason'] }}</p>@else<p class="is-empty">{{ __('blacklist.list.no_reason') }}</p>@endif
-                    <time datetime="{{ $entry['created_at'] }}">{{ (new DateTimeImmutable((string) $entry['created_at']))->format('d/m/Y · H:i') }}</time>
+                    <time datetime="{{ $entry['created_at'] }}">{{ \App\Support\LocaleFormat::dateTime(new DateTimeImmutable((string) $entry['created_at'], new DateTimeZone('UTC')), false, null, 'America/Sao_Paulo', ' · ') }}</time>
                     <button
                         class="blacklist-remove"
                         type="button"

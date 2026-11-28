@@ -4,7 +4,8 @@ import { OutputPanel } from './output-panel.js?v=2';
 const statusLabels = { queued: GrupizoI18n.t('automations.editor.ui.na_fila'), running: GrupizoI18n.t('automations.editor.execution.running'), waiting: GrupizoI18n.t('automations.editor.execution.waiting'), success: GrupizoI18n.t('automations.editor.execution.success'), error: GrupizoI18n.t('automations.editor.execution.error'), cancelled: GrupizoI18n.t('automations.editor.js.cancelada') };
 const modeLabels = { manual: GrupizoI18n.t('automations.editor.ui.manual'), node_test: GrupizoI18n.t('automations.editor.execution.node_test'), webhook_test: GrupizoI18n.t('automations.editor.execution.webhook_test'), production: GrupizoI18n.t('automations.editor.execution.production'), retry: GrupizoI18n.t('automations.editor.execution.retry') };
 const element = (tag, className = '', text = '') => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
-const formatDuration = (durationMs) => { if (!Number.isFinite(Number(durationMs))) return '—'; const value = Number(durationMs); return value < 1000 ? `${Math.round(value)} ms` : `${(value / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} s`; };
+const uiLocale = () => document.documentElement.lang || 'pt-BR';
+const formatDuration = (durationMs) => { if (!Number.isFinite(Number(durationMs))) return '—'; const value = Number(durationMs); return value < 1000 ? `${Math.round(value).toLocaleString(uiLocale())} ms` : `${(value / 1000).toLocaleString(uiLocale(), { maximumFractionDigits: 2 })} s`; };
 
 export function initExecutionHistory(meta, callbacks = {}) {
   const drawer = document.querySelector('[data-execution-detail]');

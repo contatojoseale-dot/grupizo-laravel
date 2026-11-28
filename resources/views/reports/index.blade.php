@@ -32,17 +32,17 @@
     <section class="reports-overview" aria-label="{{ __('reports.overview.label') }}">
         <article>
             <span>{{ __('reports.overview.generated') }}</span>
-            <strong>{{ number_format($completedCount, 0, ',', '.') }}</strong>
+            <strong>{{ \App\Support\LocaleFormat::number($completedCount) }}</strong>
             <small>{{ __('reports.overview.for_client', ['client' => (string) $client['name']]) }}</small>
         </article>
         <article>
             <span>{{ __('reports.overview.this_month') }}</span>
-            <strong>{{ number_format($monthCount, 0, ',', '.') }}</strong>
+            <strong>{{ \App\Support\LocaleFormat::number($monthCount) }}</strong>
             <small>{{ __('reports.overview.active_client_history') }}</small>
         </article>
         <article>
             <span>{{ __('reports.overview.campaigns') }}</span>
-            <strong>{{ number_format(count($campaigns), 0, ',', '.') }}</strong>
+            <strong>{{ \App\Support\LocaleFormat::number(count($campaigns)) }}</strong>
             <small>{{ __('reports.overview.ready_for_analysis') }}</small>
         </article>
     </section>
@@ -82,8 +82,8 @@
                                 </span>
                             </td>
                             <td data-label="{{ __('reports.library.campaign') }}">{{ (string) $report['campaign_name'] }}</td>
-                            <td data-label="{{ __('reports.library.period') }}">{{ \App\Domain\Reports\ReportRenderer::date((string) $report['period_start']) }} - {{ \App\Domain\Reports\ReportRenderer::date((string) $report['period_end']) }}</td>
-                            <td data-label="{{ __('reports.library.generated_at') }}">{{ \App\Domain\Reports\ReportRenderer::date((string) $report['created_at']) }}</td>
+                            <td data-label="{{ __('reports.library.period') }}">{{ \App\Support\LocaleFormat::date((string) $report['period_start']) }} - {{ \App\Support\LocaleFormat::date((string) $report['period_end']) }}</td>
+                            <td data-label="{{ __('reports.library.generated_at') }}">{{ \App\Support\LocaleFormat::date((string) $report['created_at']) }}</td>
                             <td data-label="{{ __('reports.library.status') }}"><span class="report-list-status is-{{ (string) $report['status'] }}">{{ $reportStatusLabels[(string) $report['status']] ?? __('reports.library.unavailable') }}</span></td>
                             <td data-label="{{ __('reports.library.actions') }}">
                                 <div class="report-row-actions">

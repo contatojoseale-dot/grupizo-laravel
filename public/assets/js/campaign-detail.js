@@ -346,7 +346,7 @@ if (welcomeAutomationDialog && welcomeAutomationForm) {
     }
   });
   welcomeAutomationForm.querySelectorAll('[data-welcome-preview-time]').forEach((element) => {
-    element.textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+    element.textContent = new Intl.DateTimeFormat(document.documentElement.lang || 'pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
   });
   welcomeAutomationDialog.addEventListener('close', () => {
     welcomeImageUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -1077,7 +1077,8 @@ let campaignMemberChecksFinished = campaignMemberElements.length === 0;
 let campaignMemberChecksSuccessful = 0;
 let campaignMemberExitCount = null;
 
-const formatEvasionRate = (rate) => `${rate.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+const uiLocale = () => document.documentElement.lang || 'pt-BR';
+const formatEvasionRate = (rate) => `${rate.toLocaleString(uiLocale(), { maximumFractionDigits: 1 })}%`;
 
 const updateCampaignEvasionRate = () => {
   if (!campaignEvasionRate || campaignMemberExitCount === null || !campaignMemberChecksFinished) return;
@@ -1123,7 +1124,7 @@ const applyLiveCampaignMetrics = (metrics) => {
     campaignMemberCount = members;
     campaignMemberChecksSuccessful = campaignMemberElements.length;
     campaignMemberChecksFinished = true;
-    if (campaignMemberTotal) campaignMemberTotal.textContent = members.toLocaleString('pt-BR');
+    if (campaignMemberTotal) campaignMemberTotal.textContent = members.toLocaleString(uiLocale());
   }
   if (Number.isInteger(departures) && departures >= 0) {
     campaignMemberExitCount = departures;
@@ -1204,7 +1205,7 @@ const refreshCommunityMemberStats = async () => {
     campaignMemberCount = validCounts.reduce((total, members) => total + members, 0);
     if (campaignMemberTotal) {
       campaignMemberTotal.textContent = campaignMemberChecksSuccessful > 0
-        ? campaignMemberCount.toLocaleString('pt-BR')
+        ? campaignMemberCount.toLocaleString(uiLocale())
         : '—';
     }
   } finally {
@@ -1847,7 +1848,7 @@ if (broadcastDialog && broadcastForm) {
       if (invalidAudioCombination) showBroadcastAudioFeedback(GrupizoI18n.t('campaigns.detail.interaction.a_mensagem_de_voz_deve_ser_enviada_sozinha_sem_texto_ou_imag'));
     }
   });
-  if (broadcastPreviewTime) broadcastPreviewTime.textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+  if (broadcastPreviewTime) broadcastPreviewTime.textContent = new Intl.DateTimeFormat(uiLocale(), { hour: '2-digit', minute: '2-digit' }).format(new Date());
   showBroadcastStep(1);
   updateBroadcastFilters();
 }
@@ -1877,7 +1878,7 @@ const campaignPollDate = (value) => {
   if (!value) return GrupizoI18n.t('campaigns.detail.interaction.data_indisponivel');
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return GrupizoI18n.t('campaigns.detail.interaction.data_indisponivel');
-  return new Intl.DateTimeFormat('pt-BR', {
+  return new Intl.DateTimeFormat(uiLocale(), {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   }).format(parsed).replace('.', '');
 };
@@ -2479,7 +2480,7 @@ if (pollDialog instanceof HTMLDialogElement && pollForm instanceof HTMLFormEleme
     pollDialog.classList.remove('is-composer-step');
     if (pollSubmit instanceof HTMLButtonElement) pollSubmit.disabled = false;
   });
-  if (pollPreviewTime) pollPreviewTime.textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+  if (pollPreviewTime) pollPreviewTime.textContent = new Intl.DateTimeFormat(uiLocale(), { hour: '2-digit', minute: '2-digit' }).format(new Date());
   renderPollAnswers(['', '']);
   showPollStep(1);
   updatePollFilters();
@@ -3198,7 +3199,7 @@ if (engagementDialog instanceof HTMLDialogElement) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const number = (value, decimals = 0) => Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const number = (value, decimals = 0) => Number(value || 0).toLocaleString(uiLocale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   const classificationLabels = { high: GrupizoI18n.t('campaigns.detail.interaction.high'), medium: GrupizoI18n.t('campaigns.detail.interaction.medio'), low: GrupizoI18n.t('campaigns.detail.interaction.low') };
 
   const updateSelection = () => {

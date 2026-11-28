@@ -9,7 +9,6 @@ use App\Domain\Exports\SpreadsheetExport;
 use App\Http\Controllers\Campaigns\Concerns\ReadsCampaignRequest;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
-use DateTimeZone;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -40,7 +39,12 @@ final class CampaignPollExportController extends Controller
             $name = trim((string) (($row['contact_name'] ?? null) ?: ($row['participant_name'] ?? null) ?: __('campaigns.detail.interaction.participant')));
             $answers = is_array($row['selected_options'] ?? null) ? implode(' | ', $row['selected_options']) : '';
             try {
-                $answeredAt = (new DateTimeImmutable((string) ($row['voted_at'] ?? '')))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('d/m/Y H:i:s');
+                $answeredAt = \App\Support\LocaleFormat::dateTime(
+                    new DateTimeImmutable((string) ($row['voted_at'] ?? '')),
+                    true,
+                    null,
+                    'America/Sao_Paulo',
+                );
             } catch (Throwable) {
                 $answeredAt = (string) ($row['voted_at'] ?? '');
             }

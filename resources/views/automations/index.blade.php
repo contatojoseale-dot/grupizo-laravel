@@ -29,12 +29,12 @@
     @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     <section class="automation-summary" aria-label="{{ __('automations.access.summary') }}">
-        <article><span>{{ __('automations.ui.execucoes_feitas') }}</span><strong>{{ number_format($summary['executions'], 0, ',', '.') }}</strong><small>{{ __('automations.ui.mes_atual') }}</small></article>
-        <article><span>{{ __('automations.ui.execucoes_com_falha') }}</span><strong>{{ number_format($summary['failed_executions'], 0, ',', '.') }}</strong><small>{{ __('automations.ui.mes_atual') }}</small></article>
-        <article><span>{{ __('automations.ui.taxa_de_falha') }}</span><strong>{{ number_format((float) $summary['failure_rate'], 1, ',', '.') }}%</strong><small>{{ (int) $summary['executions'] > 0 ? __('automations.summary.failure_executions') : __('automations.summary.no_executions') }}</small></article>
+        <article><span>{{ __('automations.ui.execucoes_feitas') }}</span><strong>{{ \App\Support\LocaleFormat::number($summary['executions']) }}</strong><small>{{ __('automations.ui.mes_atual') }}</small></article>
+        <article><span>{{ __('automations.ui.execucoes_com_falha') }}</span><strong>{{ \App\Support\LocaleFormat::number($summary['failed_executions']) }}</strong><small>{{ __('automations.ui.mes_atual') }}</small></article>
+        <article><span>{{ __('automations.ui.taxa_de_falha') }}</span><strong>{{ \App\Support\LocaleFormat::percent((float) $summary['failure_rate'], 1) }}</strong><small>{{ (int) $summary['executions'] > 0 ? __('automations.summary.failure_executions') : __('automations.summary.no_executions') }}</small></article>
         <article><span>{{ __('automations.ui.tempo_medio') }}</span><strong>{{ $averageDuration }}</strong><small>{{ __('automations.ui.por_execucao_concluida') }}</small></article>
         <article class="automation-usage-card">
-            <div class="automation-usage-heading"><span>{{ __('installation.access') }}</span><strong>{{ number_format($summary['used'], 0, ',', '.') }}</strong></div>
+            <div class="automation-usage-heading"><span>{{ __('installation.access') }}</span><strong>{{ \App\Support\LocaleFormat::number($summary['used']) }}</strong></div>
             <small>{{ __('installation.unlimited') }}</small>
         </article>
     </section>
@@ -45,7 +45,7 @@ unset($allFolderQuery['folder'], $allFolderQuery['page']); @endphp
         <header class="automation-library-heading">
             <div>
                 <h2>{{ $activeFolderName === null ? (__('automations.title')) : ($activeFolderName) }}</h2>
-                <p>{{ trans_choice('automations.library.found', $automationTotal, ['count' => number_format($automationTotal, 0, ',', '.')]) . ' · ' . trans_choice('automations.library.active_total', (int) $summary['active'], ['count' => number_format($summary['active'], 0, ',', '.')]) }}</p>
+                <p>{{ trans_choice('automations.library.found', $automationTotal, ['count' => \App\Support\LocaleFormat::number($automationTotal)]) . ' · ' . trans_choice('automations.library.active_total', (int) $summary['active'], ['count' => \App\Support\LocaleFormat::number($summary['active'])]) }}</p>
             </div>
             @if ($folderFilter !== null)<a class="automation-folder-back" href="{{ route('automations.index', $allFolderQuery) }}"><x-lucide-chevron-left aria-hidden="true" /><span>{{ __('automations.ui.voltar_para_todos_os_workflows') }}</span></a>@endif
         </header>
@@ -71,13 +71,13 @@ unset($allFolderQuery['folder'], $allFolderQuery['page']); @endphp
                     @php $folderQuery = $allFolderQuery;
                     $folderQuery['folder'] = (string) (int) $folder['id']; @endphp
                     <article class="automation-folder-entry" data-folder-drop data-folder-id="{{ (int) $folder['id'] }}">
-                        <a href="{{ route('automations.index', $folderQuery) }}"><span class="automation-folder-icon" aria-hidden="true"><x-lucide-folder /></span><span><strong>{{ (string) $folder['name'] }}</strong><small>{{ number_format((int) $folder['automation_count'], 0, ',', '.') }} {{ trans_choice('automations.folder.workflows', (int) $folder['automation_count']) }} {{ __('automations.folder.created_at', ['date' => date('d/m/Y', strtotime((string) $folder['created_at']))]) }}</small></span></a>
+                        <a href="{{ route('automations.index', $folderQuery) }}"><span class="automation-folder-icon" aria-hidden="true"><x-lucide-folder /></span><span><strong>{{ (string) $folder['name'] }}</strong><small>{{ \App\Support\LocaleFormat::number((int) $folder['automation_count']) }} {{ trans_choice('automations.folder.workflows', (int) $folder['automation_count']) }} {{ __('automations.folder.created_at', ['date' => \App\Support\LocaleFormat::date((string) $folder['created_at'])]) }}</small></span></a>
                         <div class="automation-folder-actions"><button class="automation-folder-more" type="button" aria-label="{{ __('automations.folder.options', ['name' => (string) $folder['name']]) }}" data-automation-menu-button>⋯</button><div class="automation-menu automation-folder-menu" hidden><button type="button" data-folder-rename data-folder-id="{{ (int) $folder['id'] }}" data-folder-name="{{ (string) $folder['name'] }}">{{ __('automations.ui.renomear') }}</button><button class="is-danger" type="button" data-folder-delete data-folder-id="{{ (int) $folder['id'] }}" data-folder-name="{{ (string) $folder['name'] }}">{{ __('automations.ui.remover_pasta') }}</button></div></div>
                     </article>
                 @endforeach
                 @endif
 
-                <p class="automation-list-label automation-workflows-label">{{ __('automations.ui.workflows') }} <small>{{ $automationTotal === 0 ? trans_choice('automations.library.items', 0) : __('automations.library.showing', ['first' => number_format($firstAutomation, 0, ',', '.'), 'last' => number_format($lastAutomation, 0, ',', '.'), 'total' => number_format($automationTotal, 0, ',', '.')]) }}</small></p>
+                <p class="automation-list-label automation-workflows-label">{{ __('automations.ui.workflows') }} <small>{{ $automationTotal === 0 ? trans_choice('automations.library.items', 0) : __('automations.library.showing', ['first' => \App\Support\LocaleFormat::number($firstAutomation), 'last' => \App\Support\LocaleFormat::number($lastAutomation), 'total' => \App\Support\LocaleFormat::number($automationTotal)]) }}</small></p>
                 @if ($automations === [])
                 <div class="automation-empty"><h2>{{ __('automations.ui.nenhuma_automacao_aqui') }}</h2><p>{{ $search !== '' || $status !== '' ? (__('automations.library.empty_filtered')) : (__('automations.library.empty_folder')) }}</p><button type="button" data-automation-create-open>{{ __('automations.ui.criar_automacao') }}</button></div>
                 @else
@@ -96,8 +96,8 @@ unset($allFolderQuery['folder'], $allFolderQuery['page']); @endphp
             @endphp
             <article class="automation-card" draggable="true" data-automation-drag data-automation-id="{{ (int) $automation['id'] }}" data-automation-name="{{ (string) $automation['name'] }}">
                 <a class="automation-card-main" href="{{ route('automations.show', ['automation' => (int) $automation['id']]) }}">
-                    <span class="automation-card-title"><span class="automation-status is-{{ $currentStatus }}"><i></i>{{ $statusLabel }}</span><strong>{{ (string) $automation['name'] }}</strong><small>{{ (string) ($automation['description'] ?: __('automations.library.no_description')) }}</small><em>{{ $automation['folder_name'] ? ((string) $automation['folder_name']) . ' · ' : '' }}{{ __('automations.library.updated_at', ['date' => date('d/m/Y', strtotime((string) $automation['updated_at']))]) }}</em></span>
-                    <span class="automation-card-facts"><span><small>{{ __('automations.ui.gatilho') }}</small><strong>{{ (string) $card['trigger_label'] }}</strong></span><span><small>{{ __('automations.ui.etapas') }}</small><strong>{{ $card['node_count'] }}</strong></span><span><small>{{ __('automations.ui.ultima_execucao') }}</small><strong>{{ $lastLabel }}</strong></span><span><small>{{ __('automations.ui.execucoes') }}</small><strong>{{ number_format((int) $automation['execution_count'], 0, ',', '.') }}</strong></span></span>
+                    <span class="automation-card-title"><span class="automation-status is-{{ $currentStatus }}"><i></i>{{ $statusLabel }}</span><strong>{{ (string) $automation['name'] }}</strong><small>{{ (string) ($automation['description'] ?: __('automations.library.no_description')) }}</small><em>{{ $automation['folder_name'] ? ((string) $automation['folder_name']) . ' · ' : '' }}{{ __('automations.library.updated_at', ['date' => \App\Support\LocaleFormat::date((string) $automation['updated_at'])]) }}</em></span>
+                    <span class="automation-card-facts"><span><small>{{ __('automations.ui.gatilho') }}</small><strong>{{ (string) $card['trigger_label'] }}</strong></span><span><small>{{ __('automations.ui.etapas') }}</small><strong>{{ $card['node_count'] }}</strong></span><span><small>{{ __('automations.ui.ultima_execucao') }}</small><strong>{{ $lastLabel }}</strong></span><span><small>{{ __('automations.ui.execucoes') }}</small><strong>{{ \App\Support\LocaleFormat::number((int) $automation['execution_count']) }}</strong></span></span>
                 </a>
                 <div class="automation-card-actions">
                     @if (!$card['invalid'] && (string) $automation['trigger_type'] === 'manual' && $currentStatus === 'active')<form class="automation-run-slot" method="post"><input type="hidden" name="action" value="execute"><input type="hidden" name="automation_id" value="{{ (int) $automation['id'] }}"><input type="hidden" name="return_to" value="{{ $returnUrl }}">@csrf<button data-busy-label="{{ __('common.feedback.actions.running') }}" class="is-run" type="submit" title="{{ __('automations.access.run_now') }}"><x-lucide-play /><span>{{ __('automations.ui.executar') }}</span></button></form>@else<span class="automation-run-slot automation-run-placeholder" aria-hidden="true"></span>@endif
