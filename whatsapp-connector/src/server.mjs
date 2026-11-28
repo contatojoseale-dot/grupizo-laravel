@@ -29,7 +29,7 @@ import { broadcastCallbackPayload, cancelCommunityBroadcast, editScheduledBroadc
 import { cancelCommunityModelUpdate, modelUpdateCallbackPayload, reconcileScheduledModelUpdate, rescheduleCommunityModelUpdate, restoreScheduledModelUpdates, scheduleCommunityModelUpdate } from './connector/model-updates.mjs';
 import { createWhatsAppGroup, executeGroupProvision, getWhatsAppGroupInvite, inspectGroupProvision, leaveWhatsAppGroup, listWhatsAppCommunities, listWhatsAppEntities, listWhatsAppGroups, sendWhatsAppDirectMessage, sendWhatsAppGroupMessage, updateExistingWhatsAppGroup } from './connector/groups.mjs';
 import { applyManagedPhoto, createWhatsAppCommunity, createWhatsAppCommunityGroup, getWhatsAppCommunityInvite, getWhatsAppCommunityMembers, getWhatsAppCommunityMetadata, getWhatsAppGroupMetadata, updateWhatsAppCommunity, updateWhatsAppCommunitySettings, validateCommunityConfiguration } from './connector/communities.mjs';
-import { readJson, refreshConnectionQr, removeConnection, restoreSavedConnections, scheduleConnectionRestart, startConnection } from './connector/connection.mjs';
+import { handleSessionLeaseLost, readJson, refreshConnectionQr, removeConnection, restoreSavedConnections, scheduleConnectionRestart, startConnection } from './connector/connection.mjs';
 
 const server = createServer(createRequestHandler({
   CONNECTOR_VERSION,
@@ -142,13 +142,9 @@ await groupProvisionLedger.restore();
 whatsappRuntime.start(
   () => sessions.size,
   (connectionId) => {
-    const session = sessions.get(connectionId);
-    if (!session) return;
-    session.leaseLost = true;
-    clearScheduledReconnect(connectionId);
-    sessions.delete(connectionId);
-    try { session.socket?.end?.(new Error('Redis session lease lost.')); } catch {}
-    logger.error({ connectionId, workerId: whatsappRuntime.workerId }, 'WhatsApp session lease lost');
+    void handleSessionLeaseLost(connectionId).catch((error) => {
+      logger.warn({ err: error, connectionId }, 'Unable to close WhatsApp session after lease loss');
+    });
   },
 );
 await workerTunnels.load();

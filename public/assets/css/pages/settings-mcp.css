@@ -4,7 +4,7 @@
 .mcp-address>svg{flex:none;width:15px;height:15px;fill:none;stroke:var(--settings-blue-text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mcp-empty>span svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mcp-provider-icons{display:flex;align-items:center;gap:5px;flex:none}
 .mcp-provider-icons img{display:block;width:30px;height:30px;object-fit:contain;border:1px solid var(--border-color);border-radius:9px;background:var(--surface-secondary)}
-@media(max-width:600px){.mcp-connect-heading{flex-wrap:wrap}.mcp-connect-heading>div{flex:1 1 170px}.mcp-connect-heading .mcp-provider-icons{margin-left:46px}}
+@media(max-width:600px){.mcp-connect-heading{flex-wrap:wrap}.mcp-connect-heading>div{flex:1 1 170px}}
 .mcp-app-logo{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;overflow:hidden;border:1px solid var(--border-color);border-radius:11px;background:var(--settings-blue-bg);color:var(--settings-blue-text)}
 .mcp-app-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .mcp-app-logo svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}

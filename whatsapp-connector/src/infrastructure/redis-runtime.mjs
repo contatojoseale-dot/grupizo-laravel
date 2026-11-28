@@ -131,17 +131,12 @@ export const createWhatsAppRedisRuntime = ({ logger }) => {
     }
   };
 
-  const acquireSession = async (connectionId) => {
-    if (!redis) return true;
+  const acquireSession = async (connectionId, { requireLock = false } = {}) => {
+    if (!redis) return !requireLock;
     const lockKey = sessionKey(connectionId);
     const result = await safeCommand('SET', [lockKey, workerToken, 'NX', 'EX', leaseSeconds]);
-    if (result === 'OK') return true;
-    const owner = await safeCommand('GET', [lockKey]);
-    if (owner === workerToken) {
-      return (await safeCommand('EXPIRE', [lockKey, leaseSeconds])) === 1;
-    }
-    if (owner === null && !requireLocks) return true;
-    return false;
+    if (result === 'OK' || (await renew(connectionId)) === true) return true;
+    return !requireLocks && !requireLock && (await safeCommand('GET', [lockKey])) === null;
   };
 
   const releaseSession = async (connectionId) => {
