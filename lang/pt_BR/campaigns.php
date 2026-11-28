@@ -165,6 +165,7 @@ return [
         'list_label' => 'Campanhas criadas',
         'metrics_label' => 'Indicadores da campanha',
         'evasion' => 'Evasão em 30 dias',
+        'actions_open' => 'Abrir ações da campanha',
     ],
     'pagination' => [
         'label' => 'Paginação das campanhas',

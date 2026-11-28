@@ -165,6 +165,7 @@ return [
         'list_label' => 'Created campaigns',
         'metrics_label' => 'Campaign metrics',
         'evasion' => '30-day churn',
+        'actions_open' => 'Open campaign actions',
     ],
     'pagination' => [
         'label' => 'Campaign pagination',

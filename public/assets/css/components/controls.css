@@ -118,17 +118,21 @@
 .profile-remove-option.is-active { border-color: rgba(248,113,113,.42); background: rgba(248,113,113,.075); }
 
 
-[data-card-action-menu] > .card-action-menu-trigger { display:grid; place-items:center; width:36px; height:36px; padding:0; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--text-secondary,#8d9bad); cursor:pointer; }
-[data-card-action-menu] > .card-action-menu-trigger svg { width:20px; height:20px; fill:currentColor; stroke:none; }
-[data-card-action-menu] > .card-action-menu-trigger:hover { background:var(--surface-secondary,#202936); }
-[data-card-action-menu] > .card-action-menu-trigger:focus-visible { outline:2px solid var(--accent-primary,#2563eb); outline-offset:2px; }
-.card-action-menu-panel { position:fixed; inset:auto; margin:0; box-sizing:border-box; width:184px; padding:6px; border:1px solid var(--border-subtle,#465366); border-radius:11px; color:var(--text-primary,#dce5f0); background:var(--surface-primary,#151c25); box-shadow:0 14px 32px rgba(0,0,0,.2); }
+[data-card-action-menu] > .card-action-menu-trigger { display:grid; place-items:center; width:36px; height:36px; padding:0; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--text-secondary,#8d9bad); cursor:pointer; transition:color var(--motion-fast) ease, border-color var(--motion-fast) ease, background var(--motion-fast) ease; }
+[data-card-action-menu] > .card-action-menu-trigger svg { width:18px; height:18px; fill:currentColor; stroke:none; }
+[data-card-action-menu] > .card-action-menu-trigger:hover,
+[data-card-action-menu] > .card-action-menu-trigger[aria-expanded="true"] { border-color:var(--border-color,rgba(148,163,184,.18)); color:var(--text-primary,#e2e9f1); background:var(--surface-hover,var(--surface-secondary,#202936)); }
+[data-card-action-menu] > .card-action-menu-trigger:focus-visible { border-color:var(--border-color,rgba(148,163,184,.18)); color:var(--text-primary,#e2e9f1); background:var(--surface-hover,var(--surface-secondary,#202936)); outline:2px solid var(--accent-primary,#2563eb); outline-offset:2px; }
+.card-action-menu-panel { position:fixed; inset:auto; margin:0; box-sizing:border-box; width:184px; padding:6px; border:1px solid var(--border-color,#465366); border-radius:11px; color:var(--text-primary,#dce5f0); background:var(--surface-elevated,var(--surface-primary,#151c25)); box-shadow:var(--floating-shadow,0 14px 32px rgba(0,0,0,.34)); }
 .card-action-menu-panel:popover-open { display:grid; gap:2px; }
-[data-card-action-menu] .card-action-menu-panel button { display:flex; align-items:center; gap:9px; width:100%; height:auto; min-height:38px; padding:7px 9px; border:0; border-radius:7px; background:transparent; color:inherit; font:inherit; font-size:12px; text-align:left; cursor:pointer; }
-[data-card-action-menu] .card-action-menu-panel button:hover:not(:disabled),[data-card-action-menu] .card-action-menu-panel button:focus-visible { background:var(--surface-secondary,#253040); outline:2px solid var(--accent-primary,#2563eb); outline-offset:-2px; }
-[data-card-action-menu] .card-action-menu-panel button.is-danger { color:var(--danger-text,#d45b70); }
+[data-card-action-menu] .card-action-menu-panel button { display:flex; align-items:center; gap:9px; width:100%; height:auto; min-height:37px; padding:7px 9px; border:0; border-radius:7px; background:transparent; color:var(--text-secondary,#b7c1ce); font:650 11.5px var(--dashboard-font,inherit); text-align:left; cursor:pointer; transition:color var(--motion-fast) ease, background var(--motion-fast) ease; }
+[data-card-action-menu] .card-action-menu-panel button:hover:not(:disabled) { color:var(--text-primary,#f2f5f8); background:var(--surface-hover,var(--surface-secondary,#253040)); }
+[data-card-action-menu] .card-action-menu-panel button:focus-visible { color:var(--text-primary,#f2f5f8); background:var(--surface-hover,var(--surface-secondary,#253040)); outline:2px solid var(--accent-primary,#2563eb); outline-offset:-2px; }
+[data-card-action-menu] .card-action-menu-panel button.is-danger { color:var(--numbers-disconnect-hover-text,var(--danger-text,#dba0a8)); }
+[data-card-action-menu] .card-action-menu-panel button.is-danger:hover:not(:disabled),
+[data-card-action-menu] .card-action-menu-panel button.is-danger:focus-visible { color:var(--numbers-disconnect-hover-text,#ffb4bd); background:rgba(190,65,80,.1); }
 [data-card-action-menu] .card-action-menu-panel button:disabled { opacity:.45; cursor:not-allowed; }
-[data-card-action-menu] .card-action-menu-panel svg { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; }
+[data-card-action-menu] .card-action-menu-panel svg { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 
 @media (prefers-reduced-motion: reduce) {
   .client-add-button { transition: none; }

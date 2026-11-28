@@ -52,6 +52,23 @@ final class CampaignsScreenTest extends TestCase
             ->assertDontSee('Campanha Alheia');
     }
 
+    public function testCampaignCardPlacesEditAndDeleteInTopRightActionMenuAndKeepsOnlyOpenInFooter(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        $created = $this->activeCommunityCampaign($workspace, 'Campanha Menu');
+        $campaignId = $created['campaign'];
+        $this->fakeConnector();
+
+        $response = $this->asOwner($workspace)->get(route('campaigns.index'))->assertOk();
+        $html = $response->getContent();
+        self::assertIsString($html);
+
+        self::assertMatchesRegularExpression(
+            '/<article class="campaign-card">.*?<header>.*?class="campaign-card-menu"\s+data-card-action-menu.*?data-edit-campaign-open\s+data-campaign-id="' . $campaignId . '"\s+data-campaign-name="Campanha Menu"\s+data-campaign-has-image="false".*?data-delete-campaign-open\s+data-campaign-id="' . $campaignId . '"\s+data-campaign-name="Campanha Menu".*?<\/header>.*?<footer>\s*<a class="profile-number-button campaign-open-button" href="' . preg_quote(route('campaigns.show', ['campaign' => $campaignId]), '/') . '">' . preg_quote(__('campaigns.actions.open'), '/') . '<\/a>\s*<\/footer>/s',
+            $html,
+        );
+    }
+
     public function testEmptyListWithoutConnectedNumbersPointsToTheNumbersScreen(): void
     {
         $workspace = $this->campaignWorkspace();

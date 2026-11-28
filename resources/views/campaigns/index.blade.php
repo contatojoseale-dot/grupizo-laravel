@@ -107,7 +107,38 @@
                     $createdAt = $localDate((string) $campaign['created_at']);
                 @endphp
                 <article class="campaign-card">
-                    <header><span class="campaign-status is-{{ $campaign['status'] }}"><i aria-hidden="true"></i>{{ $statusLabels[(string) $campaign['status']] ?? __('campaigns.status.undefined') }}</span><time datetime="{{ $createdAt->format(DATE_ATOM) }}">{{ \App\Support\LocaleFormat::date($createdAt) }}</time></header>
+                    <header>
+                        <div class="campaign-card-meta">
+                            <span class="campaign-status is-{{ $campaign['status'] }}"><i aria-hidden="true"></i>{{ $statusLabels[(string) $campaign['status']] ?? __('campaigns.status.undefined') }}</span>
+                            <time datetime="{{ $createdAt->format(DATE_ATOM) }}">{{ \App\Support\LocaleFormat::date($createdAt) }}</time>
+                        </div>
+                        <div
+                            class="campaign-card-menu"
+                            data-card-action-menu
+                            data-menu-label="{{ __('campaigns.card.actions_open') }}"
+                            data-configure-label="{{ __('common.edit') }}"
+                            data-remove-label="{{ __('common.delete') }}"
+                        >
+                            <button
+                                type="button"
+                                data-edit-campaign-open
+                                data-campaign-id="{{ $campaignId }}"
+                                data-campaign-name="{{ $campaign['name'] }}"
+                                data-campaign-has-image="{{ $hasImage ? 'true' : 'false' }}"
+                                data-menu-action-label="{{ __('common.edit') }}"
+                                aria-label="{{ __('common.edit') }} {{ $campaign['name'] }}"
+                            ><x-lucide-pencil aria-hidden="true" /></button>
+                            <button
+                                class="is-danger"
+                                type="button"
+                                data-delete-campaign-open
+                                data-campaign-id="{{ $campaignId }}"
+                                data-campaign-name="{{ $campaign['name'] }}"
+                                data-menu-action-label="{{ __('common.delete') }}"
+                                aria-label="{{ __('common.delete') }} {{ $campaign['name'] }}"
+                            ><x-lucide-trash-2 aria-hidden="true" /></button>
+                        </div>
+                    </header>
                     @if ($hasImage)<img class="campaign-card-image" src="{{ route('campaigns.image', ['campaign' => $campaignId, 'v' => (string) ($campaign['updated_at'] ?? '1')]) }}" alt="{{ __('campaigns.image.alt', ['name' => (string) $campaign['name']]) }}" loading="lazy" decoding="async">@endif
                     <h2>{{ $campaign['name'] }}</h2>
                     <section class="campaign-card-metrics" aria-label="{{ __('campaigns.card.metrics_label') }}">
@@ -117,9 +148,7 @@
                         <article><span aria-hidden="true"><x-lucide-calendar /></span><div><strong>{{ \App\Support\LocaleFormat::number($scheduleCount) }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $scheduleCount) }}</small></div></article>
                     </section>
                     <footer>
-                        <a class="profile-number-button" href="{{ $campaignUrl($campaignId) }}">{{ __('campaigns.actions.open') }}</a>
-                        <button class="profile-number-button campaign-edit-button" type="button" data-edit-campaign-open data-campaign-id="{{ $campaignId }}" data-campaign-name="{{ $campaign['name'] }}" data-campaign-has-image="{{ $hasImage ? 'true' : 'false' }}">{{ __('common.edit') }}</button>
-                        <button class="delete-number-button campaign-delete-button" type="button" data-delete-campaign-open data-campaign-id="{{ $campaignId }}" data-campaign-name="{{ $campaign['name'] }}">{{ __('common.delete') }}</button>
+                        <a class="profile-number-button campaign-open-button" href="{{ $campaignUrl($campaignId) }}">{{ __('campaigns.actions.open') }}</a>
                     </footer>
                 </article>
             @endforeach
