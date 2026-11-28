@@ -179,6 +179,7 @@ return [
         'list_label' => 'Campañas creadas',
         'metrics_label' => 'Indicadores de la campaña',
         'evasion' => 'Abandonos en 30 días',
+        'actions_open' => 'Abrir acciones de la campaña',
     ],
     'pagination' => [
         'label' => 'Paginación de campañas',

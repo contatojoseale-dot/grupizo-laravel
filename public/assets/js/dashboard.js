@@ -6,14 +6,17 @@ document.querySelectorAll('[data-card-action-menu]').forEach((container, index) 
   trigger.type = 'button';
   trigger.className = 'card-action-menu-trigger';
   trigger.setAttribute('aria-label', container.dataset.menuLabel);
+  trigger.setAttribute('aria-haspopup', 'menu');
   trigger.setAttribute('aria-expanded', 'false');
   trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>';
   const panel = document.createElement('div');
   panel.id = `card-action-menu-${index}`;
   panel.className = 'card-action-menu-panel';
   panel.setAttribute('popover', 'auto');
+  panel.setAttribute('role', 'menu');
   trigger.setAttribute('aria-controls', panel.id);
   actions.forEach(action => {
+    action.setAttribute('role', 'menuitem');
     const label = document.createElement('span');
     label.textContent = action.dataset.menuActionLabel || (action.classList.contains('is-danger') ? container.dataset.removeLabel : container.dataset.configureLabel);
     action.append(label);
@@ -23,7 +26,8 @@ document.querySelectorAll('[data-card-action-menu]').forEach((container, index) 
   container.append(trigger, panel);
   const position = () => {
     const rect = trigger.getBoundingClientRect();
-    panel.style.left = `${Math.max(8, Math.min(rect.right - 184, innerWidth - 192))}px`;
+    const panelWidth = panel.offsetWidth || 184;
+    panel.style.left = `${Math.max(8, Math.min(rect.right - panelWidth, innerWidth - panelWidth - 8))}px`;
     panel.style.top = `${Math.max(8, Math.min(rect.bottom + 5, innerHeight - panel.offsetHeight - 8))}px`;
   };
   trigger.addEventListener('click', () => {
@@ -32,6 +36,12 @@ document.querySelectorAll('[data-card-action-menu]').forEach((container, index) 
   });
   panel.addEventListener('toggle', () => trigger.setAttribute('aria-expanded', String(panel.matches(':popover-open'))));
   panel.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      panel.hidePopover();
+      trigger.focus();
+      return;
+    }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const enabled = actions.filter(action => !action.disabled);
@@ -41,6 +51,11 @@ document.querySelectorAll('[data-card-action-menu]').forEach((container, index) 
     enabled[next].focus();
   });
   trigger.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && panel.matches(':popover-open')) {
+      event.preventDefault();
+      panel.hidePopover();
+      return;
+    }
     if (event.key !== 'ArrowDown') return;
     event.preventDefault();
     if (!panel.matches(':popover-open')) { panel.showPopover(); position(); }

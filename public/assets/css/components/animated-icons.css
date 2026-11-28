@@ -4,9 +4,10 @@
 [data-whatsapp-profile-open] .number-settings-icon,
 :is([data-copy-campaign-link], [data-copy-community-link], [data-group-copy-invite]) svg rect,
 :is([data-refresh-community-link], [data-group-refresh-invite]) svg,
-:is([data-group-remove], [data-delete-number-open]) svg path:first-child,
+:is([data-group-remove], [data-delete-number-open], [data-delete-campaign-open]) svg path:first-child,
 [data-icon-motion="link"] svg path,
 [data-number-card-menu-trigger] svg circle,
+.card-action-menu-trigger svg circle,
 .profile-upload-dropzone .profile-upload-icon {
   transform-box: fill-box;
   transform-origin: center;
@@ -46,10 +47,10 @@
   .community-smart-link-card:hover [data-icon-motion="link"] svg path:first-child { transform: translate(1px, -1px); }
   .community-smart-link-card:hover [data-icon-motion="link"] svg path:last-child { transform: translate(-1px, 1px); }
   :is([data-refresh-community-link], [data-group-refresh-invite]):not(:disabled):not(.is-loading):hover svg { transform: rotate(180deg); }
-  :is([data-group-remove], [data-delete-number-open]):not(:disabled):hover svg path:first-child { transform: translateY(-2px) rotate(-9deg); }
-  [data-number-card-menu-trigger]:hover svg circle:nth-child(1) { transform: translateX(-1px) scale(1.1); }
-  [data-number-card-menu-trigger]:hover svg circle:nth-child(2) { transform: scale(1.2); }
-  [data-number-card-menu-trigger]:hover svg circle:nth-child(3) { transform: translateX(1px) scale(1.1); }
+  :is([data-group-remove], [data-delete-number-open], [data-delete-campaign-open]):not(:disabled):hover svg path:first-child { transform: translateY(-2px) rotate(-9deg); }
+  :is([data-number-card-menu-trigger], .card-action-menu-trigger):hover svg circle:nth-child(1) { transform: translateX(-1px) scale(1.1); }
+  :is([data-number-card-menu-trigger], .card-action-menu-trigger):hover svg circle:nth-child(2) { transform: scale(1.2); }
+  :is([data-number-card-menu-trigger], .card-action-menu-trigger):hover svg circle:nth-child(3) { transform: translateX(1px) scale(1.1); }
   .profile-upload-dropzone:not(.is-disabled):hover .profile-upload-icon { transform: translateY(-2px); }
 }
 
@@ -60,7 +61,7 @@
 .sidebar-profile-menu button:focus-visible [data-icon-motion="logout"] svg path:last-child { transform: translateX(2px); }
 :is([data-copy-campaign-link], [data-copy-community-link], [data-group-copy-invite]):not(:disabled):focus-visible svg rect { transform: translate(1px, 1px); }
 :is([data-refresh-community-link], [data-group-refresh-invite]):not(:disabled):not(.is-loading):focus-visible svg { transform: rotate(180deg); }
-:is([data-group-remove], [data-delete-number-open]):not(:disabled):focus-visible svg path:first-child { transform: translateY(-2px) rotate(-9deg); }
+:is([data-group-remove], [data-delete-number-open], [data-delete-campaign-open]):not(:disabled):focus-visible svg path:first-child { transform: translateY(-2px) rotate(-9deg); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-icon-motion] svg :is(path, rect, circle),
@@ -68,8 +69,9 @@
   [data-whatsapp-profile-open] .number-settings-icon,
   :is([data-copy-campaign-link], [data-copy-community-link], [data-group-copy-invite]) svg rect,
   :is([data-refresh-community-link], [data-group-refresh-invite]) svg,
-  :is([data-group-remove], [data-delete-number-open]) svg path:first-child,
+  :is([data-group-remove], [data-delete-number-open], [data-delete-campaign-open]) svg path:first-child,
   [data-icon-motion="link"] svg path,
   [data-number-card-menu-trigger] svg circle,
+  .card-action-menu-trigger svg circle,
   .profile-upload-dropzone .profile-upload-icon { transition: none !important; transform: none !important; }
 }
