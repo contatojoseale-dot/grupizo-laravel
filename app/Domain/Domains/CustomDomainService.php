@@ -62,7 +62,7 @@ final class CustomDomainService
             strlen($hostname) > 253
             || preg_match('/^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $hostname) !== 1
         ) {
-            throw new LogicException('Informe um domínio ou subdomínio válido, sem https:// ou caminhos.');
+            throw new LogicException((string) __('settings.domains.errors.hostname_invalid'));
         }
 
         $reserved = [
@@ -76,7 +76,7 @@ final class CustomDomainService
         foreach ($reserved as $candidate) {
             $normalizedCandidate = is_scalar($candidate) ? strtolower(trim((string) $candidate)) : '';
             if ($normalizedCandidate !== '' && hash_equals($normalizedCandidate, $hostname)) {
-                throw new LogicException('Este endereço é reservado pela Grupizo.');
+                throw new LogicException((string) __('settings.domains.errors.reserved'));
             }
         }
 
@@ -90,12 +90,12 @@ final class CustomDomainService
     {
         $membership = $this->accounts->membershipForUser($userId);
         if ($membership === null || $membership['role'] !== 'owner' || $membership['status'] !== 'active') {
-            throw new LogicException('Somente o proprietário pode configurar domínios.');
+            throw new LogicException((string) __('settings.domains.errors.owner_only'));
         }
 
         $client = $this->clients->findAccessible($clientId, $userId);
         if ($client === null || $client['user_id'] !== $membership['owner_user_id']) {
-            throw new LogicException('Cliente não encontrado nesta empresa.');
+            throw new LogicException((string) __('settings.domains.errors.client_not_found'));
         }
 
         $hostname = self::normalizeHostname($rawHostname);
@@ -106,13 +106,13 @@ final class CustomDomainService
         }
 
         if ($primary !== null && ($primary['status'] ?? '') !== 'active') {
-            throw new LogicException('Remova ou conclua a configuração atual antes de informar outro domínio.');
+            throw new LogicException((string) __('settings.domains.errors.change_pending'));
         }
 
         if ($primary !== null) {
             $existingReplacement = $this->repository->replacementForPrimary((int) $primary['id']);
             if ($existingReplacement !== null) {
-                throw new LogicException('Já existe uma alteração de domínio em andamento para este cliente.');
+                throw new LogicException((string) __('settings.domains.errors.change_in_progress'));
             }
         }
 
@@ -126,10 +126,10 @@ final class CustomDomainService
                 $primary !== null ? (int) $primary['id'] : null
             );
         } catch (UniqueConstraintViolationException) {
-            throw new LogicException('Este domínio já está sendo usado em outro cliente.');
+            throw new LogicException((string) __('settings.domains.errors.in_use'));
         } catch (QueryException $exception) {
             if ((string) $exception->getCode() === '23505') {
-                throw new LogicException('Este domínio já está sendo usado em outro cliente.');
+                throw new LogicException((string) __('settings.domains.errors.in_use'));
             }
 
             throw $exception;
@@ -137,7 +137,7 @@ final class CustomDomainService
 
         $row = $this->repository->byId($id);
         if ($row === null) {
-            throw new RuntimeException('Não foi possível salvar o domínio.');
+            throw new RuntimeException((string) __('settings.domains.errors.save_failed'));
         }
 
         $this->audit->record('custom_domain_requested', $userId, [
@@ -156,7 +156,7 @@ final class CustomDomainService
     {
         $row = $this->repository->ownedById($id, $userId);
         if ($row === null) {
-            throw new LogicException('Domínio não encontrado.');
+            throw new LogicException((string) __('settings.domains.errors.not_found'));
         }
 
         return $this->provisionOrRefresh($row, $userId);
@@ -169,7 +169,7 @@ final class CustomDomainService
     {
         $row = $this->repository->byId($id);
         if ($row === null) {
-            throw new LogicException('Domínio não encontrado.');
+            throw new LogicException((string) __('settings.domains.errors.not_found'));
         }
 
         return $this->provisionOrRefresh($row, null);
@@ -179,11 +179,11 @@ final class CustomDomainService
     {
         $row = $this->repository->ownedById($id, $userId);
         if ($row === null) {
-            throw new LogicException('Domínio não encontrado.');
+            throw new LogicException((string) __('settings.domains.errors.not_found'));
         }
 
         if ((bool) ($row['is_primary'] ?? false) && $this->repository->replacementForPrimary((int) $row['id']) !== null) {
-            throw new LogicException('Cancele primeiro a alteração de domínio que está em andamento.');
+            throw new LogicException((string) __('settings.domains.errors.cancel_change_first'));
         }
 
         $providerId = trim((string) ($row['provider_hostname_id'] ?? ''));
@@ -222,7 +222,7 @@ final class CustomDomainService
 
             $updated = $this->repository->byId((int) $row['id']);
             if ($updated === null) {
-                throw new RuntimeException('O domínio não está mais disponível.');
+                throw new RuntimeException((string) __('settings.domains.errors.unavailable'));
             }
 
             if (($updated['status'] ?? '') === 'active' && !(bool) ($updated['is_primary'] ?? false)) {
@@ -267,7 +267,7 @@ final class CustomDomainService
                 throw $exception;
             }
 
-            throw new LogicException('Não foi possível validar o domínio agora. ' . $exception->getMessage());
+            throw new LogicException((string) __('settings.domains.errors.validation_failed') . ' ' . $exception->getMessage());
         }
     }
 }

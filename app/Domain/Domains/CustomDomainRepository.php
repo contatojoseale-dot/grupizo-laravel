@@ -202,7 +202,7 @@ final class CustomDomainRepository
     {
         $providerId = trim((string) ($provider['id'] ?? ''));
         if ($providerId === '') {
-            throw new RuntimeException('A Cloudflare não retornou o identificador do domínio.');
+            throw new RuntimeException((string) __('settings.domains.errors.provider_missing_id'));
         }
 
         $mapped = self::mapProviderState($provider);
