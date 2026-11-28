@@ -13,9 +13,12 @@ document.querySelectorAll('[data-dialog-open]').forEach((button) => button.addEv
   if (dialog?.showModal) dialog.showModal();
 }));
 
-document.querySelectorAll('[data-dialog-close]').forEach((button) => button.addEventListener('click', () => {
-  button.closest('dialog')?.close();
-}));
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-dialog-close]') : null;
+  if (!(button instanceof HTMLElement) || button.hasAttribute('disabled')) return;
+  const dialog = button.closest('dialog');
+  if (dialog instanceof HTMLDialogElement && dialog.open) dialog.close();
+});
 
 const engagementInfoButtons = [...document.querySelectorAll('.community-instance-stat.is-engagement > button')];
 const positionEngagementTooltip = (button) => {
@@ -3266,7 +3269,6 @@ campaignWhatsappAddForm?.addEventListener('submit', async event => {
       void refreshNumberDistribution();
     };
     campaignWhatsappAddDialog.addEventListener('close',restoreSelection);
-    shell.querySelectorAll('[data-dialog-close]').forEach(button=>button.addEventListener('click',()=>numberProgressDialog.close()));
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) shell.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
     shell.querySelector('[data-dialog-close]').focus({preventScroll:true});
     if (!numberProgressNotice) {

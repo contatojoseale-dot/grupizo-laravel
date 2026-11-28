@@ -233,6 +233,14 @@ final class CampaignScreenTest extends TestCase
         );
     }
 
+    public function testDialogCloseButtonsUseDelegatedClickHandlingAcrossFragmentRefreshes(): void
+    {
+        $campaignDetail = (string) file_get_contents(public_path('assets/js/campaign-detail.js'));
+
+        self::assertStringContainsString("event.target.closest('[data-dialog-close]')", $campaignDetail);
+        self::assertStringNotContainsString("querySelectorAll('[data-dialog-close]')", $campaignDetail);
+    }
+
     /** @param array{owner: \App\Models\User, client: int} $workspace */
     private function asOwner(array $workspace): self
     {
