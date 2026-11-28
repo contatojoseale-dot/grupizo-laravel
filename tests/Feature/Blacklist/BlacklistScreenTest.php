@@ -178,6 +178,27 @@ final class BlacklistScreenTest extends TestCase
             ->assertDontSee('Ana Bloqueada');
     }
 
+    public function testRemovingAnotherOwnersEntryIsRefused(): void
+    {
+        $workspace = $this->workspace();
+        $other = User::factory()->create(['email' => 'outro.dono.blacklist@example.test']);
+        DB::table('user_blacklist')->insert([
+            'user_id' => $other->id,
+            'name' => 'Externo Sintetico',
+            'phone' => '11999990009',
+            'phone_normalized' => '11999990009',
+            'reason' => 'teste',
+        ]);
+        $entryId = (int) DB::table('user_blacklist')->where('user_id', $other->id)->value('id');
+
+        $this->actingAs($workspace['owner'])
+            ->from(route('blacklist.index'))
+            ->post(route('blacklist.update'), ['action' => 'remove', 'entry_id' => $entryId])
+            ->assertSessionHasErrors(['action' => __('blacklist.errors.not_found')]);
+
+        self::assertTrue(DB::table('user_blacklist')->where('id', $entryId)->exists());
+    }
+
     /**
      * @return array{owner: User, allClientsMember: User, scopedMember: User, alpha: int}
      */

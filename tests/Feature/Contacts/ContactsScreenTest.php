@@ -310,6 +310,57 @@ final class ContactsScreenTest extends TestCase
         $this->getJson(route('contacts.details', ['contact' => 'abc']))->assertNotFound();
     }
 
+    public function testBulkTagNeverReachesAnotherClient(): void
+    {
+        $workspace = $this->workspace();
+        $this->importContacts($workspace, 'alpha', [['name' => 'Ana', 'phone' => '11999990001']]);
+        $this->importContacts($workspace, 'beta', [['name' => 'Bruno', 'phone' => '11999990002']]);
+        $alphaContact = $this->contactId($workspace, 'alpha');
+        $betaContact = $this->contactId($workspace, 'beta');
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->post(route('contacts.update'), [
+                'action' => 'bulk_add_tag',
+                'contact_ids' => [$alphaContact, $betaContact],
+                'new_tag_name' => 'VIP',
+            ])
+            ->assertSessionHas('success', __('contacts.success.tag_added'));
+
+        $tagId = (int) DB::table('contact_tags')->where('client_id', $workspace['alpha'])->where('name', 'VIP')->value('id');
+        self::assertTrue(DB::table('contact_tag_assignments')->where(['contact_id' => $alphaContact, 'tag_id' => $tagId])->exists());
+        self::assertFalse(DB::table('contact_tag_assignments')->where('contact_id', $betaContact)->exists());
+    }
+
+    public function testCsvWithOnlyAHeaderIsRefused(): void
+    {
+        $workspace = $this->workspace();
+        $csv = UploadedFile::fake()->createWithContent('vazio.csv', "nome,telefone
+");
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->from(route('contacts.index'))
+            ->post(route('contacts.update'), ['action' => 'import_contacts', 'contacts_csv' => $csv])
+            ->assertSessionHasErrors(['action' => __('contacts.errors.csv_empty')]);
+
+        self::assertSame(0, DB::table('contacts')->where('client_id', $workspace['alpha'])->count());
+    }
+
+    public function testSemicolonSeparatedCsvImportsEveryRow(): void
+    {
+        $workspace = $this->workspace();
+        $csv = UploadedFile::fake()->createWithContent('contatos.csv', "nome;telefone
+Ana;11999990001
+Bruno;11999990002
+");
+
+        $this->asOwnerOf($workspace, 'alpha')
+            ->post(route('contacts.update'), ['action' => 'import_contacts', 'contacts_csv' => $csv])
+            ->assertRedirect(route('contacts.index'))
+            ->assertSessionHas('success');
+
+        self::assertSame(2, DB::table('contacts')->where('client_id', $workspace['alpha'])->count());
+    }
+
     /**
      * @return array{owner: User, member: User, alpha: int, beta: int}
      */
