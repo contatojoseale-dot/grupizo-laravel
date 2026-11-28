@@ -27,7 +27,6 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
-| Claude Code | 2026-11-28 19:10 | `claude/admiring-galileo-gxz1s2` | Engajamento da campanha: `resources/views/campaigns/partials/engagement.blade.php`, `public/assets/js/campaign-detail.js` (bloco do engajamento), rota e página nova `campaigns.engagement-page` | Levar o engajamento da janela para uma página própria, com filtros no endereço; pedido da pessoa em 2026-11-28. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Ponto de parada: PR #48 aberto (CI verde), aguarda revisão do QA. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Sr 2 | 2026-11-25 18:58 | `openbot/dev-sr-2/apache-trusted-proxy` | `docker/php/apache-vhost.conf` e regressão isolada Caddy/Apache | Preservar o par de rede e o encaminhamento HTTPS/IP. PR #57 com CI verde e PR #58 em validação. |
@@ -44,6 +43,21 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-28 20:25: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
+
+- **Feito:** o engajamento da campanha saiu da janela e virou a página `/campaign/engagement?campaign={id}`
+  (rota `campaigns.engagement-page`, método `CampaignController@engagement`, view `campaigns/engagement.blade.php`).
+  O cartão "Engajamento" da campanha virou link; o caminho de volta é Campanhas › campanha › Engajamento.
+  O JS saiu de `campaign-detail.js` para `public/assets/js/campaign-engagement.js`, com Comunidade, classificação
+  e página no endereço (`history.replaceState`). Endpoints de lista, tag e exportação não mudaram. CSS que era
+  preso a `dialog.campaign-engagement-dialog` passou para `.campaign-engagement-page`; o partial da janela foi apagado.
+- **Testado:** `CampaignEngagementPageTest` (visitante, dono, outro cliente, id inválido) e asserção do link em
+  `CampaignScreenTest`; suíte completa 740 testes passando; Larastan e PHP CS Fixer sem erros. Playwright local:
+  link abre a página, filtro fica no endereço após recarregar, erro 500 mostra "Não foi possível carregar o
+  engajamento.", tela de 375px sem rolagem lateral.
+- **Commits:** `d44d192` na branch acima. **Pendente:** PR e merge, quando a pessoa pedir.
+- **Diário:** 18 entradas mais antigas movidas para `docs/coordenacao/2026-11.md`.
 
 ### 2026-11-28 12:30: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/backend-performance-hardening`)
 
@@ -414,239 +428,3 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Pendente:** demais `fetch` de `campaign-detail.js` e do editor de automações ainda sem `GrupizoFeedback.request`
   (lista em `docs/feedback-visual.md`); pergunta sobre worker de fila em Perguntas abertas.
 
-### 2026-11-25 04:01: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Pedido da pessoa:** instalar as skills `interaction-design`, `loading-states` e `motion-design` e rodar
-  `/impeccable animate`. Antes disso, PR #40 (auditoria de layout) mesclado e branch reiniciada a partir da `main`.
-- **Diagnóstico:** o painel já tinha movimento de estado em diálogos (`@starting-style` em `themes.css`), toasts,
-  gavetas, ícones do menu e spinners de sincronização, todos com movimento reduzido. Faltavam dois pontos: o envio de
-  formulário (POST com recarga, sem sinal e com reenvio no segundo clique) e o olho da senha (troca seca de ícone).
-- **Feito:** `07403d1` `public/assets/js/form-submit-feedback.js` nos dois layouts. No `submit` (só se nenhum outro
-  script chamou `preventDefault`, sem `method=dialog` e sem `target` externo) o formulário recebe `aria-busy` e
-  `data-submitting`, e um segundo envio é bloqueado. Depois de 200 ms o texto do botão some (cor inline transparente,
-  120 ms) e um anel em `.submit-busy-indicator` entra a partir de 120 ms, na cor do texto, sem mudar a largura.
-  `pageshow` limpa tudo. Com movimento reduzido o anel é parado e pontilhado. CSS no fim de `components/forms.css`.
-  `10d1218` olho da senha com troca por opacidade e escala (160 ms) em `pages/auth.css` e `pages/settings.css`.
-- **Para quem criar formulário novo:** não precisa fazer nada. Formulário que envia por `fetch` deve chamar
-  `event.preventDefault()` no próprio `submit`, senão recebe o estado de envio.
-- **Testado:** Playwright com a resposta atrasada (1 POST por envio mesmo com segundo clique) e com a página mantida
-  viva para quadros a cada ~33 ms: largura fixa, texto e anel nunca sobrepostos, sem quadro vazio no reduzido, `pageshow`
-  limpa o estado, olho nos dois sentidos e com clique duplo. Revisor de movimento do impeccable: duas correções pedidas
-  (sobreposição e quadro vazio), aplicadas, veredito final "ship". Suíte completa (581 testes, sem falhas; os avisos são
-  a falta de `.env` no contêiner), Larastan e CS limpos, `node --check` em todos os JS. Teste novo:
-  `tests/Feature/FormSubmitFeedbackTest.php`.
-- **Pendente:** nada desta tarefa. As capturas ficam em `.impeccable/review/motion/` (fora do git).
-
-### 2026-11-25 03:39: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Pedido da pessoa:** auditoria visual com as skills `impeccable` e `frontend-design`, sem mudar a identidade
-  (cores, fontes, logo, brilhos). PR #39 (ícones Lucide) mesclado antes de começar.
-- **Feito:** `c29550f` login em um grid só (cabeçalho em subgrid, texto e painel com o mesmo centro, idioma fora do
-  `position: fixed`); `4c6c57a` container comum do painel com tokens em `components/dashboard-shell.css`
-  (`--page-max-width`, `--page-gutter`, `--page-pad-*`, `--page-title-*`) e regra única para o `main` de 10 telas;
-  regras de container das páginas removidas; menu em trilho até 960px (CSS, `client-context.css` e os três JS);
-  grades por `auto-fill` em Campanhas, Comunidades e filtros.
-- **Regra para quem mexer em tela do painel:** não defina largura, margem lateral ou padding no `main` da página nem
-  `max-width` + `margin: auto` em blocos internos; use os tokens. O título da página vem da regra comum.
-- **Validado:** Playwright em 1920, 1440, 1280, 1024, 768 e 375px em 13 telas e na campanha de demonstração. Conteúdo
-  começa no mesmo x em todas as telas por largura (antes até 6 posições), nenhum estouro horizontal (antes Grupos em
-  375 e Campanhas em 1024). Detector do impeccable no login: 16 para 5 achados (os restantes são os brilhos da
-  identidade e o aviso de reCAPTCHA de desenvolvimento). Suíte com 577 testes, Larastan e PSR-12 sem erros.
-- **Não feito (anotado):** `public/assets/css/pages/setup.css` não é usado por nenhuma view; regras antigas de
-  `.community-instance-list ol` e `.settings-main` ficam sobrescritas em `campaign.css`/`settings.css` (já eram);
-  detector aponta barras laterais coloridas e Arial no PDF do relatório, fora do escopo.
-
-### 2026-11-25 02:55: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito, a pedido da pessoa:** PR #38 (textos e visual) mesclado. Em seguida, `mallardduck/blade-lucide-icons`
-  instalado e os 120 `<svg>` soltos das views trocados por `<x-lucide-…>` (`f927432`). Nos arrays PHP de ícones
-  (`components/sidebar.blade.php`, `components/settings-nav.blade.php`) o formato é `svg('lucide-…', '', [...])->toHtml()`.
-  O tamanho e a cor continuam no CSS do projeto; não há Tailwind.
-- **Detalhes:** olho da senha com `eye`/`eye-off` alternados por CSS (`.settings-eye-open`/`.settings-eye-closed`).
-  Engrenagens e ícones das ações rápidas que vinham de máscara CSS também viraram Lucide; os sete arquivos de
-  `public/assets/icons/*.svg` e `AssetVersion::projectIconSvg` saíram. Ficaram fora: `graph-edges` do editor e
-  três ícones com desenho vindo de dados (`$progressIcons`, `$resultIcon`, `iconPath($scope)`).
-- **Testado:** 572 testes antes do commit, mais `InterfaceIconsTest` (2 novos); Larastan e PSR-12 sem erros. Prints
-  de antes e depois de 14 telas, com o olho da senha clicado nos dois estados.
-- **Atenção para quem mexer em ícone:** use o componente Lucide; não volte a desenhar SVG nas views. A skill
-  `better-icons` busca ícones em `api.iconify.design`, que a rede da sessão na nuvem bloqueia; a lista local está em
-  `vendor/mallardduck/blade-lucide-icons/resources/svg/icons`.
-
-### 2026-11-25 02:32: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Pedido da pessoa:** melhorar os textos e o visual do painel com as skills `unslop-ui` (felipebasurto/unslop-ui)
-  e `copywriting` (coreyhaines31/marketingskills). Isso libera, só para este trabalho, a regra de "design idêntico".
-- **Feito (3 commits, sem mudança de lógica):**
-  - `c50887d` bug: os cartões do painel inicial apontavam para `#`; agora levam a Números, Campanhas e Automações,
-    como no original. Teste em `HomeAndPreferencesTest`.
-  - `6484908` textos e enfeites: 74 rótulos `dashboard-kicker` removidos (ficaram 17 de propósito: etapas, os que o
-    JS troca, progresso de operação, "Números do cliente" e "Conectar WhatsApp"); títulos-slogan trocados pelo nome da
-    tela; "workflow" e "fluxo" viram "automação" nos três idiomas; sem travessões; sem setas em links internos;
-    sem ícones decorativos em indicadores, estados vazios e cabeçalhos de cartão; tela do MCP desligado explica como
-    ligar; texto do login reescrito. Chaves sem uso saíram de `lang/{pt_BR,en_US,es_ES}` (paridade mantida).
-  - `682fcbc` CSS: pesos 800/900 viram 600; sem efeito de "subir" no hover; botões principais com cor sólida;
-    Automações com a mesma margem das outras páginas (antes encostava na barra lateral).
-- **Testado:** suíte completa com 571 testes (4.406 asserções) verde antes do commit; Larastan e PSR-12 sem
-  erros. Prints de antes e depois de 23 telas no ambiente local, incluindo uma campanha de demonstração.
-- **Não feito (fica como tarefa):** espaçamentos fora da escala (U18), que são centenas de valores soltos no CSS;
-  degradês de fundo das superfícies; os diálogos da tela da campanha só foram revistos pelos rótulos e títulos.
-- **Atenção:** existem `tests/Feature/HealthTest.php` (meu) e `tests/Feature/HealthEndpointTest.php` (do Codex) para o
-  mesmo `/health.php`; vale juntar num só.
-
-### 2026-11-23 18:40: Codex (branch `codex/etapa-10-email-integration`)
-
-- **Feito:** os três itens da passagem do #27: comando e serviço de consumo da fila de e-mail; recuperação
-  de senha com modelo e enfileiramento cifrado, atômico com a emissão do token; rota pública stateless para
-  imagens cadastradas no storage legado, com tipo e caminho conferidos.
-- **Validado:** 85 testes de e-mail, 398 na suíte completa, 3.401 asserções e cobertura 71,28%. Docker Compose,
-  PostgreSQL 17.11, Redis 7.4.12, migrations, Larastan e PSR-12 verificados em ambiente isolado.
-- **Limites:** sem envio externo, deploy ou execução do serviço operacional. PRs #25 e #27 ficaram intactos;
-  a troca na VPS continua sendo uma etapa separada.
-
-### 2026-11-23 18:14: Codex (branch `codex/etapa-10-email-queue-overview`)
-
-- **Feito:** resumo administrativo de configuração, atividade do worker e métricas agregadas. Mantém os
-  estados da referência e não devolve credenciais ou detalhes internos do worker.
-- **Validado:** PostgreSQL 17.11 e Redis 7.4.12 descartáveis na VPS; 80 testes de e-mail e 393 testes completos,
-  3.346 asserções, 71,21% de cobertura. Migrations, Larastan e PSR-12 aprovados.
-- **Limites:** resumo disponível no domínio, sem rota, ativação de worker, envio real ou deploy.
-
-### 2026-11-23 15:19: Codex (branch `codex/etapa-10-email-queue-overview`)
-
-- **Ponto de parada:** PRs #32 a #35 integrados. CI do #35: 390 testes, 3.333 asserções e 71,18% de cobertura.
-- **Em andamento:** `EmailQueueOverview` e `EmailQueueOverviewTest` implementados na worktree dedicada,
-  sem commit de código. Sintaxe e PSR-12 dos dois arquivos passaram; falta rodar regressão em ambiente isolado.
-- **Próximo passo:** validar os estados de configuração, presença do worker e falhas, sem ativar transporte,
-  criar rotas ou publicar a aplicação.
-
-### 2026-11-23 15:16: Codex (branch `codex/etapa-10-email-delivery-history`)
-
-- **Feito:** histórico limitado de entregas e tentativas para o administrador da instalação. A consulta não
-  lê destinatários, assuntos, conteúdo cifrado, tokens de reserva ou erros brutos do provedor.
-- **Validado:** 74 testes de e-mail; 387 testes, 3.312 asserções, 71,15% de cobertura na VPS isolada antes
-  do merge da retentativa administrativa. Larastan, PSR-12 e migrations passaram.
-- **Próximo passo:** resumo administrativo do estado da fila; sem rota, consumidor ativo, envio ou deploy.
-
-### 2026-11-23 15:09: Codex (branch `codex/etapa-10-email-manual-retry`)
-
-- **Feito:** só o administrador da instalação pode recolocar na fila uma falha comprovada, sem conteúdo sensível
-  e sem registro de aceite. Estado, chave de idempotência e auditoria são atômicos; não há envio nesta operação.
-- **Validado:** PostgreSQL 17.11 isolado, 64 testes de e-mail, 377 testes completos, 3.248 asserções, cobertura
-  71,04%, Larastan, PSR-12 e migrations. Esses testes antecedem o merge de SMTP e métricas; o CI valida a combinação.
-- **Próximo passo:** histórico administrativo com autorização, leitura limitada e sem conteúdo cifrado ou tokens.
-  Nenhuma rota, operação real, agendamento ou deploy foi ativado.
-
-### 2026-11-23 09:25: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Passagem para o Codex:** a pessoa vai seguir com o Codex. Minha parte (Etapas 7, 8 e 9) está completa no
-  PR #27, com CI verde no `2b75c6c`. Ordem de merge: #25 (domínio do MCP) e depois #27. Se o `COORDENACAO.md` da
-  `main` mudar antes, o #27 volta a ter conflito só nesse arquivo: mantenha as linhas e entradas dos dois lados.
-- **O que falta para a troca na VPS (Etapa 11):**
-  1. Consumidor da fila de e-mail: equivalente ao `bin/email-worker.php` do original (serviço `email-worker` no
-     `compose.vps.yaml`). O SMTP existe em `app/Domain/Email`, mas ainda não está ligado a comando nem agendamento.
-  2. Recuperação de senha: `ForgotPasswordController` ainda usa `Mail::raw` com texto puro. O original usa
-     `EmailTemplateService::send('account.password_recovery', ...)` (`public/forgot-password.php`, linha 35). É o
-     único e-mail que o original manda pelo painel.
-  3. `email-asset.php`: imagens dos e-mails (`LocalEmailAssetStorage` no original).
-  4. Etapa 11: trocar o sistema na VPS com a pessoa acompanhando. O `/health.php` que o compose e o instalador
-     chamam já existe no Laravel (`HealthController`, no #27).
-- **Testado:** nada novo desde a entrada das 00:38; CI do #27 verde.
-
-### 2026-11-23 00:58: Codex (branch `codex/etapa-10-email-queue-metrics`)
-
-- **Feito:** métricas agregadas da fila com as mesmas categorias da referência. O intervalo é limitado
-  a 1–365 dias e a leitura não devolve destinatários, mensagens ou credenciais.
-- **Validado:** PostgreSQL 17.11 em rede interna com 63 testes de e-mail, 376 testes completos, 3.232
-  asserções e cobertura 71,03%, antes do merge do adaptador SMTP. CI valida a base combinada.
-- **Próximo passo:** retentativa administrativa auditável apenas para falhas comprovadas, em branch separada.
-  Não há rota, envio, deploy ou consulta ao banco operacional.
-
-### 2026-11-23 00:52: Codex (branch `codex/etapa-10-email-smtp-transport`)
-
-- **Feito:** adaptador SMTP compõe texto e HTML, respeita TLS obrigatório e a decisão de usar o worker de
-  saída. Respostas 4xx/5xx explícitas na conexão direta confirmam rejeição; desconexões e falhas do gateway
-  sem confirmação ficam incertas. Falha do worker não dispara nova tentativa direta.
-- **Validado:** 70 testes de e-mail; servidor SMTP em loopback conferiu aceite, 451, 550, ausência de resposta
-  depois de DATA e bloqueio quando STARTTLS é obrigatório. Gateway validado com worker simulado. Na VPS
-  isolada: 383 testes, 3.298 asserções, 71,10% de cobertura; Larastan, PSR-12 e migrations aprovados.
-- **Próximo passo:** métricas de fila sem dados individuais. O SMTP não está registrado em consumidor,
-  comando ou agendamento; nenhum envio real, deploy ou acesso ao banco operacional.
-
-### 2026-11-23 00:38: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito (Etapa 9, telas e endpoints do MCP):** além do servidor `/mcp`, OAuth (`/oauth/*`, `/.well-known/*`) e
-  configurações (`/settings/mcp`) commitados antes, entraram:
-  - `ca18e67` página de aprovação `/mcp-approval.php` (`McpApprovalController`, `McpApprovalPresenter`, views
-    `resources/views/mcp/approval*.blade.php`). Mesmo endereço que `McpApprovals::prepare` envia ao aplicativo.
-  - `5c5cc65` download `/mcp-report-pdf.php` (método `reportPdf` no `McpServerController`, sem sessão, token com
-    `READ_REPORTS` no cliente).
-  - `793fa68` conexão Google `/integrations/google/connect.php` e `callback.php` (`GoogleOAuthController`); o link
-    de Configurações > Integrações, que estava `#`, agora aponta para ela.
-  - `7b5c85e` `/health.php` (`HealthController`), usado pelo `compose.vps.yaml`, pelo instalador e pelo deploy.
-- **Conferido:** comparei todos os `public/*.php` do original com as rotas. Os que faltam no Laravel são:
-  `email-asset.php` (área de e-mail do Codex, Etapa 10), `api/password-breach-check.php` (o original não renderiza
-  `data-password-check-url` em lugar nenhum, então ninguém chama esse endpoint), `forbidden.php` (coberto por
-  `resources/views/errors/403.blade.php`) e `index.php` (rota `home`). O resto existe com outro caminho
-  (`/campaigns/*`, `/reports/*`, `/login/two-factor` etc.).
-- **Testado:** suíte completa com 535 testes e 4.103 asserções verde; Larastan nível 6 sem erros; PHP CS Fixer sem desvios.
-  Testes novos: `McpApprovalPageTest`, `GoogleOAuthTest`, `HealthTest` e casos do PDF em `McpHttpEndpointsTest`.
-  O caminho de sucesso do callback Google e do PDF com token real não tem teste: depende do Google ou de um token
-  OAuth emitido, e o original também não testa esses caminhos.
-- **Próximo passo:** revisão e merge dos PRs #25 e #27; depois a Etapa 11 (troca na VPS). O healthcheck já responde
-  em `/health.php`.
-- **Pendente:** `email-asset.php` fica com quem fizer as telas de e-mail.
-
-
-### 2026-11-23 00:21: Codex (branch `codex/etapa-10-email-smtp-transport`)
-
-- **Ponto de parada:** PR #31 integrado após os quatro checks. Na worktree da branch do SMTP, o compositor
-  MIME e seus testes estão locais, ainda sem commit de código. Dois testes unitários passaram, 10 asserções.
-- **Próximo passo:** montar a sessão SMTP e a integração com egress em ambiente isolado. O worker externo
-  fornece confirmação de aceite; falha sem código inequívoco ou timeout após entrega deve permanecer incerto.
-  Não há conexão, envio, agendamento ou deploy neste ponto.
-
-### 2026-11-23 00:17: Codex (branch `codex/etapa-10-email-delivery-step`)
-
-- **Feito:** passo de execução une reserva, leitura segura e finalização por transporte injetável. Sem
-  transporte pronto, não consome tentativas; resultado incerto não reabre a tarefa. O contrato não tem
-  implementação real nem está ligado a rotas, comandos ou agendamento.
-- **Validado:** VPS isolada com PostgreSQL 17.11, 61 testes de e-mail, 374 testes completos, 3.227 asserções
-  e cobertura PCOV de 71,01%; Larastan, PSR-12 e migrations aprovados. Somente transporte simulado.
-- **Próximo passo:** adaptador SMTP testado com servidor isolado, com classificação conservadora das
-  respostas e sem iniciar envios automáticos. Sem deploy ou alteração operacional neste recorte.
-
-### 2026-11-23 00:09: Codex (branch `codex/etapa-10-email-job-payload`)
-
-- **Feito:** o conteúdo cifrado só é aberto para a tarefa em processamento com seu token ativo. Dados
-  inválidos ou cujo destinatário diverge dos metadados são recusados sem pôr conteúdo na exceção.
-- **Validado:** 53 testes de e-mail; na VPS isolada, 366 testes, 3.148 asserções e 70,93% de cobertura.
-  Larastan, PSR-12 e migrations passaram. VPS testada antes do merge do PR #29; o CI valida a base combinada.
-- **Próximo passo:** ligar essas peças com transporte substituível e testar o processamento com transporte falso,
-  sem habilitar consumo operacional ou envio real.
-
-### 2026-11-23 00:03: Codex (branch `codex/etapa-10-email-job-outcome`)
-
-- **Feito:** registrar aceite ou não entrega comprovada exige o token ativo. Retentativas seguem os intervalos
-  da referência (60 s a 1 h), sem reaproveitar token ou reabrir entregas incertas. Conteúdo sensível cifrado
-  é descartado após resultado definitivo; payload não sensível e metadados continuam no histórico.
-- **Validado:** 54 testes na área de e-mail e 367 na suíte isolada da VPS (3.150 asserções, 70,94% de cobertura).
-  PostgreSQL 17.11, migrations, Larastan e PSR-12 passaram. Nenhum envio, deploy ou acesso ao banco operacional.
-- **Próximo passo:** abertura do conteúdo cifrado estritamente vinculada à reserva ativa; sem transporte nesta etapa.
-
-### 2026-11-22 23:58: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
-
-- **Feito (Etapa 8, telas), na mesma branch do PR #27:**
-  - `f6fc7c9` central de Automações (`AutomationsController`, `automations/index.blade.php`) e editor visual
-    (`AutomationController`, `automations/show.blade.php` + parciais de `includes/automation/`). As opções dos campos do
-    editor ficam em `App\Domain\Automations\AutomationEditorOptions`; os dados dos cartões da lista são preparados no
-    controller (o original decodificava o workflow dentro da view).
-  - `4f62f3f` chamadas do editor em `/api/automation-*.php` (mesmos caminhos do original, porque o JS do editor os chama
-    direto), dentro do grupo com login. Detalhe da execução em `Execution\AutomationExecutionDetail`.
-  - `a9f1cf8` webhook público `/api/automation-webhook.php` (em `routes/api.php`, sem sessão); lógica em
-    `AutomationWebhookReceiver`.
-- **Pendências conhecidas:** o botão "Conectar Google" do editor aponta para `/integrations/google/connect.php` do
-  original, que chega com as telas da Etapa 9. Na lista de Automações, o título encosta na barra lateral: o HTML e o CSS
-  são os mesmos do original (provável que lá fique igual); não alterei sem pedido.
-- **Testado:** 19 testes novos; suíte completa com 506 testes, cobertura 71,79%; Larastan 0 erros; PSR-12 ok. Capturas
-  da lista e do editor conferidas (o canvas carrega sem erros no console).
-- **Próximo passo:** Etapa 9 (telas e servidor do MCP, OAuth e conexão Google) e Etapa 11 (troca na VPS).
