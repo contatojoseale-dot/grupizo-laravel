@@ -19,7 +19,7 @@ use DomainException;
 use PDO;
 use Throwable;
 
-/** Shared model validation and domain adapter. HTTP only reserves; CLI transports. */
+/** Shared model validation and domain adapter. Only CLI workers may run transport. */
 final class CampaignModelWorkflow
 {
     public function __construct(
@@ -212,9 +212,14 @@ final class CampaignModelWorkflow
                 $saved = json_decode($stored, true);
                 if (($saved['request_hash'] ?? null) !== hash('sha256', json_encode($input, JSON_THROW_ON_ERROR)) || ($saved['authorization'] ?? null) != $authorization) {
                     throw new DomainException('Parâmetros divergentes na repetição.');
-                }if ($own) {
+                }
+                if ($authorization === null) {
+                    (new self())->protocol()->completeLocalOnly($operationId);
+                }
+                if ($own) {
                     LegacyDb::commit();
-                }return self::publicStatus($operationId, $campaignId, $userId);
+                }
+                return self::publicStatus($operationId, $campaignId, $userId);
             }
             $snapshot = self::snapshot($campaignId, $userId, $input);
             if ($expected !== null && $snapshot !== $expected) {
@@ -271,6 +276,7 @@ final class CampaignModelWorkflow
             }
             CampaignModelTransition::reserve($pdo, $operationId, $campaignId, $userId, $snapshot, $previous);
             app(AuditLogger::class)->recordStrict('campaign_model_transition_requested', $userId, ['campaign_id' => $campaignId,'operation_hash' => hash('sha256', $operationId),'targets' => count($snapshot['targets'])]);
+            $completedLocally = $authorization === null && (new self())->protocol()->completeLocalOnly($operationId);
             if ($own) {
                 LegacyDb::commit();
             }
@@ -279,7 +285,9 @@ final class CampaignModelWorkflow
                 LegacyDb::rollBack();
             }throw $e;
         }
-        app(WorkerRuntime::class)->signal('mcp-write', $operationId);
+        if (!$completedLocally) {
+            app(WorkerRuntime::class)->signal('mcp-write', $operationId);
+        }
         return self::publicStatus($operationId, $campaignId, $userId);
     }
 

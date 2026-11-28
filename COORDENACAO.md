@@ -44,6 +44,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/campaign-local-model`)
+
+- **Feito:** o painel conclui na transação de reserva o modelo sem alvo, trabalho anterior ou autorização MCP. O protocolo reaplica a mesma reserva local interrompida e registra a auditoria uma vez. O caminho de transporte continua no worker legado.
+- **Testado:** Feature do primeiro modelo, repetição e preservação da operação externa com conector simulado. CI PostgreSQL cobre falha ao gravar o recibo e trava concorrente em outra conexão.
+- **Limite:** transições externas, configuração de Comunidades na fila, provisionamento em segundo plano e ações de escrita MCP continuam a exigir uma decisão sobre o consumidor. Nenhum serviço novo ou varredura de operações pendentes.
+
+
 ### 2026-11-28 20:25: Claude Code (branch `claude/admiring-galileo-gxz1s2`)
 
 - **Feito:** o engajamento da campanha saiu da janela e virou a página `/campaign/engagement?campaign={id}`
