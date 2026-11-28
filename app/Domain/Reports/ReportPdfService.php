@@ -70,12 +70,12 @@ final class ReportPdfService
     {
         $directory = $this->storageDirectory ?? storage_path('reports');
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
-            throw new RuntimeException('Não foi possível preparar o diretório temporário do relatório.');
+            throw new RuntimeException((string) __('reports.service.pdf_dir_failed'));
         }
 
         $temporary = tempnam($directory, 'report-');
         if (!is_string($temporary)) {
-            throw new RuntimeException('Não foi possível reservar o PDF temporário.');
+            throw new RuntimeException((string) __('reports.service.pdf_reserve_failed'));
         }
         @unlink($temporary);
         $pdfPath = $temporary . '.pdf';
@@ -94,7 +94,7 @@ final class ReportPdfService
             ['bypass_shell' => true],
         );
         if (!is_resource($process)) {
-            throw new RuntimeException('Não foi possível iniciar o gerador de PDF.');
+            throw new RuntimeException((string) __('reports.service.pdf_engine_start_failed'));
         }
 
         fwrite($pipes[0], $html);
@@ -118,7 +118,7 @@ final class ReportPdfService
                 fclose($pipes[2]);
                 proc_close($process);
                 @unlink($pdfPath);
-                throw new RuntimeException('A geração do PDF excedeu o tempo permitido.');
+                throw new RuntimeException((string) __('reports.service.pdf_timeout'));
             }
             usleep(50_000);
         } while (true);
@@ -133,7 +133,7 @@ final class ReportPdfService
         if (!is_file($pdfPath) || (int) filesize($pdfPath) < 1_000) {
             @unlink($pdfPath);
             throw new RuntimeException(
-                'O WeasyPrint não conseguiu concluir o PDF. ' . mb_substr(trim($stderr ?: $stdout), -500)
+                (string) __('reports.service.pdf_engine_failed') . ' ' . mb_substr(trim($stderr ?: $stdout), -500)
             );
         }
 

@@ -12,6 +12,7 @@ return [
         ],
     ],
     'errors' => [
+        'csv_invalid' => 'Arquivo CSV inválido.',
         'page_invalid' => 'Página de contatos inválida.',
         'tag_name_too_long' => 'Dê à tag um nome de até 60 caracteres.',
         'client_not_found' => 'Cliente não encontrado.',
