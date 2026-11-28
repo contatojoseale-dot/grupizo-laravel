@@ -48,6 +48,16 @@ return [
     ],
 
     'errors' => [
+        'company_prepare_failed' => 'No se pudo preparar la empresa de este usuario.',
+        'email_in_company' => 'Este correo ya pertenece a una empresa en Grupizo.',
+        'member_status_invalid' => 'Estado de miembro no válido.',
+        'invite_not_accepted' => 'La invitación debe aceptarse antes de la activación.',
+        'invite_expired' => 'Esta invitación venció o ya fue utilizada.',
+        'password_mismatch' => 'La contraseña ingresada no coincide.',
+        'user_not_found' => 'Usuario no encontrado.',
+        'company_not_found' => 'Empresa no encontrada.',
+        'member_not_found' => 'Miembro no encontrado.',
+        'client_not_in_company' => 'Uno de los clientes seleccionados no pertenece a esta empresa.',
         'plan_limit' => [
             'one' => 'El plan :plan permite registrar hasta :count número de WhatsApp.',
             'other' => 'El plan :plan permite registrar hasta :count números de WhatsApp.',

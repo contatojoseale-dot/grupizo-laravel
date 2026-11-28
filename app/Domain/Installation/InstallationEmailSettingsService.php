@@ -30,7 +30,7 @@ final class InstallationEmailSettingsService
     {
         $row = DB::table('email_settings')->where('id', 1)->first();
         if ($row === null) {
-            throw new RuntimeException('A configuração de e-mail não foi inicializada.');
+            throw new RuntimeException((string) __('installation.errors.not_initialized'));
         }
 
         /** @var array<string, mixed> $data */
@@ -74,14 +74,14 @@ final class InstallationEmailSettingsService
         $providerRaw = $input['provider'] ?? $current['provider'] ?? 'smtp';
         $provider = is_scalar($providerRaw) ? strtolower(trim((string) $providerRaw)) : '';
         if ($provider !== 'smtp') {
-            throw new LogicException('Este provedor ainda não está disponível. Use SMTP personalizado.');
+            throw new LogicException((string) __('installation.errors.provider_unavailable'));
         }
 
         $hostRaw = $input['smtp_host'] ?? $current['smtp_host'] ?? '';
         $host = is_scalar($hostRaw) ? strtolower(trim((string) $hostRaw)) : '';
         $host = preg_replace('#^smtp(?:s)?://#i', '', $host) ?? '';
         if ($host === '' || strlen($host) > 255 || preg_match('/^[a-z0-9.-]+$/i', $host) !== 1) {
-            throw new LogicException('Informe um servidor SMTP válido, sem http:// ou caminho.');
+            throw new LogicException((string) __('installation.errors.smtp_host_invalid'));
         }
 
         $port = filter_var(
@@ -90,19 +90,19 @@ final class InstallationEmailSettingsService
             ['options' => ['min_range' => 1, 'max_range' => 65535]]
         );
         if ($port === false) {
-            throw new LogicException('Informe uma porta SMTP válida.');
+            throw new LogicException((string) __('installation.errors.port_invalid'));
         }
 
         $encryptionRaw = $input['smtp_encryption'] ?? $current['smtp_encryption'] ?? 'tls';
         $encryption = is_scalar($encryptionRaw) ? strtolower(trim((string) $encryptionRaw)) : '';
         if (!in_array($encryption, ['tls', 'ssl', 'none'], true)) {
-            throw new LogicException('Selecione uma segurança SMTP válida.');
+            throw new LogicException((string) __('installation.errors.security_invalid'));
         }
 
         $usernameRaw = $input['smtp_username'] ?? $current['smtp_username'] ?? '';
         $username = is_scalar($usernameRaw) ? trim((string) $usernameRaw) : '';
         if (strlen($username) > 320 || preg_match('/[\r\n]/', $username) === 1) {
-            throw new LogicException('O usuário SMTP informado é inválido.');
+            throw new LogicException((string) __('installation.errors.username_invalid'));
         }
 
         $providedPassword = array_key_exists('smtp_password', $input) && is_scalar($input['smtp_password'])
@@ -115,23 +115,23 @@ final class InstallationEmailSettingsService
             throw new LogicException('A senha SMTP excede o limite permitido.');
         }
         if ($username !== '' && $password === '') {
-            throw new LogicException('Informe a senha SMTP para autenticar este usuário.');
+            throw new LogicException((string) __('installation.errors.password_required'));
         }
 
         $fromNameRaw = $input['from_name'] ?? $current['from_name'] ?? 'Grupizo';
         $fromName = is_scalar($fromNameRaw) ? trim((string) $fromNameRaw) : '';
         if ($fromName === '' || $this->passwords->stringLength($fromName) > 160 || preg_match('/[\r\n]/', $fromName) === 1) {
-            throw new LogicException('Informe um nome de remetente válido.');
+            throw new LogicException((string) __('installation.errors.sender_name_invalid'));
         }
 
         $fromEmail = $this->passwords->normalizeEmail($input['from_email'] ?? $current['from_email'] ?? '');
         if (!$this->passwords->isValidEmail($fromEmail)) {
-            throw new LogicException('Informe um e-mail de remetente válido.');
+            throw new LogicException((string) __('installation.errors.sender_email_invalid'));
         }
 
         $replyTo = $this->passwords->normalizeEmail($input['reply_to'] ?? $current['reply_to'] ?? '');
         if ($replyTo !== '' && !$this->passwords->isValidEmail($replyTo)) {
-            throw new LogicException('Informe um Reply-To válido.');
+            throw new LogicException((string) __('installation.errors.reply_to_invalid'));
         }
 
         $timeoutRaw = $input['timeout_seconds'] ?? $current['timeout_seconds'] ?? 15;

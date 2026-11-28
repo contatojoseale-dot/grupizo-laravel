@@ -70,7 +70,7 @@ final class CloudflareCustomHostnameProvider implements CustomHostnameProviderIn
         $origin = CustomDomainService::cnameTarget();
 
         if ($token === '' || preg_match('/^[a-f0-9]{32}$/i', $zoneId) !== 1) {
-            throw new RuntimeException('A integração de domínios ainda não foi configurada.');
+            throw new RuntimeException((string) __('settings.domains.errors.provider_not_configured'));
         }
 
         return [
@@ -101,12 +101,12 @@ final class CloudflareCustomHostnameProvider implements CustomHostnameProviderIn
                 default => $pending->get($url),
             };
         } catch (Throwable) {
-            throw new RuntimeException('A Cloudflare não respondeu à verificação do domínio.');
+            throw new RuntimeException((string) __('settings.domains.errors.provider_no_response'));
         }
 
         $decoded = $response->json();
         if (!$response->successful() || !is_array($decoded) || ($decoded['success'] ?? false) !== true) {
-            $message = 'A Cloudflare recusou a configuração do domínio.';
+            $message = (string) __('settings.domains.errors.provider_rejected');
             if (is_array($decoded) && is_array($decoded['errors'][0] ?? null)) {
                 $candidate = trim((string) ($decoded['errors'][0]['message'] ?? ''));
                 if ($candidate !== '') {

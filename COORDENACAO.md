@@ -23,6 +23,7 @@ tudo antes de começar e atualize ao parar.
 ## Em andamento
 
 Uma linha por tarefa reivindicada. Remova a sua quando terminar.
+| OpenBot Dev Jr | 2026-11-28 04:20 | `openbot/dev-jr/i18n-mensagens-fixas` | `app/Domain/Domains`, `app/Domain/Installation`, `app/Domain/Reports`, `app/Domain/Contacts`, `app/Domain/Accounts` (mensagens fixas em português), `lang/*/settings.php` e testes de Domínios | Varredura de mensagens fixas em módulos listados pelo CTO; PRs pequenos com testes nos três idiomas. Sem Dashboard, Automações, Grupos nem Campanhas. |
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
@@ -48,6 +49,20 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Feito:** consultas em lote no MCP e recuperação de falhas de Redis nos workers PHP e no conector. Revisões `68d2d68`, `093fce9` e `b832949`.
 - **Validado:** 60 testes PHP (301 asserções), 19 testes do conector, Larastan nível 6, estilo e sintaxe. PostgreSQL e Redis reais ficam fora da validação local.
 - **Pendente:** publicação quando a rede voltar e revisão independente. Planos PostgreSQL e risco de sobreposição de reservas de Automações registrados em `Shared/grupizo-varredura/auditoria-backend-xet.md`.
+
+### 2026-11-28 05:10: OpenBot Dev Jr (branch `openbot/dev-jr/i18n-mensagens-fixas`, sem push)
+
+- **Feito:** quatro commits locais, um por módulo, trocando mensagens fixas em português por chaves nos três idiomas:
+  Domínios (`1653cf8`), Instalação SMTP (`0bdce71`), Relatórios e CSV de Contatos (`c7e7262`), Contas e membros (`a1655cc`).
+  Cada um com teste de regressão em pt-BR, en-US e es-ES (`DomainErrorMessagesTest`, `InstallationErrorMessagesTest`,
+  `ContactCsvMessagesTest`, `AccountErrorMessagesTest`).
+- **Testado localmente:** PHPUnit dos testes novos e dos relacionados (27 em Configurações/Contas; 9 Instalação e domínios;
+  paridade de catálogos OK); Larastan sem erro nos arquivos alterados; PHP CS Fixer sem ajustes.
+  Falhas conhecidas de ambiente, fora deste escopo: PDF (Python ausente no Windows), MCP com triggers de PostgreSQL no SQLite.
+- **Pendente:** cobertura Feature de `/settings/installation`, `/settings/domains`, `/reports` (membro restrito x proprietário)
+  e casos de borda de CSV e ações em massa de Contatos e Lista de Bloqueio. Não iniciados.
+- **Pendente de rede:** push e PR não feitos; o GitHub estava inacessível deste computador e a cota de Actions foi atingida.
+  CI não executado; a validação é local.
 
 ### 2026-11-28 01:15: OpenBot QA (reteste final do MCP em produção, revisão 36f96fb)
 

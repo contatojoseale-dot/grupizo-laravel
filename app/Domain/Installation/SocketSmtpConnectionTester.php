@@ -39,7 +39,7 @@ final class SocketSmtpConnectionTester implements SmtpConnectionTesterInterface
         );
 
         if (!is_resource($socket)) {
-            throw new RuntimeException('Não foi possível conectar ao servidor SMTP.');
+            throw new RuntimeException((string) __('installation.errors.connect_failed'));
         }
 
         try {
@@ -57,7 +57,7 @@ final class SocketSmtpConnectionTester implements SmtpConnectionTesterInterface
                 $this->command($socket, 'STARTTLS', [220]);
                 $enabled = @stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
                 if ($enabled !== true) {
-                    throw new RuntimeException('Não foi possível estabelecer uma conexão TLS com o servidor SMTP.');
+                    throw new RuntimeException((string) __('installation.errors.tls_failed'));
                 }
                 $this->command($socket, 'EHLO ' . $localHost, [250]);
             }
@@ -66,7 +66,7 @@ final class SocketSmtpConnectionTester implements SmtpConnectionTesterInterface
             if ($username !== '') {
                 $password = $settings['smtp_password'];
                 if ($password === '') {
-                    throw new RuntimeException('A senha SMTP não está configurada.');
+                    throw new RuntimeException((string) __('installation.errors.password_not_configured'));
                 }
                 $this->command($socket, 'AUTH LOGIN', [334]);
                 $this->command($socket, base64_encode($username), [334], false);
@@ -92,14 +92,14 @@ final class SocketSmtpConnectionTester implements SmtpConnectionTesterInterface
     private function command($socket, string $command, array $codes, bool $safeToExpose = true): string
     {
         if (fwrite($socket, $command . "\r\n") === false) {
-            throw new RuntimeException('O servidor SMTP encerrou a conexão.');
+            throw new RuntimeException((string) __('installation.errors.connection_closed'));
         }
 
         try {
             return $this->expect($socket, $codes);
         } catch (Throwable $exception) {
             if (!$safeToExpose) {
-                throw new RuntimeException('A autenticação SMTP foi recusada.');
+                throw new RuntimeException((string) __('installation.errors.auth_refused'));
             }
 
             throw $exception;
@@ -119,7 +119,7 @@ final class SocketSmtpConnectionTester implements SmtpConnectionTesterInterface
         do {
             $line = fgets($socket, 2048);
             if (!is_string($line) || $line === '') {
-                throw new RuntimeException('O servidor SMTP não respondeu.');
+                throw new RuntimeException((string) __('installation.errors.no_response'));
             }
             $response .= $line;
             if (preg_match('/^(\d{3})([ -])/', $line, $match) !== 1) {

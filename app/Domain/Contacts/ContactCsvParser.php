@@ -18,7 +18,7 @@ final class ContactCsvParser
     public static function parse(mixed $handle, int $maxRows = 20000): array
     {
         if (!is_resource($handle) || $maxRows < 1 || $maxRows > 20000) {
-            throw new InvalidArgumentException('Arquivo CSV inválido.');
+            throw new InvalidArgumentException((string) __('contacts.errors.csv_invalid'));
         }
 
         $firstLine = fgets($handle);

@@ -46,21 +46,21 @@ final class ReportRepository
     ): int {
         $client = $this->clients->findAccessible($clientId, $userId);
         if ($client === null) {
-            throw new LogicException('Selecione um cliente válido.');
+            throw new LogicException((string) __('reports.service.client_invalid'));
         }
 
         $campaignName = null;
         if ($campaignId !== null) {
             $campaign = $this->findCampaignOwned($campaignId, $clientId, $userId);
             if ($campaign === null) {
-                throw new LogicException('A campanha selecionada não pertence a este cliente.');
+                throw new LogicException((string) __('reports.service.campaign_not_client'));
             }
             $campaignName = (string) $campaign['name'];
         }
 
         $normalizedSections = self::normalizeSections($sections);
         if ($normalizedSections === []) {
-            throw new LogicException('Escolha pelo menos uma seção para o relatório.');
+            throw new LogicException((string) __('reports.service.section_required'));
         }
 
         return (int) $this->db->connection()->table('performance_reports')->insertGetId([
