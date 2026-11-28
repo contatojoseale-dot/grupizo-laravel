@@ -45,6 +45,7 @@ return [
         'automations_action' => 'Abrir Automatizaciones',
     ],
     'operational' => [
+        'subtitle' => 'Sigue tu operación en un solo lugar.',
         'general' => [
             'label' => 'Indicadores del cliente activo',
             'accounts' => 'Cuentas conectadas', 'accounts_hint' => 'Números del cliente',

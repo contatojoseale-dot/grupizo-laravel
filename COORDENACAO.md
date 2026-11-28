@@ -23,7 +23,6 @@ tudo antes de começar e atualize ao parar.
 ## Em andamento
 
 Uma linha por tarefa reivindicada. Remova a sua quando terminar.
-| OpenBot Dev Sr 2 | 2026-11-28 | `openbot/dev-sr-2/dashboard-operational` | Dashboard Laravel e testes | Portar a área operacional após onboarding, com filtros e isolamento do cliente ativo. |
 | OpenBot Dev Jr | 2026-11-28 04:20 | `openbot/dev-jr/i18n-mensagens-fixas` | `app/Domain/Domains`, `app/Domain/Installation`, `app/Domain/Reports`, `app/Domain/Contacts`, `app/Domain/Accounts` (mensagens fixas em português), `lang/*/settings.php` e testes de Domínios | Varredura de mensagens fixas em módulos listados pelo CTO; PRs pequenos com testes nos três idiomas. Sem Dashboard, Automações, Grupos nem Campanhas. |
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
@@ -44,6 +43,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-28 19:10: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/dashboard-operational`)
+
+- **Feito:** após 3/3, o Dashboard usa campanha do cliente ativo, indicadores de entradas, saídas, evasão e saldo, filtros do legado, gráfico diário e CSV. Eventos ficam restritos às comunidades ativas ou cheias. O histórico de total de membros permanece indisponível, como no legado.
+- **Testado:** Feature e paridade de idiomas em SQLite, Larastan e estilo. Navegador local com HTML renderizado das fixtures em 1440 e 375 px, Dark/Sky, pt-BR/en-US/es-ES, onboarding parcial e zeros. Testes HTTP exercitam troca de cliente, membro restrito, período inválido e CSV.
+- **Próximo passo:** CI PostgreSQL e revisão independente. Complementos de melhor dia, capturas de contatos, notificações e atividade recente ficam para outro PR.
+
 
 ### 2026-11-28 12:30: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/backend-performance-hardening`)
 
