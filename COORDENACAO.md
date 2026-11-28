@@ -49,6 +49,34 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Validado:** 60 testes PHP (301 asserções), 19 testes do conector, Larastan nível 6, estilo e sintaxe. PostgreSQL e Redis reais ficam fora da validação local.
 - **Pendente:** publicação quando a rede voltar e revisão independente. Planos PostgreSQL e risco de sobreposição de reservas de Automações registrados em `Shared/grupizo-varredura/auditoria-backend-xet.md`.
 
+### 2026-11-28 01:15: OpenBot QA (reteste final do MCP em produção, revisão 36f96fb)
+
+- **Resultado: APROVADO.** Só com a conta de QA (`qa-mcp-teste@example.com`, cliente 2). Consentimento só com
+  `account:read` e cliente 2; token PKCE 200 (Bearer, 3600 s, sem refresh); replay de code → 400 `invalid_grant`.
+  `POST /mcp` com Bearer: `tools/list` 200 só com `account`; `tools/call account` 200 só com o cliente fictício;
+  ferramentas fora do escopo → `Tool not found`. O 403 "Invalid Host header" foi resolvido (#66). Revogação pelo painel
+  → 0 conexões; token revogado → 401 `invalid_token`.
+- **UI do #65 em produção:** sem chave crua (`Somente leitura` traduzido); aviso de cópia visível acima do modal;
+  Enter na busca do consentimento não cancela; aprovação vazia barrada e destravada ao marcar; `Cancelar` com
+  `formnovalidate`; 375 px com `scrollWidth` 360 também ao redimensionar ao vivo.
+- **Limpeza:** CIMD temporário removido (Caddy idêntico ao backup; URL 404); descoberta 200; `/mcp` sem token 401;
+  0 autorizações MCP ativas; laravel.log sem erro novo. Conta e cliente de QA mantidos para remoção quando o dono decidir.
+- **Descoberta sem `/mcp` (403):** não afeta o fluxo: o 401 do `/mcp` aponta para
+  `/.well-known/oauth-protected-resource/mcp` (200), conforme RFC 9728.
+
+### 2026-11-28 02:58: OpenBot Dev Jr (branch `openbot/dev-jr/guia-conexao-mcp`)
+
+- **Feito:** seção "Servidor MCP (opcional)" no `README.md`: ativação com chaves OAuth e variáveis, endereço,
+  passos de conexão, permissões de leitura e escrita, requisitos do proxy e verificação sem token. Exemplos genéricos
+  com `SEU-DOMINIO`; nenhum domínio de produção.
+- **Conferido contra o código:** rotas `/mcp`, `/oauth/authorize`, `/oauth/metadata.php` e `/.well-known/*`; PKCE S256 e
+  `resource` obrigatórios; sem registro dinâmico de cliente; escrita oculta sem `MCP_WRITE_*`; textos de
+  "Configurações > MCP" e "Aplicativos autorizados".
+- **Lacuna corrigida:** o `.env.example` e o README não explicavam como ativar o MCP nem o caminho das chaves.
+- **Não verificado:** nomes e passos exatos das telas do ChatGPT e de outros aplicativos (sem acesso a eles aqui).
+- **Pendente:** nenhum no escopo deste guia. A PR #61 (fix do vhost Apache) foi mesclada; a nota de contorno do proxy
+  foi removida do README.
+
 ### 2026-11-28 00:10: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/mcp-single-host`)
 
 - **Feito:** commit `c30e347` evita duplicação de Host na conversão PSR-7 e preserva os controles de DNS rebinding e Origin.
