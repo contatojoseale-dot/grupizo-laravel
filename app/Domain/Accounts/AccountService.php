@@ -92,7 +92,7 @@ final class AccountService
 
         $created = $this->membershipForUser($userId);
         if ($created === null) {
-            throw new RuntimeException('Não foi possível preparar a empresa deste usuário.');
+            throw new RuntimeException((string) __('accounts.errors.company_prepare_failed'));
         }
 
         $this->attachPendingAudit($userId, $created['organization_id']);
@@ -276,7 +276,7 @@ final class AccountService
 
         $existingUser = $this->userTokens->findByEmail($normalizedEmail);
         if ($existingUser !== null && $this->membershipForUser((int) $existingUser->id) !== null) {
-            throw new LogicException('Este e-mail já participa de uma empresa no Grupizo.');
+            throw new LogicException((string) __('accounts.errors.email_in_company'));
         }
 
         if (!$allClients && $clientIds === []) {
@@ -377,13 +377,13 @@ final class AccountService
     public function setMemberStatus(int $memberId, int $organizationId, string $status): void
     {
         if (!in_array($status, ['active', 'disabled'], true)) {
-            throw new LogicException('Status de membro inválido.');
+            throw new LogicException((string) __('accounts.errors.member_status_invalid'));
         }
 
         DB::transaction(function () use ($memberId, $organizationId, $status): void {
             $member = $this->findManagedMember($memberId, $organizationId);
             if ($status === 'active' && ($member['status'] === 'pending' || $member['user_id'] === null || $member['accepted_at'] === null)) {
-                throw new LogicException('O convite precisa ser aceito antes da ativação.');
+                throw new LogicException((string) __('accounts.errors.invite_not_accepted'));
             }
 
             DB::table('organization_members')
@@ -551,7 +551,7 @@ final class AccountService
                 || !hash_equals($invite->invite_token_hash, hash('sha256', $token))
                 || $this->timestamp((string) $invite->invite_expires_at) <= time()
             ) {
-                throw new LogicException('Este convite expirou ou já foi utilizado.');
+                throw new LogicException((string) __('accounts.errors.invite_expired'));
             }
 
             $email = (string) $invite->email;
@@ -559,10 +559,10 @@ final class AccountService
             if ($existing !== null) {
                 $existingMembership = $this->membershipForUser((int) $existing->id);
                 if ($existingMembership !== null && $existingMembership['id'] !== (int) $invite->id) {
-                    throw new LogicException('Este e-mail já participa de uma empresa no Grupizo.');
+                    throw new LogicException((string) __('accounts.errors.email_in_company'));
                 }
                 if (!$this->passwords->verify($password, (string) $existing->password_hash)) {
-                    throw new LogicException('A senha informada não confere.');
+                    throw new LogicException((string) __('accounts.errors.password_mismatch'));
                 }
                 $userId = (int) $existing->id;
             } else {
@@ -636,7 +636,7 @@ final class AccountService
             ]);
 
         if ($row === null) {
-            throw new RuntimeException('Usuário não encontrado.');
+            throw new RuntimeException((string) __('accounts.errors.user_not_found'));
         }
 
         return [
@@ -717,7 +717,7 @@ final class AccountService
     {
         $row = DB::table('organizations')->where('id', $organizationId)->first();
         if ($row === null) {
-            throw new RuntimeException('Empresa não encontrada.');
+            throw new RuntimeException((string) __('accounts.errors.company_not_found'));
         }
 
         return [
@@ -849,7 +849,7 @@ final class AccountService
             ->first(['id', 'user_id', 'status', 'accepted_at', 'email', 'invited_name']);
 
         if ($row === null) {
-            throw new LogicException('Membro não encontrado.');
+            throw new LogicException((string) __('accounts.errors.member_not_found'));
         }
 
         return [
@@ -879,7 +879,7 @@ final class AccountService
             ->count();
 
         if ($matched !== count($unique)) {
-            throw new LogicException('Um dos clientes selecionados não pertence a esta empresa.');
+            throw new LogicException((string) __('accounts.errors.client_not_in_company'));
         }
     }
 

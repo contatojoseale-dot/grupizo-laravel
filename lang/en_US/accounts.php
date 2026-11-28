@@ -48,6 +48,16 @@ return [
     ],
 
     'errors' => [
+        'company_prepare_failed' => 'Could not prepare the company for this user.',
+        'email_in_company' => 'This email already belongs to a company in Grupizo.',
+        'member_status_invalid' => 'Invalid member status.',
+        'invite_not_accepted' => 'The invitation must be accepted before activation.',
+        'invite_expired' => 'This invitation has expired or was already used.',
+        'password_mismatch' => 'The password entered does not match.',
+        'user_not_found' => 'User not found.',
+        'company_not_found' => 'Company not found.',
+        'member_not_found' => 'Member not found.',
+        'client_not_in_company' => 'One of the selected clients does not belong to this company.',
         'plan_limit' => [
             'one' => 'The :plan plan allows you to add up to :count WhatsApp number.',
             'other' => 'The :plan plan allows you to add up to :count WhatsApp numbers.',
