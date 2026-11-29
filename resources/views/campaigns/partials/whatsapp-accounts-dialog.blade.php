@@ -15,6 +15,34 @@
         <footer class="dialog-actions"><button type="button" class="confirm-cancel" data-dialog-close>{{ __('campaigns.number_distribution.background') }}</button><a class="client-add-button" href="?campaign={{ (int) ($campaignId ?? 0) }}" data-number-progress-done hidden>{{ __('campaigns.number_distribution.return_campaign') }}</a></footer>
     </section>
 </dialog>
+@php
+    $activeCount = count($activeCampaignWhatsappAccounts);
+    $isSingleActive = $activeCount === 1;
+    $hasMultipleActive = $activeCount >= 2;
+    $isEqualMode = $hasMultipleActive && $campaignWhatsappDistributionMode === 'equal';
+    $equalIsExact = $activeCount > 0 && 100 % $activeCount === 0;
+    $equalRoundedPercent = $activeCount > 0 ? (int) round(100 / $activeCount) : 0;
+    $equalShareText = $equalIsExact ? ($equalRoundedPercent . '%') : ('≈ ' . $equalRoundedPercent . '%');
+    $initialTotal = (int) $campaignWhatsappWeightTotal;
+    $initialStatusState = 'is-valid';
+    $initialStatusText = '';
+    if ($isEqualMode) {
+        $initialStatusText = $equalIsExact
+            ? __('campaigns.number_distribution.status_equal_exact', ['percent' => $equalRoundedPercent])
+            : __('campaigns.number_distribution.status_equal_approx', ['percent' => $equalRoundedPercent]);
+    } elseif ($hasMultipleActive) {
+        if ($initialTotal === 100) {
+            $initialStatusState = 'is-valid';
+            $initialStatusText = __('campaigns.number_distribution.status_complete');
+        } elseif ($initialTotal < 100) {
+            $initialStatusState = 'is-warning';
+            $initialStatusText = __('campaigns.number_distribution.status_remaining', ['percent' => 100 - $initialTotal]);
+        } else {
+            $initialStatusState = 'is-invalid';
+            $initialStatusText = __('campaigns.number_distribution.status_exceeded', ['percent' => $initialTotal - 100]);
+        }
+    }
+@endphp
 <dialog class="client-dialog campaign-detail-dialog campaign-whatsapp-accounts-dialog" id="campaign-whatsapp-accounts-dialog" aria-labelledby="campaign-whatsapp-title" aria-describedby="campaign-whatsapp-description">
     <section class="campaign-whatsapp-accounts-shell">
         <button class="dialog-close" type="button" data-dialog-close aria-label="{{ __('common.close') }}">×</button>
@@ -23,32 +51,90 @@
             <p id="campaign-whatsapp-description">{{ __('campaigns.number_distribution.description') }}</p>
         </header>
         <div class="campaign-whatsapp-accounts-body">
-        <p role="status" data-number-distribution-refresh hidden></p>
-        @if ($activeCampaignWhatsappAccounts !== [])
+        <p class="campaign-whatsapp-refresh-note" role="status" data-number-distribution-refresh hidden></p>
+        @if ($hasMultipleActive)
             <form id="campaign-whatsapp-weights-form" class="campaign-whatsapp-weights-form" method="post" data-campaign-whatsapp-weights>
-                <div class="campaign-whatsapp-weight-summary"><h3>{{ __('campaigns.number_distribution.section') }}</h3><div class="campaign-whatsapp-section-actions"><strong data-campaign-whatsapp-weight-total aria-live="polite" aria-atomic="true" class="{{ $campaignWhatsappDistributionMode === 'equal' || $campaignWhatsappWeightTotal === 100 ? 'is-valid' : 'is-invalid' }}">{{ $campaignWhatsappDistributionMode === 'equal' ? '≈ 100' : (int) $campaignWhatsappWeightTotal }}%</strong><button type="button" class="campaign-whatsapp-add-trigger" data-whatsapp-add-open><x-lucide-plus aria-hidden="true" />{{ __('campaigns.number_distribution.add') }}</button></div></div>
-                <label class="field"><span>{{ __('campaigns.number_distribution.mode') }}</span><select name="distribution_mode" data-campaign-whatsapp-distribution-mode><option value="equal"{{ $campaignWhatsappDistributionMode === 'equal' ? ' selected' : '' }}>{{ __('campaigns.number_distribution.equal') }}</option><option value="custom"{{ $campaignWhatsappDistributionMode === 'custom' ? ' selected' : '' }}>{{ __('campaigns.number_distribution.custom') }}</option></select></label>
-                <div class="campaign-whatsapp-account-list">
-                    @foreach ($activeCampaignWhatsappAccounts as $account)
-                        @php $campaignAccountName = trim((string) ($account['display_name'] ?? '')) ?: \App\Domain\Phone\PhoneFormatter::display((string) ($account['phone_number'] ?? ''));
-                        $campaignAccountConnectionId = (string) ($account['connection_id'] ?? '');
-                        $campaignAccountPictureUrl = $profilePictures->publicUrl($campaignAccountConnectionId)
-                            ?? '/assets/images/whatsapp-default-avatar.png'; @endphp
+                <div class="campaign-whatsapp-weight-summary">
+                    <h3>{{ __('campaigns.number_distribution.section') }}</h3>
+                    <div class="campaign-whatsapp-section-actions">
+                        <button type="button" class="campaign-whatsapp-add-trigger" data-whatsapp-add-open><x-lucide-plus aria-hidden="true" />{{ __('campaigns.number_distribution.add') }}</button>
+                    </div>
+                </div>
+                <fieldset class="campaign-whatsapp-mode-fieldset">
+                    <legend>{{ __('campaigns.number_distribution.mode') }}</legend>
+                    <div class="campaign-whatsapp-mode-switch">
+                        <label class="campaign-whatsapp-mode-option{{ $isEqualMode ? ' is-selected' : '' }}">
+                            <input type="radio" name="distribution_mode" value="equal" data-campaign-whatsapp-distribution-mode{{ $isEqualMode ? ' checked' : '' }}>
+                            <span>{{ __('campaigns.number_distribution.equal') }}</span>
+                        </label>
+                        <label class="campaign-whatsapp-mode-option{{ !$isEqualMode ? ' is-selected' : '' }}">
+                            <input type="radio" name="distribution_mode" value="custom" data-campaign-whatsapp-distribution-mode{{ !$isEqualMode ? ' checked' : '' }}>
+                            <span>{{ __('campaigns.number_distribution.custom') }}</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="campaign-whatsapp-account-list" data-mode="{{ $isEqualMode ? 'equal' : 'custom' }}">
+                    @foreach ($activeCampaignWhatsappAccounts as $index => $account)
+                        @php
+                            $campaignAccountName = trim((string) ($account['display_name'] ?? '')) ?: \App\Domain\Phone\PhoneFormatter::display((string) ($account['phone_number'] ?? ''));
+                            $campaignAccountConnectionId = (string) ($account['connection_id'] ?? '');
+                            $campaignAccountPictureUrl = $profilePictures->publicUrl($campaignAccountConnectionId)
+                                ?? '/assets/images/whatsapp-default-avatar.png';
+                            $defaultCustomWeight = $isEqualMode
+                                ? intdiv(100, $activeCount) + ($index < (100 % $activeCount) ? 1 : 0)
+                                : (int) $account['execution_weight'];
+                        @endphp
                         <div class="campaign-whatsapp-account-row">
-                            <button class="campaign-whatsapp-account-remove" type="button" data-campaign-whatsapp-remove-open data-account-id="{{ (int) $account['whatsapp_account_id'] }}" data-account-name="{{ $campaignAccountName }}" aria-label="{{ __('campaigns.detail.aria.remove_account', ['name' => $campaignAccountName]) }}"{!! count($activeCampaignWhatsappAccounts) <= 1 ? ' disabled title="' . e(__('campaigns.detail.aria.min_one_account')) . '"' : '' !!}><x-lucide-trash-2 aria-hidden="true" /></button>
                             <span class="campaign-whatsapp-account-avatar"><img src="{{ $campaignAccountPictureUrl }}" alt="{{ __('campaigns.detail.aria.photo_of', ['name' => $campaignAccountName]) }}" data-campaign-whatsapp-account-avatar data-default-avatar-url="/assets/images/whatsapp-default-avatar.png"></span>
                             <span class="campaign-whatsapp-account-copy"><strong>{{ $campaignAccountName }}@if ((int) ($account['is_primary'] ?? 0) === 1)<em>{{ __('campaigns.detail.interface.principal') }}</em>@endif</strong><small>{{ \App\Domain\Phone\PhoneFormatter::display((string) ($account['phone_number'] ?? '')) }} · {{ (string) ($account['connection_status'] ?? '') === 'connected' ? __('campaigns.detail.interaction.conectado') : __('campaigns.detail.feedback.offline_sera_ignorado_temporariamente') }}</small></span>
-                            <span class="campaign-whatsapp-account-weight"><input type="number" name="execution_weights[{{ (int) $account['whatsapp_account_id'] }}]" min="0" max="100" step="{{ $campaignWhatsappDistributionMode === 'equal' ? 'any' : '1' }}" value="{{ $campaignWhatsappDistributionMode === 'equal' ? number_format(100 / count($activeCampaignWhatsappAccounts), 2, '.', '') : (int) $account['execution_weight'] }}"{{ $campaignWhatsappDistributionMode === 'equal' ? ' readonly' : '' }} inputmode="numeric" data-campaign-whatsapp-weight aria-label="{{ __('campaigns.detail.aria.percent_of', ['name' => $campaignAccountName]) }}"><b>%</b></span>
+                            <span class="campaign-whatsapp-share-pill" data-campaign-whatsapp-equal-share{!! $isEqualMode ? '' : ' hidden' !!}>{{ $equalShareText }}</span>
+                            <span class="campaign-whatsapp-account-weight" data-campaign-whatsapp-weight-field{!! $isEqualMode ? ' hidden' : '' !!}><input type="number" name="execution_weights[{{ (int) $account['whatsapp_account_id'] }}]" min="0" max="100" step="1" value="{{ $isEqualMode ? 1 : (int) $account['execution_weight'] }}" data-custom-weight="{{ $defaultCustomWeight }}"{{ $isEqualMode ? ' readonly tabindex="-1"' : '' }} inputmode="numeric" data-campaign-whatsapp-weight aria-label="{{ __('campaigns.detail.aria.percent_of', ['name' => $campaignAccountName]) }}"><b>%</b></span>
+                            <button class="campaign-whatsapp-account-remove" type="button" data-campaign-whatsapp-remove-open data-account-id="{{ (int) $account['whatsapp_account_id'] }}" data-account-name="{{ $campaignAccountName }}" aria-label="{{ __('campaigns.detail.aria.remove_account', ['name' => $campaignAccountName]) }}"><x-lucide-trash-2 aria-hidden="true" /></button>
                         </div>
                     @endforeach
+                </div>
+                <div class="campaign-whatsapp-status-bar {{ $initialStatusState }}" data-campaign-whatsapp-weight-status role="status" aria-live="polite" aria-atomic="true">
+                    <span class="campaign-whatsapp-status-dot" aria-hidden="true"></span>
+                    <span class="campaign-whatsapp-status-message" data-campaign-whatsapp-status-message>{{ $initialStatusText }}</span>
+                    <strong class="campaign-whatsapp-status-total" data-campaign-whatsapp-weight-total{!! $isEqualMode ? ' hidden' : '' !!}>{{ $initialTotal }}%</strong>
                 </div>
                 <p class="campaign-whatsapp-weight-help"><span aria-hidden="true"><x-lucide-info class="note-icon" /></span>{{ __('campaigns.number_distribution.help') }}</p>
                 <input type="hidden" name="action" value="update_campaign_whatsapp_weights">@csrf
             </form>
-        @endif
-
-        @if ($activeCampaignWhatsappAccounts === [])
-            <button type="button" class="campaign-whatsapp-add-trigger" data-whatsapp-add-open>{{ __('campaigns.number_distribution.add') }}</button>
+        @elseif ($isSingleActive)
+            @php
+                $singleAccount = $activeCampaignWhatsappAccounts[0];
+                $campaignAccountName = trim((string) ($singleAccount['display_name'] ?? '')) ?: \App\Domain\Phone\PhoneFormatter::display((string) ($singleAccount['phone_number'] ?? ''));
+                $campaignAccountConnectionId = (string) ($singleAccount['connection_id'] ?? '');
+                $campaignAccountPictureUrl = $profilePictures->publicUrl($campaignAccountConnectionId)
+                    ?? '/assets/images/whatsapp-default-avatar.png';
+            @endphp
+            <div class="campaign-whatsapp-single-state" data-campaign-whatsapp-single>
+                <div class="campaign-whatsapp-weight-summary">
+                    <h3>{{ __('campaigns.number_distribution.section') }}</h3>
+                    <div class="campaign-whatsapp-section-actions">
+                        <button type="button" class="campaign-whatsapp-add-trigger" data-whatsapp-add-open><x-lucide-plus aria-hidden="true" />{{ __('campaigns.number_distribution.add') }}</button>
+                    </div>
+                </div>
+                <div class="campaign-whatsapp-account-list is-single">
+                    <div class="campaign-whatsapp-account-row is-single">
+                        <span class="campaign-whatsapp-account-avatar"><img src="{{ $campaignAccountPictureUrl }}" alt="{{ __('campaigns.detail.aria.photo_of', ['name' => $campaignAccountName]) }}" data-campaign-whatsapp-account-avatar data-default-avatar-url="/assets/images/whatsapp-default-avatar.png"></span>
+                        <span class="campaign-whatsapp-account-copy"><strong>{{ $campaignAccountName }}@if ((int) ($singleAccount['is_primary'] ?? 0) === 1)<em>{{ __('campaigns.detail.interface.principal') }}</em>@endif</strong><small>{{ \App\Domain\Phone\PhoneFormatter::display((string) ($singleAccount['phone_number'] ?? '')) }} · {{ (string) ($singleAccount['connection_status'] ?? '') === 'connected' ? __('campaigns.detail.interaction.conectado') : __('campaigns.detail.feedback.offline_sera_ignorado_temporariamente') }}</small></span>
+                        <span class="campaign-whatsapp-share-pill is-single" data-campaign-whatsapp-single-share>100%</span>
+                    </div>
+                </div>
+                <p class="campaign-whatsapp-weight-help"><span aria-hidden="true"><x-lucide-info class="note-icon" /></span>{{ __('campaigns.number_distribution.single_number_note') }}</p>
+            </div>
+        @else
+            <div class="campaign-whatsapp-empty-state" data-campaign-whatsapp-empty>
+                <div class="campaign-whatsapp-weight-summary">
+                    <h3>{{ __('campaigns.number_distribution.section') }}</h3>
+                    <div class="campaign-whatsapp-section-actions">
+                        <button type="button" class="campaign-whatsapp-add-trigger" data-whatsapp-add-open><x-lucide-plus aria-hidden="true" />{{ __('campaigns.number_distribution.add') }}</button>
+                    </div>
+                </div>
+                <p class="campaign-whatsapp-empty-copy">{{ __('campaigns.number_distribution.no_active_numbers') }}</p>
+            </div>
         @endif
 
         @php $failedCampaignAccounts = array_values(array_filter($campaignWhatsappAccounts, static fn (array $account): bool => (string) ($account['provisioning_status'] ?? '') === 'failed')); @endphp
@@ -62,9 +148,9 @@
 
         </div>
         <footer class="campaign-whatsapp-accounts-footer dialog-actions">
-            <button class="confirm-cancel" type="button" data-dialog-close>{{ __('common.cancel') }}</button>
-            @if ($activeCampaignWhatsappAccounts !== [])
-                <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit" form="campaign-whatsapp-weights-form" data-campaign-whatsapp-weight-submit{{ $campaignWhatsappDistributionMode === 'equal' || $campaignWhatsappWeightTotal === 100 ? '' : ' disabled' }}>{{ __('campaigns.detail.interface.salvar_distribuicao') }}</button>
+            <button class="confirm-cancel" type="button" data-dialog-close>{{ $hasMultipleActive ? __('common.cancel') : __('common.close') }}</button>
+            @if ($hasMultipleActive)
+                <button data-busy-label="{{ __('common.feedback.actions.saving') }}" class="client-add-button" type="submit" form="campaign-whatsapp-weights-form" data-campaign-whatsapp-weight-submit{{ $isEqualMode || $initialTotal === 100 ? '' : ' disabled' }}>{{ __('campaigns.detail.interface.salvar_distribuicao') }}</button>
             @endif
         </footer>
     </section>
