@@ -83,7 +83,7 @@
 .overview-apply:hover, .overview-export:hover { border-color: var(--accent-primary); background: var(--surface-hover); }
 .overview-export { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; color: var(--accent-primary); text-decoration: none; }
 .overview-performance-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.overview-metric { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: 16px 32px minmax(28px, auto); column-gap: 10px; align-content: center; min-height: 132px; padding: 16px; border: 1px solid var(--border-color); border-radius: 11px; }
+.overview-metric { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: minmax(16px, auto) 32px minmax(28px, auto); column-gap: 10px; align-content: center; min-height: 132px; padding: 16px; border: 1px solid var(--border-color); border-radius: 11px; }
 .overview-metric-icon, .overview-comp-icon { display: grid; place-items: center; grid-row: 1 / 4; align-self: start; width: 38px; height: 38px; border-radius: 11px; color: #2563eb; background: #eaf1ff; font-size: 19px; font-style: normal; }
 .overview-metric-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .overview-metric.is-exit .overview-metric-icon, .overview-complementary .is-exit .overview-comp-icon { color: #d52d5b; background: #ffedf2; }
@@ -137,4 +137,4 @@
 .overview-empty a { margin-left: 8px; color: var(--accent-primary); }
 @media (max-width: 1150px) { .overview-panel-header { flex-wrap: wrap; } .overview-performance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .overview-intro { margin-top: -16px; } .overview-secondary-grid { grid-template-columns: 1fr; } .overview-complementary { grid-template-columns: 1fr; } .overview-chart-actions, .overview-filters { width: 100%; flex-wrap: wrap; } }
-@media (max-width: 480px) { .overview-performance-grid { grid-template-columns: 1fr; } .overview-panel { padding: 18px; } .overview-filters label, .overview-filters label:first-child { flex: 1 1 100%; max-width: none; } .overview-filters select { max-width: none; } .overview-custom-dates { width: 100%; } .overview-custom-dates label { flex: 1; } }
+@media (max-width: 480px) { .overview-performance-grid { grid-template-columns: 1fr; } .overview-panel { padding: 18px; } .overview-filters label, .overview-filters label:first-child { flex: 1 1 100%; max-width: none; } .overview-filters select { max-width: none; } .overview-custom-dates { width: 100%; } .overview-custom-dates { flex-wrap: wrap; } .overview-custom-dates label { flex: 1; } .overview-custom-dates input { max-width: 100%; } }

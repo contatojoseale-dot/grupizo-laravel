@@ -44,6 +44,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-29 02:32: OpenBot Dev Sr 1 (branch `openbot/dev-sr-2/dashboard-operational`)
+
+- **Feito:** resolvido o conflito de merge do PR #80 com a `main` (`788ae3a`) em `COORDENACAO.md`, preservando integralmente as entradas posteriores da `main` (#81–#85) e o painel operacional do Dashboard após onboarding 3/3.
+- **Revisado:** escopo, consultas (`DashboardOverview` / `DashboardPeriod`), isolamento pelo cliente ativo da sessão e `effective_client_access`, filtros/exportação CSV e `node --check` em `dashboard.js`.
+- **Próximo passo:** CI completo no GitHub Actions (PostgreSQL 17, Larastan, PSR-12, PHPUnit + cobertura e scripts) e revisão independente de QA no head final, sem merge nem VPS.
+
+
 ### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/docker-mcp-default`)
 
 - **Feito:** MCP de leitura por padrão nos dois Compose. O entrypoint web gera o material OAuth como www-data sob trava de arquivo e publica o conjunto por renomeação. A pasta privada fica fora da preparação do volume compartilhado. Configuração explícita completa prevalece; configuração parcial ou inválida é preservada e impede o startup com MCP ativo.
@@ -80,6 +87,12 @@ Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 - **Commits:** `d44d192` na branch acima. **Pendente:** PR e merge, quando a pessoa pedir.
 - **Diário:** 18 entradas mais antigas movidas para `docs/coordenacao/2026-11.md`.
 
+
+### 2026-11-28 19:10: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/dashboard-operational`)
+
+- **Feito:** após 3/3, o Dashboard usa campanha do cliente ativo, indicadores de entradas, saídas, evasão e saldo, filtros do legado, gráfico diário e CSV. Eventos ficam restritos às comunidades ativas ou cheias. O histórico de total de membros permanece indisponível, como no legado.
+- **Testado:** Feature e paridade de idiomas em SQLite, Larastan e estilo. Navegador local com HTML renderizado das fixtures em 1440 e 375 px, Dark/Sky, pt-BR/en-US/es-ES, onboarding parcial e zeros. Testes HTTP exercitam troca de cliente, membro restrito, período inválido e CSV.
+- **Próximo passo:** CI PostgreSQL e revisão independente. Complementos de melhor dia, capturas de contatos, notificações e atividade recente ficam para outro PR.
 ### 2026-11-28 12:30: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/backend-performance-hardening`)
 
 - **Feito:** consultas em lote no MCP e recuperação de falhas de Redis nos workers PHP e no conector. Revisões `68d2d68`, `093fce9` e `b832949`.
