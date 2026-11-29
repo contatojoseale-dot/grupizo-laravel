@@ -161,22 +161,57 @@
   .auth-body .grupizo-toast-container { top: calc(var(--auth-header-top) + 54px); }
 }
 
-/* Two-step verification: "I do not have my code" help */
-.two-factor-help { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); color: var(--muted); font-size: 12px; line-height: 1.55; }
-.two-factor-help summary { color: var(--text); font-weight: 700; cursor: pointer; }
-.two-factor-help p { margin: 10px 0 0; }
-.two-factor-help code { display: block; margin-top: 8px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.25); color: var(--text); font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
+/* Two-step verification: grouped code entry, restrained secondary help, and balanced footer rhythm */
+.two-factor-heading { margin-bottom: 24px; }
+.two-factor-form { gap: 20px; }
+.two-factor-actions { display: grid; gap: 14px; }
+.two-factor-remember { display: flex; align-items: flex-start; gap: 10px; color: var(--soft); font-size: 13px; line-height: 1.45; cursor: pointer; }
+.two-factor-remember input { flex: 0 0 auto; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--blue); cursor: pointer; }
+.two-factor-footer { display: grid; gap: 16px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.two-factor-help { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.two-factor-help summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; list-style: none; color: var(--soft); font-size: 13px; font-weight: 600; cursor: pointer; transition: color var(--motion-fast) var(--ease-out); }
+.two-factor-help summary::-webkit-details-marker { display: none; }
+.two-factor-help summary:hover { color: var(--text); }
+.two-factor-help summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+.two-factor-help-chevron { flex: 0 0 auto; width: 16px; height: 16px; color: var(--muted); transition: transform var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out); }
+.two-factor-help summary:hover .two-factor-help-chevron { color: var(--text); }
+.two-factor-help[open] .two-factor-help-chevron { transform: rotate(180deg); color: var(--text); }
+.two-factor-help-body { display: grid; gap: 10px; margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(2, 6, 23, .32); }
+.two-factor-help-body p { margin: 0; }
+.two-factor-help-body code { display: block; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, .28); color: var(--text); font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
+.two-factor-back { margin: 0; }
 
 /* Código de verificação em duas etapas: seis células visuais sobre um único campo real.
    Sem JavaScript (ou no modo de recuperação) o campo fica como o de texto comum. */
+.otp-field { display: grid; gap: 10px; }
 .otp-control { position: relative; display: block; }
 .otp-cells { display: none; }
 .otp-field.is-otp .otp-cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.otp-cell { display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid rgba(148,163,184,.22); border-radius: 10px; background: rgba(2,6,23,.45); color: var(--text); font: 600 20px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-.otp-cell.is-filled { border-color: rgba(148,163,184,.42); }
-.otp-control:focus-within .otp-cell.is-active { border-color: var(--blue); background-color: rgba(2,6,23,.7); box-shadow: 0 0 0 3px rgba(58,123,255,.13); }
+.otp-cell { display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid rgba(148,163,184,.24); border-radius: 10px; background: rgba(2,6,23,.48); color: var(--text); font: 600 20px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out); }
+.otp-cell.is-filled { border-color: rgba(148,163,184,.44); background-color: rgba(2,6,23,.58); }
+.otp-field.is-error .otp-cell { border-color: rgba(248,113,113,.65); }
+.otp-field.is-error:not(.is-otp) .otp-input { border-color: rgba(248,113,113,.65); }
+.otp-control:focus-within .otp-cell.is-active,
+.otp-control:focus-within .otp-cell.is-selected { border-color: var(--blue); background-color: rgba(2,6,23,.74); box-shadow: 0 0 0 3px rgba(58,123,255,.16); }
+.otp-control:focus-within .otp-cell.is-selected { background-color: rgba(58,123,255,.16); }
 .otp-field.is-otp .otp-input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: none; opacity: 0; caret-color: transparent; cursor: text; }
-.otp-mode-toggle { justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.otp-meta { display: grid; gap: 8px; justify-items: start; }
+.otp-hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.otp-hint[hidden] { display: none; }
+.otp-mode-toggle { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 0; border: 0; background: none; color: #8eb6ff; font: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: color var(--motion-fast) var(--ease-out); }
 .otp-mode-toggle[hidden] { display: none; }
-.otp-mode-toggle:hover { color: var(--text); }
-.otp-mode-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.otp-mode-toggle:hover { color: #c7dcff; text-decoration: underline; text-underline-offset: 3px; }
+.otp-mode-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+@media (max-width: 460px) {
+  .two-factor-heading { margin-bottom: 20px; }
+  .two-factor-form { gap: 18px; }
+  .otp-field.is-otp .otp-cells { gap: 6px; }
+  .otp-cell { height: 48px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .otp-cell,
+  .two-factor-help summary,
+  .two-factor-help-chevron,
+  .otp-mode-toggle { transition: none; }
+}
