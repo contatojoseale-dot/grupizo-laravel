@@ -12,6 +12,7 @@ cleanup() {
     if (( $? != 0 )); then
         docker logs "$server" 2>&1 | tail -40 || true
         docker logs "$signer" 2>&1 | tail -20 || true
+        docker logs "$sink" 2>&1 | grep -vE '^(TLSv1\.[23]|cleartext) ' | tail -20 || true
     fi
     docker rm -f "$server" "$signer" "$sink" >/dev/null 2>&1 || true
     docker network rm "$name-submission" "$name-egress" "$name-signing" >/dev/null 2>&1 || true
@@ -27,6 +28,18 @@ wait_for_postfix() {
         sleep 1
     done
     docker logs "$server"
+    return 1
+}
+
+wait_for_capture() {
+    for attempt in {1..15}; do
+        if docker exec "$sink" python -c '
+import socket
+with socket.create_connection(("127.0.0.1", 2525), 2) as smtp:
+    assert smtp.recv(64).startswith(b"220 ")
+' >/dev/null 2>&1; then return 0; fi
+        sleep 1
+    done
     return 1
 }
 
@@ -128,7 +141,7 @@ if docker run --rm --network none "$image" >/dev/null 2>&1; then
 fi
 if docker run --rm --network none -e GRUPIZO_OUTBOUND_MAIL_ENABLED=true \
     -e GRUPIZO_MAIL_DOMAIN=example.com -e GRUPIZO_MAIL_HOSTNAME=mail.example.com \
-    -e GRUPIZO_MAIL_FROM=noreply@example.com "$image" >/dev/null 2>&1; then
+    -e GRUPIZO_MAIL_FROM=noreply@example.com -e GRUPIZO_MAIL_DKIM_SELECTOR=fixture "$image" >/dev/null 2>&1; then
     echo 'Postfix accepted a placeholder domain.' >&2
     exit 1
 fi
@@ -203,6 +216,7 @@ submit_fixture recovered
 capture_mount="type=bind,source=$(pwd)/tests/smtp_capture.py,target=/capture.py,readonly"
 docker run -d --name "$sink" --network "$name-egress" --ip 172.30.250.3 \
     --mount "$capture_mount" python:3.11-alpine python -u /capture.py >/dev/null
+wait_for_capture
 docker exec "$server" postconf -e 'relayhost = [172.30.250.3]:2525' 'defer_transports ='
 docker exec "$server" postfix reload
 docker exec "$server" postqueue -f
@@ -223,6 +237,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=isolated-capture' \
 docker run -d --name "$sink" --network "$name-egress" --ip 172.30.250.3 \
     --mount "$capture_mount" --mount "type=bind,source=$scratch,target=/fixture,readonly" \
     python:3.11-alpine python -u /capture.py /fixture/capture.pem /fixture/capture.key >/dev/null
+wait_for_capture
 docker exec "$server" postfix reload
 docker exec "$server" postqueue -f
 for attempt in {1..30}; do
