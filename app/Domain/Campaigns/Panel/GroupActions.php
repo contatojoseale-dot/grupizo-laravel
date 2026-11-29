@@ -6,6 +6,7 @@ namespace App\Domain\Campaigns\Panel;
 
 use App\Domain\Accounts\InstallationPolicy;
 use App\Domain\Campaigns\CampaignRepository;
+use App\Domain\Campaigns\PanelCommunityQueue;
 use App\Domain\WhatsApp\WhatsAppConnector;
 use App\Domain\Workers\WorkerRuntime;
 use LogicException;
@@ -34,7 +35,7 @@ final class GroupActions implements CampaignPanelAction
     public function handle(string $action, CampaignPanelInput $input): CampaignActionResult
     {
         $reservation = $action === 'create_group' ? $this->create($input) : $this->addExisting($input);
-        $this->workers->signal('mcp-write', $reservation['creation_key']);
+        $this->workers->signal(PanelCommunityQueue::NAME, $reservation['creation_key']);
 
         return CampaignActionResult::pending(__('public.join.preparing_next_group'));
     }

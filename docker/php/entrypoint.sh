@@ -31,19 +31,17 @@ mkdir -p \
     "$storage_root/whatsapp-profile-cache" \
     "$storage_root/whatsapp-profile-uploads"
 
-chown -R www-data:grupizo "$storage_root" "$cache_root"
-chmod -R ug+rwX "$storage_root" "$cache_root"
-find "$storage_root" "$cache_root" -type d -exec chmod g+s {} \;
-
-# OAuth signing keys belong solely to PHP/www-data, never to the shared GID 1000 (whatsapp).
-mkdir -p "$storage_root/mcp-oauth"
-chown -R www-data:www-data "$storage_root/mcp-oauth"
-chmod 0700 "$storage_root/mcp-oauth"
-if [ -f "$storage_root/mcp-oauth/private.pem" ]; then
-    chmod 0600 "$storage_root/mcp-oauth/private.pem"
-fi
+# Keep MCP material outside the permission sweep for the shared WhatsApp group.
+oauth_root="$storage_root/mcp-oauth"
+find "$storage_root" -path "$oauth_root" -prune -o ! -type l -exec chown www-data:grupizo {} +
+find "$storage_root" -path "$oauth_root" -prune -o ! -type l -exec chmod ug+rwX {} +
+find "$storage_root" -path "$oauth_root" -prune -o -type d -exec chmod g+s {} +
+chown -R www-data:grupizo "$cache_root"
+chmod -R ug+rwX "$cache_root"
+find "$cache_root" -type d -exec chmod g+s {} +
 
 if [ "${1:-}" = "apache2-foreground" ]; then
+    setpriv --reuid=www-data --regid=www-data --init-groups -- php /var/www/grupizo/artisan grupizo:provision-mcp-oauth --no-interaction
     php /var/www/grupizo/artisan grupizo:render-apache-host > /etc/apache2/conf-enabled/grupizo-host.conf
     exec "$@"
 fi

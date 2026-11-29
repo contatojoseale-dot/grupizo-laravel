@@ -13,7 +13,7 @@ x-app-base: &app-base
   image: grupizo-app:local
   stop_signal: SIGTERM
   env_file: .env
-  environment:
+  environment: &app-environment
     DB_CONNECTION: pgsql
     DB_HOST: postgres
     DB_PORT: 5432
@@ -119,6 +119,9 @@ services:
   app:
     <<: *app-base
     stop_signal: SIGWINCH
+    environment:
+      <<: *app-environment
+      MCP_ENABLED: "${MCP_ENABLED:-true}"
     restart: unless-stopped
     expose: ["80"]
     depends_on:
@@ -175,6 +178,23 @@ services:
   automation-worker:
     <<: *app-base
     command: ["php", "artisan", "grupizo:automation-worker"]
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 90s
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 128
+
+  panel-community-worker:
+    <<: *app-base
+    command: ["php", "artisan", "grupizo:panel-community-worker"]
     init: true
     restart: unless-stopped
     depends_on:

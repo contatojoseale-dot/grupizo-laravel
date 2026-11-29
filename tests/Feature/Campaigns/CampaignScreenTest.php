@@ -40,6 +40,8 @@ final class CampaignScreenTest extends TestCase
             ->assertSee('id="campaign-whatsapp-accounts-dialog"', false)
             ->assertSee('campaign-detail.js', false)
             ->assertSee('campaign-broadcasts.js', false)
+            ->assertSee(route('campaigns.engagement-page', ['campaign' => $campaign['campaign']]), false)
+            ->assertDontSee('campaign-engagement-dialog', false)
             ->assertSee(route('campaigns.evasion', ['campaign' => $campaign['campaign']]), false)
             ->assertSee(route('campaigns.community-members', ['campaign' => $campaign['campaign'], 'community' => $campaign['instance']]));
     }

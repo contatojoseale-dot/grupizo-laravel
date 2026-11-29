@@ -90,7 +90,7 @@ final class CommunityActions implements CampaignPanelAction
             throw new DomainException('Agendamento de origem não informado.');
         }
         $operationId = $input->operationId('save_community_template');
-        CampaignModelWorkflow::submit($input->campaignId, $input->userId, [
+        $operation = CampaignModelWorkflow::submit($input->campaignId, $input->userId, [
             'name' => $input->text('community_name'),
             'description' => $input->text('community_description'),
             'capacity' => filter_var($this->optionalText($input, 'community_capacity', (string) $stored['group_capacity']), FILTER_VALIDATE_INT),
@@ -101,6 +101,10 @@ final class CommunityActions implements CampaignPanelAction
             'schedule_id' => $schedule === '' ? null : filter_var($schedule, FILTER_VALIDATE_INT),
             'image_path' => $this->media->communityImage($input->file('community_image')),
         ], $operationId);
+
+        if (!$hasCommunity && $operation['stage'] === 'completed' && $operation['job_id'] === null) {
+            return CampaignActionResult::success(__('campaigns.detail.feedback.modelo_de_comunidade_salvo_voce_ja_pode_criar_a_primeira_com'));
+        }
 
         $result = CampaignActionResult::success('Alteração do modelo registrada para processamento. A confirmação do WhatsApp será acompanhada no histórico.');
 

@@ -52,6 +52,12 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Panel community worker Compose configuration
+        run: bash tests/check-panel-community-compose.sh
+
+      - name: MCP OAuth Docker startup and permission regression
+        run: bash tests/check-mcp-oauth-bootstrap.sh
+
       - name: Caddy and Apache trusted proxy regression
         run: bash tests/check-apache-trusted-proxy.sh
 
