@@ -12,6 +12,7 @@ return [
  'email' => 'Correo de la instalación','email_help' => 'Opcional para invitaciones por enlace. Necesario para enviar mensajes de recuperación de contraseña.',
  'enable_smtp' => 'Habilitar SMTP','smtp_host' => 'Servidor SMTP','smtp_port' => 'Puerto','smtp_user' => 'Usuario','smtp_password' => 'Contraseña (dejar en blanco para conservarla)',
  'smtp_security' => 'Seguridad','from_name' => 'Nombre del remitente','from_email' => 'Correo del remitente',
+ 'smtp_security_none' => 'Ninguna',
  'status' => 'Estado de los servicios','audit' => 'Auditoría de la instalación','no_events' => 'No hay eventos disponibles.',
  'access' => 'Acceso a los recursos','unlimited' => 'Sin límite comercial','independent' => 'Instalación independiente',
  'general' => 'General',

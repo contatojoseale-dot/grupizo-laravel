@@ -58,14 +58,14 @@ jobs:
       - name: MCP OAuth Docker startup and permission regression
         run: bash tests/check-mcp-oauth-bootstrap.sh
 
-      - name: Postfix relay isolation and durable queue
+      - name: Install ffmpeg and the DKIM test verifier
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-dkim > /dev/null
+
+      - name: Postfix isolation, DKIM, TLS and durable queue
         run: bash tests/check-postfix-outbound.sh
 
       - name: Caddy and Apache trusted proxy regression
         run: bash tests/check-apache-trusted-proxy.sh
-
-      - name: Install ffmpeg (mensagens de voz, como na imagem docker/php)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
 
       - name: Syntax check
         run: find app bootstrap config database lang routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null

@@ -12,6 +12,7 @@ return [
  'email' => 'Installation email', 'email_help' => 'Optional for link invitations. Required to deliver password recovery messages.',
  'enable_smtp' => 'Enable SMTP', 'smtp_host' => 'SMTP server','smtp_port' => 'Port','smtp_user' => 'Username','smtp_password' => 'Password (leave blank to keep current)',
  'smtp_security' => 'Security','from_name' => 'Sender name','from_email' => 'Sender email',
+ 'smtp_security_none' => 'None',
  'status' => 'Service status','audit' => 'Installation audit','no_events' => 'No events available.',
  'access' => 'Resource access','unlimited' => 'No commercial quota','independent' => 'Independent installation',
  'general' => 'General',

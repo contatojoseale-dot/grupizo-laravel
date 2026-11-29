@@ -270,6 +270,38 @@ final class SettingsScreensAndIsolationTest extends TestCase
             'enabled' => 'true',
         ])->assertRedirect(route('settings.installation'));
 
+        config([
+            'app.url' => 'https://grupizo.test',
+            'grupizo.outbound_mail.enabled' => true,
+            'grupizo.outbound_mail.from' => 'noreply@org-a.test',
+        ]);
+
+        $this->asUser($adminOwner)->get('/settings/installation')
+            ->assertOk()->assertSee('value="none"', false);
+
+        $this->asUser($adminOwner)->post('/settings/installation', [
+            'request_key' => bin2hex(random_bytes(16)),
+            'provider' => 'smtp',
+            'smtp_host' => 'grupizo-outbound',
+            'smtp_port' => '25',
+            'smtp_username' => '',
+            'smtp_password' => '',
+            'smtp_encryption' => 'none',
+            'from_name' => 'Grupizo Org A',
+            'from_email' => 'noreply@org-a.test',
+            'enabled' => 'true',
+        ])->assertRedirect(route('settings.installation'));
+
+        $this->assertDatabaseHas('email_settings', [
+            'smtp_host' => 'grupizo-outbound',
+            'smtp_encryption' => 'none',
+            'smtp_username' => null,
+            'smtp_password_encrypted' => null,
+            'enabled' => true,
+        ]);
+        $this->asUser($adminOwner)->get('/settings/installation')
+            ->assertOk()->assertSee('value="none" selected', false);
+
         $this->asUser($otherOwner)->get('/settings/installation')->assertForbidden();
         $this->asUser($otherOwner)->post('/settings/installation', [])->assertForbidden();
 

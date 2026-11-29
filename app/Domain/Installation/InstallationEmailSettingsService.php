@@ -101,6 +101,9 @@ final class InstallationEmailSettingsService
         }
 
         $usernameRaw = $input['smtp_username'] ?? $current['smtp_username'] ?? '';
+        if ($host === LocalMailRelay::HOST && array_key_exists('smtp_username', $input) && $input['smtp_username'] === null) {
+            $usernameRaw = '';
+        }
         $username = is_scalar($usernameRaw) ? trim((string) $usernameRaw) : '';
         if (strlen($username) > 320 || preg_match('/[\r\n]/', $username) === 1) {
             throw new LogicException((string) __('installation.errors.username_invalid'));

@@ -33,16 +33,33 @@ A instalação usa um transporte SMTP por vez, conforme **Configurações > Inst
 
 ### Piloto com o Postfix interno
 
-Este serviço é somente de saída. Ele recebe SMTP sem login na rede Docker privada, apenas dos endereços do app e do worker, e aceita somente o remetente configurado. A rede de saída do Postfix resolve DNS e acessa MX por TCP 25. O serviço não publica portas. Preserve e proteja o volume `postfix_spool`, pois ele pode conter mensagens ainda em trânsito.
+O Postfix recebe SMTP sem login na rede Docker privada, apenas do app e do worker, e exige o remetente configurado no envelope e no cabeçalho From. O OpenDKIM assina em uma segunda rede interna, acessível apenas ao Postfix. Nenhum dos serviços publica portas. Preserve e proteja os volumes `postfix_signed_spool` (mensagens em trânsito) e `postfix_dkim` (chave de assinatura).
 
 Antes de enviar a caixas reais:
 
 1. Reserve um domínio de envio, um hostname SMTP pertencente ao domínio e um remetente sob seu controle. Configure `APP_URL` com o endereço HTTPS público correto. Confirme saída TCP 25, DNS e reputação do IP. Aponte o A e o PTR do IP de saída para o hostname SMTP e publique o SPF correspondente.
-2. Configure um assinador DKIM, por exemplo um milter OpenDKIM em rede privada, com chave privada fora do Git e seletor público no DNS. Valide o alinhamento do SPF/DKIM com o domínio do cabeçalho From para DMARC. Esta primeira versão não inclui o assinador. Para um piloto direto, confirme que a configuração do milter falha temporariamente se o assinador estiver indisponível e comprove a assinatura em caixas de teste. Até concluir essa etapa, mantenha o SMTP externo.
-3. Em um ambiente autorizado, ajuste `GRUPIZO_OUTBOUND_MAIL_ENABLED=true`, `GRUPIZO_MAIL_DOMAIN`, `GRUPIZO_MAIL_HOSTNAME` e `GRUPIZO_MAIL_FROM` com os seus valores. O Postfix recusa configurações incompletas e domínios de exemplo. Se os subnets padrão colidirem, use `GRUPIZO_MAIL_SUBNET_PREFIX` com os três primeiros octetos de um bloco IPv4 privado livre. Preserve os endereços da rede de submissão ao aplicar overrides do Compose.
-4. Com os arquivos Compose da instalação, suba o perfil `outbound-mail` e os serviços `app`, `email-worker` e `grupizo-outbound`. Em **Configurações > Instalação > E-mail**, selecione SMTP, host `grupizo-outbound`, porta 25, criptografia nenhuma e usuário vazio. Informe o mesmo remetente do Docker, revise jobs antigos e só então habilite o envio. Inicialmente use caixas de teste controladas. Verifique a chegada, a validade dos links e os resultados SPF, DKIM e DMARC nos cabeçalhos recebidos.
+2. Defina `GRUPIZO_OUTBOUND_MAIL_ENABLED=true`, `GRUPIZO_MAIL_DOMAIN`, `GRUPIZO_MAIL_HOSTNAME`, `GRUPIZO_MAIL_FROM` e `GRUPIZO_MAIL_DKIM_SELECTOR`. Use um seletor explícito como `mail2026`, com uma única etiqueta DNS minúscula. Os serviços recusam configurações incompletas e domínios de exemplo. Se as sub-redes padrão colidirem, use `GRUPIZO_MAIL_SUBNET_PREFIX` com os três primeiros octetos de um bloco IPv4 privado livre. Preserve as redes e os endereços de submissão ao aplicar overrides.
+3. Inicie apenas o assinador com o perfil `outbound-mail` e os mesmos arquivos Compose da instalação. O primeiro comando abaixo gera uma chave RSA de 2048 bits no volume. O segundo mostra o nome e o valor público para o registro TXT.
 
-A fila do Laravel marca como enviado quando o SMTP aceita a mensagem. No modo interno, isso confirma entrada no spool. O Postfix tenta entregar aos destinatários a partir do spool. Se a confirmação SMTP se perder, a fila Laravel mantém a tentativa para análise, evitando reenvio automático de uma mensagem que possa ter sido aceita.
+```bash
+docker compose --profile outbound-mail up -d --build grupizo-dkim
+docker compose --profile outbound-mail exec -T grupizo-dkim grupizo-dkim dns-record
+```
+
+Em VPS, inclua os argumentos `-f` usados na instalação, por exemplo `-f compose.vps.yaml -f compose.tunnel.yaml` se ambos se aplicarem. Publique o TXT retornado no DNS do domínio e configure o DMARC. Se o painel DNS exigir segmentos de até 255 caracteres, mantenha-os no mesmo registro TXT. Confirme os registros no DNS público com o seletor e domínio reais.
+
+```bash
+dig +short TXT "${SELETOR}._domainkey.${DOMINIO}"
+opendkim-testkey -d "$DOMINIO" -s "$SELETOR" -vv
+```
+
+O assinador reutiliza a chave após reinício. Se o domínio, o seletor ou o volume mudar, restaure o material correto ou planeje a rotação e publique a nova chave antes de liberar a fila. Guarde o backup privado fora do repositório. Se já existir um volume `postfix_spool` de uma versão sem DKIM, mantenha-o separado e confira as pendências antes do corte. O volume `postfix_signed_spool` começa vazio e não reaproveita mensagens antigas sem assinatura.
+
+4. Suba os serviços `app`, `email-worker` e `grupizo-outbound` com o perfil e os arquivos Compose da instalação. Em **Configurações > Instalação > E-mail**, selecione SMTP, host `grupizo-outbound`, porta 25, segurança **Nenhuma** e usuário vazio. Informe o mesmo remetente do Docker, revise jobs antigos e só então habilite o envio. Use primeiro caixas de teste controladas e verifique links e resultados SPF, DKIM e DMARC nos cabeçalhos recebidos.
+
+O Postfix exige STARTTLS com TLS 1.2 ou superior na entrega ao MX por TCP 25. Se o MX não negociar TLS, a mensagem aguarda nova tentativa no spool dentro do prazo da fila. Essa política exige criptografia, sem validar a identidade do MX por certificado. A validação do piloto em caixas controladas do Gmail e Outlook depende também de DNS, reputação, autenticação e alinhamento. Consulte as [diretrizes do Gmail](https://support.google.com/mail/answer/81126) e os [requisitos de autenticação do Outlook.com para remetentes de alto volume](https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730).
+
+A fila do Laravel marca como enviado quando o SMTP aceita a mensagem assinada no spool. Se o assinador ficar indisponível, o Postfix responde com erro temporário e a mensagem permanece sujeita às tentativas da fila do Laravel. O spool continua entregando mensagens já assinadas. Se a confirmação SMTP se perder, a fila do Laravel mantém a tentativa para análise, evitando reenviar uma mensagem que possa ter sido aceita.
 
 ## Servidor MCP
 
