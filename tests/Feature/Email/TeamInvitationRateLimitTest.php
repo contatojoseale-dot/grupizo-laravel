@@ -219,6 +219,7 @@ final class TeamInvitationRateLimitTest extends TestCase
         self::assertSame($member4->invite_token_hash, $member4After->invite_token_hash);
 
         // Org B is completely isolated: it can invite and resend the exact same recipient email.
+        $this->flushSession();
         $this->actingAs($ownerB)->post(route('settings.team.update'), [
             'action' => 'invite',
             'name' => 'Pessoa 1 em B',
@@ -307,6 +308,7 @@ final class TeamInvitationRateLimitTest extends TestCase
             'status' => 'active',
             'accepted_at' => gmdate('Y-m-d H:i:s'),
         ]);
+        $this->flushSession();
         $this->actingAs($regularMember)->post(route('settings.team.update'), [
             'action' => 'invite',
             'name' => 'Tentativa',
@@ -317,6 +319,7 @@ final class TeamInvitationRateLimitTest extends TestCase
 
         // Exhaust Org A's invite + recipient limits on a verified user without membership.
         $verifiedUser = User::factory()->create(['email' => 'recovery-target@example.test', 'first_name' => 'Alvo']);
+        $this->flushSession();
         $this->actingAs($ownerA)->post(route('settings.team.update'), [
             'action' => 'invite',
             'name' => 'Alvo',
