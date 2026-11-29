@@ -586,6 +586,8 @@ return [
         'member_removed' => 'Miembro retirado de la empresa.',
         'invalid_action' => 'Acción de equipo no válida.',
         'email_invited' => 'Este correo electrónico ya ha recibido una invitación al equipo.',
+        'invite_email_rate_limited' => 'Se alcanzó el límite temporal de envío de correos de invitación. Espera antes de reenviar; el enlace anterior sigue siendo válido.',
+        'invite_email_rate_limited_copy_link' => 'Se generó el enlace de invitación para copiarlo, pero el envío de correos alcanzó el límite temporal. Comparte el enlace manualmente o espera para enviar nuevos correos.',
     ],
     'domains' => [
         'title' => 'Dominios de campaña',

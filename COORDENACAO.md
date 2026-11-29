@@ -44,6 +44,12 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-29 03:05: OpenBot Dev Sr 1 (branch `openbot/dev-sr-1/invite-email-rate-limit`)
+
+- **Feito:** adicionado limite de taxa exclusivo para enfileiramento de e-mails de convite/reenvio de equipe (`TeamInvitationEmailRateLimiter` + `TeamInvitationEmail` + `TeamSettingsController`), com contagem compartilhada entre convite e reenvio em dois baldes atômicos (`auth_throttles` com `lockForUpdate()` em ordem fixa organização → destinatário): padrão conservador de 3 e-mails/hora por `(organização, destinatário normalizado)` e 20 e-mails/hora por organização (`config/grupizo.php`). Identidades usam HMAC-SHA256 com `appKey()` sem PII em chaves ou logs. Quando o e-mail está desabilitado/indisponível o limite não interfere; no reenvio limitado o token anterior não é rotacionado/invalidado e o usuário recebe feedback claro nos 3 idiomas (`pt-BR`, `en-US`, `es-ES`); na criação limitada o link copiável continua disponível com aviso claro.
+- **Testado:** `TeamInvitationRateLimitTest` cobrindo limites padrão, contagem compartilhada convite/reenvio sem invalidar link anterior, normalização de maiúsculas/espaços, ausência de PII em banco e logs, isolamento entre organizações e limite organizacional, SMTP desabilitado/indisponível, permissões, recuperação de senha intocada, 3 idiomas e serialização `FOR UPDATE` em PostgreSQL com duas conexões.
+- **Próximo passo:** CI completo no GitHub Actions e revisão independente de QA; sem VPS, DNS, envio real ou merge.
+
 ### 2026-11-29: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/outbound-mail`)
 
 - **Feito:** perfil Docker opcional de Postfix SMTP de saída com spool privado e rede de submissão limitada ao app/worker. SMTP externo e fila Laravel preservados. Convites novos ou renovados usam o modelo criptografado quando há SMTP habilitado e mantêm o link copiável.

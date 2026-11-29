@@ -586,6 +586,8 @@ return [
         'member_removed' => 'Member removed from the company.',
         'invalid_action' => 'Invalid team action.',
         'email_invited' => 'This email address has already been invited to the team.',
+        'invite_email_rate_limited' => 'Temporary invitation email limit reached. Wait before sending again; the previous link remains valid.',
+        'invite_email_rate_limited_copy_link' => 'The invitation link was generated to copy, but email sending reached the temporary limit. Share the link manually or wait before sending new emails.',
     ],
     'domains' => [
         'title' => 'Campaign domains',

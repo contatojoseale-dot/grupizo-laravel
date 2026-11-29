@@ -417,6 +417,19 @@ final class AccountService
         });
     }
 
+    public function renewableInviteRecipient(int $memberId, int $organizationId): string
+    {
+        $member = $this->findManagedMember($memberId, $organizationId);
+        $canRenew = $member['status'] === 'pending'
+            || ($member['status'] === 'disabled' && $member['user_id'] === null && $member['accepted_at'] === null);
+
+        if (!$canRenew) {
+            throw new LogicException((string) __('settings.team.invite_not_renewable'));
+        }
+
+        return $member['email'];
+    }
+
     /**
      * @return array{selector: string, token: string, email: string, name: string}
      */
