@@ -23,7 +23,6 @@ tudo antes de começar e atualize ao parar.
 ## Em andamento
 
 Uma linha por tarefa reivindicada. Remova a sua quando terminar.
-| OpenBot Dev Sr 2 | 2026-11-29 | `openbot/dev-sr-2/outbound-mail` | SMTP de saída no Docker e integração de recuperação/convites | Preparar Postfix opt-in e reaproveitar a fila Laravel. |
 | OpenBot Dev Jr | 2026-11-28 04:20 | `openbot/dev-jr/i18n-mensagens-fixas` | `app/Domain/Domains`, `app/Domain/Installation`, `app/Domain/Reports`, `app/Domain/Contacts`, `app/Domain/Accounts` (mensagens fixas em português), `lang/*/settings.php` e testes de Domínios | Varredura de mensagens fixas em módulos listados pelo CTO; PRs pequenos com testes nos três idiomas. Sem Dashboard, Automações, Grupos nem Campanhas. |
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
@@ -44,6 +43,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-29: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/outbound-mail`)
+
+- **Feito:** perfil Docker opcional de Postfix SMTP de saída com spool privado e rede de submissão limitada ao app/worker. SMTP externo e fila Laravel preservados. Convites novos ou renovados usam o modelo criptografado quando há SMTP habilitado e mantêm o link copiável.
+- **Testado:** filas e links de recuperação/convites, autorização, aceitação SMTP e classificação de falhas, com capturador isolado. Compose local/VPS renderizado. CI executa Postfix com clientes permitidos e recusados, reinício, persistência do spool e entrega em rede sem saída pública.
+- **Piloto:** ainda requer domínio, PTR/SPF, DKIM, DMARC, porta de saída e caixas controladas. README documenta a ativação explícita. Nenhum envio real, DNS, VPS ou merge nesta entrega.
+
 
 ### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/docker-mcp-default`)
 

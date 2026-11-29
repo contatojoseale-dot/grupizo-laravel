@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Domain\Accounts\AccountContext;
 use App\Domain\Accounts\AccountService;
+use App\Domain\Accounts\TeamInvitationEmail;
 use App\Domain\Clients\ClientService;
 use App\Domain\Security\AuditLogger;
 use App\Domain\Security\PasswordPolicy;
@@ -58,6 +59,7 @@ final class TeamSettingsController extends Controller
         AccountService $accounts,
         PasswordPolicy $passwords,
         AuditLogger $audit,
+        TeamInvitationEmail $invitationEmail,
     ): RedirectResponse {
         /** @var User $user */
         $user = $request->user();
@@ -86,7 +88,8 @@ final class TeamSettingsController extends Controller
                 }
 
                 $invite = $accounts->inviteMember($organizationId, $userId, $name, $email, $allClients, $clientIds);
-                $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
+                $url = $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
+                $invitationEmail->enqueue($user, $context->organizationName, $email, $name, $url);
                 $audit->record('team_member_invited', $userId, [
                     'organization_id' => $organizationId,
                     'member_id' => $invite['member_id'],
@@ -112,7 +115,8 @@ final class TeamSettingsController extends Controller
                 $request->session()->flash('settings_success', __('settings.team.access_updated'));
             } elseif ($action === 'resend' && is_int($memberId)) {
                 $invite = $accounts->renewInvite($memberId, $organizationId);
-                $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
+                $url = $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
+                $invitationEmail->enqueue($user, $context->organizationName, $invite['email'], $invite['name'], $url);
                 $audit->record('team_invite_resent', $userId, [
                     'organization_id' => $organizationId,
                     'member_id' => $memberId,
@@ -188,14 +192,16 @@ final class TeamSettingsController extends Controller
         )));
     }
 
-    private function storeInviteLink(Request $request, int $organizationId, string $selector, string $token): void
+    private function storeInviteLink(Request $request, int $organizationId, string $selector, #[\SensitiveParameter] string $token): string
     {
         // URL fragment avoids placing the bearer token in HTTP access logs and Referer headers.
-        $url = route('invite.accept', ['selector' => $selector]) . '#token=' . rawurlencode($token);
+        $url = rtrim((string) config('app.url'), '/') . route('invite.accept', ['selector' => $selector], absolute: false) . '#token=' . rawurlencode($token);
         $request->session()->put('team_invite_link', [
             'organization_id' => $organizationId,
             'expires_at' => time() + 300,
             'url' => $url,
         ]);
+
+        return $url;
     }
 }

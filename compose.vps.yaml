@@ -14,6 +14,8 @@ x-app-base: &app-base
   stop_signal: SIGTERM
   env_file: .env
   environment: &app-environment
+    GRUPIZO_OUTBOUND_MAIL_ENABLED: "${GRUPIZO_OUTBOUND_MAIL_ENABLED:-false}"
+    GRUPIZO_MAIL_FROM: "${GRUPIZO_MAIL_FROM:-}"
     DB_CONNECTION: pgsql
     DB_HOST: postgres
     DB_PORT: 5432
@@ -117,6 +119,10 @@ services:
     cpus: 0.5
 
   app:
+    networks:
+      backend: {}
+      mail_submission:
+        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.2
     <<: *app-base
     stop_signal: SIGWINCH
     environment:
@@ -159,6 +165,10 @@ services:
     pids_limit: 128
 
   email-worker:
+    networks:
+      backend: {}
+      mail_submission:
+        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.3
     <<: *app-base
     command: ["php", "artisan", "grupizo:email-worker"]
     init: true
@@ -224,6 +234,28 @@ services:
     mem_limit: 192m
     cpus: 0.2
     pids_limit: 64
+
+  grupizo-outbound:
+    build:
+      context: ./docker/postfix
+    image: grupizo-postfix:local
+    profiles: ["outbound-mail"]
+    restart: unless-stopped
+    environment:
+      GRUPIZO_OUTBOUND_MAIL_ENABLED: "${GRUPIZO_OUTBOUND_MAIL_ENABLED:-false}"
+      GRUPIZO_MAIL_DOMAIN: "${GRUPIZO_MAIL_DOMAIN:-}"
+      GRUPIZO_MAIL_HOSTNAME: "${GRUPIZO_MAIL_HOSTNAME:-}"
+      GRUPIZO_MAIL_FROM: "${GRUPIZO_MAIL_FROM:-}"
+      GRUPIZO_MAIL_SUBNET_PREFIX: "${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}"
+    networks:
+      mail_submission:
+        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.4
+      mail_egress: {}
+    volumes:
+      - postfix_spool:/var/spool/postfix
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
 
   whatsapp:
     build:
@@ -299,8 +331,16 @@ services:
 networks:
   backend:
     driver: bridge
+  mail_submission:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.0/29
+  mail_egress:
+    driver: bridge
 
 volumes:
+  postfix_spool:
   postgres_data:
   redis_data:
   grupizo_storage:

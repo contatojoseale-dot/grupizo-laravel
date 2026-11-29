@@ -77,6 +77,7 @@ return [
  'errors' => [
   'smtp_host_invalid' => 'Enter a valid SMTP server, without http:// or a path.',
   'not_initialized' => 'The email settings have not been initialized.',
+  'local_relay_invalid' => 'Enable the internal relay and use port 25 without encryption or login, with the sender configured in Docker. Set the installation public HTTPS address as well.',
   'provider_unavailable' => 'This provider is not available yet. Use custom SMTP.',
   'port_invalid' => 'Enter a valid SMTP port.',
   'security_invalid' => 'Select a valid SMTP security option.',

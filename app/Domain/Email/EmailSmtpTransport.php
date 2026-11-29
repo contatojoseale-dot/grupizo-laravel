@@ -46,7 +46,7 @@ final class EmailSmtpTransport implements EmailDeliveryTransport
             $message,
         );
 
-        return $this->egress->shouldUseWorkers()
+        return $settings['smtp_host'] !== LocalMailRelay::HOST && $this->egress->shouldUseWorkers()
             ? $this->sendThroughWorker($settings, $email, $message['to'])
             : $this->sendDirectly($settings, $email);
     }

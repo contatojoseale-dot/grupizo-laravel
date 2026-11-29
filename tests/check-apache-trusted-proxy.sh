@@ -92,7 +92,10 @@ jq -e --arg peer "$caddy_ip" --arg visitor "$(ip "$app")" \
     '.peer == $peer and .visitor == $visitor and .secure == false' <<< "$probe"
 location="$(request "$app" dashboard -o /dev/null -w '%{redirect_url}')"
 test "$location" = 'http://grupizo.test/login'
+request "$edge" '__proxy_probe?token=fixture-credential-never-log' \
+    -H 'Referer: https://grupizo.test/reset-password?token=fixture-credential-never-log' >/dev/null
 apache_log="$(docker logs "$app" 2>&1)"
+! grep -Fq fixture-credential-never-log <<< "$apache_log"
 grep -Fq "forwarded_for=\"$visitor," <<< "$apache_log"
 
 echo 'Caddy and Apache preserved the trusted peer, visitor IP, and HTTPS redirect; direct HTTP stayed HTTP.'
