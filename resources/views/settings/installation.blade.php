@@ -55,8 +55,8 @@
                         <label class="field">
                             <span>{{ __('installation.smtp_security') }}</span>
                             <select name="smtp_encryption">
-                                @foreach (['tls', 'ssl'] as $mode)
-                                    <option value="{{ $mode }}" @if (($email['smtp_encryption'] ?? '') === $mode) selected @endif>{{ strtoupper($mode) }}</option>
+                                @foreach (['tls' => 'TLS', 'ssl' => 'SSL', 'none' => __('installation.smtp_security_none')] as $mode => $label)
+                                    <option value="{{ $mode }}" @selected(($email['smtp_encryption'] ?? '') === $mode)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </label>
