@@ -79,6 +79,9 @@ return [
     'outbound_mail' => [
         'enabled' => (bool) env('GRUPIZO_OUTBOUND_MAIL_ENABLED', false),
         'from' => env('GRUPIZO_MAIL_FROM'),
+        'invite_recipient_limit' => (int) env('GRUPIZO_INVITE_EMAIL_RECIPIENT_LIMIT', 3),
+        'invite_organization_limit' => (int) env('GRUPIZO_INVITE_EMAIL_ORGANIZATION_LIMIT', 20),
+        'invite_window_seconds' => (int) env('GRUPIZO_INVITE_EMAIL_WINDOW_SECONDS', 3600),
     ],
 
     'workers' => [

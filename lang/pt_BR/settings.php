@@ -586,6 +586,8 @@ return [
         'member_removed' => 'Membro removido da empresa.',
         'invalid_action' => 'Ação de equipe inválida.',
         'email_invited' => 'Este e-mail já foi convidado para a equipe.',
+        'invite_email_rate_limited' => 'Limite temporário de envio de e-mails de convite atingido. Aguarde antes de reenviar; o link anterior continua válido.',
+        'invite_email_rate_limited_copy_link' => 'O link de convite foi gerado para cópia, mas o envio de e-mail atingiu o limite temporário. Compartilhe o link manualmente ou aguarde para enviar novos e-mails.',
     ],
     'domains' => [
         'title' => 'Domínios de campanha',

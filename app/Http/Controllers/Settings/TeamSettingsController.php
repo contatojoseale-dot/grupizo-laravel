@@ -89,12 +89,16 @@ final class TeamSettingsController extends Controller
 
                 $invite = $accounts->inviteMember($organizationId, $userId, $name, $email, $allClients, $clientIds);
                 $url = $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
-                $invitationEmail->enqueue($user, $context->organizationName, $email, $name, $url);
+                $emailStatus = $invitationEmail->enqueue($user, $organizationId, $context->organizationName, $email, $name, $url);
                 $audit->record('team_member_invited', $userId, [
                     'organization_id' => $organizationId,
                     'member_id' => $invite['member_id'],
                 ], $request);
-                $request->session()->flash('settings_success', __('installation.invite_generated'));
+                if ($emailStatus === TeamInvitationEmail::STATUS_RATE_LIMITED) {
+                    $request->session()->flash('settings_error', __('settings.team.invite_email_rate_limited_copy_link'));
+                } else {
+                    $request->session()->flash('settings_success', __('installation.invite_generated'));
+                }
             } elseif ($action === 'update' && is_int($memberId)) {
                 $name = trim((string) $request->input('name', ''));
                 $allClients = (string) $request->input('access_scope', '') === 'all';
@@ -114,14 +118,22 @@ final class TeamSettingsController extends Controller
                 ], $request);
                 $request->session()->flash('settings_success', __('settings.team.access_updated'));
             } elseif ($action === 'resend' && is_int($memberId)) {
-                $invite = $accounts->renewInvite($memberId, $organizationId);
-                $url = $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
-                $invitationEmail->enqueue($user, $context->organizationName, $invite['email'], $invite['name'], $url);
-                $audit->record('team_invite_resent', $userId, [
-                    'organization_id' => $organizationId,
-                    'member_id' => $memberId,
-                ], $request);
-                $request->session()->flash('settings_success', __('installation.invite_generated'));
+                $recipient = $accounts->renewableInviteRecipient($memberId, $organizationId);
+                $reservation = $invitationEmail->reserveBeforeRenewal($organizationId, $recipient);
+                if ($reservation === TeamInvitationEmail::STATUS_RATE_LIMITED) {
+                    $request->session()->flash('settings_error', __('settings.team.invite_email_rate_limited'));
+                } else {
+                    $invite = $accounts->renewInvite($memberId, $organizationId);
+                    $url = $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
+                    if ($reservation === TeamInvitationEmail::STATUS_ALLOWED) {
+                        $invitationEmail->enqueueReserved($user, $context->organizationName, $invite['email'], $invite['name'], $url);
+                    }
+                    $audit->record('team_invite_resent', $userId, [
+                        'organization_id' => $organizationId,
+                        'member_id' => $memberId,
+                    ], $request);
+                    $request->session()->flash('settings_success', __('installation.invite_generated'));
+                }
             } elseif ($action === 'revoke_invite' && is_int($memberId)) {
                 $accounts->revokeInvite($memberId, $organizationId);
                 $audit->record('team_invite_revoked', $userId, [
