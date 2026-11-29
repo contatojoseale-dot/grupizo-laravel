@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Installation;
 
 use App\Domain\Accounts\InstallationAdministration;
+use App\Domain\Email\LocalMailRelay;
 use App\Domain\Security\AuditLogger;
 use App\Domain\Security\PasswordPolicy;
 use App\Domain\Security\PersonalData;
@@ -144,7 +145,7 @@ final class InstallationEmailSettingsService
             ? filter_var($input['enabled'], FILTER_VALIDATE_BOOL)
             : (array_key_exists('provider', $input) ? false : (bool) ($current['enabled'] ?? false));
 
-        return [
+        $draft = [
             'provider' => $provider,
             'smtp_host' => $host,
             'smtp_port' => (int) $port,
@@ -158,6 +159,15 @@ final class InstallationEmailSettingsService
             'max_retries' => $maxRetries,
             'enabled' => $enabled,
         ];
+
+        if ($host === LocalMailRelay::HOST) {
+            if ($enabled && !LocalMailRelay::allows($draft)) {
+                throw new LogicException((string) __('installation.errors.local_relay_invalid'));
+            }
+            $draft['smtp_password'] = '';
+        }
+
+        return $draft;
     }
 
     /**
@@ -267,6 +277,7 @@ final class InstallationEmailSettingsService
         return (bool) ($resolved['enabled'] ?? false)
             && is_string($resolved['smtp_host'] ?? null)
             && trim($resolved['smtp_host']) !== ''
+            && ($resolved['smtp_host'] !== LocalMailRelay::HOST || LocalMailRelay::allows($resolved))
             && is_string($resolved['from_email'] ?? null)
             && filter_var($resolved['from_email'], FILTER_VALIDATE_EMAIL) !== false
             && (

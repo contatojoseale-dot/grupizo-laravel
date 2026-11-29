@@ -25,6 +25,25 @@ php artisan grupizo:provision-email-templates
 O comando usa o idioma da instalação (ou `--locale=pt-BR`, `en-US` ou `es-ES`). Cria somente os modelos
 ausentes de conta, equipe e relatórios, sem sobrescrever personalizações, alterar revisões ou enviar e-mails.
 
+## E-mail transacional de saída
+
+A fila de e-mail do Laravel atende recuperação de senha e convites de equipe. O link copiável continua disponível mesmo se o e-mail estiver desativado ou a fila estiver indisponível. Os links usam o `APP_URL` da instalação. O token de convite fica no fragmento do link e o conteúdo da fila de e-mail é criptografado.
+
+A instalação usa um transporte SMTP por vez, conforme **Configurações > Instalação > E-mail**. SMTP externo continua aceitando autenticação e TLS. A atualização preserva as configurações salvas. Sem configuração habilitada, o worker não entrega mensagens.
+
+### Piloto com o Postfix interno
+
+Este serviço é somente de saída. Ele recebe SMTP sem login na rede Docker privada, apenas dos endereços do app e do worker, e aceita somente o remetente configurado. A rede de saída do Postfix resolve DNS e acessa MX por TCP 25. O serviço não publica portas. Preserve e proteja o volume `postfix_spool`, pois ele pode conter mensagens ainda em trânsito.
+
+Antes de enviar a caixas reais:
+
+1. Reserve um domínio de envio, um hostname SMTP pertencente ao domínio e um remetente sob seu controle. Configure `APP_URL` com o endereço HTTPS público correto. Confirme saída TCP 25, DNS e reputação do IP. Aponte o A e o PTR do IP de saída para o hostname SMTP e publique o SPF correspondente.
+2. Configure um assinador DKIM, por exemplo um milter OpenDKIM em rede privada, com chave privada fora do Git e seletor público no DNS. Valide o alinhamento do SPF/DKIM com o domínio do cabeçalho From para DMARC. Esta primeira versão não inclui o assinador. Para um piloto direto, confirme que a configuração do milter falha temporariamente se o assinador estiver indisponível e comprove a assinatura em caixas de teste. Até concluir essa etapa, mantenha o SMTP externo.
+3. Em um ambiente autorizado, ajuste `GRUPIZO_OUTBOUND_MAIL_ENABLED=true`, `GRUPIZO_MAIL_DOMAIN`, `GRUPIZO_MAIL_HOSTNAME` e `GRUPIZO_MAIL_FROM` com os seus valores. O Postfix recusa configurações incompletas e domínios de exemplo. Se os subnets padrão colidirem, use `GRUPIZO_MAIL_SUBNET_PREFIX` com os três primeiros octetos de um bloco IPv4 privado livre. Preserve os endereços da rede de submissão ao aplicar overrides do Compose.
+4. Com os arquivos Compose da instalação, suba o perfil `outbound-mail` e os serviços `app`, `email-worker` e `grupizo-outbound`. Em **Configurações > Instalação > E-mail**, selecione SMTP, host `grupizo-outbound`, porta 25, criptografia nenhuma e usuário vazio. Informe o mesmo remetente do Docker, revise jobs antigos e só então habilite o envio. Inicialmente use caixas de teste controladas. Verifique a chegada, a validade dos links e os resultados SPF, DKIM e DMARC nos cabeçalhos recebidos.
+
+A fila do Laravel marca como enviado quando o SMTP aceita a mensagem. No modo interno, isso confirma entrada no spool. O Postfix tenta entregar aos destinatários a partir do spool. Se a confirmação SMTP se perder, a fila Laravel mantém a tentativa para análise, evitando reenvio automático de uma mensagem que possa ter sido aceita.
+
 ## Servidor MCP
 
 Com os Compose de desenvolvimento e VPS, o servidor MCP é habilitado por padrão. As ferramentas disponíveis inicialmente são de leitura. O acesso aos dados exige login, consentimento OAuth e um token limitado aos clientes e escopos selecionados. Fora do Docker, o MCP continua desativado até o operador habilitá-lo.

@@ -67,11 +67,17 @@ services:
       - grupizo_dev_storage:/var/www/grupizo/storage
 
   app:
+    networks:
+      default: {}
+      mail_submission:
+        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.246}.2
     image: grupizo-laravel-app:dev
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8080}:80"
     environment: &app-environment
+      GRUPIZO_OUTBOUND_MAIL_ENABLED: "${GRUPIZO_OUTBOUND_MAIL_ENABLED:-false}"
+      GRUPIZO_MAIL_FROM: "${GRUPIZO_MAIL_FROM:-}"
       MCP_ENABLED: "${MCP_ENABLED:-true}"
       APP_NAME: ${APP_NAME:-Grupizo}
       APP_ENV: ${APP_ENV:-local}
@@ -108,6 +114,23 @@ services:
       timeout: 5s
       retries: 12
 
+  email-worker:
+    image: grupizo-laravel-app:dev
+    command: ["php", "artisan", "grupizo:email-worker"]
+    init: true
+    stop_signal: SIGTERM
+    restart: unless-stopped
+    environment: *app-environment
+    depends_on:
+      app:
+        condition: service_healthy
+    stop_grace_period: 90s
+    volumes:
+      - grupizo_dev_storage:/var/www/grupizo/storage
+    networks:
+      default: {}
+      mail_submission:
+        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.246}.3
   automation-worker:
     image: grupizo-laravel-app:dev
     command: ["php", "artisan", "grupizo:automation-worker"]
@@ -136,6 +159,28 @@ services:
     volumes:
       - grupizo_dev_storage:/var/www/grupizo/storage
 
+  grupizo-outbound:
+    build:
+      context: ./docker/postfix
+    image: grupizo-postfix:local
+    profiles: ["outbound-mail"]
+    restart: unless-stopped
+    environment:
+      GRUPIZO_OUTBOUND_MAIL_ENABLED: "${GRUPIZO_OUTBOUND_MAIL_ENABLED:-false}"
+      GRUPIZO_MAIL_DOMAIN: "${GRUPIZO_MAIL_DOMAIN:-}"
+      GRUPIZO_MAIL_HOSTNAME: "${GRUPIZO_MAIL_HOSTNAME:-}"
+      GRUPIZO_MAIL_FROM: "${GRUPIZO_MAIL_FROM:-}"
+      GRUPIZO_MAIL_SUBNET_PREFIX: "${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.246}"
+    networks:
+      mail_submission:
+        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.246}.4
+      mail_egress: {}
+    volumes:
+      - postfix_spool:/var/spool/postfix
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+
   whatsapp:
     build:
       context: .
@@ -161,7 +206,17 @@ services:
     volumes:
       - grupizo_dev_storage:/app/storage
 
+networks:
+  mail_submission:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.246}.0/29
+  mail_egress:
+    driver: bridge
+
 volumes:
+  postfix_spool:
   postgres_dev_data:
   redis_dev_data:
   grupizo_dev_storage:

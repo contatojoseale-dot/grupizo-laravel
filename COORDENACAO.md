@@ -44,6 +44,12 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-29: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/outbound-mail`)
+
+- **Feito:** perfil Docker opcional de Postfix SMTP de saída com spool privado e rede de submissão limitada ao app/worker. SMTP externo e fila Laravel preservados. Convites novos ou renovados usam o modelo criptografado quando há SMTP habilitado e mantêm o link copiável.
+- **Testado:** filas e links de recuperação/convites, autorização, aceitação SMTP e classificação de falhas, com capturador isolado. Compose local/VPS renderizado. CI executa Postfix com clientes permitidos e recusados, reinício, persistência do spool e entrega em rede sem saída pública.
+- **Piloto:** ainda requer domínio, PTR/SPF, DKIM, DMARC, porta de saída e caixas controladas. README documenta a ativação explícita. Nenhum envio real, DNS, VPS ou merge nesta entrega.
+
 ### 2026-11-29 02:32: OpenBot Dev Sr 1 (branch `openbot/dev-sr-2/dashboard-operational`)
 
 - **Feito:** resolvido o conflito de merge do PR #80 com a `main` (`788ae3a`) em `COORDENACAO.md`, preservando integralmente as entradas posteriores da `main` (#81–#85) e o painel operacional do Dashboard após onboarding 3/3.

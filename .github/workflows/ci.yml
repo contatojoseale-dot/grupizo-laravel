@@ -58,6 +58,9 @@ jobs:
       - name: MCP OAuth Docker startup and permission regression
         run: bash tests/check-mcp-oauth-bootstrap.sh
 
+      - name: Postfix relay isolation and durable queue
+        run: bash tests/check-postfix-outbound.sh
+
       - name: Caddy and Apache trusted proxy regression
         run: bash tests/check-apache-trusted-proxy.sh
 
