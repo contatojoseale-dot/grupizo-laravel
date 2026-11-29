@@ -72,6 +72,7 @@ services:
     ports:
       - "${APP_PORT:-8080}:80"
     environment: &app-environment
+      MCP_ENABLED: "${MCP_ENABLED:-true}"
       APP_NAME: ${APP_NAME:-Grupizo}
       APP_ENV: ${APP_ENV:-local}
       APP_KEY: ${APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}

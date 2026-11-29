@@ -23,7 +23,6 @@ tudo antes de começar e atualize ao parar.
 ## Em andamento
 
 Uma linha por tarefa reivindicada. Remova a sua quando terminar.
-| OpenBot Dev Sr 2 | 2026-11-28 | `openbot/dev-sr-2/docker-mcp-default` | Inicialização web Docker e material OAuth MCP | Ativar leitura autenticada por padrão e provisionar chaves persistentes com segurança. |
 | OpenBot Dev Jr | 2026-11-28 04:20 | `openbot/dev-jr/i18n-mensagens-fixas` | `app/Domain/Domains`, `app/Domain/Installation`, `app/Domain/Reports`, `app/Domain/Contacts`, `app/Domain/Accounts` (mensagens fixas em português), `lang/*/settings.php` e testes de Domínios | Varredura de mensagens fixas em módulos listados pelo CTO; PRs pequenos com testes nos três idiomas. Sem Dashboard, Automações, Grupos nem Campanhas. |
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
@@ -44,6 +43,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 ## Diário
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
+
+### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/docker-mcp-default`)
+
+- **Feito:** MCP de leitura por padrão nos dois Compose. O entrypoint web gera o material OAuth como www-data sob trava de arquivo e publica o conjunto por renomeação. A pasta privada fica fora da preparação do volume compartilhado. Configuração explícita completa prevalece; configuração parcial ou inválida é preservada e impede o startup com MCP ativo.
+- **Testado:** inicialização e reinicialização, opt-out, material explícito, preservação em falhas, discovery, consentimento, PKCE e listagem de leitura com fixture local. A configuração dos dois Compose foi resolvida localmente; CI exercita a inicialização concorrente no Docker.
+- **Limite:** Docker daemon indisponível localmente. Nenhum deploy, alteração em VPS, worker MCP ou flag de escrita.
+
 
 ### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/panel-community-worker`)
 

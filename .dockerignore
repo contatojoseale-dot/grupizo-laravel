@@ -10,3 +10,6 @@ node_modules
 .env.*
 !.env.example
 .git
+
+storage
+bootstrap/cache/*.php

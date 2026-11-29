@@ -25,36 +25,16 @@ php artisan grupizo:provision-email-templates
 O comando usa o idioma da instalação (ou `--locale=pt-BR`, `en-US` ou `es-ES`). Cria somente os modelos
 ausentes de conta, equipe e relatórios, sem sobrescrever personalizações, alterar revisões ou enviar e-mails.
 
-## Servidor MCP (opcional)
+## Servidor MCP
 
-Desligado por padrão. Quando ligado, aplicativos de IA com suporte a MCP (como ChatGPT e Claude) podem consultar a sua instalação depois que uma pessoa autoriza o acesso pela conta Grupizo. Os dados são sempre os da conta que autorizou.
+Com os Compose de desenvolvimento e VPS, o servidor MCP é habilitado por padrão. As ferramentas disponíveis inicialmente são de leitura. O acesso aos dados exige login, consentimento OAuth e um token limitado aos clientes e escopos selecionados. Fora do Docker, o MCP continua desativado até o operador habilitá-lo.
 
-### Ativar
+Na primeira inicialização, o app gera a chave privada RSA, a chave pública e a chave de criptografia OAuth no diretório privado `storage/mcp-oauth/managed` do volume persistente. Reinicializações reutilizam o material. Inclua esse volume no backup. A perda ou substituição das chaves invalida tokens ou códigos já emitidos.
 
-1. Gere o par de chaves OAuth no contêiner do app, dentro do volume de storage (fora do Git). Faça isso só na primeira instalação: o comando não sobrescreve um par que já exista, e trocar a chave faz os tokens já emitidos deixarem de valer.
+- Para **desativar**, defina `MCP_ENABLED=false` no ambiente usado pelo Compose ou no `.env` de interpolação e recrie o serviço `app` com os mesmos arquivos Compose. As chaves são preservadas para reativação.
+- Instalações com chaves próprias continuam usando `MCP_OAUTH_PRIVATE_KEY_PATH`, `MCP_OAUTH_PUBLIC_KEY_PATH` e `MCP_OAUTH_ENCRYPTION_KEY`. Forneça os três pela configuração privada do serviço `app` e mantenha as chaves em caminhos montados e legíveis por `www-data`. No Compose VPS isso pode ser feito pelo `.env` do serviço. Em desenvolvimento, use um override privado do serviço. O segredo aceita 32 bytes em base64, com ou sem prefixo `base64:`. Configuração parcial, par incompatível e arquivos legados sem configuração explícita interrompem o startup com uma mensagem. O app preserva os arquivos existentes.
 
-   ```bash
-   if [ ! -f storage/mcp-oauth/private.pem ]; then
-     openssl genrsa -out storage/mcp-oauth/private.pem 2048
-     openssl rsa -in storage/mcp-oauth/private.pem -pubout -out storage/mcp-oauth/public.pem
-   fi
-   chmod 600 storage/mcp-oauth/private.pem storage/mcp-oauth/public.pem
-   ```
-
-   Se os arquivos foram criados como root com `docker exec`, recrie o contêiner do app: o entrypoint ajusta o dono de `storage/mcp-oauth` na inicialização.
-
-2. No `.env`, use os caminhos do contêiner e uma chave de criptografia de 32 bytes. Gere um valor novo em cada instalação com `openssl rand -base64 32` e use o resultado com o prefixo `base64:`; não reaproveite a chave de outra instalação.
-
-   ```dotenv
-   MCP_ENABLED=true
-   MCP_OAUTH_PRIVATE_KEY_PATH=/var/www/grupizo/storage/mcp-oauth/private.pem
-   MCP_OAUTH_PUBLIC_KEY_PATH=/var/www/grupizo/storage/mcp-oauth/public.pem
-   MCP_OAUTH_ENCRYPTION_KEY=base64:VALOR_GERADO_NESTA_INSTALACAO
-   ```
-
-3. Recrie o contêiner do app e atualize a configuração em cache: `php artisan optimize:clear && php artisan optimize`.
-
-O endereço do servidor é `APP_URL` + `/mcp` (por exemplo, `https://SEU-DOMINIO/mcp`). Ele aparece em **Configurações > MCP**, com botão para copiar.
+Use o endereço `APP_URL` + `/mcp`, exibido em **Configurações > MCP**. Para clientes externos, configure `APP_URL` com o domínio HTTPS público da instalação.
 
 ### Conectar um aplicativo
 
