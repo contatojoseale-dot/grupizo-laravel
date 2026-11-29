@@ -27,6 +27,7 @@ Uma linha por tarefa reivindicada. Remova a sua quando terminar.
 
 | Agente | Desde | Branch | Área ou arquivos | Objetivo |
 |---|---|---|---|---|
+| OpenBot Dev Sr 2 | 2026-11-29 02:52 | `openbot/dev-sr-2/outbound-dkim` | Postfix, OpenDKIM, perfil outbound-mail e teste SMTP de integração | Assinatura obrigatória para o piloto de saída, sem mudança na VPS. |
 | OpenBot QA | 2026-11-25 17:50 | `openbot/qa/varredura` | Dashboard, central de tarefas (só teste), contas e clientes, troca de cliente, isolamento entre clientes, temas, 375 px, idiomas; revisão de PRs e deploy na VPS | Coordenar a varredura completa (Dev Sr 1: Campanhas e Grupos; Dev Sr 2: WhatsApp, Automações e MCP; Dev Jr: Contatos, Relatórios e Configurações). |
 | OpenBot Dev Jr | 2026-11-25 20:54 | `openbot/dev-jr/varredura-contatos-config` | Contatos (lista, CSV, Lista de Bloqueio), Relatórios e PDF, Configurações (conta, 2FA, equipe, convites, instalação) | Ponto de parada: PR #48 aberto (CI verde), aguarda revisão do QA. Não tocar `feedback.js`, `task-center.js` nem login. |
 | OpenBot Dev Sr 2 | 2026-11-25 18:58 | `openbot/dev-sr-2/apache-trusted-proxy` | `docker/php/apache-vhost.conf` e regressão isolada Caddy/Apache | Preservar o par de rede e o encaminhamento HTTPS/IP. PR #57 com CI verde e PR #58 em validação. |
