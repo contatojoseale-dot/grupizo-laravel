@@ -13,7 +13,7 @@ x-app-base: &app-base
   image: grupizo-app:local
   stop_signal: SIGTERM
   env_file: .env
-  environment:
+  environment: &app-environment
     DB_CONNECTION: pgsql
     DB_HOST: postgres
     DB_PORT: 5432
@@ -119,6 +119,9 @@ services:
   app:
     <<: *app-base
     stop_signal: SIGWINCH
+    environment:
+      <<: *app-environment
+      MCP_ENABLED: "${MCP_ENABLED:-true}"
     restart: unless-stopped
     expose: ["80"]
     depends_on:

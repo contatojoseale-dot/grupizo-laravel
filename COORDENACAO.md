@@ -44,6 +44,13 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/docker-mcp-default`)
+
+- **Feito:** MCP de leitura por padrão nos dois Compose. O entrypoint web gera o material OAuth como www-data sob trava de arquivo e publica o conjunto por renomeação. A pasta privada fica fora da preparação do volume compartilhado. Configuração explícita completa prevalece; configuração parcial ou inválida é preservada e impede o startup com MCP ativo.
+- **Testado:** inicialização e reinicialização, opt-out, material explícito, preservação em falhas, discovery, consentimento, PKCE e listagem de leitura com fixture local. A configuração dos dois Compose foi resolvida localmente; CI exercita a inicialização concorrente no Docker.
+- **Limite:** Docker daemon indisponível localmente. Nenhum deploy, alteração em VPS, worker MCP ou flag de escrita.
+
+
 ### 2026-11-28: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/panel-community-worker`)
 
 - **Feito:** `grupizo:panel-community-worker` consome modelos, configuração e provisionamento originados no painel. Os produtores do painel e do Link Inteligente sinalizam `panel-community`; os produtores MCP mantêm `mcp-write`. O worker repesca reservas do painel no PostgreSQL mesmo sem o sinal. O dispatcher confere novamente a origem antes de chamar os protocolos existentes.
