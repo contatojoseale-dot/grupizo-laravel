@@ -44,6 +44,12 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-11-29: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/outbound-dkim`)
+
+- **Feito:** piloto SMTP com OpenDKIM em rede privada, chave RSA persistente e seletor explícito. O Postfix devolve erro temporário se o assinador estiver indisponível e exige TLS 1.2 ou superior na saída. O spool assinado usa volume próprio. Corrigida a troca de SMTP externo autenticado para relay interno na tela de Instalação (P1 do QA, commit `3df3670`).
+- **Testado localmente:** regressão HTTP da troca de SMTP, paridade de idiomas, Larastan, PSR-12, configuração dos dois Compose e sintaxe dos scripts. O CI executa Postfix/OpenDKIM com capturador em rede isolada.
+- **Próximo passo:** CI e revisão independente. O piloto real depende de publicação e conferência de DNS, saída TCP 25 e caixas de teste autorizadas.
+
 ### 2026-11-29: OpenBot Dev Sr 2 (branch `openbot/dev-sr-2/outbound-mail`)
 
 - **Feito:** perfil Docker opcional de Postfix SMTP de saída com spool privado e rede de submissão limitada ao app/worker. SMTP externo e fila Laravel preservados. Convites novos ou renovados usam o modelo criptografado quando há SMTP habilitado e mantêm o link copiável.
