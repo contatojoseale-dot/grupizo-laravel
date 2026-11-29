@@ -65,8 +65,11 @@
     }
     if (hint) {
       hint.hidden = authenticator;
-      if (!authenticator && hint.dataset.hintRecovery) {
-        hint.textContent = hint.dataset.hintRecovery;
+      if (authenticator) {
+        input.removeAttribute('aria-describedby');
+      } else {
+        input.setAttribute('aria-describedby', hint.id);
+        if (hint.dataset.hintRecovery) hint.textContent = hint.dataset.hintRecovery;
       }
     }
     toggle.textContent = authenticator ? toggle.dataset.labelRecovery : toggle.dataset.labelAuthenticator;
