@@ -45,6 +45,7 @@ return [
         'automations_action' => 'Open Automations',
     ],
     'operational' => [
+        'subtitle' => 'Keep track of your operation in one place.',
         'general' => [
             'label' => 'Active client indicators',
             'accounts' => 'Connected accounts', 'accounts_hint' => 'Client numbers',

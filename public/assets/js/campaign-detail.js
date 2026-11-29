@@ -13,9 +13,12 @@ document.querySelectorAll('[data-dialog-open]').forEach((button) => button.addEv
   if (dialog?.showModal) dialog.showModal();
 }));
 
-document.querySelectorAll('[data-dialog-close]').forEach((button) => button.addEventListener('click', () => {
-  button.closest('dialog')?.close();
-}));
+document.addEventListener('click', (event) => {
+  const button = event.target instanceof Element ? event.target.closest('[data-dialog-close]') : null;
+  if (!(button instanceof HTMLElement) || button.hasAttribute('disabled')) return;
+  const dialog = button.closest('dialog');
+  if (dialog instanceof HTMLDialogElement && dialog.open) dialog.close();
+});
 
 const engagementInfoButtons = [...document.querySelectorAll('.community-instance-stat.is-engagement > button')];
 const positionEngagementTooltip = (button) => {
@@ -2865,52 +2868,225 @@ document.querySelector('[data-existing-community-confirm-back]')?.addEventListen
   if (existingCommunityDialog?.showModal) existingCommunityDialog.showModal();
 });
 
-const campaignWhatsappWeightsForm = document.querySelector('[data-campaign-whatsapp-weights]');
-const refreshCampaignWhatsappWeightTotal = () => {
-  if (!(campaignWhatsappWeightsForm instanceof HTMLFormElement)) return;
-  const inputs = [...campaignWhatsappWeightsForm.querySelectorAll('[data-campaign-whatsapp-weight]')];
-  const equal = campaignWhatsappWeightsForm.querySelector('[data-campaign-whatsapp-distribution-mode]')?.value === 'equal';
-  inputs.forEach((input, index) => {
-    if (equal) {
-      if (!input.readOnly) input.dataset.customWeight = input.value;
-      input.value = (100 / inputs.length).toFixed(2);
-      input.step = 'any';
-    } else if (input.readOnly) {
-      input.value = input.dataset.customWeight ?? String(Math.floor(100 / inputs.length) + (index < 100 % inputs.length ? 1 : 0));
-      input.step = '1';
-    }
-    input.readOnly = equal;
-  });
-  const total = inputs.reduce((sum, input) => sum + Number(input.value), 0);
-  const valid = inputs.length > 0 && (equal || (total === 100 && inputs.every(input => input.value.trim() !== '' && Number.isInteger(Number(input.value)) && Number(input.value) >= 0 && Number(input.value) <= 100)));
-  const totalLabel = campaignWhatsappWeightsForm.querySelector('[data-campaign-whatsapp-weight-total]');
-  const submit = campaignWhatsappWeightsForm.querySelector('[data-campaign-whatsapp-weight-submit]')
-    || document.querySelector('#campaign-whatsapp-accounts-dialog [data-campaign-whatsapp-weight-submit]');
-  if (totalLabel) {
-    totalLabel.textContent = equal ? '≈ 100%' : `${total}%`;
-    totalLabel.classList.toggle('is-valid', valid);
-    totalLabel.classList.toggle('is-invalid', !valid);
-  }
-  if (submit instanceof HTMLButtonElement) submit.disabled = !valid || campaignWhatsappWeightsForm.dataset.submitting === 'true';
+const campaignWhatsappAccountsDialog = document.querySelector('#campaign-whatsapp-accounts-dialog');
+const getCampaignWhatsappWeightsForm = () => {
+  const form = campaignWhatsappAccountsDialog?.querySelector('[data-campaign-whatsapp-weights]');
+  return form instanceof HTMLFormElement ? form : null;
 };
-campaignWhatsappWeightsForm?.querySelector('[data-campaign-whatsapp-distribution-mode]')?.addEventListener('change', refreshCampaignWhatsappWeightTotal);
-campaignWhatsappWeightsForm?.querySelectorAll('[data-campaign-whatsapp-weight]').forEach((input) => {
-  input.addEventListener('input', refreshCampaignWhatsappWeightTotal);
+const getCampaignWhatsappDistributionMode = (form) => {
+  if (!(form instanceof HTMLFormElement)) return 'custom';
+  const checked = form.querySelector('input[type="radio"][data-campaign-whatsapp-distribution-mode]:checked');
+  if (checked instanceof HTMLInputElement) return checked.value === 'equal' ? 'equal' : 'custom';
+  const select = form.querySelector('select[data-campaign-whatsapp-distribution-mode]');
+  if (select instanceof HTMLSelectElement) return select.value === 'equal' ? 'equal' : 'custom';
+  return 'custom';
+};
+const setCampaignWhatsappDistributionMode = (form, mode) => {
+  if (!(form instanceof HTMLFormElement)) return;
+  const normalized = mode === 'equal' ? 'equal' : 'custom';
+  const radios = [...form.querySelectorAll('input[type="radio"][data-campaign-whatsapp-distribution-mode]')];
+  if (radios.length > 0) {
+    radios.forEach((radio) => {
+      if (radio instanceof HTMLInputElement) radio.checked = radio.value === normalized;
+    });
+    return;
+  }
+  const select = form.querySelector('select[data-campaign-whatsapp-distribution-mode]');
+  if (select instanceof HTMLSelectElement) select.value = normalized;
+};
+const parseCampaignWhatsappPercent = (input) => {
+  if (!(input instanceof HTMLInputElement)) return null;
+  if (input.validity.badInput) return null;
+  const raw = input.value.trim();
+  if (!/^\d+$/.test(raw)) return null;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 0 || value > 100) return null;
+  return value;
+};
+const customCampaignWhatsappWeights = new Map();
+const defaultCustomWeightForIndex = (count, index) => String(Math.floor(100 / count) + (index < 100 % count ? 1 : 0));
+
+const refreshCampaignWhatsappWeightTotal = () => {
+  const form = getCampaignWhatsappWeightsForm();
+  if (!form) return { valid: false, firstInvalidInput: null };
+  form.noValidate = true;
+  const inputs = [...form.querySelectorAll('[data-campaign-whatsapp-weight]')].filter((el) => el instanceof HTMLInputElement);
+  const count = inputs.length;
+  const equal = getCampaignWhatsappDistributionMode(form) === 'equal';
+  form.querySelectorAll('input[type="radio"][data-campaign-whatsapp-distribution-mode]').forEach((radio) => {
+    if (radio instanceof HTMLInputElement) {
+      radio.closest('.campaign-whatsapp-mode-option')?.classList.toggle('is-selected', radio.checked);
+    }
+  });
+  const exact = count > 0 && 100 % count === 0;
+  const rounded = count > 0 ? Math.round(100 / count) : 0;
+  const equalShareText = exact ? `${rounded}%` : `≈ ${rounded}%`;
+  const list = form.querySelector('.campaign-whatsapp-account-list');
+  if (list instanceof HTMLElement) list.dataset.mode = equal ? 'equal' : 'custom';
+
+  inputs.forEach((input, index) => {
+    const row = input.closest('.campaign-whatsapp-account-row');
+    const field = row?.querySelector('[data-campaign-whatsapp-weight-field]');
+    const sharePill = row?.querySelector('[data-campaign-whatsapp-equal-share]');
+    if (equal) {
+      if (!input.readOnly) {
+        input.dataset.customWeight = input.value;
+        customCampaignWhatsappWeights.set(input.name, input.value);
+      } else if (input.dataset.customWeight !== undefined && !customCampaignWhatsappWeights.has(input.name)) {
+        customCampaignWhatsappWeights.set(input.name, input.dataset.customWeight);
+      }
+      input.value = '1';
+      input.readOnly = true;
+      input.tabIndex = -1;
+      input.removeAttribute('aria-invalid');
+      field?.classList.remove('is-invalid');
+      if (field instanceof HTMLElement) field.hidden = true;
+      if (sharePill instanceof HTMLElement) {
+        sharePill.textContent = equalShareText;
+        sharePill.hidden = false;
+      }
+    } else {
+      if (input.readOnly) {
+        const restored = customCampaignWhatsappWeights.has(input.name)
+          ? customCampaignWhatsappWeights.get(input.name)
+          : (input.dataset.customWeight ?? defaultCustomWeightForIndex(count, index));
+        input.value = String(restored ?? '0');
+        input.readOnly = false;
+        input.tabIndex = 0;
+      }
+      input.dataset.customWeight = input.value;
+      customCampaignWhatsappWeights.set(input.name, input.value);
+      if (field instanceof HTMLElement) field.hidden = false;
+      if (sharePill instanceof HTMLElement) sharePill.hidden = true;
+    }
+  });
+
+  let valid = false;
+  let statusState = 'is-invalid';
+  let statusText = '';
+  let showTotal = false;
+  let totalText = '';
+  let firstInvalidInput = null;
+
+  if (equal) {
+    valid = count >= 2;
+    statusState = 'is-valid';
+    statusText = exact
+      ? GrupizoI18n.t('campaigns.number_distribution.status_equal_exact', { percent: rounded })
+      : GrupizoI18n.t('campaigns.number_distribution.status_equal_approx', { percent: rounded });
+  } else {
+    let total = 0;
+    let allValidValues = count > 0;
+    inputs.forEach((input) => {
+      const parsed = parseCampaignWhatsappPercent(input);
+      const field = input.closest('[data-campaign-whatsapp-weight-field]');
+      if (parsed === null) {
+        allValidValues = false;
+        if (!firstInvalidInput) firstInvalidInput = input;
+        input.setAttribute('aria-invalid', 'true');
+        field?.classList.add('is-invalid');
+      } else {
+        total += parsed;
+        input.removeAttribute('aria-invalid');
+        field?.classList.remove('is-invalid');
+      }
+    });
+    if (!allValidValues) {
+      valid = false;
+      statusState = 'is-invalid';
+      statusText = GrupizoI18n.t('campaigns.number_distribution.status_invalid');
+      showTotal = false;
+    } else if (total === 100) {
+      valid = true;
+      statusState = 'is-valid';
+      statusText = GrupizoI18n.t('campaigns.number_distribution.status_complete');
+      showTotal = true;
+      totalText = '100%';
+    } else if (total < 100) {
+      valid = false;
+      statusState = 'is-warning';
+      statusText = GrupizoI18n.t('campaigns.number_distribution.status_remaining', { percent: 100 - total });
+      showTotal = true;
+      totalText = `${total}%`;
+    } else {
+      valid = false;
+      statusState = 'is-invalid';
+      statusText = GrupizoI18n.t('campaigns.number_distribution.status_exceeded', { percent: total - 100 });
+      showTotal = true;
+      totalText = `${total}%`;
+    }
+  }
+
+  const statusBar = form.querySelector('[data-campaign-whatsapp-weight-status]');
+  const statusMessage = form.querySelector('[data-campaign-whatsapp-status-message]');
+  const totalLabel = form.querySelector('[data-campaign-whatsapp-weight-total]');
+  const submit = form.querySelector('[data-campaign-whatsapp-weight-submit]')
+    || campaignWhatsappAccountsDialog?.querySelector('[data-campaign-whatsapp-weight-submit]');
+
+  if (statusBar instanceof HTMLElement) {
+    statusBar.classList.toggle('is-valid', statusState === 'is-valid');
+    statusBar.classList.toggle('is-warning', statusState === 'is-warning');
+    statusBar.classList.toggle('is-invalid', statusState === 'is-invalid');
+  }
+  if (statusMessage instanceof HTMLElement) statusMessage.textContent = statusText;
+  if (totalLabel instanceof HTMLElement) {
+    totalLabel.hidden = !showTotal;
+    if (showTotal) totalLabel.textContent = totalText;
+  }
+  if (submit instanceof HTMLButtonElement) submit.disabled = !valid || form.dataset.submitting === 'true';
+  return { valid, firstInvalidInput };
+};
+
+campaignWhatsappAccountsDialog?.addEventListener('change', (event) => {
+  if (event.target instanceof Element && event.target.matches('[data-campaign-whatsapp-distribution-mode]')) {
+    refreshCampaignWhatsappWeightTotal();
+  }
 });
+campaignWhatsappAccountsDialog?.addEventListener('input', (event) => {
+  if (event.target instanceof Element && event.target.matches('[data-campaign-whatsapp-weight]')) {
+    refreshCampaignWhatsappWeightTotal();
+  }
+});
+campaignWhatsappAccountsDialog?.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  if (form.matches('[data-campaign-whatsapp-weights]')) {
+    const { valid, firstInvalidInput } = refreshCampaignWhatsappWeightTotal();
+    if (!valid) {
+      event.preventDefault();
+      const target = firstInvalidInput || form.querySelector('[data-campaign-whatsapp-weight]');
+      if (target instanceof HTMLElement) target.focus();
+      return;
+    }
+    if (getCampaignWhatsappDistributionMode(form) === 'custom') {
+      form.querySelectorAll('[data-campaign-whatsapp-weight]').forEach((input) => {
+        if (input instanceof HTMLInputElement) {
+          const parsed = parseCampaignWhatsappPercent(input);
+          if (parsed !== null) input.value = String(parsed);
+        }
+      });
+    }
+    return;
+  }
+  if (form.matches('[data-campaign-whatsapp-provisioning-form]')) {
+    if (event.defaultPrevented || form.dataset.submitting === 'true') return;
+    form.classList.add('is-submitting');
+    const progress = form.querySelector('[data-campaign-whatsapp-provision-progress]');
+    if (progress instanceof HTMLElement) progress.hidden = false;
+  }
+});
+campaignWhatsappAccountsDialog?.addEventListener('error', (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.matches('[data-campaign-whatsapp-account-avatar]')) return;
+  const fallbackUrl = image.dataset.defaultAvatarUrl || '/assets/images/whatsapp-default-avatar.png';
+  if (image.getAttribute('src') !== fallbackUrl) image.src = fallbackUrl;
+}, true);
+
 refreshCampaignWhatsappWeightTotal();
 window.addEventListener('pageshow', () => {
-  if (!campaignWhatsappWeightsForm) return;
   refreshCampaignWhatsappWeightTotal();
 });
 
-const campaignWhatsappAccountsDialog = document.querySelector('#campaign-whatsapp-accounts-dialog');
-campaignWhatsappAccountsDialog?.querySelectorAll('[data-campaign-whatsapp-account-avatar]').forEach((image) => {
-  if (!(image instanceof HTMLImageElement)) return;
-  image.addEventListener('error', () => {
-    const fallbackUrl = image.dataset.defaultAvatarUrl || '/assets/images/whatsapp-default-avatar.png';
-    if (image.getAttribute('src') !== fallbackUrl) image.src = fallbackUrl;
-  });
-});
 const campaignWhatsappRemoveDialog = document.querySelector('[data-campaign-whatsapp-remove-dialog]');
 const closeCampaignWhatsappRemoveDialog = () => {
   campaignWhatsappRemoveDialog?.close();
@@ -2928,50 +3104,100 @@ campaignWhatsappAccountsDialog?.addEventListener('click', (event) => {
 });
 document.querySelector('[data-campaign-whatsapp-remove-cancel]')?.addEventListener('click', closeCampaignWhatsappRemoveDialog);
 
-const campaignWhatsappProvisioningForms = [...document.querySelectorAll('[data-campaign-whatsapp-provisioning-form]')];
 const campaignWhatsappAddDialog = document.querySelector('#campaign-whatsapp-add-dialog');
 const campaignWhatsappAddForm = campaignWhatsappAddDialog?.querySelector('[data-whatsapp-add-form]');
-const campaignWhatsappAddTriggers = [...document.querySelectorAll('[data-whatsapp-add-open]')];
-const whatsappDistributionDraft = () => Object.fromEntries([...new FormData(campaignWhatsappWeightsForm || document.createElement('form'))].filter(([name]) => name === 'distribution_mode' || /^execution_weights\[\d+\]$/.test(name)));
+const whatsappDistributionDraft = () => {
+  const form = getCampaignWhatsappWeightsForm();
+  if (!form) return {};
+  const mode = getCampaignWhatsappDistributionMode(form);
+  const draft = { distribution_mode: mode };
+  form.querySelectorAll('[data-campaign-whatsapp-weight]').forEach((input) => {
+    if (!(input instanceof HTMLInputElement) || !/^execution_weights\[\d+\]$/.test(input.name)) return;
+    draft[input.name] = mode === 'custom'
+      ? input.value
+      : String(customCampaignWhatsappWeights.get(input.name) ?? input.dataset.customWeight ?? input.value);
+  });
+  return draft;
+};
+const applyWhatsappDistributionDraft = (draft) => {
+  const form = getCampaignWhatsappWeightsForm();
+  if (!form || !draft || typeof draft !== 'object') return;
+  const targetMode = draft.distribution_mode === 'equal' ? 'equal' : 'custom';
+  setCampaignWhatsappDistributionMode(form, targetMode);
+  form.querySelectorAll('[data-campaign-whatsapp-weight]').forEach((input) => {
+    if (!(input instanceof HTMLInputElement) || !/^execution_weights\[\d+\]$/.test(input.name)) return;
+    if (Object.prototype.hasOwnProperty.call(draft, input.name)) {
+      const value = String(draft[input.name] ?? '');
+      customCampaignWhatsappWeights.set(input.name, value);
+      input.dataset.customWeight = value;
+      if (targetMode === 'custom') {
+        input.value = value;
+        input.readOnly = false;
+        input.tabIndex = 0;
+      }
+    } else if (targetMode === 'custom') {
+      customCampaignWhatsappWeights.set(input.name, '0');
+      input.dataset.customWeight = '0';
+      input.value = '0';
+      input.readOnly = false;
+      input.tabIndex = 0;
+    }
+  });
+  refreshCampaignWhatsappWeightTotal();
+};
 let whatsappDistributionInitial = JSON.stringify(whatsappDistributionDraft());
-campaignWhatsappWeightsForm?.addEventListener('input',refreshCampaignWhatsappWeightTotal);
 let numberDistributionRefresh = 0;
 const refreshNumberDistribution = async () => {
-  if (!campaignWhatsappWeightsForm || campaignWhatsappWeightsForm.dataset.submitting === 'true') return;
+  if (!campaignWhatsappAccountsDialog) return;
+  const currentForm = getCampaignWhatsappWeightsForm();
+  if (currentForm?.dataset.submitting === 'true') return;
   const request = ++numberDistributionRefresh;
   const feedback = campaignWhatsappAccountsDialog.querySelector('[data-number-distribution-refresh]');
-  feedback.hidden = false;
-  feedback.textContent = GrupizoI18n.t('campaigns.number_distribution.refreshing');
+  if (feedback instanceof HTMLElement) {
+    feedback.hidden = false;
+    feedback.textContent = GrupizoI18n.t('campaigns.number_distribution.refreshing');
+  }
   try {
     const url = new URL(location.href);
     url.searchParams.delete('number_operation');
-    url.searchParams.set('number_distribution_fragment','1');
-    const response = await GrupizoFeedback.request(url.toString(),{headers:{Accept:'text/html'}});
-    const fresh = new DOMParser().parseFromString(await response.text(),'text/html');
-    const freshForm = fresh.querySelector('[data-campaign-whatsapp-weights]');
+    url.searchParams.set('number_distribution_fragment', '1');
+    const response = await GrupizoFeedback.request(url.toString(), { headers: { Accept: 'text/html' } });
+    const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const freshDialog = fresh.querySelector('#campaign-whatsapp-accounts-dialog');
+    const freshBody = freshDialog?.querySelector('.campaign-whatsapp-accounts-body');
+    const freshFooter = freshDialog?.querySelector('.campaign-whatsapp-accounts-footer');
     const freshChoices = fresh.querySelector('.campaign-whatsapp-choices');
-    if (!freshForm || !freshChoices) throw Error('fragment');
-    if (request !== numberDistributionRefresh || campaignWhatsappWeightsForm.dataset.submitting === 'true') return;
-    const draft = whatsappDistributionDraft();
-    const dirty = JSON.stringify(draft)!==whatsappDistributionInitial;
-    campaignWhatsappWeightsForm.innerHTML = freshForm.innerHTML;
-    whatsappDistributionInitial = JSON.stringify(whatsappDistributionDraft());
-    if (dirty) {
-      const mode = campaignWhatsappWeightsForm.querySelector('[data-campaign-whatsapp-distribution-mode]');
-      mode.value = draft.distribution_mode;
-      campaignWhatsappWeightsForm.querySelectorAll('[data-campaign-whatsapp-weight]').forEach(input=>{
-        if (mode.value==='custom') {input.value=draft[input.name]??'0';input.readOnly=false;input.step='1';input.dataset.customWeight=input.value;}
-      });
+    if (!(freshBody instanceof HTMLElement) || !(freshFooter instanceof HTMLElement) || !(freshChoices instanceof HTMLElement)) {
+      throw Error('fragment');
     }
-    campaignWhatsappWeightsForm.querySelector('[data-campaign-whatsapp-distribution-mode]').addEventListener('change',refreshCampaignWhatsappWeightTotal);
+    if (request !== numberDistributionRefresh || getCampaignWhatsappWeightsForm()?.dataset.submitting === 'true') return;
+    const draft = whatsappDistributionDraft();
+    const hadForm = getCampaignWhatsappWeightsForm() !== null;
+    const dirty = hadForm && JSON.stringify(draft) !== whatsappDistributionInitial;
+    const currentBody = campaignWhatsappAccountsDialog.querySelector('.campaign-whatsapp-accounts-body');
+    const currentFooter = campaignWhatsappAccountsDialog.querySelector('.campaign-whatsapp-accounts-footer');
+    if (currentBody instanceof HTMLElement) currentBody.replaceChildren(...freshBody.childNodes);
+    if (currentFooter instanceof HTMLElement) currentFooter.replaceChildren(...freshFooter.childNodes);
+    customCampaignWhatsappWeights.clear();
     refreshCampaignWhatsappWeightTotal();
-    if (campaignWhatsappAddForm.dataset.submitting!=='true') {
-      campaignWhatsappAddForm.querySelector('.campaign-whatsapp-choices').replaceWith(freshChoices);
+    whatsappDistributionInitial = JSON.stringify(whatsappDistributionDraft());
+    if (dirty && getCampaignWhatsappWeightsForm() !== null) {
+      applyWhatsappDistributionDraft(draft);
+    }
+    if (campaignWhatsappAddForm && campaignWhatsappAddForm.dataset.submitting !== 'true') {
+      campaignWhatsappAddForm.querySelector('.campaign-whatsapp-choices')?.replaceWith(freshChoices);
       refreshWhatsappAddSelection();
     }
-    feedback.hidden = true;
+    const updatedFeedback = campaignWhatsappAccountsDialog.querySelector('[data-number-distribution-refresh]');
+    if (updatedFeedback instanceof HTMLElement) updatedFeedback.hidden = true;
   } catch {
-    if (request === numberDistributionRefresh) feedback.textContent = GrupizoI18n.t('campaigns.number_distribution.refresh_error');
+    if (request === numberDistributionRefresh) {
+      const currentFeedback = campaignWhatsappAccountsDialog.querySelector('[data-number-distribution-refresh]');
+      if (currentFeedback instanceof HTMLElement) {
+        currentFeedback.hidden = false;
+        currentFeedback.textContent = GrupizoI18n.t('campaigns.number_distribution.refresh_error');
+      }
+    }
   }
 };
 document.querySelectorAll('[data-dialog-open="campaign-whatsapp-accounts-dialog"]').forEach(button=>button.addEventListener('click',refreshNumberDistribution));
@@ -2987,7 +3213,12 @@ campaignWhatsappAccountsDialog?.addEventListener('click', event => {
   whatsappAddReturnFocus = button;
   campaignWhatsappAddDialog?.showModal();
 });
-campaignWhatsappAddDialog?.addEventListener('close', () => whatsappAddReturnFocus?.focus());
+campaignWhatsappAddDialog?.addEventListener('close', () => {
+  const focusTarget = whatsappAddReturnFocus?.isConnected
+    ? whatsappAddReturnFocus
+    : campaignWhatsappAccountsDialog?.querySelector('[data-whatsapp-add-open]');
+  if (focusTarget instanceof HTMLElement) focusTarget.focus();
+});
 campaignWhatsappAccountsDialog?.addEventListener('cancel', event => {
   if (campaignWhatsappAddDialog?.open) event.preventDefault();
 });
@@ -3038,7 +3269,6 @@ campaignWhatsappAddForm?.addEventListener('submit', async event => {
       void refreshNumberDistribution();
     };
     campaignWhatsappAddDialog.addEventListener('close',restoreSelection);
-    shell.querySelectorAll('[data-dialog-close]').forEach(button=>button.addEventListener('click',()=>numberProgressDialog.close()));
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) shell.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
     shell.querySelector('[data-dialog-close]').focus({preventScroll:true});
     if (!numberProgressNotice) {
@@ -3066,23 +3296,13 @@ try {
   sessionStorage.removeItem(whatsappDraftKey);
   if (saved && Date.now()-saved.at < 600000) {
     whatsappOpenProgressOnce = saved.openProgress === true && performance.getEntriesByType('navigation')[0]?.type !== 'reload';
-    if (saved.dirty && campaignWhatsappWeightsForm) {
-      const mode = campaignWhatsappWeightsForm.querySelector('[data-campaign-whatsapp-distribution-mode]');
-      mode.value = saved.draft.distribution_mode === 'custom' ? 'custom' : 'equal';
-      campaignWhatsappWeightsForm.querySelectorAll('[data-campaign-whatsapp-weight]').forEach(input => {
-        if (mode.value === 'custom') {
-          input.value = saved.draft[input.name] ?? '0';
-          input.readOnly = false;
-          input.step = '1';
-          input.dataset.customWeight = input.value;
-        }
-      });
-      refreshCampaignWhatsappWeightTotal();
+    if (saved.dirty && getCampaignWhatsappWeightsForm()) {
+      applyWhatsappDistributionDraft(saved.draft);
     }
     if (!new URLSearchParams(location.search).has('number_operation')) campaignWhatsappAccountsDialog?.showModal();
     if (campaignWhatsappAddDialog?.dataset.addFailed === 'true') {
       campaignWhatsappAddDialog.querySelector('[data-whatsapp-add-error]').hidden = false;
-      whatsappAddReturnFocus = campaignWhatsappAddTriggers[0];
+      whatsappAddReturnFocus = campaignWhatsappAccountsDialog?.querySelector('[data-whatsapp-add-open]') || undefined;
       campaignWhatsappAddDialog.showModal();
     }
   }
@@ -3162,17 +3382,7 @@ const resetCampaignWhatsappProvisioningForm = (form) => {
   if (progress instanceof HTMLElement) progress.hidden = true;
 };
 
-campaignWhatsappProvisioningForms.forEach((form) => {
-  if (!(form instanceof HTMLFormElement)) return;
-  form.addEventListener('submit', (event) => {
-    if (event.defaultPrevented || form.dataset.submitting === 'true') return;
-    form.classList.add('is-submitting');
-    const progress = form.querySelector('[data-campaign-whatsapp-provision-progress]');
-    if (progress instanceof HTMLElement) progress.hidden = false;
-  });
-});
-
 window.addEventListener('pageshow', () => {
-  campaignWhatsappProvisioningForms.forEach(resetCampaignWhatsappProvisioningForm);
+  document.querySelectorAll('[data-campaign-whatsapp-provisioning-form]').forEach(resetCampaignWhatsappProvisioningForm);
   refreshWhatsappAddSelection();
 });
