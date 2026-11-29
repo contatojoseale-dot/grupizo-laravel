@@ -95,7 +95,10 @@ test "$location" = 'http://grupizo.test/login'
 request "$edge" '__proxy_probe?token=fixture-credential-never-log' \
     -H 'Referer: https://grupizo.test/reset-password?token=fixture-credential-never-log' >/dev/null
 apache_log="$(docker logs "$app" 2>&1)"
-! grep -Fq fixture-credential-never-log <<< "$apache_log"
+if grep -Fq fixture-credential-never-log <<< "$apache_log"; then
+    echo 'A credential in the request query or referrer reached the Apache access log.' >&2
+    exit 1
+fi
 grep -Fq "forwarded_for=\"$visitor," <<< "$apache_log"
 
 echo 'Caddy and Apache preserved the trusted peer, visitor IP, and HTTPS redirect; direct HTTP stayed HTTP.'
