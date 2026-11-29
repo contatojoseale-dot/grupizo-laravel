@@ -34,7 +34,7 @@ printf '%s\n' "$prefix" | grep -Eq '^([0-9]{1,3}\.){2}[0-9]{1,3}$' || fail 'Inva
 printf '%s\n' "$selector" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$' || fail 'Configure a DKIM selector.'
 
 # Listen only on the isolated submission NIC; outbound SMTP keeps the egress route.
-awk '$2 != "inet" && $1 != "pickup"' /usr/local/share/grupizo-postfix-master.cf > /etc/postfix/master.cf
+awk '$2 != "inet"' /usr/local/share/grupizo-postfix-master.cf > /etc/postfix/master.cf
 printf '%s:25 inet n - n - - smtpd\n' "$prefix.4" >> /etc/postfix/master.cf
 printf '%s OK\n' "$sender" > /etc/postfix/grupizo_sender
 postmap /etc/postfix/grupizo_sender

@@ -9,6 +9,10 @@ image="$name:local"
 signer_image="$name:dkim"
 scratch="$(mktemp -d)"
 cleanup() {
+    if (( $? != 0 )); then
+        docker logs "$server" 2>&1 | tail -40 || true
+        docker logs "$signer" 2>&1 | tail -20 || true
+    fi
     docker rm -f "$server" "$signer" "$sink" >/dev/null 2>&1 || true
     docker network rm "$name-submission" "$name-egress" "$name-signing" >/dev/null 2>&1 || true
     docker volume rm "$name-spool" "$name-keys" >/dev/null 2>&1 || true
@@ -157,6 +161,7 @@ docker network connect --ip 172.30.250.4 "$name-egress" "$server"
 docker network connect "$name-signing" "$server"
 
 wait_for_postfix
+test -z "$(docker exec "$server" postconf -h authorized_submit_users)"
 docker exec "$server" postconf -e 'defer_transports = smtp'
 docker exec "$server" postfix reload
 
