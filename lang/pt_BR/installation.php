@@ -12,6 +12,7 @@ return [
  'email' => 'E-mail da instalação', 'email_help' => 'Opcional para convites por link. Necessário para entregar mensagens de recuperação de senha.',
  'enable_smtp' => 'Habilitar SMTP', 'smtp_host' => 'Servidor SMTP','smtp_port' => 'Porta','smtp_user' => 'Usuário','smtp_password' => 'Senha (em branco mantém a atual)',
  'smtp_security' => 'Segurança','from_name' => 'Nome do remetente','from_email' => 'E-mail do remetente',
+ 'smtp_security_none' => 'Nenhuma',
  'status' => 'Estado dos serviços','audit' => 'Auditoria da instalação','no_events' => 'Nenhum evento disponível.',
  'access' => 'Acesso aos recursos','unlimited' => 'Sem limite comercial','independent' => 'Instalação independente',
  'general' => 'Geral',
