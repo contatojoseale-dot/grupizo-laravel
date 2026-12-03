@@ -128,7 +128,7 @@ try {
     return receipt.status === 'completed' || receipt.status === 'unconfirmed' || receipt.status === 'failed';
   }, 'worker processing');
   const receipt = await (await request('community-template-operations/' + operationId)).json();
-  assert.equal(receipt.status, 'completed', 'Worker must complete the cover job');
+  assert.equal(receipt.status, 'completed', `Worker must complete the cover job; receipt=${JSON.stringify(receipt)} connector=${output.slice(-1500)}`);
   assert.equal(receipt.jobId, job.jobId);
   assert.ok(guardRequests >= 1, 'Dispatch must pass through the signed guard');
   const calls = await readCalls();
