@@ -62,11 +62,60 @@ final class CampaignModelRejectionTest extends TestCase
         $page()->assertOk()->assertSee($message, false);
 
         $this->actingAs($owner)->getJson('/campaigns/operation-progress?type=model&id=' . $operation . '&campaign=' . $campaign)
-            ->assertOk()->assertJsonPath('terminal', true)->assertJsonPath('failed', 1);
+            ->assertOk()->assertJsonPath('terminal', true)->assertJsonPath('status', 'rejected_before_reservation')
+            ->assertJsonPath('processed', 0)->assertJsonPath('failed', 0)->assertJsonPath('unconfirmed', 0);
 
         $submitAgain = str_repeat('d', 48);
         CampaignModelWorkflow::submit($campaign, $owner->id, ['name' => 'Novo após recusa'], $submitAgain);
         self::assertTrue(CampaignModelWorkflow::hasPendingForUser($campaign, $owner->id));
         $page()->assertOk()->assertSee($pendingText, false)->assertDontSee($message, false);
+    }
+
+    public function test_malformed_receipt_schedule_only_recovers_from_the_same_job_without_resend(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        ['campaign' => $campaign] = $this->activeCommunityCampaign($workspace);
+        $operation = str_repeat('a', 48);
+        $job = 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa';
+        CampaignModelWorkflow::submit($campaign, $workspace['owner']->id, ['name' => 'Modelo com recibo'], $operation);
+        $receipt = [
+            'operationId' => $operation,
+            'jobId' => $job,
+            'dispatchGuardEnabled' => true,
+            'status' => 'scheduled',
+        ];
+        Http::fake([
+            'connector.test/*/community-template-updates/schedule' => Http::response(['jobId' => $job], 202),
+            'connector.test/*/community-template-operations/*' => Http::sequence()
+                ->push([...$receipt, 'scheduledAt' => 'not-an-iso-date'])
+                ->push([...$receipt, 'scheduledAt' => 'immediate'])
+                ->push([...$receipt, 'jobId' => 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb', 'scheduledAt' => '2030-01-01T12:00:00.000Z'])
+                ->push([...$receipt, 'scheduledAt' => '2030-01-01T12:00:00.000Z']),
+            'connector.test/*/community-template-updates/' . $job => Http::sequence()
+                ->push(['id' => $job, 'status' => 'scheduled'])
+                ->push(['id' => $job, 'status' => 'completed', 'scheduledAt' => 'tomorrow']),
+        ]);
+
+        $worker = app(CampaignModelWorkflow::class);
+        $worker->processOne($operation);
+        for ($check = 0; $check < 2; $check++) {
+            $worker->processOne($operation);
+            $this->assertDatabaseHas('campaign_model_transitions', [
+                'operation_id' => $operation, 'stage' => 'created', 'active_campaign_id' => $campaign,
+                'new_job_id' => $job, 'last_error' => 'MODEL_RECEIPT_INVALID_SCHEDULE',
+            ]);
+            $this->assertDatabaseMissing('campaign_community_model_updates', ['connector_job_id' => $job]);
+        }
+
+        $worker->processOne($operation);
+        $this->assertDatabaseHas('campaign_model_transitions', [
+            'operation_id' => $operation, 'stage' => 'completed', 'new_job_id' => $job, 'last_error' => null,
+        ]);
+        $this->assertDatabaseHas('campaign_community_model_updates', ['connector_job_id' => $job]);
+        $worker->processOne($operation);
+        $stored = DB::table('campaign_model_transitions')->where('operation_id', $operation)->value('receipt_json');
+        self::assertSame('2030-01-01T12:00:00.000Z', json_decode($stored, true)['scheduledAt']);
+        self::assertSame('scheduled', json_decode($stored, true)['status']);
+        self::assertCount(1, Http::recorded(static fn (Request $request): bool => $request->method() === 'POST'));
     }
 }

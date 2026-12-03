@@ -32,3 +32,5 @@
 @keyframes op-pulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.operation-progress-form.is-running .operation-progress-icon{animation:none}}
 @media (max-width:420px){.operation-progress-stats div{padding:9px 8px}.operation-progress-stats dt{font-size:9px}}
+
+.operation-progress-form [data-op-delivery][hidden] { display: none; }

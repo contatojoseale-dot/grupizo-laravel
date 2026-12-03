@@ -328,7 +328,12 @@ final class CampaignModelWorkflow
             $s = json_decode($row['snapshot_json'], true);
             $inspect = $this->inspectJob ?? static fn ($j) => app(WhatsAppConnector::class)->communityModelUpdateStatus($j['connection_id'], $j['job_id']);
             $receipt = $inspect(['connection_id' => $s['connection_id'],'job_id' => $row['new_job_id']]);
-            if (is_array($receipt) && ($receipt['id'] ?? null) === $row['new_job_id']) {
+            if (is_array($receipt) && ($receipt['id'] ?? null) === $row['new_job_id']
+                && (!array_key_exists('scheduledAt', $receipt) || CampaignModelTransition::validSchedule($receipt['scheduledAt']))) {
+                $stored = json_decode($row['receipt_json'] ?? '{}', true, 64, JSON_THROW_ON_ERROR);
+                if (!array_key_exists('scheduledAt', $receipt) && isset($stored['scheduledAt'])) {
+                    $receipt['scheduledAt'] = $stored['scheduledAt'];
+                }
                 if (($s['instance_id'] ?? null) !== null) {
                     $this->applyInstanceReceipt($row, $s, $receipt);
                 } else {

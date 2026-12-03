@@ -345,6 +345,7 @@
 <dialog class="confirm-dialog campaign-detail-dialog operation-progress-dialog" aria-labelledby="operation-progress-title" data-operation-progress data-url="{{ $progressUrl }}" data-refresh-url="{{ route('campaigns.show', ['campaign' => $campaignId]) }}"
   data-done-title="{{ __('campaigns.progress.done_title') }}" data-issues-title="{{ __('campaigns.progress.done_issues_title') }}"
   data-done-text="{{ __('campaigns.progress.done_text') }}" data-issues-text="{{ __('campaigns.progress.issues_text') }}"
+  data-rejected-title="{{ __('campaigns.progress.model_rejected_title') }}" data-rejected-text="{{ __('campaigns.detail.feedback.model_transition_rejected') }}"
   data-count-template="{{ __('campaigns.progress.count_template') }}" data-percent-template="{{ __('campaigns.progress.percent_template') }}"
   data-unavailable="{{ __('campaigns.progress.unavailable') }}">
   <form method="dialog" class="operation-progress-form is-running" data-op-state>
@@ -356,14 +357,14 @@
         'poll' => __('campaigns.progress.title_poll'), 'model' => __('campaigns.progress.title_model'), 'configuration' => __('campaigns.progress.title_configuration'), default => __('campaigns.progress.title_broadcast')
     } }}</h2>
     <p data-op-text>{{ __('campaigns.progress.running_hint') }}</p>
-    <section class="operation-progress-panel">
+    <section class="operation-progress-panel" data-op-delivery>
       <div class="operation-progress-head">
         <span class="operation-progress-icon" aria-hidden="true"><svg class="op-icon-running" viewBox="0 0 24 24">{!! $progressIcons[$progressKind] !!}</svg><x-lucide-check class="op-icon-done" /><x-lucide-circle-alert class="op-icon-issues" /></span>
         <div><strong data-op-count>{{ str_replace(['{done}', '{total}'], ['0', '…'], __('campaigns.progress.count_template')) }}</strong><small data-op-percent>{{ __('campaigns.progress.waiting') }}</small></div>
       </div>
       <x-feedback.progress class="operation-progress-bar" :label="__('campaigns.progress.waiting')" data-op-bar-wrap />
     </section>
-    <dl class="operation-progress-stats">
+    <dl class="operation-progress-stats" data-op-delivery>
       <div class="is-success"><dt>{{ __('campaigns.progress.succeeded') }}</dt><dd data-op-succeeded>0</dd></div>
       <div class="is-failed"><dt>{{ __('campaigns.progress.failed') }}</dt><dd data-op-failed>0</dd></div>
       <div class="is-unconfirmed"><dt>{{ __('campaigns.progress.unconfirmed') }}</dt><dd data-op-unconfirmed>0</dd></div>

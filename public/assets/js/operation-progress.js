@@ -64,6 +64,18 @@
   };
 
   const render = (data) => {
+    if (data.terminal && data.status === 'rejected_before_reservation') {
+      state.classList.remove('is-running');
+      state.classList.add('is-issues');
+      title.textContent = dialog.dataset.rejectedTitle;
+      text.textContent = dialog.dataset.rejectedText;
+      dialog.querySelectorAll('[data-op-delivery]').forEach((element) => { element.hidden = true; });
+      stop();
+      // The campaign fragment already has the durable rejection alert.
+      void refreshCampaign();
+      return;
+    }
+
     const total = Math.max(0, Number(data.total) || 0);
     const processed = Math.min(total, Math.max(0, Number(data.processed) || 0));
     // Sem total ainda, não há porcentagem real: a barra fica indeterminada em vez de parada em 0%.

@@ -90,7 +90,7 @@ final class OperationProgress
     /** @return Progress */
     private function model(string $operationId, int $campaignId, int $userId): array
     {
-        $query = LegacyDb::connection()->prepare('SELECT stage, new_job_id, snapshot_json, receipt_json FROM campaign_model_transitions '
+        $query = LegacyDb::connection()->prepare('SELECT stage, new_job_id, snapshot_json, receipt_json, last_error FROM campaign_model_transitions '
             . 'WHERE operation_id = :id AND campaign_id = :campaign AND user_id = :user');
         $query->execute(['id' => $operationId, 'campaign' => $campaignId, 'user' => $userId]);
         $row = $query->fetch(PDO::FETCH_ASSOC);
@@ -103,6 +103,10 @@ final class OperationProgress
         $stage = (string) $row['stage'];
 
         if ($stage === 'failed') {
+            if ($row['last_error'] === WhatsAppConnector::MODEL_REJECTED_BEFORE_RESERVATION) {
+                return $this->fromResults('model', $total, [], 'rejected_before_reservation', true);
+            }
+
             return $this->fromResults('model', $total, array_fill(0, $total, ['status' => 'failed']), 'failed', true);
         }
         if ($stage === 'completed' && $row['new_job_id'] === null) {
