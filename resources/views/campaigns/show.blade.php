@@ -162,7 +162,11 @@
     @if (is_string($successMessage) && $successMessage !== '')<x-alert type="success">{{ $successMessage }}</x-alert>@endif
     @if (is_string($pendingMessage) && $pendingMessage !== '')<x-alert type="pending">{{ $pendingMessage }}</x-alert>@endif
     @if (is_array($configurationProgress))<x-alert type="pending">{{ __('campaigns.detail.feedback.community_configuration_progress', ['completed' => count(array_filter($configurationProgress['communities'], static fn (array $row): bool => $row['status'] === 'completed')),'total' => count($configurationProgress['communities'])]) }}</x-alert>@endif
-    @if ($hasPendingModelTransition)<x-alert type="pending">{{ __('campaigns.detail.feedback.model_transition_pending') }}</x-alert>@endif
+    @if ($hasPendingModelTransition)
+        <x-alert type="pending">{{ __('campaigns.detail.feedback.model_transition_pending') }}</x-alert>
+    @elseif ($latestModelApplicationWasRejected)
+        <x-alert type="error" persistent>{{ __('campaigns.detail.feedback.model_transition_rejected') }}</x-alert>
+    @endif
     @if (is_string($errorMessage) && $errorMessage !== '')<x-alert type="error">{{ $errorMessage }}</x-alert>@endif
     @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 

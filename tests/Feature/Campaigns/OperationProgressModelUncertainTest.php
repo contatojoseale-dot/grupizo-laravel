@@ -88,6 +88,26 @@ final class OperationProgressModelUncertainTest extends TestCase
         self::assertNull($result['active_campaign_id']);
     }
 
+    public function test_pre_reservation_rejection_with_inconclusive_lookup_keeps_the_campaign_pending(): void
+    {
+        [$campaignId] = $this->uncertainModelTransition('queued');
+        DB::table('campaign_model_transitions')->where('operation_id', $this->operationId)
+            ->update(['active_campaign_id' => $campaignId]);
+        $protocol = new CampaignModelTransition(
+            DB::connection()->getPdo(),
+            static fn () => null,
+            static fn () => null,
+            static fn () => true,
+            static fn () => null,
+            static fn () => true,
+            static fn () => null,
+        );
+
+        $result = $protocol->processOne($this->operationId);
+        self::assertSame('create_uncertain', $result['stage']);
+        self::assertSame($campaignId, (int) $result['active_campaign_id']);
+    }
+
     public function test_connector_receipt_wins_over_a_pre_reservation_error(): void
     {
         [$campaignId] = $this->uncertainModelTransition('queued');

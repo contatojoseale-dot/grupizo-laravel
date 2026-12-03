@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
+use App\Domain\WhatsApp\WhatsAppConnector;
 use App\Support\LegacyDb;
 use Closure;
 use DomainException;
@@ -229,10 +230,12 @@ final class CampaignModelTransition
             return true;
         }
 
+        // For a live rejection the missing receipt is proof of absence, not the failure cause.
+        $reason = $stage === 'creating' ? WhatsAppConnector::MODEL_REJECTED_BEFORE_RESERVATION : 'MODEL_OPERATION_NOT_FOUND';
         $update = $this->pdo->prepare("UPDATE campaign_model_transitions SET stage='failed', active_campaign_id=NULL,"
-            . "last_error='MODEL_OPERATION_NOT_FOUND', updated_at=CURRENT_TIMESTAMP "
+            . "last_error=?, updated_at=CURRENT_TIMESTAMP "
             . "WHERE operation_id=? AND stage=? AND new_job_id IS NULL AND receipt_json IS NULL AND active_campaign_id=?");
-        $update->execute([$operationId, $stage, $row['active_campaign_id']]);
+        $update->execute([$reason, $operationId, $stage, $row['active_campaign_id']]);
 
         return $update->rowCount() === 1;
     }

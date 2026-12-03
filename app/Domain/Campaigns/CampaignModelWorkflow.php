@@ -307,6 +307,19 @@ final class CampaignModelWorkflow
         return $q->fetchColumn() !== false;
     }
 
+    public static function latestApplicationWasRejected(int $campaignId, int $userId): bool
+    {
+        $query = LegacyDb::connection()->prepare(
+            'SELECT stage, last_error FROM campaign_model_transitions WHERE campaign_id=? AND user_id=? '
+            . 'ORDER BY created_at DESC, operation_id DESC LIMIT 1'
+        );
+        $query->execute([$campaignId, $userId]);
+        $latest = $query->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($latest) && $latest['stage'] === 'failed'
+            && $latest['last_error'] === WhatsAppConnector::MODEL_REJECTED_BEFORE_RESERVATION;
+    }
+
     /** @return array<mixed> */
     public function processOne(string $operationId): array
     {

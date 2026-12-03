@@ -264,6 +264,7 @@ return [
     'detail' => [
         'feedback' => [
            'model_transition_pending' => 'A model change is processing or awaiting confirmation. The worker is tracking the result; do not submit it again.',
+           'model_transition_rejected' => 'The model was not applied. The request was rejected before it was scheduled. Check the model details before applying it again.',
                 'community_configuration_pending' => 'Configuration queued for processing. The worker will confirm each community and welcome-rule synchronization.',
                 'community_configuration_progress' => 'Configuration not yet complete: :completed of :total communities confirmed. Wait for application and welcome-rule reconciliation before changing these settings.',
             'draft_saved' => [

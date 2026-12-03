@@ -264,6 +264,7 @@ return [
     'detail' => [
         'feedback' => [
            'model_transition_pending' => 'Há uma alteração do modelo em processamento ou aguardando confirmação. O worker acompanha o resultado; não é necessário repetir a solicitação.',
+           'model_transition_rejected' => 'O modelo não foi aplicado. A solicitação foi recusada antes do agendamento. Revise os dados do modelo antes de aplicar novamente.',
                 'community_configuration_pending' => 'Configuração registrada para processamento. A aplicação em cada comunidade e a sincronização de boas-vindas serão confirmadas pelo worker.',
                 'community_configuration_progress' => 'Configuração ainda não concluída: :completed de :total comunidades confirmadas. Aguarde a aplicação e a reconciliação das regras de boas-vindas antes de alterar esta configuração.',
             'draft_saved' => [
