@@ -93,7 +93,8 @@ try {
   const stateSource = await readFile(stateFile, 'utf8');
   const anchor = 'const sessions = new Map();';
   assert.equal(stateSource.split(anchor).length, 2);
-  const record = `(kind, data) => appendFile(${JSON.stringify(callsFile)}, JSON.stringify({ kind, ...data }) + '\\n')`;
+  // state.mjs does not import appendFile, so the recorder loads it itself; otherwise each call would throw.
+  const record = `async (kind, data) => (await import('node:fs/promises')).appendFile(${JSON.stringify(callsFile)}, JSON.stringify({ kind, ...data }) + '\\n')`;
   await writeFile(stateFile, stateSource.replace(anchor, `${anchor}\nconst recordTransport = ${record};\nsessions.set(${JSON.stringify(connectionId)}, {
     status: 'connected', socket: {
       communityUpdateSubject: async (id, name) => recordTransport('subject', { id, name }),
