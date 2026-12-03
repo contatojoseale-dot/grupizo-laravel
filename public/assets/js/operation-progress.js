@@ -17,6 +17,52 @@
 
   const stop = () => { stopped = true; window.clearTimeout(timer); };
 
+  const showOutcome = (selector) => {
+    const template = document.querySelector(selector);
+    if (template instanceof HTMLTemplateElement) {
+      document.querySelector('[data-op-outcome]')?.replaceChildren(template.content.cloneNode(true));
+    }
+  };
+
+  const refreshCampaign = async (attempt = 1) => {
+    try {
+      const response = await window.GrupizoFeedback.request(dialog.dataset.refreshUrl, {
+        cache: 'no-store', headers: { Accept: 'text/html' },
+      });
+      const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (!fresh.querySelector('[data-campaign-refresh="operation-alerts"]')) throw Error('Campaign unavailable');
+
+      // Keep the dialog, forms, live metrics and listeners in place. Only update server-rendered content.
+      for (const element of document.querySelectorAll('[data-campaign-refresh]')) {
+        const replacement = fresh.querySelector(`[data-campaign-refresh="${CSS.escape(element.dataset.campaignRefresh)}"]`);
+        if (!replacement) continue;
+        if (element.className !== replacement.className) element.className = replacement.className;
+        if (element.innerHTML !== replacement.innerHTML) element.replaceChildren(...replacement.childNodes);
+      }
+      for (const element of document.querySelectorAll('[data-campaign-refresh-attributes]')) {
+        const replacement = fresh.querySelector(`[data-campaign-refresh-attributes="${CSS.escape(element.dataset.campaignRefreshAttributes)}"]`);
+        if (!replacement) continue;
+        for (const attribute of ['data-instance-name', 'data-instance-description', 'aria-label']) {
+          if (replacement.hasAttribute(attribute)) element.setAttribute(attribute, replacement.getAttribute(attribute));
+        }
+      }
+      // Update the values used by form.reset() without replacing the inputs or their current edits.
+      for (const name of ['community_name', 'community_description']) {
+        const selector = `[data-community-model-form] [name="${name}"]`;
+        const input = document.querySelector(selector);
+        const replacement = fresh.querySelector(selector);
+        if (input && replacement) input.defaultValue = replacement.defaultValue;
+      }
+    } catch (error) {
+      if (attempt < 5) {
+        window.setTimeout(() => { void refreshCampaign(attempt + 1); }, 1500 * attempt);
+      } else {
+        const template = document.querySelector('[data-op-refresh-error]');
+        document.querySelector('[data-op-outcome]')?.append(template?.content.cloneNode(true) ?? '');
+      }
+    }
+  };
+
   const render = (data) => {
     const total = Math.max(0, Number(data.total) || 0);
     const processed = Math.min(total, Math.max(0, Number(data.processed) || 0));
@@ -27,13 +73,16 @@
     window.GrupizoFeedback.progress(barWrap, ratio);
     for (const key of Object.keys(stats)) stats[key].textContent = String(Number(data[key]) || 0);
     if (data.terminal) {
-      const issues = (Number(data.failed) || 0) + (Number(data.unconfirmed) || 0) > 0;
+      const issues = (Number(data.failed) || 0) + (Number(data.unconfirmed) || 0) > 0
+        || ['failed', 'cancelled', 'unconfirmed', 'create_uncertain', 'rejected'].includes(data.status);
       state.classList.remove('is-running');
       state.classList.add(issues ? 'is-issues' : 'is-done');
       barWrap.classList.add(issues ? 'is-warning' : 'is-success');
       title.textContent = issues ? dialog.dataset.issuesTitle : dialog.dataset.doneTitle;
       text.textContent = issues ? dialog.dataset.issuesText : dialog.dataset.doneText;
       stop();
+      showOutcome(issues ? '[data-op-issues-alert]' : '[data-op-done-alert]');
+      void refreshCampaign();
     }
   };
 
@@ -47,14 +96,13 @@
       // Operação que não existe mais: para de consultar. Outras falhas contam até o limite e tentam de novo.
       if (error instanceof window.GrupizoFeedback.RequestError && error.status === 404) { stop(); return; }
       failures += 1;
-      if (failures >= 5) { text.textContent = dialog.dataset.unavailable; stop(); return; }
+      if (failures >= 5) { text.textContent = dialog.dataset.unavailable; showOutcome('[data-op-refresh-error]'); stop(); return; }
     }
     if (!stopped) timer = window.setTimeout(poll, document.hidden ? 4000 : 1500);
   };
 
-  dialog.querySelectorAll('[data-op-close]').forEach((button) => button.addEventListener('click', () => { stop(); dialog.close(); }));
-  dialog.addEventListener('cancel', stop);
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) { stop(); dialog.close(); } });
+  dialog.querySelectorAll('[data-op-close]').forEach((button) => button.addEventListener('click', () => { dialog.close(); }));
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   dialog.showModal();
   poll();
 })();

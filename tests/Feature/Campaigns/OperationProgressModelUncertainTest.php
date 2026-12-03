@@ -41,6 +41,26 @@ final class OperationProgressModelUncertainTest extends TestCase
         self::assertFalse($progress['terminal'], 'a transition that is still running must keep polling');
     }
 
+    public function test_model_progress_waits_for_local_synchronization_after_remote_completion(): void
+    {
+        [$campaignId, $userId] = $this->uncertainModelTransition('completed');
+        $jobId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+        $transition = DB::table('campaign_model_transitions')->where('operation_id', $this->operationId);
+        $transition->update(['new_job_id' => $jobId, 'receipt_json' => '{"status":"scheduled"}']);
+
+        config(['grupizo.whatsapp.connector_url' => 'http://connector.test', 'grupizo.whatsapp.api_token' => 'fixture']);
+        $receipt = ['id' => $jobId, 'status' => 'completed', 'results' => [['status' => 'confirmed']]];
+        Http::fake(['connector.test/*' => Http::response($receipt)]);
+        $progress = app(OperationProgress::class);
+
+        self::assertFalse($progress->for('model', $this->operationId, $campaignId, $userId)['terminal']);
+        $transition->update(['receipt_json' => json_encode($receipt, JSON_THROW_ON_ERROR)]);
+        $result = $progress->for('model', $this->operationId, $campaignId, $userId);
+        self::assertTrue($result['terminal']);
+        self::assertSame(1, $result['succeeded']);
+        Http::assertSentCount(1);
+    }
+
     public function test_reconciliation_requires_explicit_connector_absence_and_preserves_dry_run(): void
     {
         [$campaignId] = $this->uncertainModelTransition('create_uncertain');
