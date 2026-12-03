@@ -223,6 +223,13 @@ final class AccountsScreenTest extends TestCase
             ->assertOk()
             ->assertSee('data-status-url="' . e(route('numbers.connection-status', ['connection' => self::BETA])) . '"', false)
             ->assertSee('<strong>Cliente Beta</strong>', false);
+
+        $qrResponse = $this->actingAs($workspace['owner'])
+            ->withSession(['success' => __('accounts.success.scan_qr')])
+            ->get(route('accounts.index', ['connection' => self::BETA]))
+            ->assertOk()
+            ->assertSee('class="alert alert-info"', false);
+        self::assertStringNotContainsString('data-notification', (string) $qrResponse->getContent());
     }
 
     public function testConnectRefusesConnectedMissingOrUnstartableNumbers(): void

@@ -23,6 +23,7 @@
     $split = static fn (string $text, string $token): array => array_pad(explode($token, $text, 2), 2, '');
     $clientCount = count($clients);
     $successMessage = session('success');
+    $isQrInstruction = in_array($successMessage, [__('accounts.success.scan_qr'), __('accounts.success.qr_requested')], true);
     [$deleteBefore, $deleteAfter] = $split(__('accounts.center.delete_description', ['client' => ':client']), ':client');
     [$numberBefore, $numberAfter] = $split(__('accounts.center.number_description', ['client' => ':client']), ':client');
 @endphp
@@ -44,7 +45,7 @@
         </div>
     </header>
 
-    @if (is_string($successMessage) && $successMessage !== '')<x-alert type="success">{{ $successMessage }}</x-alert>@endif
+    @if (is_string($successMessage) && $successMessage !== '')<x-alert :type="$isQrInstruction ? 'info' : 'success'" :persistent="$isQrInstruction">{{ $successMessage }}</x-alert>@endif
     @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     @if ($selectedConnection !== null)
