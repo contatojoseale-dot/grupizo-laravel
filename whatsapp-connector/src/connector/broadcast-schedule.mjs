@@ -1,5 +1,6 @@
 // Scheduled broadcasts: persistence, dispatch, rescheduling, edits and cancellation (moved verbatim from server.mjs).
 import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { platform } from 'node:os';
 import { mkdir, open, readFile, rename } from 'node:fs/promises';
 import { pendingBroadcastTargetIds, recoverInterruptedTargetResults, settleAmbiguousTargetResults } from '../services/whatsapp/broadcast-delivery-policy.mjs';
 import { broadcastOperationIdentity, previousBroadcastOperation } from '../services/whatsapp/broadcast-operation-identity.mjs';
@@ -33,8 +34,10 @@ const persistScheduledBroadcasts = () => {
       await handle.close();
     }
     await rename(temporaryPath, scheduledBroadcastsPath);
-    const directory = await open(broadcastStorageDirectory, 'r');
-    try { await directory.sync(); } finally { await directory.close(); }
+    if (platform() !== 'win32') {
+      const directory = await open(broadcastStorageDirectory, 'r');
+      try { await directory.sync(); } finally { await directory.close(); }
+    }
   });
   return scheduledBroadcastPersistPromise;
 };

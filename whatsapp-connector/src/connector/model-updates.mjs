@@ -1,5 +1,6 @@
 // Scheduled community model updates (moved verbatim from server.mjs).
 import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { platform } from 'node:os';
 import { mkdir, open, readFile, rename } from 'node:fs/promises';
 import { previousBroadcastOperation } from '../services/whatsapp/broadcast-operation-identity.mjs';
 import { modelOperationIdentity } from '../services/whatsapp/model-operation-identity.mjs';
@@ -55,8 +56,10 @@ const persistScheduledModelUpdates = () => {
     const handle = await open(temporaryPath, 'w', 0o600);
     try { await handle.writeFile(payload, 'utf8'); await handle.sync(); } finally { await handle.close(); }
     await rename(temporaryPath, scheduledModelUpdatesPath);
-    const directory = await open(broadcastStorageDirectory, 'r');
-    try { await directory.sync(); } finally { await directory.close(); }
+    if (platform() !== 'win32') {
+      const directory = await open(broadcastStorageDirectory, 'r');
+      try { await directory.sync(); } finally { await directory.close(); }
+    }
   });
   return scheduledModelUpdatePersistPromise;
 };
