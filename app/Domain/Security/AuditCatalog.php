@@ -99,6 +99,7 @@ final class AuditCatalog
             'logout' => 'Saída da conta',
             'password_reset_requested' => 'Recuperação de senha solicitada',
             'password_reset_completed' => 'Senha recuperada',
+            'team_member_password_reset_requested' => 'Redefinição de senha de convidado solicitada',
             'password_changed' => 'Senha alterada',
             'email_verified' => 'E-mail confirmado',
             'email_verification_requested' => 'Confirmação de e-mail solicitada',

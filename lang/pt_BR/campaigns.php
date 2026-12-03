@@ -962,6 +962,7 @@ return [
             'revisar_e_aplicar' => 'Revisar e aplicar',
             'etapa_2_de_2_regras_da_comunidade' => 'Etapa 2 de 2 · Regras da Comunidade',
             'defina_a_operacao_antes_de_criar' => 'Defina a operação antes de criar',
+            'aprovacao_de_entrada_no_grupo' => 'Para permitir entrada direta, configure a aprovação de entrada em cada grupo no WhatsApp.',
             'essas_regras_serao_aplicadas_a_primeira_comunidade_e_preserv' => 'Essas regras serão aplicadas à primeira Comunidade e preservadas nas próximas.',
             'limite_de_membros_por_comunidade' => 'Limite de membros por Comunidade',
             'ao_atingir_esse_numero_o_link_inteligente_direciona_para_a_p' => 'Ao atingir esse número, o link inteligente direciona para a próxima Comunidade.',

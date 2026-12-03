@@ -160,11 +160,11 @@ A maior área.
 - **Ferramentas e aprovações:** todas as ferramentas, as aprovações e o worker de escrita do MCP.
 - **Pronto quando:** o conector do Claude se conecta, lista campanhas e faz um disparo aprovado.
 
-### 10. Relatórios, e-mail e domínios (0,5 a 1 semana)
+### 10. Relatórios e domínios (0,5 a 1 semana)
 
 - **Relatórios:** relatórios e PDF.
-- **E-mail:** envio e modelos, com o filtro de HTML.
 - **Domínios:** domínios personalizados (worker de domínio, Caddy).
+- **Observação:** o envio de e-mails (SMTP/modelos de e-mail) foi retirado do escopo do produto; convites e recuperação funcionam por links e códigos de verificação em duas etapas.
 
 ### 11. Troca na VPS (alguns dias)
 
@@ -204,7 +204,27 @@ A maior área.
 | Isolamento entre clientes e empresas | `effective_client_access` | Testes de acesso negado entre clientes |
 | IP do servidor oculto com workers | `EgressHttp`, túnel | Teste de chamadas externas passando pelo worker |
 | WhatsApp reconecta após quedas do túnel | `worker-tunnel.mjs` | Teste de ciclo de conexão |
-| Filtro de HTML dos e-mails | `EmailHtmlSanitizer` | Testes unitários existentes |
 | Dados pessoais criptografados | `PersonalData` | Testes unitários existentes |
 | Aprovações do MCP antes de escrever | `McpApprovals`, worker de escrita | Testes de aprovação e de corrida |
 | Mensagens nos três idiomas | `resources/locales` | Teste de chaves em `lang/` |
+
+#### Atualização de instalações que tinham envio de e-mail
+
+1. Use a imagem revisada e os arquivos Compose da mesma revisão. Antes da troca, faça backup do banco
+   e mantenha os volumes históricos de spool e DKIM. Revise overrides como `compose.tunnel.yaml` para
+   retirar referências a `email-worker`, `grupizo-outbound` ou `grupizo-dkim`.
+2. Em manutenção, interrompa as instâncias antigas do app, do scheduler e dos workers, incluindo os
+   workers externos em execução. Pare o Postfix, o assinador e o worker de e-mail usando o Compose
+   anterior com o perfil `outbound-mail`, se estavam configurados. Preserve volumes e filas.
+   Aguarde pelo menos 80 segundos após parar os produtores para que chamadas externas antigas na fila expirem.
+3. Execute as migrações com a nova imagem e recrie os serviços da aplicação. Use cache de configuração
+   e rotas da nova versão. Reative os workers externos com o script atualizado da instalação.
+   A instalação ignora a configuração SMTP antiga e o perfil removido. Configurações, modelos e
+   históricos de e-mail ficam no banco, com as filas de entrega inertes.
+4. Confira que os serviços de envio continuam parados. Valide login, criação e renovação de convite por
+   link, recuperação com os dois códigos, link do terminal e link de convidado. Confirme que os registros
+   antigos de e-mail mantêm seu estado e que os fluxos atuais não geram novos registros.
+5. Para reverter código, use uma imagem revisada que preserve o bloqueio de envio e mantenha os serviços de
+   e-mail parados. Preserve a migração aditiva e os dados. Uma imagem anterior à retirada também pode
+   voltar a solicitar notificações do Google Calendar e disponibilizar jobs SMTP legados a workers antigos.
+   Se só houver a imagem antiga, mantenha a instalação em manutenção até ter uma imagem com os bloqueios.

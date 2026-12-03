@@ -36,17 +36,19 @@
                 <div class="settings-alert is-error">{{ $settingsError }}</div>
             @endif
 
-            @if (is_string($inviteUrl) && $inviteUrl !== '')
-                <section class="settings-card settings-form">
-                    <div class="settings-grid">
-                        <label><span>{{ __('installation.invite_link') }}</span><input type="text" readonly data-invitation-link value="{{ $inviteUrl }}"></label>
-                        <div>
-                            <button type="button" class="settings-secondary" data-copy-invitation data-copied="{{ __('installation.copied') }}" data-copy-fallback="{{ __('installation.copy_fallback') }}">{{ __('installation.copy_link') }}</button>
-                            <p role="status" data-invitation-copy-status></p>
+            @foreach (['installation.invite_link' => $inviteUrl, 'password-recovery.reset_link' => $passwordResetUrl] as $linkLabel => $shareUrl)
+                @if (is_string($shareUrl) && $shareUrl !== '')
+                    <section class="settings-card settings-form">
+                        <div class="settings-grid">
+                            <label><span>{{ __($linkLabel) }}</span><input type="text" readonly data-invitation-link value="{{ $shareUrl }}"></label>
+                            <div>
+                                <button type="button" class="settings-secondary" data-copy-invitation data-copied="{{ __('installation.copied') }}" data-copy-fallback="{{ __('installation.copy_fallback') }}">{{ __('installation.copy_link') }}</button>
+                                <p role="status" data-invitation-copy-status></p>
+                            </div>
                         </div>
-                    </div>
-                </section>
-            @endif
+                    </section>
+                @endif
+            @endforeach
 
             <section class="settings-card team-card">
                 <div class="settings-card-heading">
@@ -94,6 +96,14 @@
                             <div class="team-actions">
                                 @if (!$isOwner)
                                     <button type="button" data-team-edit data-member="{{ $memberPayload }}">{{ __('common.edit') }}</button>
+                                    @if ($member['status'] === 'active' && $member['user_id'] !== null)
+                                        <form method="post" action="{{ route('settings.team.update') }}">
+                                            @csrf
+                                            <input type="hidden" name="action" value="reset_password">
+                                            <input type="hidden" name="member_id" value="{{ $member['id'] }}">
+                                            <button data-busy-label="{{ __('common.feedback.actions.generating') }}" type="submit">{{ __('password-recovery.reset_guest') }}</button>
+                                        </form>
+                                    @endif
                                     @if ($member['status'] === 'pending' || ($member['status'] === 'disabled' && $member['user_id'] === null))
                                         <form method="post" action="{{ route('settings.team.update') }}">
                                             @csrf
@@ -160,7 +170,7 @@
     </dialog>
 
     @push('scripts')
-        @if (is_string($inviteUrl) && $inviteUrl !== '')
+        @if ($inviteUrl !== null || $passwordResetUrl !== null)
             <script src="{{ \App\Support\AssetVersion::scriptUrl('team-invitation-copy.js') }}" defer></script>
         @endif
         <script src="{{ \App\Support\AssetVersion::scriptUrl('settings-team.js') }}" defer></script>

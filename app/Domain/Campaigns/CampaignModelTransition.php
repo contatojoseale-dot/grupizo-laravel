@@ -206,7 +206,9 @@ final class CampaignModelTransition
             if ($stage === 'cancelling') {
                 ($this->cancel)($jobs[$index], $claimed);
             } else {
-                ($this->create)($claimed);
+                if (($this->create)($claimed) === true) {
+                    $this->reconcileMissingCreation($operationId, false, 'creating');
+                }
             }
         } catch (Throwable $error) {
             // Store only the class, not provider responses, private content or credentials.
@@ -214,6 +216,25 @@ final class CampaignModelTransition
         }
         // A transport response is not sufficient: inspect the persisted connector receipt.
         return $this->observe($operationId);
+    }
+
+    public function reconcileMissingCreation(string $operationId, bool $dryRun, string $stage = 'create_uncertain'): bool
+    {
+        $row = $this->row($operationId);
+        if ($row['stage'] !== $stage || $row['new_job_id'] !== null || $row['receipt_json'] !== null
+            || $row['active_campaign_id'] === null || ($this->inspectOperation)($row) !== false) {
+            return false;
+        }
+        if ($dryRun) {
+            return true;
+        }
+
+        $update = $this->pdo->prepare("UPDATE campaign_model_transitions SET stage='failed', active_campaign_id=NULL,"
+            . "last_error='MODEL_OPERATION_NOT_FOUND', updated_at=CURRENT_TIMESTAMP "
+            . "WHERE operation_id=? AND stage=? AND new_job_id IS NULL AND receipt_json IS NULL AND active_campaign_id=?");
+        $update->execute([$operationId, $stage, $row['active_campaign_id']]);
+
+        return $update->rowCount() === 1;
     }
 
     /**

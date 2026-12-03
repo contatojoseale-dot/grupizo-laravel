@@ -70,8 +70,6 @@ final class GoogleNodeExecutor
                 'start' => $start->format(DATE_RFC3339),
                 'end' => $end->format(DATE_RFC3339),
                 'timezone' => $timezoneName,
-                'attendees' => array_values(array_filter(array_map('trim', preg_split('/[,;\n]+/', (string) ($config['attendees'] ?? '')) ?: []), fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)),
-                'notification' => (string) ($config['notification'] ?? 'default'),
             ]);
             return ['output' => ['event_id' => (string) ($result['id'] ?? ''), 'html_link' => (string) ($result['htmlLink'] ?? ''), 'status' => (string) ($result['status'] ?? '')]];
         }

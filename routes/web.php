@@ -68,6 +68,9 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
     Route::get('/reset-password', [ResetPasswordController::class, 'show'])->name('password.reset');
     Route::post('/reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
+    Route::post('/reset-password/link', [ResetPasswordController::class, 'startLink'])->middleware('throttle:20,1')->name('password.reset.link');
+    Route::get('/reset-password/codes', [ResetPasswordController::class, 'showRecoveryCodes'])->name('password.recover');
+    Route::post('/reset-password/codes', [ResetPasswordController::class, 'store'])->middleware('throttle:password-recovery')->name('password.recover.store');
 });
 
 Route::get('/verify-email', [VerifyEmailController::class, 'verify'])->name('verification.verify');

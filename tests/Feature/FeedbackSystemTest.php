@@ -111,11 +111,14 @@ final class FeedbackSystemTest extends TestCase
     {
         $error = Blade::render('<x-alert>Muitas tentativas.</x-alert>');
         self::assertStringContainsString('class="alert alert-error" role="alert"', $error);
+        self::assertStringContainsString('data-notification', $error);
         self::assertStringContainsString('<div class="alert-message">Muitas tentativas.</div>', $error);
         self::assertMatchesRegularExpression('/<svg[^>]*class="alert-icon"/', $error);
 
         $pending = Blade::render('<x-alert type="pending">Sincronizando</x-alert>');
         self::assertStringContainsString('class="alert alert-pending" role="status"', $pending);
+        self::assertStringNotContainsString('data-notification', $pending);
+        self::assertStringNotContainsString('data-notification', Blade::render('<x-alert type="info" :persistent="true">Leia o QR code</x-alert>'));
     }
 
     public function testViewsUseIconsInsteadOfTextGlyphsInNotices(): void

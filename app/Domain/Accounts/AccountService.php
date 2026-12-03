@@ -310,7 +310,7 @@ final class AccountService
                 'status' => 'pending',
                 'invite_selector' => $selector,
                 'invite_token_hash' => hash('sha256', $token),
-                'invite_expires_at' => gmdate('Y-m-d H:i:s', time() + 86400),
+                'invite_expires_at' => gmdate('Y-m-d H:i:sP', time() + 86400),
                 'invited_by' => $invitedBy,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -347,6 +347,7 @@ final class AccountService
 
         DB::transaction(function () use ($memberId, $organizationId, $trimmedName, $allClients, $clientIds): void {
             $member = $this->findManagedMember($memberId, $organizationId);
+            $this->lockMemberAccount($member['user_id']);
             $this->assertClientIds($organizationId, $allClients ? [] : $clientIds);
 
             $now = gmdate('Y-m-d H:i:s');
@@ -374,6 +375,19 @@ final class AccountService
         });
     }
 
+    public function passwordResetGuestId(int $memberId, int $organizationId): int
+    {
+        $guestId = DB::table('organization_members')->where('id', $memberId)
+            ->where('organization_id', $organizationId)->where('role', 'member')->where('status', 'active')
+            ->whereNotNull('accepted_at')->value('user_id');
+
+        if ($guestId === null) {
+            throw new LogicException(__('password-recovery.guest_unavailable'));
+        }
+
+        return (int) $guestId;
+    }
+
     public function setMemberStatus(int $memberId, int $organizationId, string $status): void
     {
         if (!in_array($status, ['active', 'disabled'], true)) {
@@ -382,6 +396,8 @@ final class AccountService
 
         DB::transaction(function () use ($memberId, $organizationId, $status): void {
             $member = $this->findManagedMember($memberId, $organizationId);
+            $this->lockMemberAccount($member['user_id']);
+
             if ($status === 'active' && ($member['status'] === 'pending' || $member['user_id'] === null || $member['accepted_at'] === null)) {
                 throw new LogicException((string) __('accounts.errors.invite_not_accepted'));
             }
@@ -394,8 +410,12 @@ final class AccountService
                     'updated_at' => gmdate('Y-m-d H:i:s'),
                 ]);
 
-            if ($status === 'disabled' && $member['user_id'] !== null) {
-                $this->incrementSessionVersion($member['user_id']);
+            if ($status === 'disabled') {
+                DB::table('password_resets')->where('organization_member_id', $memberId)->whereNull('used_at')
+                    ->update(['used_at' => gmdate('Y-m-d H:i:s')]);
+                if ($member['user_id'] !== null) {
+                    $this->incrementSessionVersion($member['user_id']);
+                }
             }
         });
     }
@@ -404,6 +424,8 @@ final class AccountService
     {
         DB::transaction(function () use ($memberId, $organizationId): void {
             $member = $this->findManagedMember($memberId, $organizationId);
+            $this->lockMemberAccount($member['user_id']);
+
 
             DB::table('organization_members')
                 ->where('id', $memberId)
@@ -417,21 +439,8 @@ final class AccountService
         });
     }
 
-    public function renewableInviteRecipient(int $memberId, int $organizationId): string
-    {
-        $member = $this->findManagedMember($memberId, $organizationId);
-        $canRenew = $member['status'] === 'pending'
-            || ($member['status'] === 'disabled' && $member['user_id'] === null && $member['accepted_at'] === null);
-
-        if (!$canRenew) {
-            throw new LogicException((string) __('settings.team.invite_not_renewable'));
-        }
-
-        return $member['email'];
-    }
-
     /**
-     * @return array{selector: string, token: string, email: string, name: string}
+     * @return array{selector: string, token: string}
      */
     public function renewInvite(int $memberId, int $organizationId): array
     {
@@ -461,7 +470,7 @@ final class AccountService
                 'status' => 'pending',
                 'invite_selector' => $selector,
                 'invite_token_hash' => hash('sha256', $token),
-                'invite_expires_at' => gmdate('Y-m-d H:i:s', time() + 86400),
+                'invite_expires_at' => gmdate('Y-m-d H:i:sP', time() + 86400),
                 'updated_at' => gmdate('Y-m-d H:i:s'),
             ]);
 
@@ -472,8 +481,6 @@ final class AccountService
         return [
             'selector' => $selector,
             'token' => $token,
-            'email' => $member['email'],
-            'name' => $member['invited_name'],
         ];
     }
 
@@ -921,6 +928,14 @@ final class AccountService
 
         if ($rows !== []) {
             DB::table('member_client_access')->insert($rows);
+        }
+    }
+
+    private function lockMemberAccount(?int $userId): void
+    {
+        // Password resets acquire the user lock before the membership lock.
+        if ($userId !== null) {
+            User::query()->lockForUpdate()->find($userId);
         }
     }
 

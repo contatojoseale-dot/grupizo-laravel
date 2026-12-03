@@ -6,13 +6,14 @@ namespace App\Http\Controllers\Settings;
 
 use App\Domain\Accounts\AccountContext;
 use App\Domain\Accounts\AccountService;
-use App\Domain\Accounts\TeamInvitationEmail;
+use App\Domain\Auth\PasswordResetLink;
 use App\Domain\Clients\ClientService;
 use App\Domain\Security\AuditLogger;
 use App\Domain\Security\PasswordPolicy;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Contracts\View\View;
+use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +28,7 @@ final class TeamSettingsController extends Controller
         Request $request,
         AccountService $accounts,
         ClientService $clients,
-    ): View {
+    ): Response {
         /** @var User $user */
         $user = $request->user();
         $userId = (int) $user->id;
@@ -44,14 +45,29 @@ final class TeamSettingsController extends Controller
             $inviteUrl = $inviteLink['url'];
         }
 
-        return view('settings.team', [
+        $passwordResetUrl = $request->session()->pull('team_password_reset_link');
+        $passwordResetUrl = is_array($passwordResetUrl)
+            && (int) ($passwordResetUrl['organization_id'] ?? 0) === $context->organizationId
+            && (int) ($passwordResetUrl['expires_at'] ?? 0) >= time()
+            && is_string($passwordResetUrl['url'] ?? null)
+            ? $passwordResetUrl['url']
+            : null;
+
+        $response = response()->view('settings.team', [
             'members' => $accounts->members($context->organizationId),
             'memberAccess' => $accounts->memberClientIdsByOrganization($context->organizationId),
             'clients' => $clients->allForUser($userId),
             'inviteUrl' => $inviteUrl,
+            'passwordResetUrl' => $passwordResetUrl,
             'settingsSuccess' => $request->session()->get('settings_success'),
             'settingsError' => $request->session()->get('settings_error'),
         ]);
+
+        if ($passwordResetUrl !== null) {
+            $response->header('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
     }
 
     public function update(
@@ -59,7 +75,7 @@ final class TeamSettingsController extends Controller
         AccountService $accounts,
         PasswordPolicy $passwords,
         AuditLogger $audit,
-        TeamInvitationEmail $invitationEmail,
+        PasswordResetLink $passwordResetLink,
     ): RedirectResponse {
         /** @var User $user */
         $user = $request->user();
@@ -88,17 +104,12 @@ final class TeamSettingsController extends Controller
                 }
 
                 $invite = $accounts->inviteMember($organizationId, $userId, $name, $email, $allClients, $clientIds);
-                $url = $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
-                $emailStatus = $invitationEmail->enqueue($user, $organizationId, $context->organizationName, $email, $name, $url);
+                $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
                 $audit->record('team_member_invited', $userId, [
                     'organization_id' => $organizationId,
                     'member_id' => $invite['member_id'],
                 ], $request);
-                if ($emailStatus === TeamInvitationEmail::STATUS_RATE_LIMITED) {
-                    $request->session()->flash('settings_error', __('settings.team.invite_email_rate_limited_copy_link'));
-                } else {
-                    $request->session()->flash('settings_success', __('installation.invite_generated'));
-                }
+                $request->session()->flash('settings_success', __('installation.invite_generated'));
             } elseif ($action === 'update' && is_int($memberId)) {
                 $name = trim((string) $request->input('name', ''));
                 $allClients = (string) $request->input('access_scope', '') === 'all';
@@ -118,22 +129,24 @@ final class TeamSettingsController extends Controller
                 ], $request);
                 $request->session()->flash('settings_success', __('settings.team.access_updated'));
             } elseif ($action === 'resend' && is_int($memberId)) {
-                $recipient = $accounts->renewableInviteRecipient($memberId, $organizationId);
-                $reservation = $invitationEmail->reserveBeforeRenewal($organizationId, $recipient);
-                if ($reservation === TeamInvitationEmail::STATUS_RATE_LIMITED) {
-                    $request->session()->flash('settings_error', __('settings.team.invite_email_rate_limited'));
-                } else {
-                    $invite = $accounts->renewInvite($memberId, $organizationId);
-                    $url = $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
-                    if ($reservation === TeamInvitationEmail::STATUS_ALLOWED) {
-                        $invitationEmail->enqueueReserved($user, $context->organizationName, $invite['email'], $invite['name'], $url);
-                    }
-                    $audit->record('team_invite_resent', $userId, [
-                        'organization_id' => $organizationId,
-                        'member_id' => $memberId,
-                    ], $request);
-                    $request->session()->flash('settings_success', __('installation.invite_generated'));
-                }
+                $invite = $accounts->renewInvite($memberId, $organizationId);
+                $this->storeInviteLink($request, $organizationId, $invite['selector'], $invite['token']);
+                $audit->record('team_invite_resent', $userId, [
+                    'organization_id' => $organizationId,
+                    'member_id' => $memberId,
+                ], $request);
+                $request->session()->flash('settings_success', __('installation.invite_generated'));
+            } elseif ($action === 'reset_password' && is_int($memberId)) {
+                $guestId = $accounts->passwordResetGuestId($memberId, $organizationId);
+                $request->session()->put('team_password_reset_link', [
+                    'organization_id' => $organizationId,
+                    'expires_at' => time() + 300,
+                    'url' => $passwordResetLink->issue($guestId, $memberId, $userId),
+                ]);
+                $audit->record('team_member_password_reset_requested', $userId, [
+                    'organization_id' => $organizationId,
+                    'member_id' => $memberId,
+                ], $request);
             } elseif ($action === 'revoke_invite' && is_int($memberId)) {
                 $accounts->revokeInvite($memberId, $organizationId);
                 $audit->record('team_invite_revoked', $userId, [
@@ -172,6 +185,8 @@ final class TeamSettingsController extends Controller
                 'settings_error',
                 $isUnique ? __('settings.team.email_invited') : __('settings.common.action_failed')
             );
+        } catch (ValidationException) {
+            $request->session()->flash('settings_error', __('password-recovery.guest_unavailable'));
         } catch (LogicException $exception) {
             $request->session()->flash('settings_error', $exception->getMessage());
         } catch (Throwable $exception) {
@@ -204,7 +219,7 @@ final class TeamSettingsController extends Controller
         )));
     }
 
-    private function storeInviteLink(Request $request, int $organizationId, string $selector, #[\SensitiveParameter] string $token): string
+    private function storeInviteLink(Request $request, int $organizationId, string $selector, #[\SensitiveParameter] string $token): void
     {
         // URL fragment avoids placing the bearer token in HTTP access logs and Referer headers.
         $url = rtrim((string) config('app.url'), '/') . route('invite.accept', ['selector' => $selector], absolute: false) . '#token=' . rawurlencode($token);
@@ -213,7 +228,5 @@ final class TeamSettingsController extends Controller
             'expires_at' => time() + 300,
             'url' => $url,
         ]);
-
-        return $url;
     }
 }

@@ -14,8 +14,6 @@ x-app-base: &app-base
   stop_signal: SIGTERM
   env_file: .env
   environment: &app-environment
-    GRUPIZO_OUTBOUND_MAIL_ENABLED: "${GRUPIZO_OUTBOUND_MAIL_ENABLED:-false}"
-    GRUPIZO_MAIL_FROM: "${GRUPIZO_MAIL_FROM:-}"
     DB_CONNECTION: pgsql
     DB_HOST: postgres
     DB_PORT: 5432
@@ -110,7 +108,7 @@ services:
 
   migrate:
     <<: *app-base
-    command: ["sh", "-ec", "php artisan migrate --force && php artisan grupizo:provision-email-templates"]
+    command: ["sh", "-ec", "php artisan migrate --force"]
     restart: "no"
     depends_on:
       postgres:
@@ -121,8 +119,6 @@ services:
   app:
     networks:
       backend: {}
-      mail_submission:
-        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.2
     <<: *app-base
     stop_signal: SIGWINCH
     environment:
@@ -163,27 +159,6 @@ services:
     mem_limit: 384m
     cpus: 0.5
     pids_limit: 128
-
-  email-worker:
-    networks:
-      backend: {}
-      mail_submission:
-        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.3
-    <<: *app-base
-    command: ["php", "artisan", "grupizo:email-worker"]
-    init: true
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
-    stop_grace_period: 90s
-    mem_limit: 192m
-    cpus: 0.25
-    pids_limit: 64
 
   automation-worker:
     <<: *app-base
@@ -235,52 +210,6 @@ services:
     cpus: 0.2
     pids_limit: 64
 
-  grupizo-outbound:
-    build:
-      context: ./docker/postfix
-    image: grupizo-postfix:local
-    profiles: ["outbound-mail"]
-    restart: unless-stopped
-    depends_on:
-      grupizo-dkim:
-        condition: service_started
-    environment:
-      GRUPIZO_OUTBOUND_MAIL_ENABLED: "${GRUPIZO_OUTBOUND_MAIL_ENABLED:-false}"
-      GRUPIZO_MAIL_DOMAIN: "${GRUPIZO_MAIL_DOMAIN:-}"
-      GRUPIZO_MAIL_HOSTNAME: "${GRUPIZO_MAIL_HOSTNAME:-}"
-      GRUPIZO_MAIL_DKIM_SELECTOR: "${GRUPIZO_MAIL_DKIM_SELECTOR:-}"
-      GRUPIZO_MAIL_FROM: "${GRUPIZO_MAIL_FROM:-}"
-      GRUPIZO_MAIL_SUBNET_PREFIX: "${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}"
-    networks:
-      mail_submission:
-        ipv4_address: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.4
-      mail_egress: {}
-      mail_signing: {}
-    volumes:
-      - postfix_signed_spool:/var/spool/postfix
-    security_opt:
-      - no-new-privileges:true
-    mem_limit: 128m
-
-  grupizo-dkim:
-    build:
-      context: ./docker/opendkim
-    image: grupizo-opendkim:local
-    profiles: ["outbound-mail"]
-    restart: unless-stopped
-    environment:
-      GRUPIZO_OUTBOUND_MAIL_ENABLED: "${GRUPIZO_OUTBOUND_MAIL_ENABLED:-false}"
-      GRUPIZO_MAIL_DOMAIN: "${GRUPIZO_MAIL_DOMAIN:-}"
-      GRUPIZO_MAIL_DKIM_SELECTOR: "${GRUPIZO_MAIL_DKIM_SELECTOR:-}"
-      GRUPIZO_MAIL_SUBNET_PREFIX: "${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}"
-    networks:
-      mail_signing: {}
-    volumes:
-      - postfix_dkim:/var/lib/grupizo-dkim
-    security_opt:
-      - no-new-privileges:true
-    mem_limit: 64m
-
   whatsapp:
     build:
       context: .
@@ -297,7 +226,7 @@ services:
       WHATSAPP_CONNECTOR_HOST: 0.0.0.0
       WHATSAPP_CONNECTOR_PORT: 3333
       WHATSAPP_AUTH_DIR: ../storage/whatsapp-auth
-      WHATSAPP_APP_STORAGE_ROOT: /app/storage
+      WHATSAPP_APP_STORAGE_ROOT: /var/www/grupizo/storage
       WHATSAPP_CONNECTOR_CALLBACK_URL: http://app/api/whatsapp-broadcast-status.php
       WHATSAPP_CONNECTOR_DISPATCH_GUARD_URL: http://app/api/mcp-schedule-dispatch-guard.php
       WHATSAPP_CONNECTOR_MEMBER_EVENT_CALLBACK_URL: http://app/api/whatsapp-community-member-event.php
@@ -355,19 +284,7 @@ services:
 networks:
   backend:
     driver: bridge
-  mail_submission:
-    internal: true
-    ipam:
-      config:
-        - subnet: ${GRUPIZO_MAIL_SUBNET_PREFIX:-172.30.247}.0/29
-  mail_egress:
-    driver: bridge
-  mail_signing:
-    internal: true
-
 volumes:
-  postfix_signed_spool:
-  postfix_dkim:
   postgres_data:
   redis_data:
   grupizo_storage:

@@ -258,7 +258,7 @@ final class ReportRendererAndPdfServiceTest extends TestCase
 
         $pipes = [];
         $process = proc_open(
-            ['python3', '-m', 'py_compile', $scriptPath],
+            [(PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3'), '-m', 'py_compile', $scriptPath],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             base_path(),

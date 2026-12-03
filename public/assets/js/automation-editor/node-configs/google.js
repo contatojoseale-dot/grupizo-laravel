@@ -19,6 +19,6 @@ export const googleSchemas = {
     { type: 'datetime-local', key: 'start', label: GrupizoI18n.t('automations.editor.schema.inicio'), required: true, allowExpression: true },
     { type: 'datetime-local', key: 'end', label: GrupizoI18n.t('automations.editor.schema.fim'), required: true, allowExpression: true },
     select('timezone', GrupizoI18n.t('automations.editor.schema.fuso_horario'), timezoneChoices, { defaultValue: 'America/Sao_Paulo' }),
-    details(GrupizoI18n.t('automations.editor.schema.opcoes'), [textarea('description', GrupizoI18n.t('automations.editor.schema.descricao')), text('location', GrupizoI18n.t('automations.editor.schema.local')), textarea('attendees', GrupizoI18n.t('automations.editor.schema.participantes')), select('notification', GrupizoI18n.t('automations.editor.schema.notificacao'), [['default', GrupizoI18n.t('automations.editor.schema.padrao_do_calendario')], ['none', GrupizoI18n.t('automations.editor.schema.sem_notificacao')]], { defaultValue: 'default' })])
+    details(GrupizoI18n.t('automations.editor.schema.opcoes'), [textarea('description', GrupizoI18n.t('automations.editor.schema.descricao')), text('location', GrupizoI18n.t('automations.editor.schema.local'))])
   ]
 };

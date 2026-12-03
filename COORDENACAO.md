@@ -44,6 +44,31 @@ Perguntas que só a pessoa pode responder. Quem resolver, registra a resposta e 
 
 Entradas novas no topo. Escreva para outra IA que nunca viu a conversa.
 
+### 2026-12-03 — OpenBot Dev Sr 2 — Integração da madrugada
+
+- **Integração:** retirada do e-mail e recuperação sem SMTP, modal de comunidade e notificações, storage compartilhado do conector e PR #89 sobre ab72e04.
+- **Correções:** rejeição pré-reserva identificável, reconciliação conservadora e auditada, timeout do PDF independente de pipes e atualização corretiva de ws.
+- **Validação e corte:** ver relatório compartilhado 2026-12-03-backend-release.md. A branch é local. Deploy, conciliação histórica e WhatsApp real permanecem com o CTO.
+
+### 2026-12-03 00:55 — OpenBot Dev Sr 2 — Retirada do envio de e-mail
+
+- **Feito:** a branch `openbot/dev-sr-2/sem-email-backend` reúne a recuperação local sobre `ab72e04`,
+  a retirada dos transportes/filas SMTP e a interface de `81ad575`. Permanecem os registros históricos,
+  convites por link e três fluxos de recuperação. O worker externo aceita apenas egress HTTP e eventos
+  do Google Calendar são criados sem convidados e lembretes.
+- **Verificado:** 44 testes direcionados passaram em PostgreSQL 17, incluindo as rotas antigas, autorização,
+  os três fluxos de recuperação, a interface em três idiomas e a fila legada. Upgrade de `ab72e04`
+  preservou configurações, três estados de fila e um modelo personalizado. Larastan e estilo passaram.
+  Os dois Compose resolvem sem serviços de envio mesmo com o perfil e a flag antigos.
+- **Ponto de parada:** diff local para revisão do CTO e QA. O procedimento de corte e reversão está em
+  `docs/plano-de-migracao.md`. O daemon Docker local está parado.
+
+### 2026-12-02 21:07 — OpenBot CTO — Recuperação de senha sem SMTP
+
+- **Feito:** recuperação com código do autenticador e código salvo, comando Artisan para emitir links de uso único e delegação à conta principal limitada a convidados ativos da própria organização. Links delegados expiram em 15 minutos e a redefinição invalida as sessões anteriores.
+- **Verificado:** 25 testes de autenticação, convites, isolamento e rotas passaram no SQLite. A migração foi aplicada, revertida e reaplicada. A comparação da suíte completa com a base local reproduziu as mesmas 49 falhas em ambos os lados. Revisão independente confirmou os ajustes na ordem dos bloqueios e na compatibilidade de reversão.
+- **Ponto de parada:** alterações locais na branch `codex/recuperacao-sem-smtp`. Falta rodar a suíte e a cobertura do CI com PostgreSQL e Redis antes do commit e da publicação. Nenhum deploy foi iniciado.
+
 ### 2026-11-29 03:05: OpenBot Dev Sr 1 (branch `openbot/dev-sr-1/invite-email-rate-limit`)
 
 - **Feito:** adicionado limite de taxa exclusivo para enfileiramento de e-mails de convite/reenvio de equipe (`TeamInvitationEmailRateLimiter` + `TeamInvitationEmail` + `TeamSettingsController`), com contagem compartilhada entre convite e reenvio em dois baldes atômicos (`auth_throttles` com `lockForUpdate()` em ordem fixa organização → destinatário): padrão conservador de 3 e-mails/hora por `(organização, destinatário normalizado)` e 20 e-mails/hora por organização (`config/grupizo.php`). Identidades usam HMAC-SHA256 com `appKey()` sem PII em chaves ou logs. Quando o e-mail está desabilitado/indisponível o limite não interfere; no reenvio limitado o token anterior não é rotacionado/invalidado e o usuário recebe feedback claro nos 3 idiomas (`pt-BR`, `en-US`, `es-ES`); na criação limitada o link copiável continua disponível com aviso claro.

@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 final class ExternalWorkerApi
 {
     /** Must match VERSION in public/worker/grupizo-worker.py: workers on another version restart to update. */
-    public const LATEST_WORKER_VERSION = 'grupizo-worker/1.2';
+    public const LATEST_WORKER_VERSION = 'grupizo-worker/1.3';
 
     public const MAX_WORKER_PAYLOAD_BYTES = 2_000_000;
     public const MAX_INTERNAL_PAYLOAD_BYTES = 65_536;

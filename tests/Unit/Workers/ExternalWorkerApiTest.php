@@ -19,7 +19,7 @@ final class ExternalWorkerApiTest extends TestCase
         self::assertSame('application/json; charset=utf-8', $headers['Content-Type']);
         self::assertSame('no-store', $headers['Cache-Control']);
         self::assertSame('nosniff', $headers['X-Content-Type-Options']);
-        self::assertSame('grupizo-worker/1.2', $headers['X-Grupizo-Worker-Latest']);
+        self::assertSame('grupizo-worker/1.3', $headers['X-Grupizo-Worker-Latest']);
     }
 
     public function testDecodeWorkerPayloadHandlesEmptyValidInvalidAndOversizedBodies(): void
@@ -31,7 +31,7 @@ final class ExternalWorkerApiTest extends TestCase
         );
 
         self::assertSame([], $api->decodeWorkerPayload(''));
-        self::assertSame(['version' => 'grupizo-worker/1.2'], $api->decodeWorkerPayload('{"version":"grupizo-worker/1.2"}'));
+        self::assertSame(['version' => 'grupizo-worker/1.3'], $api->decodeWorkerPayload('{"version":"grupizo-worker/1.3"}'));
 
         try {
             $api->decodeWorkerPayload('"scalar"');
@@ -58,7 +58,7 @@ final class ExternalWorkerApiTest extends TestCase
             apiToken: 'connector-shared-secret',
         );
 
-        $raw = '{"token":"abc","version":"grupizo-worker/1.2"}';
+        $raw = '{"token":"abc","version":"grupizo-worker/1.3"}';
         $signature = strtoupper(hash_hmac('sha256', $raw, 'connector-shared-secret'));
 
         $decoded = $api->verifyAndDecodeInternalPayload($raw, $signature);

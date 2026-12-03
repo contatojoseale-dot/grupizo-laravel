@@ -58,11 +58,11 @@ jobs:
       - name: MCP OAuth Docker startup and permission regression
         run: bash tests/check-mcp-oauth-bootstrap.sh
 
-      - name: Install ffmpeg and the DKIM test verifier
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-dkim > /dev/null
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
 
-      - name: Postfix isolation, DKIM, TLS and durable queue
-        run: bash tests/check-postfix-outbound.sh
+      - name: Compose excludes retired mail services
+        run: bash tests/check-no-outbound-mail-compose.sh
 
       - name: Caddy and Apache trusted proxy regression
         run: bash tests/check-apache-trusted-proxy.sh

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Email;
 
 use App\Domain\I18n\LocaleResolver;
-use App\Domain\Installation\InstallationEmailSettingsService;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 final class EmailTemplateRenderer
@@ -16,7 +16,6 @@ final class EmailTemplateRenderer
     public function __construct(
         private readonly EmailTemplateReader $templates,
         private readonly EmailTemplateContent $content,
-        private readonly InstallationEmailSettingsService $settings,
         private readonly Factory $views,
     ) {
     }
@@ -44,8 +43,8 @@ final class EmailTemplateRenderer
     {
         $baseUrl = rtrim((string) config('app.url'), '/');
         $baseUrl = self::publicLink($baseUrl) ? $baseUrl : '';
-        $settings = $this->settings->current();
-        $support = $this->supportAddress($settings['reply_to'] ?? null, $settings['from_email'] ?? null, config('mail.from.address'));
+        $settings = DB::table('email_settings')->where('id', 1)->first(['reply_to', 'from_email']);
+        $support = $this->supportAddress($settings->reply_to ?? null, $settings->from_email ?? null, config('mail.from.address'));
         $year = gmdate('Y');
         $variables += ['app_url' => $baseUrl, 'email_suporte' => $support, 'ano' => $year];
         $subject = $this->content->renderSubject((string) $template['subject'], $variables);

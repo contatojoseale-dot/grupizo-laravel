@@ -215,3 +215,11 @@
   .two-factor-help-chevron,
   .otp-mode-toggle { transition: none; }
 }
+
+/* Password recovery without outbound email */
+.recovery-options { gap: 16px; }
+.recovery-guidance { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(2, 6, 23, .32); color: var(--muted); font-size: 13px; line-height: 1.55; }
+.recovery-guidance p { margin: 0; }
+.recovery-guidance strong { color: var(--soft); font-weight: 600; }
+.recovery-guidance-secondary { padding-top: 10px; border-top: 1px solid var(--line); }
+.recovery-manual-token { margin-bottom: 18px; }

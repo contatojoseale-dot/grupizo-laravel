@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Domain\Auth\LoginThrottle;
+use App\Domain\Auth\PasswordRecoveryWithCodes;
 use App\Domain\Auth\UserAccountTokens;
 use App\Domain\Security\AuditLogger;
 use App\Domain\Security\PasswordBreachCheck;
@@ -21,28 +22,37 @@ final class ResetPasswordController extends Controller
 {
     public function show(Request $request): View|RedirectResponse
     {
-        $selector = (string) $request->query('selector', '');
-        $token = (string) $request->query('token', '');
+        $selector = $request->string('selector')->toString();
+        $token = $request->string('token')->toString();
         $incomingValid = preg_match('/^[a-f0-9]{18}$/', $selector) === 1
             && preg_match('/^[a-f0-9]{64}$/', $token) === 1;
 
         if ($incomingValid) {
             // Scrub the bearer token from the URL before rendering the page so it never leaks via Referer.
-            $request->session()->put('reset_context', [
-                'selector' => $selector,
-                'token' => $token,
-                'expires' => time() + 600,
-            ]);
-
-            return redirect()->to(route('password.reset'), 303);
+            return $this->setLinkContext($request, $selector, $token);
         }
 
         $context = $this->resolveContext($request);
 
         return view('auth.reset-password', [
             'validFormat' => $context !== null,
+            'linkSelector' => preg_match('/^[a-f0-9]{18}$/', $selector) === 1 ? $selector : null,
             'errorsList' => [],
         ]);
+    }
+
+    public function startLink(Request $request): RedirectResponse
+    {
+        $selector = $request->string('selector')->toString();
+        $token = $request->string('token')->toString();
+        abort_unless(preg_match('/^[a-f0-9]{18}$/', $selector) === 1 && preg_match('/^[a-f0-9]{64}$/', $token) === 1, 400);
+
+        return $this->setLinkContext($request, $selector, $token);
+    }
+
+    public function showRecoveryCodes(): View
+    {
+        return view('auth.reset-password', ['validFormat' => true, 'withCodes' => true, 'errorsList' => []]);
     }
 
     public function store(
@@ -52,16 +62,19 @@ final class ResetPasswordController extends Controller
         UserAccountTokens $userTokens,
         LoginThrottle $throttle,
         AuditLogger $audit,
+        PasswordRecoveryWithCodes $recovery,
     ): View|RedirectResponse {
+        $withCodes = $request->routeIs('password.recover.store');
         $context = $this->resolveContext($request);
-        $password = (string) $request->input('password', '');
-        $confirmation = (string) $request->input('password_confirmation', '');
+        $email = $passwords->normalizeEmail($request->input('email', ''));
+        $password = $request->string('password')->toString();
+        $confirmation = $request->string('password_confirmation')->toString();
         $errors = [];
 
         try {
-            if ($context === null) {
+            if (!$withCodes && $context === null) {
                 $errors[] = __('auth.reset.invalid_link');
-            } elseif (($passwordError = $passwords->error($password, '')) !== null) {
+            } elseif (($passwordError = $passwords->error($password, $withCodes ? $email : '')) !== null) {
                 $errors[] = $passwordError;
             } elseif (!hash_equals($password, $confirmation)) {
                 $errors[] = __('auth.password.errors.mismatch');
@@ -70,9 +83,11 @@ final class ResetPasswordController extends Controller
             } elseif (($breachCount ?? 0) > 0) {
                 $errors[] = __('auth.password.errors.known_breach');
             } else {
-                $userId = $userTokens->resetPassword($context['selector'], $context['token'], $password);
+                $userId = $withCodes
+                    ? $recovery->reset($email, $request->string('authenticator_code')->toString(), $request->string('recovery_code')->toString(), $password)
+                    : ($context !== null ? $userTokens->resetPassword($context['selector'], $context['token'], $password) : null);
                 if ($userId === null) {
-                    $errors[] = __('auth.reset.invalid_link');
+                    $errors[] = $withCodes ? __('password-recovery.invalid_codes') : __('auth.reset.invalid_link');
                 } else {
                     $audit->record('password_reset_completed', $userId, [], $request);
                     $resetUser = User::query()->find($userId);
@@ -85,15 +100,27 @@ final class ResetPasswordController extends Controller
                     return redirect()->to(route('login'), 303);
                 }
             }
-        } catch (Throwable $exception) {
-            Log::error('Reset password flow failed.', ['error' => $exception->getMessage()]);
+        } catch (Throwable) {
+            Log::error('Reset password flow failed.');
             $errors[] = __('auth.reset.failed');
         }
 
         return view('auth.reset-password', [
-            'validFormat' => $context !== null,
+            'validFormat' => $withCodes || $context !== null,
+            'withCodes' => $withCodes,
             'errorsList' => $errors,
         ]);
+    }
+
+    private function setLinkContext(Request $request, string $selector, #[\SensitiveParameter] string $token): RedirectResponse
+    {
+        $request->session()->put('reset_context', [
+            'selector' => $selector,
+            'token' => $token,
+            'expires' => time() + 600,
+        ]);
+
+        return redirect()->to(route('password.reset'), 303);
     }
 
     /**

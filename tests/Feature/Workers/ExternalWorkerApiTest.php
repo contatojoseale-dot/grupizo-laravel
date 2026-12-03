@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Workers;
 
+use App\Domain\Workers\EgressGateway;
 use App\Domain\Workers\EgressPayloadCipher;
 use App\Domain\Workers\ExternalWorkerApi;
 use App\Domain\Workers\ExternalWorkerRepository;
@@ -11,6 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -107,6 +109,35 @@ final class ExternalWorkerApiTest extends TestCase
         self::assertNotSame('claimed', DB::table('egress_jobs')->where('id', $jobId)->value('status'));
     }
 
+    public function testOldWorkersCannotClaimOrCompleteLegacySmtpJobs(): void
+    {
+        $token = $this->pairedToken();
+        $workerId = DB::table('worker_nodes')->value('id');
+        $jobId = $this->queueJob(['host' => 'smtp.example.test'], 'smtp');
+        $testJobId = $this->queueJob(['host' => 'grupizo-outbound'], 'smtp_test');
+        $lease = str_repeat('a', 32);
+        DB::table('egress_jobs')->where('id', $jobId)->update([
+            'status' => 'claimed', 'worker_id' => $workerId, 'lease_token' => $lease,
+        ]);
+
+        $httpJobId = $this->queueJob(['url' => 'https://example.test/']);
+        $headers = $this->bearer($token);
+        $this->postJson('/api/worker/claim.php', ['version' => 'grupizo-worker/1.2'], $headers)
+            ->assertOk()->assertJsonPath('job.id', $httpJobId)->assertJsonPath('job.kind', 'http');
+        $this->postJson('/api/worker/claim.php', [], $headers)->assertNoContent();
+        $this->postJson('/api/worker/result.php', ['id' => $jobId, 'lease' => $lease, 'ok' => true], $headers)
+            ->assertStatus(409)->assertJson(['accepted' => false]);
+        $this->assertDatabaseHas('egress_jobs', ['id' => $jobId, 'status' => 'claimed', 'lease_token' => $lease]);
+        $this->assertDatabaseHas('egress_jobs', ['id' => $testJobId, 'status' => 'queued']);
+    }
+
+    public function testSmtpEgressCannotBeEnqueued(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unsupported egress job kind.');
+        app(EgressGateway::class)->run('smtp', ['host' => 'smtp.example.test'], 2);
+    }
+
     public function testClaimWithoutWorkAnswersNoContent(): void
     {
         $token = $this->pairedToken();
@@ -174,10 +205,10 @@ final class ExternalWorkerApiTest extends TestCase
     }
 
     /** @param array<string, mixed> $payload */
-    private function queueJob(array $payload): int
+    private function queueJob(array $payload, string $kind = 'http'): int
     {
         return (int) DB::table('egress_jobs')->insertGetId([
-            'kind' => 'http',
+            'kind' => $kind,
             'payload_ciphertext' => app(EgressPayloadCipher::class)->encrypt((string) json_encode($payload)),
             'status' => 'queued',
             'created_at' => now(),

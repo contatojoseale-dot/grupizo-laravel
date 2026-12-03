@@ -461,7 +461,7 @@ export const createRequestHandler = ({
     if (request.method === 'GET' && modelOperationMatch) {
       const job = [...scheduledModelUpdates.values()].find(item => item.connectionId === modelOperationMatch[1]
         && item.operationId === modelOperationMatch[2]);
-      if (!job) { sendJson(response, 404, { error: 'Model operation not found.' }); return; }
+      if (!job) { sendJson(response, 404, { error: 'Model operation not found.', code: 'MODEL_OPERATION_NOT_FOUND' }); return; }
       sendJson(response, 200, { ...modelUpdateCallbackPayload(job).job, jobId: job.id });
       return;
     }

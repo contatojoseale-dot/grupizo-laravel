@@ -8,10 +8,10 @@ services="$(docker compose -f "$repo_root/compose.vps.yaml" config --no-env-reso
 jq -e '
     .services
     | .app.stop_signal == "SIGWINCH"
-      and ([.migrate, .["queue-worker"], .["email-worker"], .scheduler] | all(.stop_signal == "SIGTERM"))
+      and ([.migrate, .["queue-worker"], .scheduler] | all(.stop_signal == "SIGTERM"))
       and (.["automation-worker"] == null or .["automation-worker"].stop_signal == "SIGTERM")
 ' <<< "$services" >/dev/null
-stop_signal="$(jq -er '.services["email-worker"].stop_signal' <<< "$services")"
+stop_signal="$(jq -er '.services["queue-worker"].stop_signal' <<< "$services")"
 
 container="$(docker create --init --network none --security-opt no-new-privileges \
     --stop-signal "$stop_signal" \

@@ -962,6 +962,7 @@ return [
             'revisar_e_aplicar' => 'Review and apply',
             'etapa_2_de_2_regras_da_comunidade' => 'Step 2 of 2 · Community rules',
             'defina_a_operacao_antes_de_criar' => 'Set the rules before creating',
+            'aprovacao_de_entrada_no_grupo' => 'To allow people to join directly, set up join approval for each group in WhatsApp.',
             'essas_regras_serao_aplicadas_a_primeira_comunidade_e_preserv' => 'These rules will be applied to the first Community and preserved for future ones.',
             'limite_de_membros_por_comunidade' => 'Member limit per Community',
             'ao_atingir_esse_numero_o_link_inteligente_direciona_para_a_p' => 'When this number is reached, the smart link directs people to the next Community.',

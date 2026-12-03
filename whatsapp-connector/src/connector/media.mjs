@@ -23,7 +23,10 @@ const translateSharedStoragePath = (value) => {
 };
 export const managedUploadPath = (directory, value, errorMessage) => {
   const target = translateSharedStoragePath(value);
-  if (!isPathInsideDirectory(directory, target)) {
+  const managedDirectory = resolve(connectorStorageDirectory, 'app', 'managed-media', relative(connectorStorageDirectory, directory));
+  const isManagedUpload = isPathInsideDirectory(connectorStorageDirectory, directory)
+    && isPathInsideDirectory(managedDirectory, target);
+  if (!isPathInsideDirectory(directory, target) && !isManagedUpload) {
     const error = new Error(errorMessage);
     error.statusCode = 422;
     throw error;

@@ -1,15 +1,15 @@
-<x-layouts.auth :page-title="__('auth.forgot.title')" :page-description="__('auth.forgot.description')" :auth-uses-captcha="true">
+<x-layouts.auth :page-title="__('auth.forgot.title')" :page-description="__('auth.forgot.description')">
     <div class="form-heading">
         <h2>{{ __('auth.forgot.heading') }}</h2>
         <p>{{ __('auth.forgot.intro') }}</p>
     </div>
     <x-auth-alerts :messages="$errorsList" />
-    <form method="post" action="{{ route('password.email') }}" class="auth-form" novalidate>
-        @csrf
-        <div class="honeypot" aria-hidden="true"><label>{{ __('auth.honeypot') }}<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-        <label class="field"><span>{{ __('auth.forgot.email') }}</span><input type="email" name="email" value="{{ $email }}" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="{{ __('auth.email_placeholder') }}" required maxlength="254"></label>
-        {!! $captchaHtml !!}
-        <button data-busy-label="{{ __('common.feedback.actions.sending') }}" class="button button-primary" type="submit">{{ __('auth.forgot.submit') }}</button>
-    </form>
+    <div class="auth-form recovery-options">
+        <a class="button button-primary" href="{{ route('password.recover') }}">{{ __('password-recovery.use_codes') }}</a>
+        <div class="recovery-guidance">
+            <p>{{ __('password-recovery.codes_summary') }}</p>
+            <p class="recovery-guidance-secondary"><strong>{{ __('password-recovery.admin_title') }}</strong> {{ __('password-recovery.contact_admin') }}</p>
+        </div>
+    </div>
     <p class="form-switch"><a href="{{ route('login') }}">{{ __('auth.forgot.back_login') }}</a></p>
 </x-layouts.auth>

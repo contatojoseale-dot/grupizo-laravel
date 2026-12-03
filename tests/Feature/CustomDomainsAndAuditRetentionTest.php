@@ -8,10 +8,7 @@ use App\Domain\Accounts\AccountService;
 use App\Domain\Clients\ClientService;
 use App\Domain\Domains\CustomDomainRepository;
 use App\Domain\Domains\CustomDomainService;
-use App\Domain\Installation\InstallationEmailSettingsService;
-use App\Domain\Installation\SmtpConnectionTesterInterface;
 use App\Domain\Security\AuditRetentionService;
-use App\Domain\Security\PersonalData;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -228,56 +225,5 @@ final class CustomDomainsAndAuditRetentionTest extends TestCase
         $events = $retention->recentEvents(10);
         self::assertCount(2, $events);
         self::assertSame(['login_succeeded', 'password_changed'], array_column($events, 'event_name'));
-    }
-
-    public function testInstallationEmailSettingsEnforceAdministratorIdempotencyAndEncryption(): void
-    {
-        $this->app->bind(SmtpConnectionTesterInterface::class, static fn (): SmtpConnectionTesterInterface => new class () implements SmtpConnectionTesterInterface {
-            public function testConnection(array $settings): array
-            {
-                return ['ok' => true, 'latency_ms' => 14, 'server' => $settings['smtp_host']];
-            }
-        });
-
-        $service = app(InstallationEmailSettingsService::class);
-        $personalData = app(PersonalData::class);
-
-        $nonAdmin = User::factory()->create();
-        $admin = User::factory()->create();
-        DB::table('installation_administrators')->insert([
-            'user_id' => $admin->id,
-            'created_at' => gmdate('Y-m-d H:i:s'),
-        ]);
-
-        $payload = [
-            'provider' => 'smtp',
-            'smtp_host' => 'smtp.grupizo.test',
-            'smtp_port' => 587,
-            'smtp_encryption' => 'tls',
-            'smtp_username' => 'mailer@grupizo.test',
-            'smtp_password' => 'Smtp#Secret99!',
-            'from_name' => 'Grupizo Avisos',
-            'from_email' => 'avisos@grupizo.test',
-            'enabled' => true,
-        ];
-        $opKey = bin2hex(random_bytes(16));
-
-        try {
-            $service->save($payload, $opKey, $nonAdmin->id);
-            self::fail('Expected non-administrator save to be denied.');
-        } catch (LogicException $e) {
-            self::assertSame('installation_administrator_required', $e->getMessage());
-        }
-
-        $saved = $service->save($payload, $opKey, $admin->id);
-        self::assertTrue($saved['enabled']);
-        self::assertTrue($saved['password_configured']);
-        self::assertSame('success', $saved['last_test_status']);
-        self::assertTrue($service->configured($saved));
-
-        $rawEncrypted = (string) DB::table('email_settings')->where('id', 1)->value('smtp_password_encrypted');
-        self::assertStringNotContainsString('Smtp#Secret99!', $rawEncrypted);
-        self::assertSame('Smtp#Secret99!', $personalData->decrypt($rawEncrypted));
-        self::assertSame(1, DB::table('email_setting_versions')->count());
     }
 }

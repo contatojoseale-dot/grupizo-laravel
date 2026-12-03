@@ -42,7 +42,7 @@
         </div>
     </header>
 
-    @if (is_string($successMessage) && $successMessage !== '')<x-alert :type="$isQrInstruction ? 'info' : 'success'">{{ $successMessage }}</x-alert>@endif
+    @if (is_string($successMessage) && $successMessage !== '')<x-alert :type="$isQrInstruction ? 'info' : 'success'" :persistent="$isQrInstruction">{{ $successMessage }}</x-alert>@endif
     @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     @if ($selectedConnection !== null)

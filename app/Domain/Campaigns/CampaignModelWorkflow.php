@@ -362,11 +362,21 @@ final class CampaignModelWorkflow
                 if ($s['image_path'] !== null && !hash_equals($s['image_hash'], (string)hash_file('sha256', $s['image_path']))) {
                     throw new DomainException('Imagem alterada após aprovação.');
                 }
-                return app(WhatsAppConnector::class)->scheduleCommunityModelUpdate($s['connection_id'], array_map(static fn ($r) => ['communityId' => $r['communityId'],'communityName' => $s['name'].' #'.$r['sequence']], $s['targets']), $s['description'], $s['image_path'], $s['scheduled_at'], $row['operation_id'], $s['image_hash']);
+                $connector = app(WhatsAppConnector::class);
+                $connector->scheduleCommunityModelUpdate($s['connection_id'], array_map(static fn ($r) => ['communityId' => $r['communityId'],'communityName' => $s['name'].' #'.$r['sequence']], $s['targets']), $s['description'], $s['image_path'], $s['scheduled_at'], $row['operation_id'], $s['image_hash']);
+
+                return ($connector->lastError()['status_code'] ?? null) === 422
+                    && ($connector->lastError()['code'] ?? null) === WhatsAppConnector::MODEL_REJECTED_BEFORE_RESERVATION;
             },
             $this->inspectOperation ?? static function ($row) {
                 $s = json_decode($row['snapshot_json'], true);
-                return app(WhatsAppConnector::class)->communityModelOperationStatus($s['connection_id'], $row['operation_id']);
+                $connector = app(WhatsAppConnector::class);
+                if (!is_string($s['connection_id'] ?? null) || $s['connection_id'] === '') {
+                    return null;
+                }
+                $receipt = $connector->communityModelOperationStatus($s['connection_id'], $row['operation_id']);
+
+                return $connector->modelOperationIsMissing() ? false : $receipt;
             },
             self::authorized(...),
             self::apply(...)

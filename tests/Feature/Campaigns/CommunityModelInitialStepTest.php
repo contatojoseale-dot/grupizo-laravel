@@ -31,6 +31,25 @@ final class CommunityModelInitialStepTest extends TestCase
         self::assertStringNotContainsString('&quot;', $html);
     }
 
+    public function testTheInitialModelOnlyOffersPermissionsSupportedByTheCommunity(): void
+    {
+        $html = $this->renderModel(hasCommunity: false);
+
+        self::assertStringNotContainsString('name="community_join_approval"', $html);
+        self::assertStringNotContainsString('name="community_member_add_mode"', $html);
+        self::assertStringNotContainsString('name="community_locked"', $html);
+        self::assertStringContainsString('name="community_group_creation_mode"', $html);
+        self::assertStringContainsString(__('campaigns.detail.interface.aprovacao_de_entrada_no_grupo'), $html);
+    }
+
+    public function testTheDraftOptionRendersAnSvgIcon(): void
+    {
+        self::assertMatchesRegularExpression(
+            '/value="draft"[^>]*>\s*<span aria-hidden="true">\s*<svg/',
+            $this->renderModel(hasCommunity: true),
+        );
+    }
+
     private function renderModel(bool $hasCommunity): string
     {
         return view('campaigns.partials.community-model', [

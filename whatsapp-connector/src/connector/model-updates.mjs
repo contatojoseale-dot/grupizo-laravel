@@ -237,7 +237,15 @@ const scheduleStoredModelUpdate = (job) => {
   scheduledModelUpdateTimers.set(job.id, timer);
 };
 export const scheduleCommunityModelUpdate = async (connectionId, payload) => {
-  const { targets, communityDescription, picturePath } = validateScheduledModelUpdate(payload);
+  const validated = (() => {
+    try {
+      return validateScheduledModelUpdate(payload);
+    } catch (error) {
+      if (error?.statusCode === 422) error.code = 'MODEL_REJECTED_BEFORE_RESERVATION';
+      throw error;
+    }
+  })();
+  const { targets, communityDescription, picturePath } = validated;
   const identity = modelOperationIdentity(connectionId, payload, { targets, communityDescription, picturePath });
   const replay = async (job) => {
     // Persist the existing reservation if the first response failed while

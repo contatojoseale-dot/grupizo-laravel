@@ -12,7 +12,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Routes outbound HTTP/SMTP calls through external workers when the installation has any.
+ * Routes outbound HTTP calls through external workers when the installation has any.
  *
  * Without paired workers nothing changes: callers perform the call directly. With workers,
  * a call never silently leaves through this server unless the owner explicitly allowed fallback.
@@ -76,13 +76,16 @@ final class EgressGateway
      */
     public function run(string $kind, array $payload, int $timeoutSeconds): array
     {
+        if ($kind !== 'http') {
+            throw new RuntimeException('Unsupported egress job kind.');
+        }
         $this->maybePurgeExpiredJobs();
 
         // Uses an independent connection on PostgreSQL so the queued job commits immediately and is visible
         // to external workers even when the caller is inside an open transaction (e.g., OAuth/MCP checks).
         $pdo = $this->independentPdo();
         $boundedTimeout = max(2, min(60, $timeoutSeconds));
-        $expires = gmdate('Y-m-d H:i:s', time() + $boundedTimeout + self::QUEUE_GRACE_SECONDS);
+        $expires = gmdate('Y-m-d H:i:sP', time() + $boundedTimeout + self::QUEUE_GRACE_SECONDS);
         $encryptedPayload = $this->cipher->encrypt(
             json_encode($payload + ['timeout' => $boundedTimeout], JSON_THROW_ON_ERROR),
         );
@@ -124,7 +127,7 @@ final class EgressGateway
         $expire = $pdo->prepare(
             "UPDATE egress_jobs SET status = 'expired', completed_at = :now WHERE id = :id AND status = 'queued'"
         );
-        $expire->execute(['now' => gmdate('Y-m-d H:i:s'), 'id' => $id]);
+        $expire->execute(['now' => gmdate('Y-m-d H:i:sP'), 'id' => $id]);
 
         throw new RuntimeException(
             $expire->rowCount() === 1
@@ -142,7 +145,7 @@ final class EgressGateway
     {
         $pdo = $this->db->connection()->getPdo();
         $driver = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $now = gmdate('Y-m-d H:i:s');
+        $now = gmdate('Y-m-d H:i:sP');
 
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) {
@@ -155,7 +158,7 @@ final class EgressGateway
             $suffix = $driver === 'pgsql' ? ' FOR UPDATE SKIP LOCKED' : '';
             $select = $pdo->prepare(
                 "SELECT id, kind, payload_ciphertext, expires_at FROM egress_jobs "
-                . "WHERE status = 'queued' AND expires_at > :now ORDER BY id ASC LIMIT 1" . $suffix
+                . "WHERE kind = 'http' AND status = 'queued' AND expires_at > :now ORDER BY id ASC LIMIT 1" . $suffix
             );
             $select->execute(['now' => $now]);
             /** @var array<string, mixed>|false $job */
@@ -186,7 +189,7 @@ final class EgressGateway
             )->execute([
                 'worker' => $workerId,
                 'lease' => $lease,
-                'until' => gmdate('Y-m-d H:i:s', time() + $timeout + 15),
+                'until' => gmdate('Y-m-d H:i:sP', time() + $timeout + 15),
                 'id' => $job['id'],
             ]);
 
@@ -229,13 +232,13 @@ final class EgressGateway
     ): bool {
         $statement = $this->db->connection()->getPdo()->prepare(
             'UPDATE egress_jobs SET status = :status, result_ciphertext = :result, error = :error, completed_at = :now '
-            . "WHERE id = :id AND worker_id = :worker AND lease_token = :lease AND status = 'claimed'"
+            . "WHERE id = :id AND worker_id = :worker AND lease_token = :lease AND kind = 'http' AND status = 'claimed'"
         );
         $statement->execute([
             'status' => $ok ? 'done' : 'failed',
             'result' => $ok ? $this->cipher->encrypt(json_encode($result ?? [], JSON_THROW_ON_ERROR)) : null,
             'error' => $ok ? null : mb_substr(trim(preg_replace('/[\p{C}]+/u', ' ', $error) ?? ''), 0, 400),
-            'now' => gmdate('Y-m-d H:i:s'),
+            'now' => gmdate('Y-m-d H:i:sP'),
             'id' => $jobId,
             'worker' => $workerId,
             'lease' => $lease,
@@ -250,7 +253,7 @@ final class EgressGateway
     public function queueStats(): array
     {
         $statement = $this->db->connection()->getPdo()->query(
-            "SELECT status, COUNT(*) AS total FROM egress_jobs WHERE status IN ('queued', 'claimed') GROUP BY status"
+            "SELECT status, COUNT(*) AS total FROM egress_jobs WHERE kind = 'http' AND status IN ('queued', 'claimed') GROUP BY status"
         );
         /** @var list<array<string, mixed>> $rows */
         $rows = $statement !== false ? $statement->fetchAll(PDO::FETCH_ASSOC) : [];
@@ -327,7 +330,7 @@ final class EgressGateway
     }
 
     /**
-     * Payloads hold credentials (SMTP passwords, OAuth headers): purge expired rows promptly.
+     * HTTP payloads may hold OAuth headers. Retired SMTP rows are kept for history.
      */
     private function maybePurgeExpiredJobs(): void
     {
@@ -337,8 +340,8 @@ final class EgressGateway
         }
 
         $this->independentPdo()
-            ->prepare('DELETE FROM egress_jobs WHERE expires_at < :cutoff')
-            ->execute(['cutoff' => gmdate('Y-m-d H:i:s', time() - 3600)]);
+            ->prepare("DELETE FROM egress_jobs WHERE kind = 'http' AND expires_at < :cutoff")
+            ->execute(['cutoff' => gmdate('Y-m-d H:i:sP', time() - 3600)]);
     }
 
     private function sleepMicroseconds(int $microseconds): void

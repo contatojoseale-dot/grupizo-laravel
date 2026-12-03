@@ -16,50 +16,20 @@ Antes de subir, gere a chave da aplicação com `echo "base64:$(openssl rand -ba
 
 A aplicação fica disponível em `http://localhost:8080`, com PostgreSQL 17, Redis 7, migrações aplicadas automaticamente e o conector WhatsApp. Para hospedagem própria, veja [compose.vps.yaml](compose.vps.yaml) e as recomendações de [SECURITY.md](SECURITY.md).
 
-Para provisionar os modelos de e-mail padrão após aplicar as migrations:
+## Acesso, convites e recuperação de senha sem e-mail
+
+O Grupizo não envia e-mails. O endereço de e-mail é usado apenas como identificação da conta.
+
+- **Convites de equipe:** em **Configurações → Equipe**, gere o link de convite e compartilhe-o diretamente com a pessoa convidada. O link vale por 24 horas e pode ser revogado ou renovado a qualquer momento.
+- **Recuperação por códigos (2FA):** em **Esqueci minha senha**, use os códigos da verificação em duas etapas (código atual do autenticador + um código de recuperação salvo).
+- **Link de redefinição pela conta principal:** em **Configurações → Equipe**, a conta principal pode gerar um link de redefinição de uso único (válido por 15 minutos) para um convidado ativo vinculado exclusivamente à sua organização.
+- **Link administrativo pelo servidor:** o administrador da instalação também pode gerar um link de redefinição no servidor com o comando abaixo. Em Docker, execute-o dentro do serviço PHP `app`. O comando pede o e-mail da conta e o link usa o `APP_URL` da instalação.
 
 ```bash
-php artisan grupizo:provision-email-templates
+php artisan grupizo:password-reset-link
 ```
 
-O comando usa o idioma da instalação (ou `--locale=pt-BR`, `en-US` ou `es-ES`). Cria somente os modelos
-ausentes de conta, equipe e relatórios, sem sobrescrever personalizações, alterar revisões ou enviar e-mails.
-
-## E-mail transacional de saída
-
-A fila de e-mail do Laravel atende recuperação de senha e convites de equipe. O link copiável continua disponível mesmo se o e-mail estiver desativado ou a fila estiver indisponível. Os links usam o `APP_URL` da instalação. O token de convite fica no fragmento do link e o conteúdo da fila de e-mail é criptografado.
-
-A instalação usa um transporte SMTP por vez, conforme **Configurações > Instalação > E-mail**. SMTP externo continua aceitando autenticação e TLS. A atualização preserva as configurações salvas. Sem configuração habilitada, o worker não entrega mensagens.
-
-### Piloto com o Postfix interno
-
-O Postfix recebe SMTP sem login na rede Docker privada, apenas do app e do worker, e exige o remetente configurado no envelope e no cabeçalho From. O OpenDKIM assina em uma segunda rede interna, acessível apenas ao Postfix. Nenhum dos serviços publica portas. Preserve e proteja os volumes `postfix_signed_spool` (mensagens em trânsito) e `postfix_dkim` (chave de assinatura).
-
-Antes de enviar a caixas reais:
-
-1. Reserve um domínio de envio, um hostname SMTP pertencente ao domínio e um remetente sob seu controle. Configure `APP_URL` com o endereço HTTPS público correto. Confirme saída TCP 25, DNS e reputação do IP. Aponte o A e o PTR do IP de saída para o hostname SMTP e publique o SPF correspondente.
-2. Defina `GRUPIZO_OUTBOUND_MAIL_ENABLED=true`, `GRUPIZO_MAIL_DOMAIN`, `GRUPIZO_MAIL_HOSTNAME`, `GRUPIZO_MAIL_FROM` e `GRUPIZO_MAIL_DKIM_SELECTOR`. Use um seletor explícito como `mail2026`, com uma única etiqueta DNS minúscula. Os serviços recusam configurações incompletas e domínios de exemplo. Se as sub-redes padrão colidirem, use `GRUPIZO_MAIL_SUBNET_PREFIX` com os três primeiros octetos de um bloco IPv4 privado livre. Preserve as redes e os endereços de submissão ao aplicar overrides.
-3. Inicie apenas o assinador com o perfil `outbound-mail` e os mesmos arquivos Compose da instalação. O primeiro comando abaixo gera uma chave RSA de 2048 bits no volume. O segundo mostra o nome e o valor público para o registro TXT.
-
-```bash
-docker compose --profile outbound-mail up -d --build grupizo-dkim
-docker compose --profile outbound-mail exec -T grupizo-dkim grupizo-dkim dns-record
-```
-
-Em VPS, inclua os argumentos `-f` usados na instalação, por exemplo `-f compose.vps.yaml -f compose.tunnel.yaml` se ambos se aplicarem. Publique o TXT retornado no DNS do domínio e configure o DMARC. Se o painel DNS exigir segmentos de até 255 caracteres, mantenha-os no mesmo registro TXT. Confirme os registros no DNS público com o seletor e domínio reais.
-
-```bash
-dig +short TXT "${SELETOR}._domainkey.${DOMINIO}"
-opendkim-testkey -d "$DOMINIO" -s "$SELETOR" -vv
-```
-
-O assinador reutiliza a chave após reinício. Se o domínio, o seletor ou o volume mudar, restaure o material correto ou planeje a rotação e publique a nova chave antes de liberar a fila. Guarde o backup privado fora do repositório. Se já existir um volume `postfix_spool` de uma versão sem DKIM, mantenha-o separado e confira as pendências antes do corte. O volume `postfix_signed_spool` começa vazio e não reaproveita mensagens antigas sem assinatura.
-
-4. Suba os serviços `app`, `email-worker` e `grupizo-outbound` com o perfil e os arquivos Compose da instalação. Em **Configurações > Instalação > E-mail**, selecione SMTP, host `grupizo-outbound`, porta 25, segurança **Nenhuma** e usuário vazio. Informe o mesmo remetente do Docker, revise jobs antigos e só então habilite o envio. Use primeiro caixas de teste controladas e verifique links e resultados SPF, DKIM e DMARC nos cabeçalhos recebidos.
-
-O Postfix exige STARTTLS com TLS 1.2 ou superior na entrega ao MX por TCP 25. Se o MX não negociar TLS, a mensagem aguarda nova tentativa no spool dentro do prazo da fila. Essa política exige criptografia, sem validar a identidade do MX por certificado. A validação do piloto em caixas controladas do Gmail e Outlook depende também de DNS, reputação, autenticação e alinhamento. Consulte as [diretrizes do Gmail](https://support.google.com/mail/answer/81126) e os [requisitos de autenticação do Outlook.com para remetentes de alto volume](https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730).
-
-A fila do Laravel marca como enviado quando o SMTP aceita a mensagem assinada no spool. Se o assinador ficar indisponível, o Postfix responde com erro temporário e a mensagem permanece sujeita às tentativas da fila do Laravel. O spool continua entregando mensagens já assinadas. Se a confirmação SMTP se perder, a fila do Laravel mantém a tentativa para análise, evitando reenviar uma mensagem que possa ter sido aceita.
+O link vale por 15 minutos e pode ser usado uma vez. Compartilhe-o diretamente com a pessoa após confirmar sua identidade. A redefinição encerra as sessões anteriores e mantém a verificação em duas etapas ativa.
 
 ## Servidor MCP
 

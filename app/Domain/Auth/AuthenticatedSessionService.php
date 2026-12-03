@@ -67,6 +67,7 @@ final class AuthenticatedSessionService
                 'totp_setup',
                 'totp_recovery_codes',
                 'team_invite_link',
+                'team_password_reset_link',
             ]);
             $request->session()->regenerateToken();
             $request->session()->regenerate(true);

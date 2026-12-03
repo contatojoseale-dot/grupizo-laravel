@@ -41,17 +41,15 @@ final class GoogleApiClient
             'summary' => mb_substr(trim((string) ($event['summary'] ?? '')), 0, 300),
             'description' => mb_substr((string) ($event['description'] ?? ''), 0, 8000),
             'location' => mb_substr((string) ($event['location'] ?? ''), 0, 500),
+            'reminders' => ['useDefault' => false],
             'start' => ['dateTime' => (string) $event['start'], 'timeZone' => (string) $event['timezone']],
             'end' => ['dateTime' => (string) $event['end'], 'timeZone' => (string) $event['timezone']],
         ];
-        if (is_array($event['attendees'] ?? null) && $event['attendees'] !== []) {
-            $payload['attendees'] = array_map(fn (string $email): array => ['email' => $email], array_slice($event['attendees'], 0, 100));
-        }
         return $this->request(
             $clientId,
             $connectionId,
             'POST',
-            'https://www.googleapis.com/calendar/v3/calendars/' . rawurlencode($calendarId) . '/events' . (($event['notification'] ?? 'default') === 'none' ? '?sendUpdates=none' : ''),
+            'https://www.googleapis.com/calendar/v3/calendars/' . rawurlencode($calendarId) . '/events?sendUpdates=none',
             $payload
         );
     }

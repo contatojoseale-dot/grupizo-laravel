@@ -7,6 +7,7 @@ namespace App\Domain\Reports;
 use App\Domain\I18n\LocaleResolver;
 use App\Domain\Security\AppKeyResolver;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -84,53 +85,36 @@ final class ReportPdfService
         $python = $this->resolvePythonBinary();
         $script = $this->scriptPath ?? base_path('bin/render-report-pdf.py');
         $command = [$python, $script, $pdfPath];
+        $input = tmpfile();
+        $output = tmpfile();
+        $errors = tmpfile();
+        if ($input === false || $output === false || $errors === false) {
+            throw new RuntimeException((string) __('reports.service.pdf_engine_start_failed'));
+        }
+        fwrite($input, $html);
+        rewind($input);
         $pipes = [];
-        $process = @proc_open(
-            $command,
-            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes,
-            base_path(),
-            null,
-            ['bypass_shell' => true],
-        );
+        $process = @proc_open($command, [$input, $output, $errors], $pipes, base_path(), null, ['bypass_shell' => true]);
         if (!is_resource($process)) {
             throw new RuntimeException((string) __('reports.service.pdf_engine_start_failed'));
         }
 
-        fwrite($pipes[0], $html);
-        fclose($pipes[0]);
-        stream_set_blocking($pipes[1], false);
-        stream_set_blocking($pipes[2], false);
-
-        $stdout = '';
-        $stderr = '';
         $deadline = microtime(true) + max(0.05, $this->timeoutSeconds);
-        do {
-            $stdout .= stream_get_contents($pipes[1]) ?: '';
-            $stderr .= stream_get_contents($pipes[2]) ?: '';
-            $status = proc_get_status($process);
-            if (!$status['running']) {
-                break;
-            }
+        while (proc_get_status($process)['running']) {
             if (microtime(true) >= $deadline) {
                 proc_terminate($process);
-                fclose($pipes[1]);
-                fclose($pipes[2]);
                 proc_close($process);
                 @unlink($pdfPath);
                 throw new RuntimeException((string) __('reports.service.pdf_timeout'));
             }
             usleep(50_000);
-        } while (true);
-
-        $stdout .= stream_get_contents($pipes[1]) ?: '';
-        $stderr .= stream_get_contents($pipes[2]) ?: '';
-        fclose($pipes[1]);
-        fclose($pipes[2]);
-        proc_close($process);
+        }
+        $exitCode = proc_close($process);
+        $stderr = $this->processOutputTail($errors);
+        $stdout = $this->processOutputTail($output);
 
         clearstatcache(true, $pdfPath);
-        if (!is_file($pdfPath) || (int) filesize($pdfPath) < 1_000) {
+        if ($exitCode !== 0 || !is_file($pdfPath) || (int) filesize($pdfPath) < 1_000) {
             @unlink($pdfPath);
             throw new RuntimeException(
                 (string) __('reports.service.pdf_engine_failed') . ' ' . mb_substr(trim($stderr ?: $stdout), -500)
@@ -152,12 +136,19 @@ final class ReportPdfService
             (string) ($report['period_start'] ?? ''),
             (string) ($report['period_end'] ?? ''),
         ];
-        $value = implode('-', $parts);
-        $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value);
-        $slug = strtolower(is_string($ascii) ? $ascii : $value);
-        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $slug), '-');
+        $ascii = strtolower(Str::ascii(implode('-', $parts)));
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $ascii), '-');
 
         return mb_substr($slug !== '' ? $slug : 'relatorio-grupizo', 0, 150) . '.pdf';
+    }
+
+    /** @param resource $stream */
+    private function processOutputTail($stream): string
+    {
+        $size = fstat($stream)['size'] ?? 0;
+        fseek($stream, max(0, $size - 2_000));
+
+        return stream_get_contents($stream) ?: '';
     }
 
     private function signature(int $reportId, int $expires, string $locale): string

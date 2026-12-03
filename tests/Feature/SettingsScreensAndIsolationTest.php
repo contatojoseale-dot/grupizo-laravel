@@ -7,7 +7,6 @@ namespace Tests\Feature;
 use App\Domain\Accounts\AccountService;
 use App\Domain\Auth\TwoFactorService;
 use App\Domain\Clients\ClientService;
-use App\Domain\Installation\SmtpConnectionTesterInterface;
 use App\Domain\Security\PasswordPolicy;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -133,13 +132,6 @@ final class SettingsScreensAndIsolationTest extends TestCase
 
     public function testCompanyDomainsInstallationAndIntegrationsScreensWithRoleAndTenantIsolation(): void
     {
-        $this->app->bind(SmtpConnectionTesterInterface::class, static fn (): SmtpConnectionTesterInterface => new class () implements SmtpConnectionTesterInterface {
-            public function testConnection(array $settings): array
-            {
-                return ['ok' => true, 'latency_ms' => 9, 'server' => $settings['smtp_host']];
-            }
-        });
-
         config([
             'app.url' => 'https://painel.grupizo.test',
             'grupizo.domains.campaign_cname_target' => 'cname.grupizo.test',
@@ -255,52 +247,7 @@ final class SettingsScreensAndIsolationTest extends TestCase
 
         // 3. Installation settings: allowed for adminOwner, 403 Forbidden for otherOwner & member!
         $installPage = $this->asUser($adminOwner)->get('/settings/installation');
-        $installPage->assertOk()->assertSee(__('installation.email'));
-
-        $this->asUser($adminOwner)->post('/settings/installation', [
-            'request_key' => bin2hex(random_bytes(16)),
-            'provider' => 'smtp',
-            'smtp_host' => 'smtp.org-a.test',
-            'smtp_port' => '587',
-            'smtp_username' => 'noreply@org-a.test',
-            'smtp_password' => 'Smtp#Pass123!',
-            'smtp_encryption' => 'tls',
-            'from_name' => 'Grupizo Org A',
-            'from_email' => 'noreply@org-a.test',
-            'enabled' => 'true',
-        ])->assertRedirect(route('settings.installation'));
-
-        config([
-            'app.url' => 'https://grupizo.test',
-            'grupizo.outbound_mail.enabled' => true,
-            'grupizo.outbound_mail.from' => 'noreply@org-a.test',
-        ]);
-
-        $this->asUser($adminOwner)->get('/settings/installation')
-            ->assertOk()->assertSee('value="none"', false);
-
-        $this->asUser($adminOwner)->post('/settings/installation', [
-            'request_key' => bin2hex(random_bytes(16)),
-            'provider' => 'smtp',
-            'smtp_host' => 'grupizo-outbound',
-            'smtp_port' => '25',
-            'smtp_username' => '',
-            'smtp_password' => '',
-            'smtp_encryption' => 'none',
-            'from_name' => 'Grupizo Org A',
-            'from_email' => 'noreply@org-a.test',
-            'enabled' => 'true',
-        ])->assertRedirect(route('settings.installation'));
-
-        $this->assertDatabaseHas('email_settings', [
-            'smtp_host' => 'grupizo-outbound',
-            'smtp_encryption' => 'none',
-            'smtp_username' => null,
-            'smtp_password_encrypted' => null,
-            'enabled' => true,
-        ]);
-        $this->asUser($adminOwner)->get('/settings/installation')
-            ->assertOk()->assertSee('value="none" selected', false);
+        $installPage->assertOk();
 
         $this->asUser($otherOwner)->get('/settings/installation')->assertForbidden();
         $this->asUser($otherOwner)->post('/settings/installation', [])->assertForbidden();

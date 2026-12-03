@@ -24,6 +24,14 @@ final class WhatsAppConnector
     /** @var array{code: string, message: string, retryable: bool, status_code: int, retry_after_ms: ?int}|null */
     private ?array $lastError = null;
 
+    public const MODEL_REJECTED_BEFORE_RESERVATION = 'MODEL_REJECTED_BEFORE_RESERVATION';
+
+    public function modelOperationIsMissing(): bool
+    {
+        return ($this->lastError['status_code'] ?? null) === 404
+            && ($this->lastError['code'] ?? null) === 'MODEL_OPERATION_NOT_FOUND';
+    }
+
     public function __construct(
         private readonly HttpFactory $http,
         private readonly EgressHttp $egressHttp,

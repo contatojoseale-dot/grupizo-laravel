@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Grupizo external outbound worker.
 
-Performs HTTP and SMTP calls on behalf of a Grupizo installation so the main server's IP is
+Performs HTTP calls on behalf of a Grupizo installation so the main server's IP is
 never revealed, and relays the WhatsApp connections of the numbers assigned to it. It opens no
 ports: it asks the installation for work over HTTPS (/api/worker/claim) and keeps one outgoing
 WebSocket for WhatsApp (/worker/tunnel). Standard library only (Python 3.8+).
@@ -17,7 +17,6 @@ import http.client
 import ipaddress
 import json
 import os
-import smtplib
 import socket
 import ssl
 import struct
@@ -28,8 +27,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urljoin, urlsplit
 
-VERSION = 'grupizo-worker/1.2'
-API_AGENT = 'Grupizo-Worker/1.2'
+VERSION = 'grupizo-worker/1.3'
+API_AGENT = 'Grupizo-Worker/1.3'
 LATEST = [None]  # newest worker version announced by the installation
 HTTP_AGENT = 'Grupizo-Automations/1.0'
 REDIRECT_STATUSES = (301, 302, 303, 307, 308)
@@ -213,77 +212,6 @@ def http_job(payload):
             'body_b64': base64.b64encode(data).decode(),
             'duration_ms': int((time.monotonic() - started) * 1000),
         }
-
-
-# ---- SMTP jobs -----------------------------------------------------------------------
-
-def smtp_connect(payload):
-    host = str(payload['host']).strip().rstrip('.').lower()
-    port = int(payload['port'])
-    if not host or host == 'localhost' or host.endswith('.local') or port not in (25, 465, 587, 2525):
-        raise RuntimeError('Servidor ou porta SMTP não permitidos.')
-    try:
-        addresses = public_addresses(host, port)
-    except Blocked as error:
-        raise RuntimeError(str(error))
-    timeout = max(3, min(60, int(payload.get('timeout', 15))))
-    context = ssl.create_default_context()
-    raw = socket.create_connection((addresses[0], port), timeout=timeout)
-    try:
-        if payload.get('encryption') == 'ssl':
-            client = smtplib.SMTP(timeout=timeout)
-            client.sock = context.wrap_socket(raw, server_hostname=host)
-            client.file = client.sock.makefile('rb')
-            code, msg = client.getreply()
-            if code != 220:
-                raise smtplib.SMTPConnectError(code, msg)
-            client.ehlo()
-        else:
-            client = smtplib.SMTP(timeout=timeout)
-            client.sock = raw
-            client.file = client.sock.makefile('rb')
-            code, msg = client.getreply()
-            if code != 220:
-                raise smtplib.SMTPConnectError(code, msg)
-            client.ehlo()
-            if payload.get('encryption') == 'tls':
-                client._host = host
-                client.starttls(context=context)
-                client.ehlo()
-    except BaseException:
-        try:
-            raw.close()
-        except OSError:
-            pass
-        raise
-    if payload.get('username'):
-        if not payload.get('password'):
-            raise RuntimeError('A senha SMTP não está configurada.')
-        try:
-            client.login(str(payload['username']), str(payload['password']))
-        except smtplib.SMTPAuthenticationError:
-            raise RuntimeError('A autenticação SMTP foi recusada.')
-    return client
-
-
-def smtp_job(payload, test_only=False):
-    try:
-        client = smtp_connect(payload)
-        try:
-            if not test_only:
-                message = base64.b64decode(payload['message_b64'])
-                client.sendmail(str(payload['from']), [str(payload['to'])], message)
-        finally:
-            try:
-                client.quit()
-            except smtplib.SMTPException:
-                pass
-    except smtplib.SMTPResponseException as error:
-        text = error.smtp_error.decode('utf-8', 'replace') if isinstance(error.smtp_error, bytes) else str(error.smtp_error)
-        raise RuntimeError(('SMTP %s: %s' % (error.smtp_code, ' '.join(text.split())))[:360])
-    except (OSError, smtplib.SMTPException):
-        raise RuntimeError('Não foi possível conectar ao servidor SMTP.')
-    return {'accepted': True}
 
 
 # ---- WhatsApp tunnel -----------------------------------------------------------------
@@ -530,7 +458,7 @@ class WhatsAppTunnel:
 # Sent to the installation every 10 seconds so the panel shows how loaded this worker is (CPU, memory, disk,
 # network and executions) and whether another worker is needed. Linux only; elsewhere the values are empty.
 
-JOB_TIMES = collections.deque(maxlen=10000)  # when each HTTP/SMTP job finished
+JOB_TIMES = collections.deque(maxlen=10000)  # when each HTTP job finished
 TUNNEL = [None]
 
 
@@ -630,10 +558,6 @@ def handle(job):
     payload = job.get('payload') or {}
     if kind == 'http':
         return http_job(payload)
-    if kind == 'smtp':
-        return smtp_job(payload)
-    if kind == 'smtp_test':
-        return smtp_job(payload, test_only=True)
     raise RuntimeError('Tipo de trabalho desconhecido.')
 
 

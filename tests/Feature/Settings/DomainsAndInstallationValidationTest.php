@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Validações das telas de domínios e instalação: cliente de outra empresa, ação inválida e porta SMTP.
+ * Validações das telas de domínios: cliente de outra empresa, ação inválida e identificador ausente.
  */
 final class DomainsAndInstallationValidationTest extends TestCase
 {
@@ -67,26 +67,6 @@ final class DomainsAndInstallationValidationTest extends TestCase
             ->assertViewHas('errorsList', [__('settings.domains.invalid_domain')]);
 
         self::assertSame(0, DB::table('client_custom_domains')->count());
-    }
-
-    public function testInvalidSmtpPortIsReportedToTheInstallationAdministrator(): void
-    {
-        $admin = $this->owner('admin.instalacao@example.test');
-        DB::table('installation_administrators')->insert([
-            'user_id' => $admin->id,
-            'created_at' => gmdate('Y-m-d H:i:s'),
-        ]);
-
-        $this->actingAs($admin)
-            ->post(route('settings.installation.update'), [
-                'request_key' => '0123456789abcdef0123456789abcdef',
-                'smtp_host' => 'smtp.exemplo.test',
-                'smtp_port' => 'abc',
-            ])
-            ->assertOk()
-            ->assertViewHas('settingsError', 'Informe uma porta SMTP válida.');
-
-        self::assertFalse(DB::table('email_settings')->where('smtp_host', 'smtp.exemplo.test')->exists());
     }
 
     private function owner(string $email): User

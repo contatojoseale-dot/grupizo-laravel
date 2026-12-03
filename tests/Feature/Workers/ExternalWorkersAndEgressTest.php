@@ -6,6 +6,10 @@ namespace Tests\Feature\Workers;
 
 use App\Domain\Security\PersonalData;
 use App\Domain\Workers\Contracts\WorkerAuditRecorderInterface;
+use App\Domain\Accounts\AccountService;
+use App\Domain\Automations\Integrations\Google\GoogleApiClient;
+use App\Domain\Automations\Integrations\Google\GoogleConnectionRepository;
+use App\Domain\Clients\ClientService;
 use App\Domain\Workers\EgressGateway;
 use App\Domain\Workers\EgressHttp;
 use App\Domain\Workers\EgressPayloadCipher;
@@ -87,7 +91,7 @@ final class ExternalWorkersAndEgressTest extends TestCase
         DB::table('egress_jobs')->insert([
             'kind' => 'http',
             'payload_ciphertext' => $cipher->encrypt((string) json_encode(['url' => 'https://example.com/', 'timeout' => 10])),
-            'expires_at' => gmdate('Y-m-d H:i:s', time() + 60),
+            'expires_at' => gmdate('Y-m-d H:i:sP', time() + 60),
         ]);
 
         self::assertSame(['queued' => 1, 'claimed' => 0], $gateway->queueStats());
@@ -111,7 +115,7 @@ final class ExternalWorkersAndEgressTest extends TestCase
         DB::table('egress_jobs')->insert([
             'kind' => 'http',
             'payload_ciphertext' => $cipher->encrypt('{}'),
-            'expires_at' => gmdate('Y-m-d H:i:s', time() - 5),
+            'expires_at' => gmdate('Y-m-d H:i:sP', time() - 5),
         ]);
         self::assertNull($gateway->claim((int) $authenticated['id']), 'Expired job must never be claimed.');
 
@@ -218,7 +222,7 @@ final class ExternalWorkersAndEgressTest extends TestCase
         DB::table('egress_jobs')->insert([
             'kind' => 'http',
             'payload_ciphertext' => $cipher->encrypt('{}'),
-            'expires_at' => gmdate('Y-m-d H:i:s', time() - 7200),
+            'expires_at' => gmdate('Y-m-d H:i:sP', time() - 7200),
         ]);
 
         /** @var array{ok: bool, result: array<string, mixed>|null, error: string} $nextOutcome */
@@ -305,6 +309,56 @@ final class ExternalWorkersAndEgressTest extends TestCase
             }
             @rmdir($tempDir);
         }
+    }
+
+    public function testCalendarEgressCannotSendLegacyInvitesOrReminders(): void
+    {
+        $owner = User::factory()->create();
+        app(AccountService::class)->ensureForUser($owner);
+        $clientId = app(ClientService::class)->create($owner->id, 'Calendário');
+        $connectionId = app(GoogleConnectionRepository::class)->save(
+            $clientId,
+            $owner->id,
+            'calendar@example.test',
+            ['access_token' => 'fixture', 'refresh_token' => 'fixture', 'expires_in' => 3600],
+            [],
+        );
+        $db = app(DatabaseManager::class);
+        $workers = new ExternalWorkerRepository($db);
+        $slot = $workers->createPairing('Calendar worker', $owner->id);
+        $workers->pair($slot['code'], ExternalWorkerApi::LATEST_WORKER_VERSION);
+        $workerId = $slot['id'];
+        $claimer = new EgressGateway($db, $workers);
+        $gateway = new EgressGateway(
+            db: $db,
+            workers: $workers,
+            independentPdoResolver: static fn () => $db->connection()->getPdo(),
+            pollSleeper: static function () use ($claimer, $workerId): void {
+                $job = $claimer->claim($workerId);
+                self::assertNotNull($job);
+                $payload = $job['payload'];
+                self::assertSame('https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=none', $payload['url']);
+                $event = json_decode(base64_decode((string) $payload['body_b64']), true, flags: JSON_THROW_ON_ERROR);
+                self::assertIsArray($event);
+                self::assertArrayNotHasKey('attendees', $event);
+                self::assertSame(['useDefault' => false], $event['reminders']);
+                self::assertTrue($claimer->complete($workerId, $job['id'], $job['lease'], true, [
+                    'status' => 200,
+                    'body_b64' => base64_encode('{"id":"fixture-event"}'),
+                ]));
+            },
+        );
+        $this->app->instance(EgressHttp::class, new EgressHttp($gateway));
+
+        $event = app(GoogleApiClient::class)->createCalendarEvent($clientId, $connectionId, [
+            'summary' => 'Evento',
+            'start' => '2026-12-03T12:00:00+00:00',
+            'end' => '2026-12-03T13:00:00+00:00',
+            'timezone' => 'UTC',
+            'attendees' => ['guest@example.test'],
+            'notification' => 'all',
+        ]);
+        self::assertSame('fixture-event', $event['id']);
     }
 
     public function testEgressGatewayTimeoutMarksQueuedJobExpiredAndDistinguishesClaimedTimeout(): void
@@ -395,7 +449,7 @@ final class ExternalWorkersAndEgressTest extends TestCase
         $insert->execute([
             'kind' => 'http',
             'payload' => $cipher->encrypt('{}'),
-            'expires' => gmdate('Y-m-d H:i:s', time() + 60),
+            'expires' => gmdate('Y-m-d H:i:sP', time() + 60),
         ]);
         $jobId = (int) $insert->fetchColumn();
 

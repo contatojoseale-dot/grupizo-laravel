@@ -70,9 +70,9 @@ final class TeamInviteMessagesTest extends TestCase
     public static function renewalRefusalByLocale(): array
     {
         return [
-            'pt-BR' => ['pt-BR', 'Somente convites pendentes podem ser reenviados.'],
-            'en-US' => ['en-US', 'Only pending invitations can be sent again.'],
-            'es-ES' => ['es-ES', 'Solo se pueden reenviar las invitaciones pendientes.'],
+            'pt-BR' => ['pt-BR', 'Somente convites pendentes podem gerar um novo link.'],
+            'en-US' => ['en-US', 'Only pending invitations can generate a new link.'],
+            'es-ES' => ['es-ES', 'Solo las invitaciones pendientes pueden generar un nuevo enlace.'],
         ];
     }
 

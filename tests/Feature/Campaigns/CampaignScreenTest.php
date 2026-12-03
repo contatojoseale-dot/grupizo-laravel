@@ -74,7 +74,7 @@ final class CampaignScreenTest extends TestCase
             ->withSession([ClientContext::SESSION_KEY => $workspace['client'], 'error' => 'A Comunidade ainda está em conciliação.'])
             ->get(route('campaigns.show', ['campaign' => $campaign['campaign']]))
             ->assertOk()
-            ->assertSee('<div class="alert alert-error" role="alert">', false)
+            ->assertSee('<div class="alert alert-error" role="alert"', false)
             ->assertSee('<div class="alert-message">A Comunidade ainda está em conciliação.</div>', false);
     }
 

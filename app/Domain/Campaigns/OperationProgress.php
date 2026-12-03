@@ -107,11 +107,21 @@ final class OperationProgress
             return $this->fromResults('model', $total, $this->resultList($live['results'] ?? null), $liveStatus, in_array($liveStatus, self::TERMINAL_JOB, true));
         }
         $receipt = $this->decode($row['receipt_json'] ?? null);
+        if ($row['stage'] === 'failed') {
+            return $this->fromResults('model', $total, array_fill(0, $total, ['status' => 'failed']), 'failed', true);
+        }
         $stageDone = $row['stage'] === 'completed';
         $results = $this->resultList($receipt['results'] ?? null);
         // Uma edição do modelo sem trabalho no WhatsApp (ainda sem Comunidades) termina localmente.
         if ($stageDone && $results === []) {
             $results = array_fill(0, $total, ['status' => 'confirmed']);
+        }
+
+        // create_uncertain sem recibo nunca vira sucesso nem repete sozinho: é um resultado final, com o alvo não confirmado.
+        if ($row['stage'] === 'create_uncertain' && $results === []) {
+            $results = array_fill(0, $total, ['status' => 'unconfirmed']);
+
+            return $this->fromResults('model', $total, $results, (string) $row['stage'], true);
         }
 
         return $this->fromResults('model', $total, $results, (string) $row['stage'], $stageDone);

@@ -1,12 +1,12 @@
 // Toasts da Grupizo. Os que vêm da sessão já chegam no HTML (components/auth-toasts.blade.php); GrupizoToast.show cria
 // o mesmo componente a partir do JavaScript, para respostas de requisições assíncronas.
 (() => {
-  // Mesmos tipos e tempos do componente Blade. Erros e "processando" ficam até a pessoa fechar ou o estado mudar.
+  // Mesmos tipos e tempos do componente Blade. O estado "processando" fica até a pessoa fechar ou o estado mudar.
   const TYPES = {
-    success: { duration: 4000, role: 'status', live: 'polite' },
-    error: { duration: 0, role: 'alert', live: 'assertive' },
-    info: { duration: 4000, role: 'status', live: 'polite' },
-    warning: { duration: 6000, role: 'status', live: 'polite' },
+    success: { duration: 5000, role: 'status', live: 'polite' },
+    error: { duration: 5000, role: 'alert', live: 'assertive' },
+    info: { duration: 5000, role: 'status', live: 'polite' },
+    warning: { duration: 5000, role: 'status', live: 'polite' },
     processing: { duration: 0, role: 'status', live: 'polite' },
   };
   // Ícones Lucide renderizados pelo servidor em components/feedback/toast-icons.blade.php.
@@ -19,7 +19,7 @@
     return value && value !== key ? value : fallback;
   };
 
-  const bind = (toast) => {
+  const bind = (toast, inline = false) => {
     let dismissed = false;
     let remaining = Number.parseInt(toast.dataset.toastDuration || '0', 10);
     let startedAt = 0;
@@ -27,6 +27,7 @@
     const dismiss = () => {
       if (dismissed) return;
       dismissed = true;
+      if (inline) { toast.remove(); return; }
       toast.classList.add('is-leaving');
       const remove = () => {
         toast.remove();
@@ -43,16 +44,16 @@
       remaining = Math.max(0, remaining - (performance.now() - startedAt));
     };
     const startTimer = () => {
-      if (Number(toast.dataset.toastDuration || '0') <= 0 || dismissed || timer !== null) return;
+      if (Number(toast.dataset.toastDuration || '0') <= 0 || dismissed || timer !== null || toast.matches(':hover, :focus-within')) return;
       startedAt = performance.now();
       timer = window.setTimeout(dismiss, remaining);
     };
     toast.querySelector('[data-toast-close]')?.addEventListener('click', dismiss);
     toast.addEventListener('pointerenter', pauseTimer);
-    toast.addEventListener('pointerleave', startTimer);
+    toast.addEventListener('pointerleave', () => queueMicrotask(startTimer));
     toast.addEventListener('focusin', pauseTimer);
     toast.addEventListener('focusout', (event) => {
-      if (!toast.contains(event.relatedTarget)) startTimer();
+      if (!toast.contains(event.relatedTarget)) queueMicrotask(startTimer);
     });
     startTimer();
     const restart = (newDuration) => {
@@ -140,5 +141,20 @@
   };
 
   document.querySelectorAll('[data-auth-toast]').forEach((toast) => { toast.gzToast = bind(toast); });
+  const bindNotice = (notice) => {
+    if (notice.gzToast) return;
+    notice.dataset.toastDuration = String(TYPES.info.duration);
+    notice.gzToast = bind(notice, true);
+  };
+  document.querySelectorAll('[data-notification]').forEach(bindNotice);
+  new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (node.matches('[data-notification]')) bindNotice(node);
+        node.querySelectorAll('[data-notification]').forEach(bindNotice);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
   window.GrupizoToast = Object.freeze({ show });
 })();

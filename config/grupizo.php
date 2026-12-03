@@ -76,14 +76,6 @@ return [
         'campaign_default_host' => env('CAMPAIGN_DEFAULT_HOST', ''),
     ],
 
-    'outbound_mail' => [
-        'enabled' => (bool) env('GRUPIZO_OUTBOUND_MAIL_ENABLED', false),
-        'from' => env('GRUPIZO_MAIL_FROM'),
-        'invite_recipient_limit' => (int) env('GRUPIZO_INVITE_EMAIL_RECIPIENT_LIMIT', 3),
-        'invite_organization_limit' => (int) env('GRUPIZO_INVITE_EMAIL_ORGANIZATION_LIMIT', 20),
-        'invite_window_seconds' => (int) env('GRUPIZO_INVITE_EMAIL_WINDOW_SECONDS', 3600),
-    ],
-
     'workers' => [
         // Quanto tempo o long poll de /api/worker/claim.php espera por trabalho antes de responder 204.
         'claim_wait_seconds' => (int) env('GRUPIZO_WORKER_CLAIM_WAIT_SECONDS', 20),
