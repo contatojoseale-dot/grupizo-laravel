@@ -76,8 +76,18 @@ final class WelcomeConfigurationGate implements WelcomeConfigurationGateInterfac
     /** @param array<mixed> $rules */
     public function fingerprint(array $rules): string
     {
+        $normalized = array_map(static function (array $rule): array {
+            foreach (['privateImagePath', 'fullImagePath'] as $field) {
+                if (is_string($rule[$field] ?? null) && $rule[$field] !== '') {
+                    $rule[$field] = basename($rule[$field]);
+                }
+            }
+
+            return $rule;
+        }, $this->normalize($rules));
+
         return hash('sha256', json_encode(
-            $this->canonical($this->normalize($rules)),
+            $this->canonical($normalized),
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
         ));
     }

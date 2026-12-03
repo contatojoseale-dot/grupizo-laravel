@@ -51,8 +51,8 @@ RUN apt-get update \
 COPY . /var/www/grupizo
 RUN chmod 0755 /var/www/grupizo /var/www/grupizo/artisan \
     && chmod 0644 /var/www/grupizo/composer.json /var/www/grupizo/composer.lock \
-    && find /var/www/grupizo/app /var/www/grupizo/bootstrap /var/www/grupizo/config /var/www/grupizo/database /var/www/grupizo/lang /var/www/grupizo/resources /var/www/grupizo/routes /var/www/grupizo/public -type d -exec chmod 0755 {} + \
-    && find /var/www/grupizo/app /var/www/grupizo/bootstrap /var/www/grupizo/config /var/www/grupizo/database /var/www/grupizo/lang /var/www/grupizo/resources /var/www/grupizo/routes /var/www/grupizo/public -type f -exec chmod 0644 {} + \
+    && find /var/www/grupizo/app /var/www/grupizo/bin /var/www/grupizo/bootstrap /var/www/grupizo/config /var/www/grupizo/database /var/www/grupizo/lang /var/www/grupizo/resources /var/www/grupizo/routes /var/www/grupizo/public -type d -exec chmod 0755 {} + \
+    && find /var/www/grupizo/app /var/www/grupizo/bin /var/www/grupizo/bootstrap /var/www/grupizo/config /var/www/grupizo/database /var/www/grupizo/lang /var/www/grupizo/resources /var/www/grupizo/routes /var/www/grupizo/public -type f -exec chmod 0644 {} + \
     && chmod 0755 /var/www/grupizo/artisan
 
 COPY --from=php-dependencies /build/grupizo/vendor /var/www/grupizo/vendor

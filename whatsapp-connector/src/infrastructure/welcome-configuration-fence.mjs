@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto';
+import { basename } from 'node:path';
 
-const canonical = (value) => Array.isArray(value) ? value.map(canonical)
-  : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])])) : value;
+// PHP and Node mount the shared storage volume at different absolute roots;
+// hash only the unique managed basename for image paths so both sides agree.
+const canonical = (value, parentKey = null) => Array.isArray(value) ? value.map((item) => canonical(item))
+  : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key], key)]))
+    : (typeof value === 'string' && (parentKey === 'privateImagePath' || parentKey === 'fullImagePath') ? basename(value) : value);
 export const welcomeConfigurationFingerprint = (rules) => createHash('sha256').update(JSON.stringify(canonical(rules))).digest('hex');
 const refused = (message, code = 409) => Object.assign(new Error(message), { statusCode: code });
 

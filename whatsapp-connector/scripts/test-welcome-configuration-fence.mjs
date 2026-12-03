@@ -8,6 +8,10 @@ import { WelcomeConfigurationFence, welcomeConfigurationFingerprint as hash } fr
 
 const rules = [{ campaignId: 1, privateMessage: 'Teste', fullMessage: '', privateImagePath: null, fullImagePath: null,
   sendPrivate: true, sendOnFull: false, disableFullReplies: false, capacity: 200, communityIds: ['1111111111@g.us'] }];
+assert.equal(
+  hash([{ ...rules[0], privateImagePath: '/var/www/grupizo/storage/app/managed-media/campaign-message-uploads/abc.jpg' }]),
+  hash([{ ...rules[0], privateImagePath: '/app/storage/app/managed-media/campaign-message-uploads/abc.jpg' }]),
+);
 if (process.argv[2] === '--child') {
   const file = process.argv[3];
   const saved = JSON.parse(await readFile(file, 'utf8'));

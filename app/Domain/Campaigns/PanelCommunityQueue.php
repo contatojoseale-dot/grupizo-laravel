@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Campaigns;
 
+use App\Domain\Mcp\McpCampaignNumberAdditionTools;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -29,7 +30,7 @@ final class PanelCommunityQueue
     public function tick(callable $running): bool
     {
         $healthy = true;
-        foreach (['model', 'configuration', 'group'] as $type) {
+        foreach (['model', 'configuration', 'group', 'number'] as $type) {
             if (!$running()) {
                 break;
             }
@@ -47,12 +48,16 @@ final class PanelCommunityQueue
     }
 
     /**
-     * @param 'model'|'configuration'|'group' $type
+     * @param 'model'|'configuration'|'group'|'number' $type
      * @param callable(): bool $running
      */
     private function processBatch(string $type, callable $running): bool
     {
-        $idColumn = $type === 'group' ? 'operation_key' : 'operation_id';
+        $idColumn = match ($type) {
+            'group' => 'operation_key',
+            'number' => 'approval_id',
+            default => 'operation_id',
+        };
         $scope = $this->eligible($type);
         $batch = (clone $scope)->where($idColumn, '>', $this->cursors[$type] ?? '')
             ->orderBy($idColumn)->limit(self::BATCH_SIZE)->pluck($idColumn);
@@ -71,6 +76,7 @@ final class PanelCommunityQueue
                     'model' => $this->models->processOne((string) $id),
                     'configuration' => $this->configurations->processOne((string) $id),
                     'group' => $this->groups->processOne((string) $id),
+                    'number' => McpCampaignNumberAdditionTools::processOne((string) $id),
                 };
             } catch (Throwable $error) {
                 $this->reportFailure($type, $error);
@@ -84,7 +90,7 @@ final class PanelCommunityQueue
         return $healthy;
     }
 
-    /** @param 'model'|'configuration'|'group' $type */
+    /** @param 'model'|'configuration'|'group'|'number' $type */
     private function eligible(string $type): Builder
     {
         return match ($type) {
@@ -102,6 +108,10 @@ final class PanelCommunityQueue
                 ->where('status', '<>', 'completed')
                 ->whereNotExists(DB::table('mcp_group_provision_requests')
                     ->whereColumn('operation_key', 'campaign_group_provision_operations.operation_key')->selectRaw('1')),
+            'number' => DB::table('mcp_campaign_number_additions')
+                ->where('origin', 'panel')
+                ->whereNull('authorization_id')
+                ->whereIn('status', ['queued', 'reserved', 'running', 'uncertain']),
         };
     }
 

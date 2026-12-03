@@ -9,6 +9,7 @@ use App\Domain\Campaigns\CampaignGroupProvisionWorkflow;
 use App\Domain\Campaigns\CampaignModelTransition;
 use App\Domain\Campaigns\CampaignModelWorkflow;
 use App\Domain\Campaigns\WelcomeConfigurationGate;
+use App\Domain\Mcp\McpCampaignNumberAdditionTools;
 use App\Domain\Workers\WorkerRuntime;
 use App\Support\LegacyDb;
 use Illuminate\Http\Client\Request;
@@ -183,6 +184,58 @@ final class PanelCommunityWorkerTest extends TestCase
         $this->assertDatabaseHas('campaign_model_transitions', ['campaign_id' => $mcp, 'stage' => 'queued']);
         $this->assertDatabaseHas('campaign_community_configurations', ['operation_id' => $mcpConfiguration, 'status' => 'welcome_uncertain']);
         Http::assertNothingSent();
+    }
+
+    public function test_panel_number_addition_is_processed_and_mcp_number_addition_is_excluded(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        ['campaign' => $campaign] = $this->activeCommunityCampaign($workspace);
+        $user = $workspace['owner']->id;
+        $panelOperation = McpCampaignNumberAdditionTools::requestFromPanel($campaign, $workspace['secondary'], $user);
+
+        $mcpCampaign = $this->campaign($workspace['client'], $workspace['primary']);
+        $mcpApproval = str_repeat('e', 48);
+        $grant = $this->approval($workspace['client'], $user, $mcpApproval);
+        DB::table('mcp_campaign_number_additions')->insert([
+            'approval_id' => $mcpApproval,
+            'authorization_id' => $grant,
+            'user_id' => $user,
+            'client_id' => $workspace['client'],
+            'campaign_id' => $mcpCampaign,
+            'whatsapp_account_id' => $workspace['secondary'],
+            'active_campaign_id' => $mcpCampaign,
+            'active_account_id' => $workspace['secondary'],
+            'snapshot_json' => '{}',
+            'params_sha256' => str_repeat('f', 64),
+            'targets_json' => '[]',
+            'progress_json' => '[]',
+            'status' => 'running',
+            'origin' => 'mcp',
+        ]);
+
+        Http::fake([
+            'connector.test/*/campaign-participants/provision' => Http::response([
+                'results' => [['type' => 'community', 'id' => self::COMMUNITY_JID, 'status' => 'confirmed']],
+            ]),
+        ]);
+
+        $this->artisan(self::COMMAND, ['--once' => true])->assertSuccessful();
+        $this->assertDatabaseHas('mcp_campaign_number_additions', [
+            'approval_id' => $panelOperation['approval_id'],
+            'status' => 'completed',
+            'active_campaign_id' => null,
+            'active_account_id' => null,
+        ]);
+        $this->assertDatabaseHas('campaign_whatsapp_accounts', [
+            'campaign_id' => $campaign,
+            'whatsapp_account_id' => $workspace['secondary'],
+            'provisioning_status' => 'active',
+        ]);
+        $this->assertDatabaseHas('mcp_campaign_number_additions', [
+            'approval_id' => $mcpApproval,
+            'status' => 'running',
+        ]);
+        Http::assertSentCount(1);
     }
 
     private function campaign(int $client, int $account): int

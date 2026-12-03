@@ -13,7 +13,7 @@ use Throwable;
 
 final class InstallationSettingsController extends Controller
 {
-    private const WORKER_TYPES = ['automation', 'mcp-write', 'domains'];
+    private const WORKER_TYPES = ['automation', 'panel-community'];
 
     public function show(
         Request $request,

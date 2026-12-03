@@ -244,7 +244,7 @@ export const sendWhatsAppDirectMessage = async (connectionId, { recipient, capti
   }
   const legacyImage = imagePath ? normalizeCampaignMessageImagePath(imagePath) : null;
   const payload = await automationMessageContent({
-    messageType: messageType || 'image',
+    messageType: messageType || (legacyImage ? 'image' : 'text'),
     message: caption,
     media: media || legacyImage,
     filename,

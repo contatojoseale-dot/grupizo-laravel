@@ -7,6 +7,7 @@ namespace App\Domain\Mcp;
 use App\Domain\Campaigns\CampaignOperationalState;
 use App\Domain\Campaigns\CampaignRepository;
 use App\Domain\Campaigns\CampaignWhatsAppAccountRepository;
+use App\Domain\Campaigns\PanelCommunityQueue;
 use App\Domain\Security\AuditLogger;
 use App\Domain\WhatsApp\WhatsAppConnector;
 use App\Domain\Workers\WorkerRuntime;
@@ -68,7 +69,7 @@ final class McpCampaignNumberAdditionTools
                 LegacyDb::rollBack();
             } throw $error;
         }
-        app(WorkerRuntime::class)->signal('mcp-write', $id);
+        app(WorkerRuntime::class)->signal(PanelCommunityQueue::NAME, $id);
         return self::result(self::byApproval($id));
     }
 

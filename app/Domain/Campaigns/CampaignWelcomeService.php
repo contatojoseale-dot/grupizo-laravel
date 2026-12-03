@@ -115,18 +115,23 @@ final class CampaignWelcomeService
             return false;
         }
         $normalized = [];
+        $remoteNormalized = [];
         foreach ($desired as $automation) {
             if (!is_array($automation)) {
                 return false;
             }
             $sendPrivate = ($automation['sendPrivate'] ?? false) === true;
             $sendOnFull = ($automation['sendOnFull'] ?? false) === true;
+            $privateImg = $sendPrivate && is_string($automation['privateImagePath'] ?? null) && $automation['privateImagePath'] !== ''
+                ? basename($automation['privateImagePath']) : null;
+            $fullImg = $sendOnFull && is_string($automation['fullImagePath'] ?? null) && $automation['fullImagePath'] !== ''
+                ? basename($automation['fullImagePath']) : null;
             $normalized[] = [
                 'campaignId' => (int) ($automation['campaignId'] ?? 0),
                 'privateMessage' => $sendPrivate ? trim((string) ($automation['privateMessage'] ?? '')) : '',
                 'fullMessage' => $sendOnFull ? trim((string) ($automation['fullMessage'] ?? '')) : '',
-                'privateImagePath' => $sendPrivate ? ($automation['privateImagePath'] ?? null) : null,
-                'fullImagePath' => $sendOnFull ? ($automation['fullImagePath'] ?? null) : null,
+                'privateImagePath' => $privateImg,
+                'fullImagePath' => $fullImg,
                 'sendPrivate' => $sendPrivate,
                 'sendOnFull' => $sendOnFull,
                 'disableFullReplies' => $sendOnFull && (($automation['disableFullReplies'] ?? false) === true),
@@ -134,6 +139,18 @@ final class CampaignWelcomeService
                 'communityIds' => array_values($automation['communityIds'] ?? []),
             ];
         }
-        return $normalized === $remote['automations'];
+        foreach ($remote['automations'] as $automation) {
+            if (!is_array($automation)) {
+                return false;
+            }
+            if (is_string($automation['privateImagePath'] ?? null) && $automation['privateImagePath'] !== '') {
+                $automation['privateImagePath'] = basename($automation['privateImagePath']);
+            }
+            if (is_string($automation['fullImagePath'] ?? null) && $automation['fullImagePath'] !== '') {
+                $automation['fullImagePath'] = basename($automation['fullImagePath']);
+            }
+            $remoteNormalized[] = $automation;
+        }
+        return $normalized === $remoteNormalized;
     }
 }

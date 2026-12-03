@@ -208,5 +208,10 @@ final class CampaignWelcomeServiceTest extends TestCase
             !$statusService->isConnectionSynchronized('connection-test') && $statusWrites === 0,
             'Consulta aceitou configuração remota divergente.'
         );
+
+        $gate = new \App\Domain\Campaigns\WelcomeConfigurationGate();
+        $phpRootRule = [[...$desiredRules[0], 'privateImagePath' => '/var/www/grupizo/storage/app/managed-media/campaign-message-uploads/abc.jpg']];
+        $nodeRootRule = [[...$desiredRules[0], 'privateImagePath' => '/app/storage/app/managed-media/campaign-message-uploads/abc.jpg']];
+        self::assertSame($gate->fingerprint($phpRootRule), $gate->fingerprint($nodeRootRule));
     }
 }
