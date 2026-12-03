@@ -114,6 +114,13 @@ final class OperationProgress
             $results = array_fill(0, $total, ['status' => 'confirmed']);
         }
 
+        // create_uncertain sem recibo nunca vira sucesso nem repete sozinho: é um resultado final, com o alvo não confirmado.
+        if ($row['stage'] === 'create_uncertain' && $results === []) {
+            $results = array_fill(0, $total, ['status' => 'unconfirmed']);
+
+            return $this->fromResults('model', $total, $results, (string) $row['stage'], true);
+        }
+
         return $this->fromResults('model', $total, $results, (string) $row['stage'], $stageDone);
     }
 
