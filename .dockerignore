@@ -13,3 +13,5 @@ node_modules
 
 storage
 bootstrap/cache/*.php
+compose.tunnel.yaml
+caddy-tunnel.conf
