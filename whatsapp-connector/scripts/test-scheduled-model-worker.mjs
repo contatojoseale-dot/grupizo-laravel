@@ -110,7 +110,8 @@ try {
   const coverDirectory = join(root, 'storage', 'app', 'managed-media', 'campaign-community-uploads');
   await mkdir(coverDirectory, { recursive: true });
   const coverPath = join(coverDirectory, 'capa-sintetica.png');
-  const coverBytes = Buffer.from('capa-sintetica-png');
+  // Must be a decodable image: the worker decodes the cover before transport (generateProfilePicture).
+  const coverBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
   await writeFile(coverPath, coverBytes);
   const coverSha256 = createHash('sha256').update(coverBytes).digest('hex');
   const operationId = 'model-worker-' + randomUUID();
