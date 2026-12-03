@@ -302,7 +302,9 @@ try {
   const outsideResponse = await modelRequest("community-template-updates/schedule", "POST", { ...coverPayload,
     operationId: "model-outside-" + randomUUID(), picturePath: outsidePath });
   assert.equal(outsideResponse.status, 422, "A file in another upload folder must be refused");
-  // Simulated processing of the cover job: stop the connector, mark the stored job completed with fictitious
+  // Receipt persistence check for the cover job (NOT worker processing): the test writes a completed status into the
+  // stored file, so it proves only that the connector reloads a completed receipt and keeps one job. It does not prove
+  // that the worker sends, nor the absence of duplication in the worker. Stop the connector, mark the stored job completed with fictitious
   // evidence (the socket above forbids WhatsApp transport), restart and check the receipt keeps the approved hash.
   await stop();
   const coverModels = JSON.parse(await readFile(modelStorage, "utf8"));
@@ -317,7 +319,7 @@ try {
   assert.equal(coverTerminal.status, "completed", "Cover job must reach a terminal receipt");
   assert.equal(coverTerminal.jobId, coverJob.jobId);
   assert.equal(JSON.parse(await readFile(modelStorage, "utf8")).filter(job => job.id === coverJob.jobId).length, 1, "No duplicate cover job");
-  console.log("COVER_PROCESSED", coverTerminal.status, coverTerminal.jobId);
+  console.log("COVER_RECEIPT_PERSISTED", coverTerminal.status, coverTerminal.jobId);
   await stop();
   console.log('Scheduled model identity: concurrent reservation, restart, GET-only lookup, changed parameters and retained terminal receipt OK');
 } finally {
