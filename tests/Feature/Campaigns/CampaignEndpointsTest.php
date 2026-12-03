@@ -69,6 +69,9 @@ final class CampaignEndpointsTest extends TestCase
         $this->asOwner($workspace)->get(route('campaigns.polls', ['campaign' => $campaign['campaign']]))->assertOk();
         $this->asOwner($workspace)->get(route('campaigns.live-metrics', ['campaign' => $campaign['campaign']]))
             ->assertOk()->assertHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        $this->asOwner($workspace)->getJson(route('campaigns.live-metrics', ['campaign' => $campaign['campaign']]))
+            ->assertOk()->assertHeader('Content-Type', 'application/json')
+            ->assertJsonStructure(['members', 'departures', 'communities', 'unchecked']);
     }
 
     public function testBroadcastDetailListsTheDeliveryOfEachCommunity(): void

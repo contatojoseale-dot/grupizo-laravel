@@ -53,6 +53,10 @@ final class CampaignDataController extends Controller
             return $this->notFound();
         }
         $userId = $this->userId($request);
+        if ($request->prefers(['text/event-stream', 'application/json']) === 'application/json') {
+            return $this->json($this->campaigns->communityLiveMetricsForUser($campaignId, $userId))
+                ->header('Vary', 'Accept');
+        }
 
         return new StreamedResponse(function () use ($campaignId, $userId): void {
             echo "retry: 4000\n\n";
@@ -68,6 +72,7 @@ final class CampaignDataController extends Controller
             }
         }, 200, [
             'Content-Type' => 'text/event-stream; charset=utf-8',
+            'Vary' => 'Accept',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
             'X-Accel-Buffering' => 'no',
             'X-Content-Type-Options' => 'nosniff',
