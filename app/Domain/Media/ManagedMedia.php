@@ -194,6 +194,10 @@ final class ManagedMedia
             throw new InvalidArgumentException('Envie um áudio MP3, WAV, M4A, AAC ou OGG de até 16 MB.');
         }
         $directory = $this->directoryPath($directoryName);
+        if (!is_dir($directory) && !@mkdir($directory, 0770, true) && !is_dir($directory)) {
+            throw new RuntimeException('Não foi possível preparar o armazenamento do áudio.');
+        }
+        @chmod($directory, 02770);
         $identifier = bin2hex(random_bytes(24));
         $input = $directory . DIRECTORY_SEPARATOR . '.' . $identifier . '.input.' . $extension;
         $staged = $directory . DIRECTORY_SEPARATOR . '.' . $identifier . '.tmp.ogg';
