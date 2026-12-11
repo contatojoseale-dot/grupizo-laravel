@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use LogicException;
+use Symfony\Component\Process\ExecutableFinder;
 use Tests\TestCase;
 
 final class IdentityDocumentAndManagedMediaTest extends TestCase
@@ -107,6 +108,29 @@ final class IdentityDocumentAndManagedMediaTest extends TestCase
         $notModified = $responder->respond($conditionalRequest, $staged);
         self::assertSame(304, $notModified->getStatusCode());
         self::assertSame('', $notModified->getContent());
+    }
+
+    public function testFirstVoiceNoteCreatesStorageAndConvertsWavToOpus(): void
+    {
+        $ffmpeg = (new ExecutableFinder())->find('ffmpeg');
+        if ($ffmpeg === null) {
+            self::markTestSkipped('FFmpeg is required to convert voice notes.');
+        }
+        config(['grupizo.media.ffmpeg_binary' => $ffmpeg]);
+
+        $samples = str_repeat("\0", 32000);
+        $wav = 'RIFF' . pack('V', 36 + strlen($samples)) . 'WAVEfmt '
+            . pack('VvvVVvv', 16, 1, 1, 16000, 32000, 2, 16)
+            . 'data' . pack('V', strlen($samples)) . $samples;
+        $media = app(ManagedMedia::class);
+        $directory = $media->directoryPath('campaign-voice-note-uploads');
+        self::assertDirectoryDoesNotExist($directory);
+
+        $path = $media->stageVoiceNoteBytes($wav, 'voice.wav');
+
+        self::assertSame($path, $media->resolveStoredPath($path, 'campaign-voice-note-uploads'));
+        self::assertStringContainsString('OpusHead', (string) file_get_contents($path));
+        self::assertSame(['.', '..', basename($path)], scandir($directory));
     }
 
     public function testAccountServiceUpdatesProfileAndEncryptedCompanyData(): void
