@@ -149,12 +149,14 @@ final class CommunityActions implements CampaignPanelAction
         if (McpGroupPhotoTools::hasBlockingJid($instance['community_jid']) || CampaignModelWorkflow::hasBlockingJid($instance['community_jid'])) {
             throw new LogicException(__('groups.errors.metadata_edit_pending'));
         }
+        $operationId = $input->operationId('save_community_instance');
         CampaignModelWorkflow::submit($input->campaignId, $input->userId, [
             'instance_id' => $instanceId, 'name' => $name, 'description' => $description,
             'image_path' => $this->media->communityImage($input->file('community_image')), 'mode' => 'now',
-        ], $input->operationId('save_community_instance'));
+        ], $operationId);
 
-        return CampaignActionResult::pending(__('campaigns.detail.feedback.model_transition_pending'));
+        return CampaignActionResult::pending(__('campaigns.detail.feedback.model_transition_pending'))
+            ->withProgress('model', $operationId, 'model');
     }
 
     private function remove(CampaignPanelInput $input): CampaignActionResult

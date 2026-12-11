@@ -47,6 +47,22 @@ final class CampaignCommunityActionsTest extends TestCase
         }
     }
 
+    public function testCommunityEditTracksProgressAfterRedirect(): void
+    {
+        [$workspace, $campaign] = $this->setUpCampaign();
+        $this->submit($workspace, $campaign, [
+            'action' => 'save_community_instance',
+            'community_instance_id' => $campaign['instance'],
+            'community_name' => 'Modelo atualizado',
+            'community_description' => 'Descrição',
+        ])->assertSessionHas('operation_progress');
+
+        $this->get(route('campaigns.show', ['campaign' => $campaign['campaign']]))
+            ->assertOk()
+            ->assertSee('data-operation-progress', false)
+            ->assertSee('data-campaign-refresh="community-cover-' . $campaign['instance'] . '"', false);
+    }
+
     public function testCommunityRemovalChecksTheReplacement(): void
     {
         [$workspace, $campaign] = $this->setUpCampaign();

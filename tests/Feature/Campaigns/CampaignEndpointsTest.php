@@ -69,6 +69,9 @@ final class CampaignEndpointsTest extends TestCase
         $this->asOwner($workspace)->get(route('campaigns.polls', ['campaign' => $campaign['campaign']]))->assertOk();
         $this->asOwner($workspace)->get(route('campaigns.live-metrics', ['campaign' => $campaign['campaign']]))
             ->assertOk()->assertHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        $this->asOwner($workspace)->getJson(route('campaigns.live-metrics', ['campaign' => $campaign['campaign']]))
+            ->assertOk()->assertHeader('Content-Type', 'application/json')
+            ->assertJsonStructure(['members', 'departures', 'communities', 'unchecked']);
     }
 
     public function testBroadcastDetailListsTheDeliveryOfEachCommunity(): void
@@ -103,6 +106,26 @@ final class CampaignEndpointsTest extends TestCase
             ->assertStatus(400)->assertJson(['error' => 'invalid_request']);
         $this->asOwner($workspace)->get(route('campaigns.operation-progress', ['campaign' => $campaign['campaign'], 'type' => 'model', 'id' => 'operacao-inexistente']))
             ->assertNotFound();
+    }
+
+    public function testBroadcastProgressWaitsForTheStoredDeliveryStatus(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        $campaign = $this->activeCommunityCampaign($workspace);
+        $broadcast = $this->sentBroadcast($campaign['campaign'], $workspace['primary'], $campaign['instance']);
+        $stored = DB::table('campaign_broadcasts')->where('id', $broadcast);
+        $stored->update(['status' => 'sending']);
+        $this->fakeConnector([
+            'broadcast_progress' => [
+                'status' => 'completed',
+                'results' => [['status' => 'confirmed']],
+            ],
+        ]);
+        $url = route('campaigns.operation-progress', ['campaign' => $campaign['campaign'], 'type' => 'broadcast', 'id' => (string) $broadcast]);
+
+        $this->asOwner($workspace)->get($url)->assertOk()->assertJsonPath('succeeded', 1)->assertJsonPath('terminal', false);
+        $stored->update(['status' => 'completed']);
+        $this->asOwner($workspace)->get($url)->assertOk()->assertJsonPath('terminal', true);
     }
 
     public function testLinkAvailabilityNormalizesTheAddress(): void
@@ -277,6 +300,7 @@ final class CampaignEndpointsTest extends TestCase
             $path = (string) parse_url($request->url(), PHP_URL_PATH);
             $body = match (true) {
                 str_ends_with($path, '/invite') => $responses['invite'] ?? null,
+                str_contains($path, '/broadcast-operations/') => $responses['broadcast_progress'] ?? null,
                 str_ends_with($path, '/groups') => $responses['groups'] ?? null,
                 preg_match('#/communities/[^/]+$#', $path) === 1 => $responses['metadata'] ?? null,
                 preg_match('#^/connections/[a-z0-9]{32}$#', $path) === 1 => ['status' => $responses['status'] ?? 'connected'],

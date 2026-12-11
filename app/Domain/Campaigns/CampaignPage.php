@@ -107,6 +107,7 @@ final class CampaignPage
             'smartLink' => $hasLinkTarget && $isActive && is_array($campaignLink) ? $this->links->url($campaignLink) : null,
             'configurationProgress' => $this->configurations->pendingForUser($campaignId, $userId),
             'hasPendingModelTransition' => CampaignModelWorkflow::hasPendingForUser($campaignId, $userId),
+            'latestModelApplicationWasRejected' => CampaignModelWorkflow::latestApplicationWasRejected($campaignId, $userId),
         ];
     }
 

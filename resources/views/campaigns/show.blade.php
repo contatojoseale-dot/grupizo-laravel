@@ -160,27 +160,34 @@
     </header>
 
     @if (is_string($successMessage) && $successMessage !== '')<x-alert type="success">{{ $successMessage }}</x-alert>@endif
+    <div data-campaign-refresh="operation-alerts">
     @if (is_string($pendingMessage) && $pendingMessage !== '')<x-alert type="pending">{{ $pendingMessage }}</x-alert>@endif
     @if (is_array($configurationProgress))<x-alert type="pending">{{ __('campaigns.detail.feedback.community_configuration_progress', ['completed' => count(array_filter($configurationProgress['communities'], static fn (array $row): bool => $row['status'] === 'completed')),'total' => count($configurationProgress['communities'])]) }}</x-alert>@endif
-    @if ($hasPendingModelTransition)<x-alert type="pending">{{ __('campaigns.detail.feedback.model_transition_pending') }}</x-alert>@endif
+    @if ($hasPendingModelTransition)
+        <x-alert type="pending">{{ __('campaigns.detail.feedback.model_transition_pending') }}</x-alert>
+    @elseif ($latestModelApplicationWasRejected)
+        <x-alert type="error" persistent>{{ __('campaigns.detail.feedback.model_transition_rejected') }}</x-alert>
+    @endif
+    </div>
+    <div data-op-outcome></div>
     @if (is_string($errorMessage) && $errorMessage !== '')<x-alert type="error">{{ $errorMessage }}</x-alert>@endif
     @foreach ($errors->get('action') as $error)<x-alert type="error">{{ $error }}</x-alert>@endforeach
 
     <section class="campaign-summary-card {{ $hasCommunity ? 'is-linked' : '' }}" aria-labelledby="community-template-title">
         <header class="campaign-summary-heading"><span>{{ __('campaigns.detail.interface.resumo_da_campanha') }}</span></header>
-        <div class="community-template-cover" aria-hidden="true">
+        <div class="community-template-cover" data-campaign-refresh="model-cover" aria-hidden="true">
             @if ($hasCommunityCover)<img src="{{ route('campaigns.community-image', ['campaign' => $campaignId, 'v' => (string) ($campaign['updated_at'] ?? '1')]) }}" alt="" width="640" height="640" decoding="async" fetchpriority="high">@else<span>{{ __('campaigns.metrics.communities.one') }}</span>@endif
         </div>
-        <div class="community-template-copy">
+        <div class="community-template-copy" data-campaign-refresh="model-copy">
             <h2 id="community-template-title">{{ $hasCommunityTemplate ? ($communityTemplateName) : __('campaigns.detail.feedback.modelo_de_comunidade') }}</h2>
             <p>{{ $communityTemplateDescription !== '' ? ($communityTemplateDescription) : __('campaigns.detail.feedback.defina_nome_capa_e_descricao_este_modelo_sera_reutilizado_na') }}</p>
             <span class="community-template-status {{ $hasCommunity ? 'is-linked' : '' }}"><i aria-hidden="true"></i>{{ $hasCommunity ? __('campaigns.detail.feedback.comunidade_1_vinculada_ao_whatsapp') : ($hasCommunityTemplate ? __('campaigns.detail.feedback.modelo_salvo_e_pronto_para_criar') : __('campaigns.detail.feedback.modelo_ainda_nao_configurado')) }}</span>
         </div>
         <div class="campaign-summary-metrics" aria-label="{{ __('campaigns.card.metrics_label') }}">
-            <article><div><strong>{{ $communityInstanceCount }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityInstanceCount) }}</small></div></article>
+            <article data-campaign-refresh="community-count"><div><strong>{{ $communityInstanceCount }}</strong><small>{{ trans_choice('campaigns.metrics.communities', $communityInstanceCount) }}</small></div></article>
             <article><div><strong data-campaign-member-total>—</strong><small>{{ __('campaigns.metrics.members.other') }}</small></div></article>
             <article><div><strong data-campaign-evasion-rate data-campaign-evasion-url="{{ route('campaigns.evasion', ['campaign' => $campaignId]) }}" data-campaign-live-metrics-url="{{ route('campaigns.live-metrics', ['campaign' => $campaignId]) }}">—</strong><small>{{ __('campaigns.detail.interface.taxa_de_evasao_30_dias') }}</small></div></article>
-            <article><div><strong>{{ $pendingScheduleCount }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $pendingScheduleCount) }}</small></div></article>
+            <article data-campaign-refresh="schedule-count"><div><strong>{{ $pendingScheduleCount }}</strong><small>{{ trans_choice('campaigns.metrics.schedules', $pendingScheduleCount) }}</small></div></article>
         </div>
     </section>
 
@@ -213,8 +220,8 @@
                 @if ($communityInstances !== [])<button class="community-action-card is-violet campaign-broadcast-trigger" type="button" data-dialog-open="campaign-broadcasts-dialog"><span class="community-action-icon" aria-hidden="true"><x-lucide-send /></span><span><strong>{{ __('campaigns.detail.feedback.disparo_em_massa') }}</strong><small>{{ __('campaigns.detail.interface.envie_para_as_comunidades') }}</small></span></button>@endif
                 @if ($communityInstances !== [])<button class="community-action-card is-poll" type="button" data-dialog-open="campaign-polls-dialog"><span class="community-action-icon" aria-hidden="true"><x-lucide-vote /></span><span><strong>{{ __('campaigns.detail.interface.enquete') }}</strong><small>{{ __('campaigns.detail.interface.envie_e_acompanhe_respostas') }}</small></span></button>@endif
                 @if ($communityInstances !== [])<a class="community-action-card is-engagement" href="{{ route('campaigns.engagement-page', ['campaign' => $campaignId]) }}"><span class="community-action-icon" aria-hidden="true"><x-lucide-trending-up /></span><span><strong>{{ __('campaigns.detail.interface.engajamento') }}</strong><small>{{ __('campaigns.detail.interface.leituras_reacoes_e_enquetes') }}</small></span></a>@endif
-                <button class="community-action-card" type="button" data-dialog-open="campaign-drafts-dialog"><span class="community-action-icon" aria-hidden="true"><x-lucide-file-text /></span><span><strong>{{ __('campaigns.detail.interface.drafts') }}@if ($draftEntries !== []) <b>{{ count($draftEntries) }}</b>@endif</strong><small>{{ $draftEntries === [] ? __('campaigns.detail.feedback.nenhum_salvo') : __('campaigns.detail.feedback.envios_e_modelos_para_revisar') }}</small></span></button>
-                <button class="community-action-card" type="button" data-dialog-open="campaign-schedules-dialog"><span class="community-action-icon" aria-hidden="true"><x-lucide-calendar-clock /></span><span><strong>{{ __('campaigns.detail.interface.schedules') }}@if ($pendingSchedules !== []) <b>{{ count($pendingSchedules) }}</b>@endif</strong><small>{{ __('campaigns.detail.interface.envios_e_atualizacoes') }}</small></span></button>
+                <button class="community-action-card" type="button" data-dialog-open="campaign-drafts-dialog" data-campaign-refresh="draft-action"><span class="community-action-icon" aria-hidden="true"><x-lucide-file-text /></span><span><strong>{{ __('campaigns.detail.interface.drafts') }}@if ($draftEntries !== []) <b>{{ count($draftEntries) }}</b>@endif</strong><small>{{ $draftEntries === [] ? __('campaigns.detail.feedback.nenhum_salvo') : __('campaigns.detail.feedback.envios_e_modelos_para_revisar') }}</small></span></button>
+                <button class="community-action-card" type="button" data-dialog-open="campaign-schedules-dialog" data-campaign-refresh="schedule-action"><span class="community-action-icon" aria-hidden="true"><x-lucide-calendar-clock /></span><span><strong>{{ __('campaigns.detail.interface.schedules') }}@if ($pendingSchedules !== []) <b>{{ count($pendingSchedules) }}</b>@endif</strong><small>{{ __('campaigns.detail.interface.envios_e_atualizacoes') }}</small></span></button>
                 <button class="community-action-card is-welcome" type="button" data-dialog-open="welcome-dialog"><span class="community-action-icon" aria-hidden="true"><x-lucide-sparkles /></span><span><strong>{{ __('campaigns.detail.interface.boas_vindas') }}</strong><small>{{ $welcomePrivateEnabled || $welcomeFullEnabled ? __('campaigns.detail.feedback.automacao_ativa') : __('campaigns.detail.feedback.configure_a_recepcao') }}</small></span></button>
                 <button class="community-action-card" type="button" data-dialog-open="campaign-contact-sync-dialog"><span class="community-action-icon" aria-hidden="true"><x-lucide-users /></span><span><strong>{{ __('campaigns.detail.interface.contatos') }} <b>{{ (int)$contactSummary['count'] }}</b></strong><small>{{ __('campaigns.contacts_manager.manage') }}</small></span></button>
             </div>
@@ -230,7 +237,7 @@
                 <div class="community-smart-link-icon" data-icon-motion="link" aria-hidden="true"><x-lucide-link /></div>
                 <div class="community-smart-link-copy"><h3>{{ __('campaigns.detail.interface.link_da_campanha') }}</h3><p>{{ __('campaigns.detail.interface.o_grupizo_direciona_cada_pessoa_para_a_proxima_comunidade_co') }}</p></div>
                 <form class="campaign-smart-link-editor" method="post" data-campaign-link-form data-availability-url="{{ route('campaigns.link-availability', ['campaign' => $campaignId]) }}">
-                    <label><span>{{ __('campaigns.detail.interface.endereco') }}</span><span class="campaign-smart-link-input"><b>https://{{ $campaignLinkHostname }}/</b><input type="text" name="campaign_slug" required minlength="2" maxlength="64" pattern="[a-z0-9](?:[-a-z0-9]{0,62}[a-z0-9])?" value="{{ $campaignLinkSlug }}" autocomplete="off" spellcheck="false" data-campaign-slug></span></label>
+                    <label><span>{{ __('campaigns.detail.interface.endereco') }}</span><span class="campaign-smart-link-input"><b>https://{{ $campaignLinkHostname }}/</b><input type="text" name="campaign_slug" required minlength="2" maxlength="64" pattern="[a-z0-9](?:[a-z0-9\-]{0,62}[a-z0-9])?" value="{{ $campaignLinkSlug }}" autocomplete="off" spellcheck="false" data-campaign-slug></span></label>
                     <small data-campaign-link-feedback>{{ $smartLink === null ? __('campaigns.detail.feedback.salve_para_publicar_este_endereco') : __('campaigns.detail.feedback.link_ativo_e_pronto_para_compartilhar') }}</small>
                     <input type="hidden" name="action" value="save_campaign_link">@csrf
                     <button data-busy-label="{{ __('common.feedback.actions.publishing') }}" class="client-add-button campaign-link-save" type="submit"><span>{{ $smartLink === null ? __('campaigns.detail.feedback.publicar_link') : __('campaigns.detail.feedback.salvar_link') }}</span></button>
@@ -269,14 +276,14 @@
                         <li class="community-instance-card is-{{ $instanceStatus }}" data-community-instance-id="{{ $instanceId }}">
                             <div class="community-instance-utilities" data-card-action-menu data-menu-label="{{ __('accounts.card_actions.open') }}" data-configure-label="{{ __('accounts.card_actions.settings') }}" data-remove-label="{{ __('accounts.card_actions.remove') }}" aria-label="{{ __('campaigns.detail.interface.acoes_da_comunidade') }}">
                                 @if ($instanceId > 0 && in_array($instanceStatus, ['active','full'], true))<button type="submit" form="entry-pause-{{ $instanceId }}" data-menu-action-label="{{ ($entriesPaused ? __('campaigns.entry_pause.resume') : __('campaigns.entry_pause.pause')) }}" title="{{ __('campaigns.entry_pause.hint') }}">@if ($entriesPaused)<x-lucide-play aria-hidden="true" />@else<x-lucide-pause aria-hidden="true" />@endif</button>@endif
-                                @if ($instanceId > 0 && $instanceJid !== null && in_array($instanceStatus, ['active', 'full'], true))<button type="button" data-community-instance-edit data-instance-id="{{ $instanceId }}" data-instance-name="{{ \App\Domain\Campaigns\CampaignStructureName::base((string) $communityInstance['community_name']) }}" data-instance-description="{{ (string) ($communityInstance['community_description'] ?? '') }}" data-instance-sequence="{{ (int) $communityInstance['community_sequence'] }}" aria-label="{{ __('campaigns.detail.aria.edit_community', ['name' => (string) $communityInstance['community_name']]) }}" title="{{ __('campaigns.detail.interface.editar_comunidade') }}"><x-lucide-pencil aria-hidden="true" /></button>@endif
-                                @if ($canRemoveCommunity)<button class="is-danger" type="button" data-community-instance-remove data-instance-id="{{ $instanceId }}" data-instance-primary="{{ $instanceJid !== null && $instanceJid === (string) ($campaign['community_jid'] ?? '') ? '1' : '0' }}" data-instance-name="{{ (string) $communityInstance['community_name'] }}" aria-label="{{ __('campaigns.detail.aria.delete_community', ['name' => (string) $communityInstance['community_name']]) }}" title="{{ __('campaigns.detail.interface.excluir_comunidade') }}"><x-lucide-trash-2 aria-hidden="true" /></button>@endif
+                                @if ($instanceId > 0 && $instanceJid !== null && in_array($instanceStatus, ['active', 'full'], true))<button type="button" data-community-instance-edit data-campaign-refresh-attributes="community-edit-{{ $instanceId }}" data-instance-id="{{ $instanceId }}" data-instance-name="{{ \App\Domain\Campaigns\CampaignStructureName::base((string) $communityInstance['community_name']) }}" data-instance-description="{{ (string) ($communityInstance['community_description'] ?? '') }}" data-instance-sequence="{{ (int) $communityInstance['community_sequence'] }}" aria-label="{{ __('campaigns.detail.aria.edit_community', ['name' => (string) $communityInstance['community_name']]) }}" title="{{ __('campaigns.detail.interface.editar_comunidade') }}"><x-lucide-pencil aria-hidden="true" /></button>@endif
+                                @if ($canRemoveCommunity)<button class="is-danger" type="button" data-community-instance-remove data-campaign-refresh-attributes="community-remove-{{ $instanceId }}" data-instance-id="{{ $instanceId }}" data-instance-primary="{{ $instanceJid !== null && $instanceJid === (string) ($campaign['community_jid'] ?? '') ? '1' : '0' }}" data-instance-name="{{ (string) $communityInstance['community_name'] }}" aria-label="{{ __('campaigns.detail.aria.delete_community', ['name' => (string) $communityInstance['community_name']]) }}" title="{{ __('campaigns.detail.interface.excluir_comunidade') }}"><x-lucide-trash-2 aria-hidden="true" /></button>@endif
                             </div>
                             <form id="entry-pause-{{ $instanceId }}" method="post" hidden><input type="hidden" name="action" value="set_community_entry_pause"><input type="hidden" name="community_instance_id" value="{{ $instanceId }}"><input type="hidden" name="entries_paused" value="{{ $entriesPaused ? '0' : '1' }}">@csrf</form>
-                            <div class="community-instance-cover {{ $instanceImageUrl === null ? 'is-placeholder' : '' }}">
+                            <div data-campaign-refresh="community-cover-{{ $instanceId }}" class="community-instance-cover {{ $instanceImageUrl === null ? 'is-placeholder' : '' }}">
                                 @if ($instanceImageUrl !== null)<img src="{{ $instanceImageUrl }}" alt="{{ __('campaigns.detail.aria.cover_of', ['name' => (string) $communityInstance['community_name']]) }}" loading="lazy" decoding="async">@else<span aria-hidden="true">#{{ (int) $communityInstance['community_sequence'] }}</span>@endif
                             </div>
-                            <div class="community-instance-content">
+                            <div class="community-instance-content" data-campaign-refresh="community-copy-{{ $instanceId }}">
                                 <div class="community-instance-heading"><span>{{ __('campaigns.detail.community.numbered', ['sequence' => (int) $communityInstance['community_sequence']]) }}</span><h3>{{ (string) $communityInstance['community_name'] }}</h3></div>
                                 <small class="community-instance-status{{ $entriesPaused ? ' is-entries-paused' : '' }}"><i aria-hidden="true"></i>{{ $statusCopy }}</small>
                                 <p class="community-instance-description">{{ trim((string) ($communityInstance['community_description'] ?? '')) !== '' ? ((string) $communityInstance['community_description']) : __('campaigns.detail.feedback.sem_descricao_cadastrada_para_esta_comunidade') }}</p>
@@ -322,6 +329,9 @@
 @include('campaigns.partials.communities')
 @include('campaigns.partials.groups')
 @if ($operationProgress !== null)
+<template data-op-done-alert><x-alert type="success" persistent>{{ __('campaigns.progress.done_title') }}</x-alert></template>
+<template data-op-issues-alert><x-alert type="error" persistent>{{ __('campaigns.progress.issues_text') }}</x-alert></template>
+<template data-op-refresh-error><x-alert type="error" persistent>{{ __('campaigns.progress.unavailable') }}</x-alert></template>
 @php
     $progressKind = $operationProgress['kind'];
     $progressUrl = route('campaigns.operation-progress', ['campaign' => $campaignId, 'type' => $operationProgress['type'], 'id' => $operationProgress['id']]);
@@ -332,9 +342,10 @@
         'model' => '<path d="M4 16.8V20h3.2L18.4 8.8l-3.2-3.2L4 16.8Z"></path><path d="m13.8 7 3.2 3.2"></path>',
         'configuration' => '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle>',
     ]; @endphp
-<dialog class="confirm-dialog campaign-detail-dialog operation-progress-dialog" aria-labelledby="operation-progress-title" data-operation-progress data-url="{{ $progressUrl }}"
+<dialog class="confirm-dialog campaign-detail-dialog operation-progress-dialog" aria-labelledby="operation-progress-title" data-operation-progress data-url="{{ $progressUrl }}" data-refresh-url="{{ route('campaigns.show', ['campaign' => $campaignId]) }}"
   data-done-title="{{ __('campaigns.progress.done_title') }}" data-issues-title="{{ __('campaigns.progress.done_issues_title') }}"
   data-done-text="{{ __('campaigns.progress.done_text') }}" data-issues-text="{{ __('campaigns.progress.issues_text') }}"
+  data-rejected-title="{{ __('campaigns.progress.model_rejected_title') }}" data-rejected-text="{{ __('campaigns.detail.feedback.model_transition_rejected') }}"
   data-count-template="{{ __('campaigns.progress.count_template') }}" data-percent-template="{{ __('campaigns.progress.percent_template') }}"
   data-unavailable="{{ __('campaigns.progress.unavailable') }}">
   <form method="dialog" class="operation-progress-form is-running" data-op-state>
@@ -346,14 +357,14 @@
         'poll' => __('campaigns.progress.title_poll'), 'model' => __('campaigns.progress.title_model'), 'configuration' => __('campaigns.progress.title_configuration'), default => __('campaigns.progress.title_broadcast')
     } }}</h2>
     <p data-op-text>{{ __('campaigns.progress.running_hint') }}</p>
-    <section class="operation-progress-panel">
+    <section class="operation-progress-panel" data-op-delivery>
       <div class="operation-progress-head">
         <span class="operation-progress-icon" aria-hidden="true"><svg class="op-icon-running" viewBox="0 0 24 24">{!! $progressIcons[$progressKind] !!}</svg><x-lucide-check class="op-icon-done" /><x-lucide-circle-alert class="op-icon-issues" /></span>
         <div><strong data-op-count>{{ str_replace(['{done}', '{total}'], ['0', '…'], __('campaigns.progress.count_template')) }}</strong><small data-op-percent>{{ __('campaigns.progress.waiting') }}</small></div>
       </div>
       <x-feedback.progress class="operation-progress-bar" :label="__('campaigns.progress.waiting')" data-op-bar-wrap />
     </section>
-    <dl class="operation-progress-stats">
+    <dl class="operation-progress-stats" data-op-delivery>
       <div class="is-success"><dt>{{ __('campaigns.progress.succeeded') }}</dt><dd data-op-succeeded>0</dd></div>
       <div class="is-failed"><dt>{{ __('campaigns.progress.failed') }}</dt><dd data-op-failed>0</dd></div>
       <div class="is-unconfirmed"><dt>{{ __('campaigns.progress.unconfirmed') }}</dt><dd data-op-unconfirmed>0</dd></div>

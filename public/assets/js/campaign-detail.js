@@ -1222,39 +1222,40 @@ const refreshCampaignLiveMetrics = async () => {
   await Promise.all([refreshCampaignEvasionRate(), refreshCommunityMemberStats()]);
 };
 
-const connectCampaignLiveMetrics = () => {
-  if (!campaignLiveMetricsEndpoint || !('EventSource' in window)) return false;
-  const stream = new EventSource(campaignLiveMetricsEndpoint);
-  let receivedMetrics = false;
-  stream.addEventListener('metrics', (event) => {
-    try {
-      applyLiveCampaignMetrics(JSON.parse(event.data));
-      receivedMetrics = true;
-    } catch {
-      // The browser reconnects automatically; ignore one malformed event.
-    }
-  });
-  stream.addEventListener('error', () => {
-    // Only the first failed connection needs the heavier WhatsApp fallback.
-    // Successful live events and the reconciliation timer keep data current.
-    if (!receivedMetrics) {
-      receivedMetrics = true;
+let campaignSnapshotInFlight = false;
+let campaignInitialSnapshotPending = true;
+const refreshCampaignSnapshot = async () => {
+  if (document.hidden || campaignSnapshotInFlight) return;
+  campaignSnapshotInFlight = true;
+  try {
+    const metrics = await GrupizoFeedback.json(campaignLiveMetricsEndpoint, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    applyLiveCampaignMetrics(metrics);
+    campaignInitialSnapshotPending = false;
+  } catch {
+    if (campaignInitialSnapshotPending) {
+      campaignInitialSnapshotPending = false;
       void refreshCampaignLiveMetrics();
     }
-  });
-  window.addEventListener('beforeunload', () => stream.close(), { once: true });
-  return true;
+  } finally {
+    campaignSnapshotInFlight = false;
+  }
 };
 
-// The SSE endpoint returns the locally cached snapshot immediately. Avoiding
-// one WhatsApp metadata request per card makes campaigns with many
-// Communities open consistently fast while Baileys events keep the cache live.
-if (!connectCampaignLiveMetrics()) void refreshCampaignLiveMetrics();
+if (campaignLiveMetricsEndpoint) {
+  void refreshCampaignSnapshot();
+  window.setInterval(() => { void refreshCampaignSnapshot(); }, 15_000);
+} else {
+  void refreshCampaignLiveMetrics();
+}
 if (campaignMemberElements.length > 0 || campaignEvasionEndpoint || campaignLiveMetricsEndpoint) {
   // A low-frequency WhatsApp read is the recovery path for a connector outage
-  // or a missed event. The live feed itself reads only our local metric cache.
+  // or a missed event. The snapshot request reads only our local metric cache.
   window.setInterval(() => { void refreshCampaignLiveMetrics(); }, 15 * 60_000);
   document.addEventListener('visibilitychange', () => {
+    if (campaignLiveMetricsEndpoint && !document.hidden) void refreshCampaignSnapshot();
     if (!document.hidden && Date.now() - campaignMemberLastRefreshAt >= 5 * 60_000) void refreshCampaignLiveMetrics();
   });
 }
