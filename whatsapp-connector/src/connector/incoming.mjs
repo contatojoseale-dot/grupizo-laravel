@@ -1,4 +1,4 @@
-// Incoming messages for automations and community participant events (moved verbatim from server.mjs).
+// Incoming messages for automations and community participant events.
 import { logger } from './state.mjs';
 import { isValidGroupId } from './util.mjs';
 import { isOwnWelcomeRecipient, participantDirectJid, participantPhoneJid, postCommunityMemberCallback, resolveCommunityParticipantContext, resolvedParticipantName } from './welcome.mjs';
@@ -7,7 +7,12 @@ import { resolveCommunityAnnouncementDestination } from './broadcast-send.mjs';
 export const processAutomationIncomingMessage = async (session, message) => {
   const key = message?.key;
   const remoteJid = typeof key?.remoteJid === 'string' ? key.remoteJid : '';
-  if ((!remoteJid.endsWith('@s.whatsapp.net') && !remoteJid.endsWith('@g.us')) || remoteJid === 'status@broadcast') return;
+  const isGroup = remoteJid.endsWith('@g.us');
+  const isLid = /^[0-9]+(?::[0-9]+)?@lid$/.test(remoteJid);
+  if (!isGroup && !isLid && !remoteJid.endsWith('@s.whatsapp.net')) return;
+  const targetJid = isLid
+    ? await resolveParticipantPhoneJid(session, { lid: remoteJid, phoneNumber: key.remoteJidAlt }) ?? remoteJid
+    : remoteJid;
   const content = message?.message || {};
   const text = content.conversation
     || content.extendedTextMessage?.text
@@ -15,7 +20,7 @@ export const processAutomationIncomingMessage = async (session, message) => {
     || content.videoMessage?.caption
     || content.documentMessage?.caption
     || '';
-  let origin = remoteJid.endsWith('@g.us') ? 'groups' : 'private';
+  let origin = isGroup ? 'groups' : 'private';
   let communityId = null;
   if (origin === 'groups') {
     try {
@@ -28,11 +33,11 @@ export const processAutomationIncomingMessage = async (session, message) => {
       // The message is still useful as a regular group event when metadata is unavailable.
     }
   }
-  const participantJid = remoteJid.endsWith('@s.whatsapp.net') ? remoteJid : (typeof key?.participant === 'string' ? key.participant : '');
+  const participantJid = isGroup ? (typeof key?.participant === 'string' ? key.participant : '') : targetJid;
   await postCommunityMemberCallback(session.connectionId, {
     type: 'message_received',
     messageId: typeof key?.id === 'string' ? key.id : '',
-    targetJid: remoteJid,
+    targetJid,
     communityId,
     participantJid,
     participantName: typeof message?.pushName === 'string' ? message.pushName.slice(0, 120) : null,
@@ -89,8 +94,7 @@ const participantLid = (participant) => {
   const candidates = typeof participant === 'string' ? [participant] : [participant?.lid, participant?.id];
   return candidates.find((candidate) => typeof candidate === 'string' && candidate.endsWith('@lid')) ?? null;
 };
-// Recent WhatsApp versions may emit only a LID. Resolve it server-side before
-// consulting the blacklist so the PHP application never stores unstable LIDs.
+// Resolve LIDs using WhatsApp's alternate address or the session mapping.
 export const resolveParticipantPhoneJid = async (session, participant) => {
   const direct = participantPhoneJid(participant);
   if (direct) return direct.replace(/:\d+(?=@s\.whatsapp\.net$)/, '');
@@ -103,7 +107,7 @@ export const resolveParticipantPhoneJid = async (session, participant) => {
       ? phone.replace(/:\d+(?=@s\.whatsapp\.net$)/, '')
       : null;
   } catch (error) {
-    logger.debug({ err: error, connectionId: session.connectionId }, 'Unable to resolve participant LID for blacklist');
+    logger.debug({ err: error, connectionId: session.connectionId }, 'Unable to resolve participant LID');
     return null;
   }
 };

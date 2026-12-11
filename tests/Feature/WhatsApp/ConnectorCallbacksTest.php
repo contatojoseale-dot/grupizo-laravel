@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\WhatsApp;
 
+use App\Domain\Automations\AutomationRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CampaignFixtures;
@@ -65,6 +66,50 @@ final class ConnectorCallbacksTest extends TestCase
 
         $this->signed('/api/whatsapp-community-member-event.php', ['connectionId' => self::PRIMARY_CONNECTION, 'event' => ['type' => 'reconcile_request']])
             ->assertOk()->assertJson(['communities' => [self::COMMUNITY_JID]]);
+    }
+
+    public function testIncomingMessagesWithLidTriggerOnlyMatchingAutomations(): void
+    {
+        $workspace = $this->campaignWorkspace();
+        $repository = app(AutomationRepository::class);
+        $client = $workspace['client'];
+        $owner = $workspace['owner']->id;
+        foreach (['all', 'private', 'groups'] as $origin) {
+            $workflow = [
+                'schemaVersion' => 1,
+                'nodes' => [
+                    ['id' => 'trigger', 'type' => 'trigger.whatsapp_message_received', 'name' => 'Mensagem', 'config' => ['origin' => $origin, 'ignore_self' => true]],
+                    ['id' => 'stop', 'type' => 'logic.stop', 'name' => 'Encerrar', 'config' => ['reason' => 'Fim']],
+                ],
+                'edges' => [['source' => 'trigger', 'target' => 'stop', 'branch' => 'default']],
+            ];
+            $automationIds[$origin] = $repository->create($client, $owner, 'Mensagem ' . $origin, '', $workflow);
+            $repository->publish($automationIds[$origin], $client, $owner);
+        }
+
+        foreach ([
+            ['private', '1003@lid', '1003@lid', null],
+            ['private', '5511999990002@s.whatsapp.net', '5511999990002@s.whatsapp.net', '5511999990002'],
+            ['groups', self::COMMUNITY_JID, '1003@lid', null],
+        ] as $index => [$origin, $target, $participant, $phone]) {
+            $messageId = 'fixture-' . $index;
+            $this->signed('/api/whatsapp-community-member-event.php', [
+                'connectionId' => self::PRIMARY_CONNECTION,
+                'event' => [
+                    'type' => 'message_received', 'messageId' => $messageId, 'origin' => $origin,
+                    'targetJid' => $target, 'participantJid' => $participant, 'occurredAt' => now()->toIso8601String(),
+                ],
+            ])->assertNoContent();
+
+            $event = DB::table('automation_events')->orderByDesc('id')->first();
+            self::assertNotNull($event);
+            $payload = json_decode($event->payload_json, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame($messageId, $payload['message_id']);
+            self::assertSame($participant, $payload['participant_jid']);
+            self::assertSame($phone, $payload['participant_phone']);
+            $actualIds = DB::table('automation_executions')->where('event_id', $event->id)->pluck('automation_id')->all();
+            self::assertEqualsCanonicalizing([$automationIds['all'], $automationIds[$origin]], $actualIds);
+        }
     }
 
     public function testConnectionEventsUpdateTheNumberStatus(): void

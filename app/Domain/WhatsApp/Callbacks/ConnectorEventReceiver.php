@@ -147,7 +147,8 @@ final class ConnectorEventReceiver
         $targetJid = is_string($event['targetJid'] ?? null) ? $event['targetJid'] : '';
         $origin = is_string($event['origin'] ?? null) ? $event['origin'] : '';
         if ($messageId === '' || strlen($messageId) > 128
-            || preg_match('/^[0-9A-Za-z_.:-]+@(?:s\.whatsapp\.net|g\.us)$/', $targetJid) !== 1
+            || (preg_match('/^[0-9A-Za-z_.:-]+@(?:s\.whatsapp\.net|g\.us)$/', $targetJid) !== 1
+                && ($origin !== 'private' || preg_match('/^[0-9]+(?::[0-9]+)?@lid$/', $targetJid) !== 1))
             || !in_array($origin, ['private', 'groups', 'communities'], true)) {
             return $this->invalid();
         }
@@ -155,6 +156,10 @@ final class ConnectorEventReceiver
         $clientId = $this->automations->clientIdForConnection($connectionId);
         if (is_int($clientId) && $clientId > 0) {
             $participantJid = is_string($event['participantJid'] ?? null) ? $event['participantJid'] : null;
+            $participantPhone = $participantJid !== null
+                && preg_match('/^([0-9]{1,20})(?::[0-9]{1,5})?@s\.whatsapp\.net$/', $participantJid, $phoneMatch) === 1
+                ? $phoneMatch[1]
+                : null;
             $this->automations->publish($clientId, 'whatsapp.message.received', [
                 'connection_id' => $connectionId,
                 'message_id' => $messageId,
@@ -162,7 +167,7 @@ final class ConnectorEventReceiver
                 'target_jid' => $targetJid,
                 'community_id' => is_string($event['communityId'] ?? null) ? $event['communityId'] : null,
                 'participant_jid' => $participantJid,
-                'participant_phone' => $participantJid !== null ? preg_replace('/:\d+(?=@)|@s\.whatsapp\.net$/', '', $participantJid) : null,
+                'participant_phone' => $participantPhone,
                 'participant_name' => $this->trimmedOrNull($event, 'participantName'),
                 'from_me' => ($event['fromMe'] ?? false) === true,
                 'text' => is_string($event['text'] ?? null) ? mb_substr($event['text'], 0, 32_000) : '',
