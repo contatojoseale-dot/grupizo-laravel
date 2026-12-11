@@ -35,7 +35,8 @@ const waitFor = async (check) => {
   throw new Error('Content edit checkpoint timed out: ' + output);
 };
 const stop = async () => {
-  if (!child || child.exitCode !== null) return;
+  // A child killed by a signal has exitCode null; its exit event already fired, so waiting again hangs forever.
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
   const stopped = new Promise(resolveStop => child.once('exit', resolveStop));
   child.kill('SIGKILL');
   await stopped;
@@ -277,6 +278,49 @@ try {
     ...immediatePayload, scheduledAt,
   })).status, 409, 'Changing immediate intent to a scheduled date reused the approval identity');
   console.log('Scheduled content: same job, concurrent edits, restart, lost response replay, stale revisions, media hash and read-only status OK');
+  // Cover image in the PHP managed-media folder, with the approved picture hash: must be accepted (202),
+  // recovered by operation id, and a file in another upload folder must be refused (422).
+  const coverDirectory = join(root, "storage", "app", "managed-media", "campaign-community-uploads");
+  await mkdir(coverDirectory, { recursive: true });
+  const coverPath = join(coverDirectory, "capa-sintetica.png");
+  const coverBytes = Buffer.from("capa-sintetica-png");
+  await writeFile(coverPath, coverBytes);
+  const coverSha256 = createHash("sha256").update(coverBytes).digest("hex");
+  const coverPayload = { ...modelPayload, operationId: "model-cover-" + randomUUID(), picturePath: coverPath,
+    pictureSha256: coverSha256, scheduledAt: new Date(Date.now() + 3600_000).toISOString() };
+  const coverResponse = await modelRequest("community-template-updates/schedule", "POST", coverPayload);
+  console.log("COVER_SCHEDULE_STATUS", coverResponse.status, await coverResponse.clone().text());
+  assert.equal(coverResponse.status, 202, "Scheduling with a managed cover must be accepted");
+  const coverJob = await coverResponse.json();
+  const coverReceipt = await (await modelRequest("community-template-operations/" + coverPayload.operationId)).json();
+  assert.equal(coverReceipt.jobId, coverJob.jobId);
+  assert.equal(coverReceipt.status, "scheduled");
+  const outsideDirectory = join(root, "storage", "campaign-group-uploads");
+  await mkdir(outsideDirectory, { recursive: true });
+  const outsidePath = join(outsideDirectory, "fora.png");
+  await writeFile(outsidePath, coverBytes);
+  const outsideResponse = await modelRequest("community-template-updates/schedule", "POST", { ...coverPayload,
+    operationId: "model-outside-" + randomUUID(), picturePath: outsidePath });
+  assert.equal(outsideResponse.status, 422, "A file in another upload folder must be refused");
+  // Receipt persistence check for the cover job (NOT worker processing): the test writes a completed status into the
+  // stored file, so it proves only that the connector reloads a completed receipt and keeps one job. It does not prove
+  // that the worker sends, nor the absence of duplication in the worker. Stop the connector, mark the stored job completed with fictitious
+  // evidence (the socket above forbids WhatsApp transport), restart and check the receipt keeps the approved hash.
+  await stop();
+  const coverModels = JSON.parse(await readFile(modelStorage, "utf8"));
+  const coverRecord = coverModels.find(job => job.id === coverJob.jobId);
+  assert.ok(coverRecord, "Cover job must be persisted before processing");
+  assert.equal(coverRecord.pictureSha256, coverSha256, "Stored job must keep the approved cover hash");
+  coverRecord.status = "completed";
+  coverRecord.completedAt = new Date().toISOString();
+  await writeFile(modelStorage, JSON.stringify(coverModels));
+  await start();
+  const coverTerminal = await (await modelRequest("community-template-operations/" + coverPayload.operationId)).json();
+  assert.equal(coverTerminal.status, "completed", "Cover job must reach a terminal receipt");
+  assert.equal(coverTerminal.jobId, coverJob.jobId);
+  assert.equal(JSON.parse(await readFile(modelStorage, "utf8")).filter(job => job.id === coverJob.jobId).length, 1, "No duplicate cover job");
+  console.log("COVER_RECEIPT_PERSISTED", coverTerminal.status, coverTerminal.jobId);
+  await stop();
   console.log('Scheduled model identity: concurrent reservation, restart, GET-only lookup, changed parameters and retained terminal receipt OK');
 } finally {
   await stop();

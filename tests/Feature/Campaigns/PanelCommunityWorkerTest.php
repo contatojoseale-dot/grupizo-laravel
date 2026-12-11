@@ -214,9 +214,8 @@ final class PanelCommunityWorkerTest extends TestCase
         ]);
 
         Http::fake([
-            'connector.test/*/campaign-participants/provision' => Http::response([
-                'results' => [['type' => 'community', 'id' => self::COMMUNITY_JID, 'status' => 'confirmed']],
-            ]),
+            'connector.test/*/campaign-participants/status?*' => Http::response(['confirmed' => false]),
+            'connector.test/*/campaign-participants' => Http::response(['confirmed' => 1, 'failed' => 0]),
         ]);
 
         $this->artisan(self::COMMAND, ['--once' => true])->assertSuccessful();
@@ -235,7 +234,16 @@ final class PanelCommunityWorkerTest extends TestCase
             'approval_id' => $mcpApproval,
             'status' => 'running',
         ]);
-        Http::assertSentCount(1);
+        Http::assertSentCount(2);
+        Http::assertSentInOrder([
+            static fn (Request $request): bool => $request->method() === 'GET'
+                && str_contains($request->url(), '/campaign-participants/status?'),
+            static fn (Request $request): bool => $request->method() === 'POST'
+                && str_ends_with($request->url(), '/campaign-participants')
+                && count($request['targets'] ?? []) === 1
+                && ($request['targets'][0]['type'] ?? null) === 'community'
+                && ($request['targets'][0]['id'] ?? null) === self::COMMUNITY_JID,
+        ]);
     }
 
     private function campaign(int $client, int $account): int
