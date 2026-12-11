@@ -41,6 +41,26 @@ final class OperationProgressModelUncertainTest extends TestCase
         self::assertFalse($progress['terminal'], 'a transition that is still running must keep polling');
     }
 
+    public function test_model_progress_waits_for_local_synchronization_after_remote_completion(): void
+    {
+        [$campaignId, $userId] = $this->uncertainModelTransition('completed');
+        $jobId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+        $transition = DB::table('campaign_model_transitions')->where('operation_id', $this->operationId);
+        $transition->update(['new_job_id' => $jobId, 'receipt_json' => '{"status":"scheduled"}']);
+
+        config(['grupizo.whatsapp.connector_url' => 'http://connector.test', 'grupizo.whatsapp.api_token' => 'fixture']);
+        $receipt = ['id' => $jobId, 'status' => 'completed', 'results' => [['status' => 'confirmed']]];
+        Http::fake(['connector.test/*' => Http::response($receipt)]);
+        $progress = app(OperationProgress::class);
+
+        self::assertFalse($progress->for('model', $this->operationId, $campaignId, $userId)['terminal']);
+        $transition->update(['receipt_json' => json_encode($receipt, JSON_THROW_ON_ERROR)]);
+        $result = $progress->for('model', $this->operationId, $campaignId, $userId);
+        self::assertTrue($result['terminal']);
+        self::assertSame(1, $result['succeeded']);
+        Http::assertSentCount(1);
+    }
+
     public function test_reconciliation_requires_explicit_connector_absence_and_preserves_dry_run(): void
     {
         [$campaignId] = $this->uncertainModelTransition('create_uncertain');
@@ -86,6 +106,26 @@ final class OperationProgressModelUncertainTest extends TestCase
         $result = $protocol->processOne($this->operationId);
         self::assertSame('failed', $result['stage']);
         self::assertNull($result['active_campaign_id']);
+    }
+
+    public function test_pre_reservation_rejection_with_inconclusive_lookup_keeps_the_campaign_pending(): void
+    {
+        [$campaignId] = $this->uncertainModelTransition('queued');
+        DB::table('campaign_model_transitions')->where('operation_id', $this->operationId)
+            ->update(['active_campaign_id' => $campaignId]);
+        $protocol = new CampaignModelTransition(
+            DB::connection()->getPdo(),
+            static fn () => null,
+            static fn () => null,
+            static fn () => true,
+            static fn () => null,
+            static fn () => true,
+            static fn () => null,
+        );
+
+        $result = $protocol->processOne($this->operationId);
+        self::assertSame('create_uncertain', $result['stage']);
+        self::assertSame($campaignId, (int) $result['active_campaign_id']);
     }
 
     public function test_connector_receipt_wins_over_a_pre_reservation_error(): void

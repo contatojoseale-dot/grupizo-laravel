@@ -55,6 +55,8 @@ final class OperationProgress
             throw new DomainException('Disparo não encontrado.');
         }
         $total = (int) $row['target_count'];
+        $status = (string) $row['status'];
+        $storedTerminal = in_array($status, self::TERMINAL_JOB, true);
         $retryOperationId = is_string($row['retry_operation_id'] ?? null) ? $row['retry_operation_id'] : '';
         $live = null;
         if (is_string($row['connection_id'] ?? null) && trim($row['connection_id']) !== '') {
@@ -70,21 +72,25 @@ final class OperationProgress
             $total = $retryOperationId !== '' ? max(1, $liveTotal) : max($total, $liveTotal);
             $liveStatus = is_string($live['status'] ?? null) ? $live['status'] : '';
 
-            return $this->fromResults('broadcast', $total, $this->resultList($live['results'] ?? null), $liveStatus, in_array($liveStatus, self::TERMINAL_JOB, true));
+            $progress = $this->fromResults('broadcast', $total, $this->resultList($live['results'] ?? null), $liveStatus, $storedTerminal);
+            $progress['terminal'] = $storedTerminal;
+
+            return $progress;
         }
         // Conector fora do ar: vale o resultado de cada Comunidade que o retorno dele já gravou.
         $targets = LegacyDb::connection()->prepare('SELECT status FROM campaign_broadcast_targets WHERE broadcast_id = :id');
         $targets->execute(['id' => $id]);
         $results = array_map(static fn (mixed $status): array => ['status' => self::targetResult((string) $status)], $targets->fetchAll(PDO::FETCH_COLUMN));
-        $status = (string) $row['status'];
+        $progress = $this->fromResults('broadcast', $total, $results, $status, $storedTerminal);
+        $progress['terminal'] = $storedTerminal;
 
-        return $this->fromResults('broadcast', $total, $results, $status, in_array($status, self::TERMINAL_JOB, true));
+        return $progress;
     }
 
     /** @return Progress */
     private function model(string $operationId, int $campaignId, int $userId): array
     {
-        $query = LegacyDb::connection()->prepare('SELECT stage, new_job_id, snapshot_json, receipt_json FROM campaign_model_transitions '
+        $query = LegacyDb::connection()->prepare('SELECT stage, new_job_id, snapshot_json, receipt_json, last_error FROM campaign_model_transitions '
             . 'WHERE operation_id = :id AND campaign_id = :campaign AND user_id = :user');
         $query->execute(['id' => $operationId, 'campaign' => $campaignId, 'user' => $userId]);
         $row = $query->fetch(PDO::FETCH_ASSOC);
@@ -93,6 +99,26 @@ final class OperationProgress
         }
         $snapshot = $this->decode($row['snapshot_json'] ?? null);
         $total = is_array($snapshot['targets'] ?? null) ? count($snapshot['targets']) : 0;
+        $receipt = $this->decode($row['receipt_json'] ?? null);
+        $stage = (string) $row['stage'];
+
+        if ($stage === 'failed') {
+            if ($row['last_error'] === WhatsAppConnector::MODEL_REJECTED_BEFORE_RESERVATION) {
+                return $this->fromResults('model', $total, [], 'rejected_before_reservation', true);
+            }
+
+            return $this->fromResults('model', $total, array_fill(0, $total, ['status' => 'failed']), 'failed', true);
+        }
+        if ($stage === 'completed' && $row['new_job_id'] === null) {
+            return $this->fromResults('model', $total, array_fill(0, $total, ['status' => 'confirmed']), $stage, true);
+        }
+
+        // Wait for the job receipt saved after the worker synchronizes the campaign and its cards.
+        $receiptStatus = (string) ($receipt['status'] ?? $stage);
+        if ($stage === 'completed' && in_array($receiptStatus, ['completed', 'partially_completed', 'failed', 'unconfirmed'], true)) {
+            return $this->fromResults('model', $total, $this->resultList($receipt['results'] ?? null), $receiptStatus, true);
+        }
+
         $live = null;
         if ($total > 0 && is_string($snapshot['connection_id'] ?? null)) {
             try {
@@ -101,30 +127,21 @@ final class OperationProgress
                 $live = null;
             }
         }
-        if (is_array($live)) {
-            $liveStatus = is_string($live['status'] ?? null) ? $live['status'] : '';
 
-            return $this->fromResults('model', $total, $this->resultList($live['results'] ?? null), $liveStatus, in_array($liveStatus, self::TERMINAL_JOB, true));
-        }
-        $receipt = $this->decode($row['receipt_json'] ?? null);
-        if ($row['stage'] === 'failed') {
-            return $this->fromResults('model', $total, array_fill(0, $total, ['status' => 'failed']), 'failed', true);
-        }
-        $stageDone = $row['stage'] === 'completed';
-        $results = $this->resultList($receipt['results'] ?? null);
-        // Uma edição do modelo sem trabalho no WhatsApp (ainda sem Comunidades) termina localmente.
-        if ($stageDone && $results === []) {
-            $results = array_fill(0, $total, ['status' => 'confirmed']);
+        if (!is_array($live) && $stage === 'create_uncertain' && $receipt === []) {
+            return $this->fromResults('model', $total, array_fill(0, $total, ['status' => 'unconfirmed']), $stage, true);
         }
 
-        // create_uncertain sem recibo nunca vira sucesso nem repete sozinho: é um resultado final, com o alvo não confirmado.
-        if ($row['stage'] === 'create_uncertain' && $results === []) {
-            $results = array_fill(0, $total, ['status' => 'unconfirmed']);
+        $progress = $this->fromResults(
+            'model',
+            $total,
+            $this->resultList($live['results'] ?? $receipt['results'] ?? null),
+            (string) ($live['status'] ?? $receiptStatus),
+            false
+        );
+        $progress['terminal'] = false;
 
-            return $this->fromResults('model', $total, $results, (string) $row['stage'], true);
-        }
-
-        return $this->fromResults('model', $total, $results, (string) $row['stage'], $stageDone);
+        return $progress;
     }
 
     /** @return Progress */

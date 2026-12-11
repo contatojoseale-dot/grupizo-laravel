@@ -27,7 +27,7 @@
                         ? is_string($pendingSchedule['image_path'] ?? null) && $pendingSchedule['image_path'] !== ''
                         : is_string($pendingSchedule['model_image_path'] ?? null) && $pendingSchedule['model_image_path'] !== ''; @endphp
                     <li class="campaign-schedule-card is-{{ $scheduleType }}">
-                        <span class="campaign-schedule-icon" aria-hidden="true">{{ $isPollSchedule ? '◉' : ($isBroadcastSchedule ? '↗' : '↻') }}</span>
+                        <span class="campaign-schedule-icon" aria-hidden="true">@if ($isPollSchedule)◉@elseif ($isBroadcastSchedule)↗@else<x-lucide-refresh-cw width="14" height="14" />@endif</span>
                         <div class="campaign-schedule-content"><small>{{ $isPollSchedule ? __('campaigns.detail.feedback.enquete_do_whatsapp') : ($isBroadcastSchedule ? __('campaigns.detail.feedback.disparo_em_massa') : __('campaigns.detail.feedback.modelo_de_comunidade')) }}</small><h3>{{ $scheduleTitle }}</h3><p>{{ $scheduleSummary !== '' ? $scheduleSummary : __('campaigns.detail.feedback.sem_descricao') }}</p><span>{{ trans_choice('campaigns.detail.counts.communities_selected', $scheduleTargets) }}</span></div>
                         <time datetime="{{ $scheduleAt }}"><small>{{ __('campaigns.detail.interface.programado_para') }}</small><strong>{{ $scheduleDate !== '' ? $scheduleDate : __('campaigns.detail.feedback.horario_indisponivel') }}</strong></time>
                         <div class="campaign-schedule-actions">
