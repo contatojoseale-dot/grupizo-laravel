@@ -128,7 +128,7 @@ final class IdentityDocumentAndManagedMediaTest extends TestCase
 
         $path = $media->stageVoiceNoteBytes($wav, 'voice.wav');
 
-        self::assertSame($path, $media->resolveStoredPath($path, 'campaign-voice-note-uploads'));
+        self::assertSame(realpath($path), $media->resolveStoredPath($path, 'campaign-voice-note-uploads'));
         self::assertStringContainsString('OpusHead', (string) file_get_contents($path));
         self::assertSame(['.', '..', basename($path)], scandir($directory));
     }
